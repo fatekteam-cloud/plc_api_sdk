@@ -43,18 +43,18 @@ set(PROJECT_SOURCES
     src/mainwindow.h
     src/mainwindow.ui
 
-    src/core/Logger.h
-    src/core/icommunicationclient.h
-    src/core/communicationmanager.h
-    src/core/Logger.cpp
-    src/core/icommunicationclient.cpp
-    src/core/communicationmanager.cpp
+    # src/core/Logger.h
+    # src/core/icommunicationclient.h
+    # src/core/communicationmanager.h
+    # src/core/Logger.cpp
+    # src/core/icommunicationclient.cpp
+    # src/core/communicationmanager.cpp
 
-    src/utils/settingsmanager.h
-    src/utils/settingsmanager.cpp
+    # src/utils/settingsmanager.h
+    # src/utils/settingsmanager.cpp
 
-    src/protocols/modbusclient.h
-    src/protocols/modbusclient.cpp
+    # src/protocols/modbusclient.h
+    # src/protocols/modbusclient.cpp
 )
 
 # Executable

@@ -1,5 +1,4 @@
 #include "mainwindow.h"
-#include "utils/SettingsManager.h"
 #include <QApplication>
 
 int main(int argc, char *argv[])
@@ -13,12 +12,6 @@ int main(int argc, char *argv[])
         );
 
     QApplication a(argc, argv);
-    SettingsManager::instance().initialize();
-    Logger::instance().log(
-        Logger::LogLevel::Info,
-        "SettingsManager initialized"
-        );
-
     MainWindow w;
     w.show();
     return a.exec();

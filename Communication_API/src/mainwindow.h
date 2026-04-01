@@ -2,7 +2,6 @@
 #define MAINWINDOW_H
 
 #include <QMainWindow>
-#include "core/Logger.h"
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -16,11 +15,7 @@ class MainWindow : public QMainWindow
 
 public:
     MainWindow(QWidget *parent = nullptr);
-    void setupUIComponents();
     ~MainWindow();
-
-private slots:
-    void on_btnConnect_clicked();
 
 private:
     Ui::MainWindow *ui;
