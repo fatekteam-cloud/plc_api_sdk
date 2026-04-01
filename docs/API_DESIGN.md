@@ -1,7 +1,7 @@
 # M-PLC Communication API - Design Specification
 
 ## 1. Project Objective
-Build a professional-grade communication SDK for Fatek M-Series PLCs that can be packaged and sold to customers as a complete solution (DLLs + Headers + Documentation + Examples).
+Building a professional-grade communication SDK for Fatek M-Series PLCs that can be packaged as a complete solution (DLLs + Headers + Documentation + Examples).
 
 ## 2. Core Design Principles
 - **Simple API** - Easy to learn and use
