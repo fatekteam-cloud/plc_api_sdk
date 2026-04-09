@@ -1,93 +1,147 @@
-# fatek_com_api
+# M-PLC Communication SDK
+[![Tests](https://img.shields.io/badge/tests-8%2F8-brightgreen)]()
+[![Version](https://img.shields.io/badge/version-1.0.0-blue)]()
 
+Professional communication SDK for Fatek M-Series PLCs.
+‼️‼️Still under development and Researching ‼️‼️
 
+## Features
 
-## Getting started
+- ✅ Pure C/C++ (no Qt dependencies)
+- ✅ Cross-platform (Windows, Linux)
+- ✅ C, C++, C#, Python APIs
+- ✅ String address parser ("D100", "M0", "X10")
+- ✅ Data types (Float, DWord, Int, etc.)
+- ✅ Bulk operations
+- ✅ Real-time subscriptions with callbacks
+- ✅ Connection/Error callbacks
+- ✅ Thread-safe
+- ✅ Unit tested (8 tests)
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## Quick Start
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+### C API
+```c
+    #include "plc_client.h"
 
-## Add your files
+    PlcClient* client = plc_client_create();
+    ConnectionParams params = {"192.168.1.100", 500, 3000, 3, 1};
+    plc_client_connect(client, &params);
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+    uint32_t value;
+    plc_client_read_string(client, "D100", &value);
+    printf("D100 = %u\n", value);
+    plc_client_destroy(client);
+```
+---
+### C++ API
+```cpp
+    #include "MPlcClient.hpp"
+
+    MPlc::Client client;
+    MPlc::ConnectionParams params;
+    params.ipAddress = "192.168.1.100";
+    client.connect(params);
+
+    auto value = client.read("D100");
+    std::cout << "D100 = " << value << std::endl;
+```
+---
+### C# API
+```c#
+    using var client = new PlcClient();
+    var params = new ConnectionParams { ipAddress = "192.168.1.100" };
+    client.Connect(params);
+    ushort value = client.ReadRegister(100);
+    Console.WriteLine($"D100 = {value}");
+```
+---
+### Python API
+```python
+    import mplc
+
+    client = mplc.Client()
+    params = mplc.ConnectionParams()
+    params.ip_address = "192.168.1.100"
+    client.connect(params)
+    value = client.read_register(100)
+    print(f"D100 = {value}")
+```
+
+### Building the Project
+- Open the Project directory in your desired IDE
+- Then run the commands:
+```
+    mkdir build  
+    cd build
+    cmake .. -DCMAKE_BUILD_TYPE=Release
+    cmake --build . --config Release
+```
+- This will build project dependencies and .dll files in the build folder.
+- The .exe for the [test,examples] will be generated here.
+
+### For the Test and check the Examples:
+-  === The commands for Running C Tests ===
+```
+    # Run tests
+    ctest -C Release --output-on-failure
+
+    or
+
+    # for the ctest to run [individually]
+    .\bin\test_crc.exe
+    .\bin\test_protocol.exe
+    .\bin\test_discrete.exe
+    .\bin\test_random.exe
+    .\bin\test_control.exe
+    .\bin\test_enable_loopback.exe
+    .\bin\test_address_parser.exe
+    .\bin\test_data_types.exe  
+```
+-  === The commands for Running C Examples Tests ===
+```
+    .\bin\basic_read.exe
+    .\bin\basic_write.exe
+    .\bin\batch_operations.exe
+    .\bin\discrete_operations.exe
+    .\bin\enable_status.exe
+    .\bin\loopback_test.exe
+    .\bin\plc_control.exe
+    .\bin\random_access.exe
+    .\bin\test_real_plc.exe
+```
+- === The commands for Running C++ Examples Tests ===
+```
+    .\bin\cpp_example.exe
+```
+
+- === The commands for Testing Python ===
+```
+    inside build folder run 
+    - "cd bin"
+    run:  python -c "import mplc; print('Python module loaded successfully')" 
+    python python_example.py
+```
+
+- === The command for Testing Csharp and setup ====
 
 ```
-cd existing_repo
-git remote add origin http://61.216.95.31:8888/utility/fatek_com_api.git
-git branch -M main
-git push -uf origin main
+    cd ../..
+    mkdir csharp_bindings\lib -Force
+    copy build\bin\*.dll csharp_bindings\lib\
+
+    cd csharp_bindings
+    dotnet build -c Release
+    dotnet run --no-build -c Release
 ```
 
-## Integrate with your tools
+### Generating the Documentation Process for whole API
+- In the project folder [DoxyFile] is there which creates a html file for the proper browser based document.
+```
+    in Project folder open cmd prompt and run :
+        `doxygen Doxyfile`
+    "it will create a docs folder in the project directory which will have index.html documentation to run that: [paste this the same cmd prompt]"
+        `start docs/html/index.html`
+```
 
-- [ ] [Set up project integrations](http://61.216.95.31:8888/utility/fatek_com_api/-/settings/integrations)
 
-## Collaborate with your team
-
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
-
-## Test and Deploy
-
-Use the built-in continuous integration in GitLab.
-
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.

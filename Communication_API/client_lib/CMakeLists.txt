@@ -1,0 +1,33 @@
+# Client Communication Library
+project(client_lib VERSION 1.0.0 LANGUAGES C)
+
+find_package(Threads REQUIRED)
+
+set(SOURCES 
+    src/plc_client.c 
+    src/tcp_transport.c
+)
+set(HEADERS 
+    include/plc_client.h 
+    src/tcp_transport.h
+)
+
+# Create both static and shared libraries
+add_library(client_lib_static STATIC ${SOURCES} ${HEADERS})
+add_library(client_lib SHARED ${SOURCES} ${HEADERS})
+
+target_include_directories(client_lib_static PUBLIC include)
+target_include_directories(client_lib PUBLIC include)
+target_include_directories(client_lib PRIVATE src)
+
+target_link_libraries(client_lib packet_maker ${CMAKE_THREAD_LIBS_INIT})
+target_link_libraries(client_lib_static packet_maker_static ${CMAKE_THREAD_LIBS_INIT})
+
+if(WIN32)
+    target_link_libraries(client_lib ws2_32)
+    target_link_libraries(client_lib_static ws2_32)
+    set_target_properties(client_lib PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)
+endif()
+
+# Alias
+add_library(client_lib::client_lib ALIAS client_lib)

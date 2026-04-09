@@ -1,0 +1,511 @@
+\doxysection{MPlc::\+Client Class Reference}
+\hypertarget{class_m_plc_1_1_client}{}\label{class_m_plc_1_1_client}\index{MPlc::Client@{MPlc::Client}}
+
+
+{\ttfamily \+\#include $<$MPlc\+Client.\+hpp$>$}
+
+
+
+Collaboration diagram for MPlc::\+Client:\+
+% FIG 0
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{class_m_plc_1_1_client_a3a0537014ad76216fd7c083a56fa1575}{Client}} ()
+\item 
+\doxymbox{\hyperlink{class_m_plc_1_1_client_a09763a7a2459e566e0fb4cc80d8bf3c1}{\texorpdfstring{$\sim$}{\string~}\+Client}} ()
+\item 
+\doxymbox{\hyperlink{class_m_plc_1_1_client_a2107890509797949bf17dfb61f92dfe0}{Client}} (const Client \&)=delete
+\item 
+\doxymbox{\hyperlink{class_m_plc_1_1_client_a3a0537014ad76216fd7c083a56fa1575}{Client}} \& \doxymbox{\hyperlink{class_m_plc_1_1_client_a4ec874b46082ab4ebc86be6fb9696044}{operator=}} (const \doxymbox{\hyperlink{class_m_plc_1_1_client_a3a0537014ad76216fd7c083a56fa1575}{Client}} \&)=delete
+\item 
+\doxymbox{\hyperlink{class_m_plc_1_1_client_a6ade352fe1f6446abb4f89265d35151b}{Client}} (Client \&\&other) noexcept
+\item 
+\doxymbox{\hyperlink{class_m_plc_1_1_client_a3a0537014ad76216fd7c083a56fa1575}{Client}} \& \doxymbox{\hyperlink{class_m_plc_1_1_client_a7e285ff8257985800c7296709fb492fe}{operator=}} (\doxymbox{\hyperlink{class_m_plc_1_1_client_a3a0537014ad76216fd7c083a56fa1575}{Client}} \&\&other) noexcept
+\item 
+void \doxymbox{\hyperlink{class_m_plc_1_1_client_a25ad4a491c02632a964d38c0a27e8fba}{connect}} (const \doxymbox{\hyperlink{struct_connection_params}{Connection\+Params}} \&params)
+\item 
+void \doxymbox{\hyperlink{class_m_plc_1_1_client_a3bf56bdc0651bdc088dfdb0a3f257c3b}{disconnect}} ()
+\item 
+bool \doxymbox{\hyperlink{class_m_plc_1_1_client_a48abef1a4cc63bc406829d8a5901a7f8}{is\+Connected}} () const noexcept
+\item 
+uint16\+\_\+t \doxymbox{\hyperlink{class_m_plc_1_1_client_a0e3dcc37e8d83431d379211ffb56274a}{read\+Register}} (uint16\+\_\+t address)
+\item 
+void \doxymbox{\hyperlink{class_m_plc_1_1_client_aeb075cdc7948777ceeda2b20e1eb9a09}{write\+Register}} (uint16\+\_\+t address, uint16\+\_\+t value)
+\item 
+std::\+vector$<$ uint16\+\_\+t $>$ \doxymbox{\hyperlink{class_m_plc_1_1_client_aaf607162ecc8af8b6730a0dca60ae08c}{read\+Registers}} (uint16\+\_\+t start\+Address, uint16\+\_\+t count)
+\item 
+void \doxymbox{\hyperlink{class_m_plc_1_1_client_a5c97798282e1b551b19bfba1a7ee62da}{write\+Registers}} (uint16\+\_\+t start\+Address, const std::\+vector$<$ uint16\+\_\+t $>$ \&values)
+\item 
+bool \doxymbox{\hyperlink{class_m_plc_1_1_client_aa99ff88e49a2af144e994709805bdbf9}{read\+Discrete}} (uint8\+\_\+t device\+Type, uint16\+\_\+t address)
+\item 
+void \doxymbox{\hyperlink{class_m_plc_1_1_client_a8d5c6a0ddec1842052fc9ad42243267e}{write\+Discrete}} (uint8\+\_\+t device\+Type, uint16\+\_\+t address, bool value)
+\item 
+\doxymbox{\hyperlink{struct_m_plc_1_1_system_status}{System\+Status}} \doxymbox{\hyperlink{class_m_plc_1_1_client_aa9318367c5d262da2988f342857a46b3}{get\+System\+Status}} ()
+\item 
+void \doxymbox{\hyperlink{class_m_plc_1_1_client_ae39ea03482b267fef2a46fee54506168}{set\+Run\+Stop}} (bool run)
+\item 
+void \doxymbox{\hyperlink{class_m_plc_1_1_client_a4971658eeefb7c9e698dd22f2da1e23a}{control\+Discrete}} (uint8\+\_\+t device\+Type, uint16\+\_\+t address, uint8\+\_\+t action)
+\item 
+std::\+vector$<$ bool $>$ \doxymbox{\hyperlink{class_m_plc_1_1_client_ab24345490ea897588f3d649b2212730c}{read\+Enable\+Status}} (uint8\+\_\+t device\+Type, uint16\+\_\+t start\+Address, uint16\+\_\+t count)
+\item 
+std::\+vector$<$ uint8\+\_\+t $>$ \doxymbox{\hyperlink{class_m_plc_1_1_client_af98739286527d59830c25fb092c4337a}{loopback\+Test}} (const std::\+vector$<$ uint8\+\_\+t $>$ \&data)
+\item 
+std::\+string \doxymbox{\hyperlink{class_m_plc_1_1_client_a332f6a310bad647ca070fbcc24f444f1}{get\+Last\+Error}} () const
+\item 
+void \doxymbox{\hyperlink{class_m_plc_1_1_client_aa42ca4ea79db0876491d9f47c1016521}{set\+Timeout}} (int timeout\+Ms)
+\item 
+void \doxymbox{\hyperlink{class_m_plc_1_1_client_aaea5646955cbcb6a509ab1d54374452d}{set\+Retry\+Count}} (int retry\+Count)
+\item 
+\doxymbox{\hyperlink{namespace_m_plc_a1a0e55eae9b55138a85f1857b0f34f6f}{Subscription\+Handle}} \doxymbox{\hyperlink{class_m_plc_1_1_client_adb7338a4e8d9eeca948003a5a4e54ead}{subscribe\+Register}} (uint16\+\_\+t address, \doxymbox{\hyperlink{namespace_m_plc_a6b19988d924a9cbc7e11aad3739ccc06}{Data\+Change\+Callback}} callback, int interval\+Ms=1000)
+\item 
+\doxymbox{\hyperlink{namespace_m_plc_a1a0e55eae9b55138a85f1857b0f34f6f}{Subscription\+Handle}} \doxymbox{\hyperlink{class_m_plc_1_1_client_ae11ebef19c6fef3ac4f1ab8b990ec305}{subscribe\+Discrete}} (uint8\+\_\+t device\+Type, uint16\+\_\+t address, \doxymbox{\hyperlink{namespace_m_plc_a6b19988d924a9cbc7e11aad3739ccc06}{Data\+Change\+Callback}} callback, int interval\+Ms=1000)
+\item 
+void \doxymbox{\hyperlink{class_m_plc_1_1_client_ae09e3514ac056af36dd1f481fe491e32}{unsubscribe}} (\doxymbox{\hyperlink{namespace_m_plc_a1a0e55eae9b55138a85f1857b0f34f6f}{Subscription\+Handle}} handle)
+\item 
+void \doxymbox{\hyperlink{class_m_plc_1_1_client_a055afba731944ac6d4bf102cb0c86b7c}{unsubscribe\+All}} ()
+\item 
+void \doxymbox{\hyperlink{class_m_plc_1_1_client_a25e53ffa292b947ec2da71364ebaacff}{set\+Connection\+Callback}} (\doxymbox{\hyperlink{namespace_m_plc_aff8d2ea3844c75644423fe8fa45149a5}{Connection\+Status\+Callback}} callback)
+\item 
+void \doxymbox{\hyperlink{class_m_plc_1_1_client_a08f8cd1d95d22a96467f54ec35412681}{set\+Error\+Callback}} (\doxymbox{\hyperlink{namespace_m_plc_af2132cb40735974f5ea3fe3017ac5071}{Error\+Callback}} callback)
+\item 
+uint32\+\_\+t \doxymbox{\hyperlink{class_m_plc_1_1_client_a3d16f244de42a627040d977c22c6ef6d}{read}} (const std::\+string \&address)
+\item 
+void \doxymbox{\hyperlink{class_m_plc_1_1_client_a5c6287ca8ba4261118210ddc03b46030}{write}} (const std::\+string \&address, uint32\+\_\+t value)
+\item 
+std::\+vector$<$ uint32\+\_\+t $>$ \doxymbox{\hyperlink{class_m_plc_1_1_client_ae76b005804aaafedeb0f9e20689eaec9}{read\+Multiple}} (const std::\+vector$<$ std::\+string $>$ \&addresses)
+\item 
+void \doxymbox{\hyperlink{class_m_plc_1_1_client_aeb3075de9daca56b65a81ff2c6206b99}{write\+Multiple}} (const std::\+vector$<$ std::\+string $>$ \&addresses, const std::\+vector$<$ uint32\+\_\+t $>$ \&values)
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+
+
+Definition at line \doxymbox{\hyperlink{_m_plc_client_8hpp_source_l00090}{90}} of file \doxymbox{\hyperlink{_m_plc_client_8hpp_source}{MPlc\+Client.\+hpp}}.
+
+
+
+\label{doc-constructors}
+\Hypertarget{class_m_plc_1_1_client_doc-constructors}
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{class_m_plc_1_1_client_a3a0537014ad76216fd7c083a56fa1575}\index{MPlc::Client@{MPlc::Client}!Client@{Client}}
+\index{Client@{Client}!MPlc::Client@{MPlc::Client}}
+\doxysubsubsection{\texorpdfstring{Client()}{Client()}\hspace{0.1cm}{\footnotesize\ttfamily [1/3]}}
+{\footnotesize\ttfamily \label{class_m_plc_1_1_client_a3a0537014ad76216fd7c083a56fa1575} 
+MPlc::\+\+Client::\+\+Client (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+
+
+Referenced by \doxymbox{\hyperlink{class_m_plc_1_1_client_a6ade352fe1f6446abb4f89265d35151b}{Client()}}, \doxymbox{\hyperlink{class_m_plc_1_1_client_a2107890509797949bf17dfb61f92dfe0}{Client()}}, \doxymbox{\hyperlink{class_m_plc_1_1_client_a7e285ff8257985800c7296709fb492fe}{operator=()}}, and \doxymbox{\hyperlink{class_m_plc_1_1_client_a4ec874b46082ab4ebc86be6fb9696044}{operator=()}}.
+
+\Hypertarget{class_m_plc_1_1_client_a09763a7a2459e566e0fb4cc80d8bf3c1}\index{MPlc::Client@{MPlc::Client}!````~Client@{\texorpdfstring{$\sim$}{\string~}Client}}
+\index{````~Client@{\texorpdfstring{$\sim$}{\string~}Client}!MPlc::Client@{MPlc::Client}}
+\doxysubsubsection{\texorpdfstring{\texorpdfstring{$\sim$}{\string~}Client()}{\string~Client()}}
+{\footnotesize\ttfamily \label{class_m_plc_1_1_client_a09763a7a2459e566e0fb4cc80d8bf3c1} 
+MPlc::\+\+Client::\+\texorpdfstring{$\sim$}{\string~}\+Client (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+\Hypertarget{class_m_plc_1_1_client_a2107890509797949bf17dfb61f92dfe0}\index{MPlc::Client@{MPlc::Client}!Client@{Client}}
+\index{Client@{Client}!MPlc::Client@{MPlc::Client}}
+\doxysubsubsection{\texorpdfstring{Client()}{Client()}\hspace{0.1cm}{\footnotesize\ttfamily [2/3]}}
+{\footnotesize\ttfamily \label{class_m_plc_1_1_client_a2107890509797949bf17dfb61f92dfe0} 
+MPlc::\+\+Client::\+\+Client (\begin{DoxyParamCaption}\item[{const Client \&}]{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [delete]}}
+
+
+
+References \doxymbox{\hyperlink{class_m_plc_1_1_client_a3a0537014ad76216fd7c083a56fa1575}{Client()}}.
+
+\Hypertarget{class_m_plc_1_1_client_a6ade352fe1f6446abb4f89265d35151b}\index{MPlc::Client@{MPlc::Client}!Client@{Client}}
+\index{Client@{Client}!MPlc::Client@{MPlc::Client}}
+\doxysubsubsection{\texorpdfstring{Client()}{Client()}\hspace{0.1cm}{\footnotesize\ttfamily [3/3]}}
+{\footnotesize\ttfamily \label{class_m_plc_1_1_client_a6ade352fe1f6446abb4f89265d35151b} 
+MPlc::\+\+Client::\+\+Client (\begin{DoxyParamCaption}\item[{Client \&\&}]{other}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [noexcept]}}
+
+
+
+References \doxymbox{\hyperlink{class_m_plc_1_1_client_a3a0537014ad76216fd7c083a56fa1575}{Client()}}.
+
+
+
+\label{doc-func-members}
+\Hypertarget{class_m_plc_1_1_client_doc-func-members}
+\doxysubsection{Member Function Documentation}
+\Hypertarget{class_m_plc_1_1_client_a25ad4a491c02632a964d38c0a27e8fba}\index{MPlc::Client@{MPlc::Client}!connect@{connect}}
+\index{connect@{connect}!MPlc::Client@{MPlc::Client}}
+\doxysubsubsection{\texorpdfstring{connect()}{connect()}}
+{\footnotesize\ttfamily \label{class_m_plc_1_1_client_a25ad4a491c02632a964d38c0a27e8fba} 
+void MPlc::\+\+Client::\+connect (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{struct_connection_params}{Connection\+Params}} \&}]{params}{}\end{DoxyParamCaption})}
+
+\Hypertarget{class_m_plc_1_1_client_a4971658eeefb7c9e698dd22f2da1e23a}\index{MPlc::Client@{MPlc::Client}!controlDiscrete@{controlDiscrete}}
+\index{controlDiscrete@{controlDiscrete}!MPlc::Client@{MPlc::Client}}
+\doxysubsubsection{\texorpdfstring{controlDiscrete()}{controlDiscrete()}}
+{\footnotesize\ttfamily \label{class_m_plc_1_1_client_a4971658eeefb7c9e698dd22f2da1e23a} 
+void MPlc::\+\+Client::\+control\+Discrete (\begin{DoxyParamCaption}\item[{uint8\+\_\+t}]{device\+Type}{, }\item[{uint16\+\_\+t}]{address}{, }\item[{uint8\+\_\+t}]{action}{}\end{DoxyParamCaption})}
+
+
+
+References \doxymbox{\hyperlink{class_m_plc_1_1_client_a4971658eeefb7c9e698dd22f2da1e23a}{control\+Discrete()}}.
+
+
+
+Referenced by \doxymbox{\hyperlink{class_m_plc_1_1_client_a4971658eeefb7c9e698dd22f2da1e23a}{control\+Discrete()}}.
+
+\Hypertarget{class_m_plc_1_1_client_a3bf56bdc0651bdc088dfdb0a3f257c3b}\index{MPlc::Client@{MPlc::Client}!disconnect@{disconnect}}
+\index{disconnect@{disconnect}!MPlc::Client@{MPlc::Client}}
+\doxysubsubsection{\texorpdfstring{disconnect()}{disconnect()}}
+{\footnotesize\ttfamily \label{class_m_plc_1_1_client_a3bf56bdc0651bdc088dfdb0a3f257c3b} 
+void MPlc::\+\+Client::\+disconnect (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+\Hypertarget{class_m_plc_1_1_client_a332f6a310bad647ca070fbcc24f444f1}\index{MPlc::Client@{MPlc::Client}!getLastError@{getLastError}}
+\index{getLastError@{getLastError}!MPlc::Client@{MPlc::Client}}
+\doxysubsubsection{\texorpdfstring{getLastError()}{getLastError()}}
+{\footnotesize\ttfamily \label{class_m_plc_1_1_client_a332f6a310bad647ca070fbcc24f444f1} 
+std::\+string MPlc::\+\+Client::\+get\+Last\+Error (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const}
+
+
+
+References \doxymbox{\hyperlink{class_m_plc_1_1_client_a332f6a310bad647ca070fbcc24f444f1}{get\+Last\+Error()}}.
+
+
+
+Referenced by \doxymbox{\hyperlink{class_m_plc_1_1_client_a332f6a310bad647ca070fbcc24f444f1}{get\+Last\+Error()}}.
+
+\Hypertarget{class_m_plc_1_1_client_aa9318367c5d262da2988f342857a46b3}\index{MPlc::Client@{MPlc::Client}!getSystemStatus@{getSystemStatus}}
+\index{getSystemStatus@{getSystemStatus}!MPlc::Client@{MPlc::Client}}
+\doxysubsubsection{\texorpdfstring{getSystemStatus()}{getSystemStatus()}}
+{\footnotesize\ttfamily \label{class_m_plc_1_1_client_aa9318367c5d262da2988f342857a46b3} 
+\doxymbox{\hyperlink{struct_m_plc_1_1_system_status}{System\+Status}} MPlc::\+\+Client::\+get\+System\+Status (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+
+
+References \doxymbox{\hyperlink{class_m_plc_1_1_client_aa9318367c5d262da2988f342857a46b3}{get\+System\+Status()}}.
+
+
+
+Referenced by \doxymbox{\hyperlink{class_m_plc_1_1_client_aa9318367c5d262da2988f342857a46b3}{get\+System\+Status()}}.
+
+\Hypertarget{class_m_plc_1_1_client_a48abef1a4cc63bc406829d8a5901a7f8}\index{MPlc::Client@{MPlc::Client}!isConnected@{isConnected}}
+\index{isConnected@{isConnected}!MPlc::Client@{MPlc::Client}}
+\doxysubsubsection{\texorpdfstring{isConnected()}{isConnected()}}
+{\footnotesize\ttfamily \label{class_m_plc_1_1_client_a48abef1a4cc63bc406829d8a5901a7f8} 
+bool MPlc::\+\+Client::\+is\+Connected (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [noexcept]}}
+
+\Hypertarget{class_m_plc_1_1_client_af98739286527d59830c25fb092c4337a}\index{MPlc::Client@{MPlc::Client}!loopbackTest@{loopbackTest}}
+\index{loopbackTest@{loopbackTest}!MPlc::Client@{MPlc::Client}}
+\doxysubsubsection{\texorpdfstring{loopbackTest()}{loopbackTest()}}
+{\footnotesize\ttfamily \label{class_m_plc_1_1_client_af98739286527d59830c25fb092c4337a} 
+std::\+vector$<$ uint8\+\_\+t $>$ MPlc::\+\+Client::\+loopback\+Test (\begin{DoxyParamCaption}\item[{const std::\+vector$<$ uint8\+\_\+t $>$ \&}]{data}{}\end{DoxyParamCaption})}
+
+
+
+References \doxymbox{\hyperlink{class_m_plc_1_1_client_af98739286527d59830c25fb092c4337a}{loopback\+Test()}}.
+
+
+
+Referenced by \doxymbox{\hyperlink{class_m_plc_1_1_client_af98739286527d59830c25fb092c4337a}{loopback\+Test()}}.
+
+\Hypertarget{class_m_plc_1_1_client_a7e285ff8257985800c7296709fb492fe}\index{MPlc::Client@{MPlc::Client}!operator=@{operator=}}
+\index{operator=@{operator=}!MPlc::Client@{MPlc::Client}}
+\doxysubsubsection{\texorpdfstring{operator=()}{operator=()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily \label{class_m_plc_1_1_client_a7e285ff8257985800c7296709fb492fe} 
+\doxymbox{\hyperlink{class_m_plc_1_1_client_a3a0537014ad76216fd7c083a56fa1575}{Client}} \& MPlc::\+\+Client::\+operator= (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_m_plc_1_1_client_a3a0537014ad76216fd7c083a56fa1575}{Client}} \&\&}]{other}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [noexcept]}}
+
+
+
+References \doxymbox{\hyperlink{class_m_plc_1_1_client_a3a0537014ad76216fd7c083a56fa1575}{Client()}}.
+
+\Hypertarget{class_m_plc_1_1_client_a4ec874b46082ab4ebc86be6fb9696044}\index{MPlc::Client@{MPlc::Client}!operator=@{operator=}}
+\index{operator=@{operator=}!MPlc::Client@{MPlc::Client}}
+\doxysubsubsection{\texorpdfstring{operator=()}{operator=()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{class_m_plc_1_1_client_a4ec874b46082ab4ebc86be6fb9696044} 
+\doxymbox{\hyperlink{class_m_plc_1_1_client_a3a0537014ad76216fd7c083a56fa1575}{Client}} \& MPlc::\+\+Client::\+operator= (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{class_m_plc_1_1_client_a3a0537014ad76216fd7c083a56fa1575}{Client}} \&}]{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [delete]}}
+
+
+
+References \doxymbox{\hyperlink{class_m_plc_1_1_client_a3a0537014ad76216fd7c083a56fa1575}{Client()}}.
+
+\Hypertarget{class_m_plc_1_1_client_a3d16f244de42a627040d977c22c6ef6d}\index{MPlc::Client@{MPlc::Client}!read@{read}}
+\index{read@{read}!MPlc::Client@{MPlc::Client}}
+\doxysubsubsection{\texorpdfstring{read()}{read()}}
+{\footnotesize\ttfamily \label{class_m_plc_1_1_client_a3d16f244de42a627040d977c22c6ef6d} 
+uint32\+\_\+t MPlc::\+\+Client::\+read (\begin{DoxyParamCaption}\item[{const std::\+string \&}]{address}{}\end{DoxyParamCaption})}
+
+
+
+References \doxymbox{\hyperlink{class_m_plc_1_1_client_a3d16f244de42a627040d977c22c6ef6d}{read()}}.
+
+
+
+Referenced by \doxymbox{\hyperlink{class_m_plc_1_1_client_a3d16f244de42a627040d977c22c6ef6d}{read()}}.
+
+\Hypertarget{class_m_plc_1_1_client_aa99ff88e49a2af144e994709805bdbf9}\index{MPlc::Client@{MPlc::Client}!readDiscrete@{readDiscrete}}
+\index{readDiscrete@{readDiscrete}!MPlc::Client@{MPlc::Client}}
+\doxysubsubsection{\texorpdfstring{readDiscrete()}{readDiscrete()}}
+{\footnotesize\ttfamily \label{class_m_plc_1_1_client_aa99ff88e49a2af144e994709805bdbf9} 
+bool MPlc::\+\+Client::\+read\+Discrete (\begin{DoxyParamCaption}\item[{uint8\+\_\+t}]{device\+Type}{, }\item[{uint16\+\_\+t}]{address}{}\end{DoxyParamCaption})}
+
+
+
+References \doxymbox{\hyperlink{class_m_plc_1_1_client_aa99ff88e49a2af144e994709805bdbf9}{read\+Discrete()}}.
+
+
+
+Referenced by \doxymbox{\hyperlink{class_m_plc_1_1_client_aa99ff88e49a2af144e994709805bdbf9}{read\+Discrete()}}.
+
+\Hypertarget{class_m_plc_1_1_client_ab24345490ea897588f3d649b2212730c}\index{MPlc::Client@{MPlc::Client}!readEnableStatus@{readEnableStatus}}
+\index{readEnableStatus@{readEnableStatus}!MPlc::Client@{MPlc::Client}}
+\doxysubsubsection{\texorpdfstring{readEnableStatus()}{readEnableStatus()}}
+{\footnotesize\ttfamily \label{class_m_plc_1_1_client_ab24345490ea897588f3d649b2212730c} 
+std::\+vector$<$ bool $>$ MPlc::\+\+Client::\+read\+Enable\+Status (\begin{DoxyParamCaption}\item[{uint8\+\_\+t}]{device\+Type}{, }\item[{uint16\+\_\+t}]{start\+Address}{, }\item[{uint16\+\_\+t}]{count}{}\end{DoxyParamCaption})}
+
+
+
+References \doxymbox{\hyperlink{class_m_plc_1_1_client_ab24345490ea897588f3d649b2212730c}{read\+Enable\+Status()}}.
+
+
+
+Referenced by \doxymbox{\hyperlink{class_m_plc_1_1_client_ab24345490ea897588f3d649b2212730c}{read\+Enable\+Status()}}.
+
+\Hypertarget{class_m_plc_1_1_client_ae76b005804aaafedeb0f9e20689eaec9}\index{MPlc::Client@{MPlc::Client}!readMultiple@{readMultiple}}
+\index{readMultiple@{readMultiple}!MPlc::Client@{MPlc::Client}}
+\doxysubsubsection{\texorpdfstring{readMultiple()}{readMultiple()}}
+{\footnotesize\ttfamily \label{class_m_plc_1_1_client_ae76b005804aaafedeb0f9e20689eaec9} 
+std::\+vector$<$ uint32\+\_\+t $>$ MPlc::\+\+Client::\+read\+Multiple (\begin{DoxyParamCaption}\item[{const std::\+vector$<$ std::\+string $>$ \&}]{addresses}{}\end{DoxyParamCaption})}
+
+
+
+References \doxymbox{\hyperlink{class_m_plc_1_1_client_ae76b005804aaafedeb0f9e20689eaec9}{read\+Multiple()}}.
+
+
+
+Referenced by \doxymbox{\hyperlink{class_m_plc_1_1_client_ae76b005804aaafedeb0f9e20689eaec9}{read\+Multiple()}}.
+
+\Hypertarget{class_m_plc_1_1_client_a0e3dcc37e8d83431d379211ffb56274a}\index{MPlc::Client@{MPlc::Client}!readRegister@{readRegister}}
+\index{readRegister@{readRegister}!MPlc::Client@{MPlc::Client}}
+\doxysubsubsection{\texorpdfstring{readRegister()}{readRegister()}}
+{\footnotesize\ttfamily \label{class_m_plc_1_1_client_a0e3dcc37e8d83431d379211ffb56274a} 
+uint16\+\_\+t MPlc::\+\+Client::\+read\+Register (\begin{DoxyParamCaption}\item[{uint16\+\_\+t}]{address}{}\end{DoxyParamCaption})}
+
+
+
+References \doxymbox{\hyperlink{class_m_plc_1_1_client_a0e3dcc37e8d83431d379211ffb56274a}{read\+Register()}}.
+
+
+
+Referenced by \doxymbox{\hyperlink{class_m_plc_1_1_client_a0e3dcc37e8d83431d379211ffb56274a}{read\+Register()}}.
+
+\Hypertarget{class_m_plc_1_1_client_aaf607162ecc8af8b6730a0dca60ae08c}\index{MPlc::Client@{MPlc::Client}!readRegisters@{readRegisters}}
+\index{readRegisters@{readRegisters}!MPlc::Client@{MPlc::Client}}
+\doxysubsubsection{\texorpdfstring{readRegisters()}{readRegisters()}}
+{\footnotesize\ttfamily \label{class_m_plc_1_1_client_aaf607162ecc8af8b6730a0dca60ae08c} 
+std::\+vector$<$ uint16\+\_\+t $>$ MPlc::\+\+Client::\+read\+Registers (\begin{DoxyParamCaption}\item[{uint16\+\_\+t}]{start\+Address}{, }\item[{uint16\+\_\+t}]{count}{}\end{DoxyParamCaption})}
+
+
+
+References \doxymbox{\hyperlink{class_m_plc_1_1_client_aaf607162ecc8af8b6730a0dca60ae08c}{read\+Registers()}}.
+
+
+
+Referenced by \doxymbox{\hyperlink{class_m_plc_1_1_client_aaf607162ecc8af8b6730a0dca60ae08c}{read\+Registers()}}.
+
+\Hypertarget{class_m_plc_1_1_client_a25e53ffa292b947ec2da71364ebaacff}\index{MPlc::Client@{MPlc::Client}!setConnectionCallback@{setConnectionCallback}}
+\index{setConnectionCallback@{setConnectionCallback}!MPlc::Client@{MPlc::Client}}
+\doxysubsubsection{\texorpdfstring{setConnectionCallback()}{setConnectionCallback()}}
+{\footnotesize\ttfamily \label{class_m_plc_1_1_client_a25e53ffa292b947ec2da71364ebaacff} 
+void MPlc::\+\+Client::\+set\+Connection\+Callback (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{namespace_m_plc_aff8d2ea3844c75644423fe8fa45149a5}{Connection\+Status\+Callback}}}]{callback}{}\end{DoxyParamCaption})}
+
+
+
+References \doxymbox{\hyperlink{class_m_plc_1_1_client_a25e53ffa292b947ec2da71364ebaacff}{set\+Connection\+Callback()}}.
+
+
+
+Referenced by \doxymbox{\hyperlink{class_m_plc_1_1_client_a25e53ffa292b947ec2da71364ebaacff}{set\+Connection\+Callback()}}.
+
+\Hypertarget{class_m_plc_1_1_client_a08f8cd1d95d22a96467f54ec35412681}\index{MPlc::Client@{MPlc::Client}!setErrorCallback@{setErrorCallback}}
+\index{setErrorCallback@{setErrorCallback}!MPlc::Client@{MPlc::Client}}
+\doxysubsubsection{\texorpdfstring{setErrorCallback()}{setErrorCallback()}}
+{\footnotesize\ttfamily \label{class_m_plc_1_1_client_a08f8cd1d95d22a96467f54ec35412681} 
+void MPlc::\+\+Client::\+set\+Error\+Callback (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{namespace_m_plc_af2132cb40735974f5ea3fe3017ac5071}{Error\+Callback}}}]{callback}{}\end{DoxyParamCaption})}
+
+
+
+References \doxymbox{\hyperlink{class_m_plc_1_1_client_a08f8cd1d95d22a96467f54ec35412681}{set\+Error\+Callback()}}.
+
+
+
+Referenced by \doxymbox{\hyperlink{class_m_plc_1_1_client_a08f8cd1d95d22a96467f54ec35412681}{set\+Error\+Callback()}}.
+
+\Hypertarget{class_m_plc_1_1_client_aaea5646955cbcb6a509ab1d54374452d}\index{MPlc::Client@{MPlc::Client}!setRetryCount@{setRetryCount}}
+\index{setRetryCount@{setRetryCount}!MPlc::Client@{MPlc::Client}}
+\doxysubsubsection{\texorpdfstring{setRetryCount()}{setRetryCount()}}
+{\footnotesize\ttfamily \label{class_m_plc_1_1_client_aaea5646955cbcb6a509ab1d54374452d} 
+void MPlc::\+\+Client::\+set\+Retry\+Count (\begin{DoxyParamCaption}\item[{int}]{retry\+Count}{}\end{DoxyParamCaption})}
+
+
+
+References \doxymbox{\hyperlink{class_m_plc_1_1_client_aaea5646955cbcb6a509ab1d54374452d}{set\+Retry\+Count()}}.
+
+
+
+Referenced by \doxymbox{\hyperlink{class_m_plc_1_1_client_aaea5646955cbcb6a509ab1d54374452d}{set\+Retry\+Count()}}.
+
+\Hypertarget{class_m_plc_1_1_client_ae39ea03482b267fef2a46fee54506168}\index{MPlc::Client@{MPlc::Client}!setRunStop@{setRunStop}}
+\index{setRunStop@{setRunStop}!MPlc::Client@{MPlc::Client}}
+\doxysubsubsection{\texorpdfstring{setRunStop()}{setRunStop()}}
+{\footnotesize\ttfamily \label{class_m_plc_1_1_client_ae39ea03482b267fef2a46fee54506168} 
+void MPlc::\+\+Client::\+set\+Run\+Stop (\begin{DoxyParamCaption}\item[{bool}]{run}{}\end{DoxyParamCaption})}
+
+
+
+References \doxymbox{\hyperlink{class_m_plc_1_1_client_ae39ea03482b267fef2a46fee54506168}{set\+Run\+Stop()}}.
+
+
+
+Referenced by \doxymbox{\hyperlink{class_m_plc_1_1_client_ae39ea03482b267fef2a46fee54506168}{set\+Run\+Stop()}}.
+
+\Hypertarget{class_m_plc_1_1_client_aa42ca4ea79db0876491d9f47c1016521}\index{MPlc::Client@{MPlc::Client}!setTimeout@{setTimeout}}
+\index{setTimeout@{setTimeout}!MPlc::Client@{MPlc::Client}}
+\doxysubsubsection{\texorpdfstring{setTimeout()}{setTimeout()}}
+{\footnotesize\ttfamily \label{class_m_plc_1_1_client_aa42ca4ea79db0876491d9f47c1016521} 
+void MPlc::\+\+Client::\+set\+Timeout (\begin{DoxyParamCaption}\item[{int}]{timeout\+Ms}{}\end{DoxyParamCaption})}
+
+
+
+References \doxymbox{\hyperlink{class_m_plc_1_1_client_aa42ca4ea79db0876491d9f47c1016521}{set\+Timeout()}}.
+
+
+
+Referenced by \doxymbox{\hyperlink{class_m_plc_1_1_client_aa42ca4ea79db0876491d9f47c1016521}{set\+Timeout()}}.
+
+\Hypertarget{class_m_plc_1_1_client_ae11ebef19c6fef3ac4f1ab8b990ec305}\index{MPlc::Client@{MPlc::Client}!subscribeDiscrete@{subscribeDiscrete}}
+\index{subscribeDiscrete@{subscribeDiscrete}!MPlc::Client@{MPlc::Client}}
+\doxysubsubsection{\texorpdfstring{subscribeDiscrete()}{subscribeDiscrete()}}
+{\footnotesize\ttfamily \label{class_m_plc_1_1_client_ae11ebef19c6fef3ac4f1ab8b990ec305} 
+\doxymbox{\hyperlink{namespace_m_plc_a1a0e55eae9b55138a85f1857b0f34f6f}{Subscription\+Handle}} MPlc::\+\+Client::\+subscribe\+Discrete (\begin{DoxyParamCaption}\item[{uint8\+\_\+t}]{device\+Type}{, }\item[{uint16\+\_\+t}]{address}{, }\item[{\doxymbox{\hyperlink{namespace_m_plc_a6b19988d924a9cbc7e11aad3739ccc06}{Data\+Change\+Callback}}}]{callback}{, }\item[{int}]{interval\+Ms}{ = {\ttfamily 1000}}\end{DoxyParamCaption})}
+
+
+
+References \doxymbox{\hyperlink{class_m_plc_1_1_client_ae11ebef19c6fef3ac4f1ab8b990ec305}{subscribe\+Discrete()}}.
+
+
+
+Referenced by \doxymbox{\hyperlink{class_m_plc_1_1_client_ae11ebef19c6fef3ac4f1ab8b990ec305}{subscribe\+Discrete()}}.
+
+\Hypertarget{class_m_plc_1_1_client_adb7338a4e8d9eeca948003a5a4e54ead}\index{MPlc::Client@{MPlc::Client}!subscribeRegister@{subscribeRegister}}
+\index{subscribeRegister@{subscribeRegister}!MPlc::Client@{MPlc::Client}}
+\doxysubsubsection{\texorpdfstring{subscribeRegister()}{subscribeRegister()}}
+{\footnotesize\ttfamily \label{class_m_plc_1_1_client_adb7338a4e8d9eeca948003a5a4e54ead} 
+\doxymbox{\hyperlink{namespace_m_plc_a1a0e55eae9b55138a85f1857b0f34f6f}{Subscription\+Handle}} MPlc::\+\+Client::\+subscribe\+Register (\begin{DoxyParamCaption}\item[{uint16\+\_\+t}]{address}{, }\item[{\doxymbox{\hyperlink{namespace_m_plc_a6b19988d924a9cbc7e11aad3739ccc06}{Data\+Change\+Callback}}}]{callback}{, }\item[{int}]{interval\+Ms}{ = {\ttfamily 1000}}\end{DoxyParamCaption})}
+
+
+
+References \doxymbox{\hyperlink{class_m_plc_1_1_client_adb7338a4e8d9eeca948003a5a4e54ead}{subscribe\+Register()}}.
+
+
+
+Referenced by \doxymbox{\hyperlink{class_m_plc_1_1_client_adb7338a4e8d9eeca948003a5a4e54ead}{subscribe\+Register()}}.
+
+\Hypertarget{class_m_plc_1_1_client_ae09e3514ac056af36dd1f481fe491e32}\index{MPlc::Client@{MPlc::Client}!unsubscribe@{unsubscribe}}
+\index{unsubscribe@{unsubscribe}!MPlc::Client@{MPlc::Client}}
+\doxysubsubsection{\texorpdfstring{unsubscribe()}{unsubscribe()}}
+{\footnotesize\ttfamily \label{class_m_plc_1_1_client_ae09e3514ac056af36dd1f481fe491e32} 
+void MPlc::\+\+Client::\+unsubscribe (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{namespace_m_plc_a1a0e55eae9b55138a85f1857b0f34f6f}{Subscription\+Handle}}}]{handle}{}\end{DoxyParamCaption})}
+
+
+
+References \doxymbox{\hyperlink{class_m_plc_1_1_client_ae09e3514ac056af36dd1f481fe491e32}{unsubscribe()}}.
+
+
+
+Referenced by \doxymbox{\hyperlink{class_m_plc_1_1_client_ae09e3514ac056af36dd1f481fe491e32}{unsubscribe()}}.
+
+\Hypertarget{class_m_plc_1_1_client_a055afba731944ac6d4bf102cb0c86b7c}\index{MPlc::Client@{MPlc::Client}!unsubscribeAll@{unsubscribeAll}}
+\index{unsubscribeAll@{unsubscribeAll}!MPlc::Client@{MPlc::Client}}
+\doxysubsubsection{\texorpdfstring{unsubscribeAll()}{unsubscribeAll()}}
+{\footnotesize\ttfamily \label{class_m_plc_1_1_client_a055afba731944ac6d4bf102cb0c86b7c} 
+void MPlc::\+\+Client::\+unsubscribe\+All (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+
+
+References \doxymbox{\hyperlink{class_m_plc_1_1_client_a055afba731944ac6d4bf102cb0c86b7c}{unsubscribe\+All()}}.
+
+
+
+Referenced by \doxymbox{\hyperlink{class_m_plc_1_1_client_a055afba731944ac6d4bf102cb0c86b7c}{unsubscribe\+All()}}.
+
+\Hypertarget{class_m_plc_1_1_client_a5c6287ca8ba4261118210ddc03b46030}\index{MPlc::Client@{MPlc::Client}!write@{write}}
+\index{write@{write}!MPlc::Client@{MPlc::Client}}
+\doxysubsubsection{\texorpdfstring{write()}{write()}}
+{\footnotesize\ttfamily \label{class_m_plc_1_1_client_a5c6287ca8ba4261118210ddc03b46030} 
+void MPlc::\+\+Client::\+write (\begin{DoxyParamCaption}\item[{const std::\+string \&}]{address}{, }\item[{uint32\+\_\+t}]{value}{}\end{DoxyParamCaption})}
+
+
+
+References \doxymbox{\hyperlink{class_m_plc_1_1_client_a5c6287ca8ba4261118210ddc03b46030}{write()}}.
+
+
+
+Referenced by \doxymbox{\hyperlink{class_m_plc_1_1_client_a5c6287ca8ba4261118210ddc03b46030}{write()}}.
+
+\Hypertarget{class_m_plc_1_1_client_a8d5c6a0ddec1842052fc9ad42243267e}\index{MPlc::Client@{MPlc::Client}!writeDiscrete@{writeDiscrete}}
+\index{writeDiscrete@{writeDiscrete}!MPlc::Client@{MPlc::Client}}
+\doxysubsubsection{\texorpdfstring{writeDiscrete()}{writeDiscrete()}}
+{\footnotesize\ttfamily \label{class_m_plc_1_1_client_a8d5c6a0ddec1842052fc9ad42243267e} 
+void MPlc::\+\+Client::\+write\+Discrete (\begin{DoxyParamCaption}\item[{uint8\+\_\+t}]{device\+Type}{, }\item[{uint16\+\_\+t}]{address}{, }\item[{bool}]{value}{}\end{DoxyParamCaption})}
+
+
+
+References \doxymbox{\hyperlink{class_m_plc_1_1_client_a8d5c6a0ddec1842052fc9ad42243267e}{write\+Discrete()}}.
+
+
+
+Referenced by \doxymbox{\hyperlink{class_m_plc_1_1_client_a8d5c6a0ddec1842052fc9ad42243267e}{write\+Discrete()}}.
+
+\Hypertarget{class_m_plc_1_1_client_aeb3075de9daca56b65a81ff2c6206b99}\index{MPlc::Client@{MPlc::Client}!writeMultiple@{writeMultiple}}
+\index{writeMultiple@{writeMultiple}!MPlc::Client@{MPlc::Client}}
+\doxysubsubsection{\texorpdfstring{writeMultiple()}{writeMultiple()}}
+{\footnotesize\ttfamily \label{class_m_plc_1_1_client_aeb3075de9daca56b65a81ff2c6206b99} 
+void MPlc::\+\+Client::\+write\+Multiple (\begin{DoxyParamCaption}\item[{const std::\+vector$<$ std::\+string $>$ \&}]{addresses}{, }\item[{const std::\+vector$<$ uint32\+\_\+t $>$ \&}]{values}{}\end{DoxyParamCaption})}
+
+
+
+References \doxymbox{\hyperlink{class_m_plc_1_1_client_aeb3075de9daca56b65a81ff2c6206b99}{write\+Multiple()}}.
+
+
+
+Referenced by \doxymbox{\hyperlink{class_m_plc_1_1_client_aeb3075de9daca56b65a81ff2c6206b99}{write\+Multiple()}}.
+
+\Hypertarget{class_m_plc_1_1_client_aeb075cdc7948777ceeda2b20e1eb9a09}\index{MPlc::Client@{MPlc::Client}!writeRegister@{writeRegister}}
+\index{writeRegister@{writeRegister}!MPlc::Client@{MPlc::Client}}
+\doxysubsubsection{\texorpdfstring{writeRegister()}{writeRegister()}}
+{\footnotesize\ttfamily \label{class_m_plc_1_1_client_aeb075cdc7948777ceeda2b20e1eb9a09} 
+void MPlc::\+\+Client::\+write\+Register (\begin{DoxyParamCaption}\item[{uint16\+\_\+t}]{address}{, }\item[{uint16\+\_\+t}]{value}{}\end{DoxyParamCaption})}
+
+
+
+References \doxymbox{\hyperlink{class_m_plc_1_1_client_aeb075cdc7948777ceeda2b20e1eb9a09}{write\+Register()}}.
+
+
+
+Referenced by \doxymbox{\hyperlink{class_m_plc_1_1_client_aeb075cdc7948777ceeda2b20e1eb9a09}{write\+Register()}}.
+
+\Hypertarget{class_m_plc_1_1_client_a5c97798282e1b551b19bfba1a7ee62da}\index{MPlc::Client@{MPlc::Client}!writeRegisters@{writeRegisters}}
+\index{writeRegisters@{writeRegisters}!MPlc::Client@{MPlc::Client}}
+\doxysubsubsection{\texorpdfstring{writeRegisters()}{writeRegisters()}}
+{\footnotesize\ttfamily \label{class_m_plc_1_1_client_a5c97798282e1b551b19bfba1a7ee62da} 
+void MPlc::\+\+Client::\+write\+Registers (\begin{DoxyParamCaption}\item[{uint16\+\_\+t}]{start\+Address}{, }\item[{const std::\+vector$<$ uint16\+\_\+t $>$ \&}]{values}{}\end{DoxyParamCaption})}
+
+
+
+References \doxymbox{\hyperlink{class_m_plc_1_1_client_a5c97798282e1b551b19bfba1a7ee62da}{write\+Registers()}}.
+
+
+
+Referenced by \doxymbox{\hyperlink{class_m_plc_1_1_client_a5c97798282e1b551b19bfba1a7ee62da}{write\+Registers()}}.
+
+
+
+The documentation for this class was generated from the following file:\+\begin{DoxyCompactItemize}
+\item 
+cpp\+\_\+wrapper/\+include/\+\doxymbox{\hyperlink{_m_plc_client_8hpp}{MPlc\+Client.\+hpp}}\end{DoxyCompactItemize}

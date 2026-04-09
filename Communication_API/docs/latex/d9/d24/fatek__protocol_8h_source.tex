@@ -1,0 +1,74 @@
+\doxysection{fatek\+\_\+protocol.\+h}
+\hypertarget{fatek__protocol_8h_source}{}\label{fatek__protocol_8h_source}\index{packet\_maker/include/fatek\_protocol.h@{packet\_maker/include/fatek\_protocol.h}}
+\doxymbox{\hyperlink{fatek__protocol_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00001}00001\ \textcolor{preprocessor}{\#ifndef\ FATEK\_PROTOCOL\_H}}
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00002}00002\ \textcolor{preprocessor}{\#define\ FATEK\_PROTOCOL\_H}}
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00003}00003\ }
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00004}00004\ \textcolor{preprocessor}{\#ifdef\ \_\_cplusplus}}
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00005}00005\ \textcolor{keyword}{extern}\ \textcolor{stringliteral}{"{}C"{}}\ \{}
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00006}00006\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00007}00007\ }
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00008}00008\ \textcolor{preprocessor}{\#include\ <stdint.h>}}
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00009}00009\ \textcolor{preprocessor}{\#include\ <stddef.h>}}
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00010}00010\ }
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00011}00011\ \textcolor{comment}{//\ ====================\ Protocol\ Constants\ ====================}}
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00012}\doxymbox{\hyperlink{fatek__protocol_8h_a33c8a5b9a31b443fd7b96259519c32b9}{00012}}\ \textcolor{preprocessor}{\#define\ FATEK\_QUERY\_HEADER\ \ \ \ \ \ 0x51}}
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00013}\doxymbox{\hyperlink{fatek__protocol_8h_aa234d25e72aec0090a4628f3cf15d181}{00013}}\ \textcolor{preprocessor}{\#define\ FATEK\_RESPONSE\_HEADER\ \ \ 0x52}}
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00014}\doxymbox{\hyperlink{fatek__protocol_8h_a1d0f59d4d470ca2d4f5ff276ab9de949}{00014}}\ \textcolor{preprocessor}{\#define\ FATEK\_PROTOCOL\_ID\ \ \ \ \ \ \ 0x10}}
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00015}\doxymbox{\hyperlink{fatek__protocol_8h_a64f055554ead113b794e40b9f63382c3}{00015}}\ \textcolor{preprocessor}{\#define\ FATEK\_TERMINATOR\_HIGH\ \ \ 0x55}}
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00016}\doxymbox{\hyperlink{fatek__protocol_8h_ab95661d29808b5a9f4069b3e659fec39}{00016}}\ \textcolor{preprocessor}{\#define\ FATEK\_TERMINATOR\_LOW\ \ \ \ 0xAA}}
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00017}00017\ }
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00018}00018\ \textcolor{comment}{//\ ====================\ Command\ Codes\ ====================}}
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00019}\doxymbox{\hyperlink{fatek__protocol_8h_a12e5cc5bba7a928f8150f2168edb5b03}{00019}}\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{enum}\ \{}
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00020}\doxymbox{\hyperlink{fatek__protocol_8h_a12e5cc5bba7a928f8150f2168edb5b03a702f16bd561948d91dfd94585c65f276}{00020}}\ \ \ \ \ \doxymbox{\hyperlink{fatek__protocol_8h_a12e5cc5bba7a928f8150f2168edb5b03a702f16bd561948d91dfd94585c65f276}{CMD\_SYSTEM\_STATUS}}\ \ \ =\ 0x40,}
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00021}\doxymbox{\hyperlink{fatek__protocol_8h_a12e5cc5bba7a928f8150f2168edb5b03a6b614ae2ae13e220bf65529741065937}{00021}}\ \ \ \ \ \doxymbox{\hyperlink{fatek__protocol_8h_a12e5cc5bba7a928f8150f2168edb5b03a6b614ae2ae13e220bf65529741065937}{CMD\_RUN\_STOP}}\ \ \ \ \ \ \ \ =\ 0x41,}
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00022}\doxymbox{\hyperlink{fatek__protocol_8h_a12e5cc5bba7a928f8150f2168edb5b03a5ca03ec59a5dff887c78b1878ec18bed}{00022}}\ \ \ \ \ \doxymbox{\hyperlink{fatek__protocol_8h_a12e5cc5bba7a928f8150f2168edb5b03a5ca03ec59a5dff887c78b1878ec18bed}{CMD\_SINGLE\_DISCRETE}}\ =\ 0x42,}
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00023}\doxymbox{\hyperlink{fatek__protocol_8h_a12e5cc5bba7a928f8150f2168edb5b03a87937d27ec72b44b10f3b16b634af1bb}{00023}}\ \ \ \ \ \doxymbox{\hyperlink{fatek__protocol_8h_a12e5cc5bba7a928f8150f2168edb5b03a87937d27ec72b44b10f3b16b634af1bb}{CMD\_READ\_ENABLE}}\ \ \ \ \ =\ 0x43,}
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00024}\doxymbox{\hyperlink{fatek__protocol_8h_a12e5cc5bba7a928f8150f2168edb5b03ae5cfe1f7e41d1a2e4fee7c3e195fa4fb}{00024}}\ \ \ \ \ \doxymbox{\hyperlink{fatek__protocol_8h_a12e5cc5bba7a928f8150f2168edb5b03ae5cfe1f7e41d1a2e4fee7c3e195fa4fb}{CMD\_READ\_DISCRETE}}\ \ \ =\ 0x44,}
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00025}\doxymbox{\hyperlink{fatek__protocol_8h_a12e5cc5bba7a928f8150f2168edb5b03a0a714467a37d4b633fbbb770ff54a882}{00025}}\ \ \ \ \ \doxymbox{\hyperlink{fatek__protocol_8h_a12e5cc5bba7a928f8150f2168edb5b03a0a714467a37d4b633fbbb770ff54a882}{CMD\_WRITE\_DISCRETE}}\ \ =\ 0x45,}
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00026}\doxymbox{\hyperlink{fatek__protocol_8h_a12e5cc5bba7a928f8150f2168edb5b03ad8e6ba2372f11dd751845fd3722d5c1a}{00026}}\ \ \ \ \ \doxymbox{\hyperlink{fatek__protocol_8h_a12e5cc5bba7a928f8150f2168edb5b03ad8e6ba2372f11dd751845fd3722d5c1a}{CMD\_READ\_REGISTER}}\ \ \ =\ 0x46,}
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00027}\doxymbox{\hyperlink{fatek__protocol_8h_a12e5cc5bba7a928f8150f2168edb5b03a666b5c5df1300ae0926f4ef5a1f6ebc4}{00027}}\ \ \ \ \ \doxymbox{\hyperlink{fatek__protocol_8h_a12e5cc5bba7a928f8150f2168edb5b03a666b5c5df1300ae0926f4ef5a1f6ebc4}{CMD\_WRITE\_REGISTER}}\ \ =\ 0x47,}
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00028}\doxymbox{\hyperlink{fatek__protocol_8h_a12e5cc5bba7a928f8150f2168edb5b03a2e6a32cf2a1aa3ef6401559da42c704a}{00028}}\ \ \ \ \ \doxymbox{\hyperlink{fatek__protocol_8h_a12e5cc5bba7a928f8150f2168edb5b03a2e6a32cf2a1aa3ef6401559da42c704a}{CMD\_RANDOM\_READ}}\ \ \ \ \ =\ 0x48,}
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00029}\doxymbox{\hyperlink{fatek__protocol_8h_a12e5cc5bba7a928f8150f2168edb5b03ac1447b46598f68de70774be0c8fc7c3b}{00029}}\ \ \ \ \ \doxymbox{\hyperlink{fatek__protocol_8h_a12e5cc5bba7a928f8150f2168edb5b03ac1447b46598f68de70774be0c8fc7c3b}{CMD\_RANDOM\_WRITE}}\ \ \ \ =\ 0x49,}
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00030}\doxymbox{\hyperlink{fatek__protocol_8h_a12e5cc5bba7a928f8150f2168edb5b03a0851db332b4dda12bb73e90e91d95661}{00030}}\ \ \ \ \ \doxymbox{\hyperlink{fatek__protocol_8h_a12e5cc5bba7a928f8150f2168edb5b03a0851db332b4dda12bb73e90e91d95661}{CMD\_LOOPBACK}}\ \ \ \ \ \ \ \ =\ 0x4E}
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00031}00031\ \}\ \doxymbox{\hyperlink{fatek__protocol_8h_a12e5cc5bba7a928f8150f2168edb5b03}{FatekCommand}};}
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00032}00032\ }
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00033}00033\ \textcolor{comment}{//\ ====================\ Error\ Codes\ ====================}}
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00034}\doxymbox{\hyperlink{fatek__protocol_8h_abfa559125bf51d4568d9bed9212f3cb6}{00034}}\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{enum}\ \{}
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00035}\doxymbox{\hyperlink{fatek__protocol_8h_abfa559125bf51d4568d9bed9212f3cb6a94c4ca8995ad36230ba79a109323a927}{00035}}\ \ \ \ \ \doxymbox{\hyperlink{fatek__protocol_8h_abfa559125bf51d4568d9bed9212f3cb6a94c4ca8995ad36230ba79a109323a927}{ERR\_NO\_ERROR}}\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ =\ 0x00,}
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00036}\doxymbox{\hyperlink{fatek__protocol_8h_abfa559125bf51d4568d9bed9212f3cb6a0e2926bc274bd0825238f6dfc939a6a6}{00036}}\ \ \ \ \ \doxymbox{\hyperlink{fatek__protocol_8h_abfa559125bf51d4568d9bed9212f3cb6a0e2926bc274bd0825238f6dfc939a6a6}{ERR\_ILLEGAL\_VALUE}}\ \ \ \ \ \ \ \ \ \ \ =\ 0x02,}
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00037}\doxymbox{\hyperlink{fatek__protocol_8h_abfa559125bf51d4568d9bed9212f3cb6a49acb879f3252b13c17208a8e6981048}{00037}}\ \ \ \ \ \doxymbox{\hyperlink{fatek__protocol_8h_abfa559125bf51d4568d9bed9212f3cb6a49acb879f3252b13c17208a8e6981048}{ERR\_ILLEGAL\_FORMAT}}\ \ \ \ \ \ \ \ \ \ =\ 0x04,}
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00038}\doxymbox{\hyperlink{fatek__protocol_8h_abfa559125bf51d4568d9bed9212f3cb6a209443d013d31e3a513caae10cdb223b}{00038}}\ \ \ \ \ \doxymbox{\hyperlink{fatek__protocol_8h_abfa559125bf51d4568d9bed9212f3cb6a209443d013d31e3a513caae10cdb223b}{ERR\_CHECKSUM\_ERROR}}\ \ \ \ \ \ \ \ \ \ =\ 0x05,}
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00039}\doxymbox{\hyperlink{fatek__protocol_8h_abfa559125bf51d4568d9bed9212f3cb6a0703a1a5961ba9482b1cbc3c5eeaf30f}{00039}}\ \ \ \ \ \doxymbox{\hyperlink{fatek__protocol_8h_abfa559125bf51d4568d9bed9212f3cb6a0703a1a5961ba9482b1cbc3c5eeaf30f}{ERR\_ID\_MISMATCH}}\ \ \ \ \ \ \ \ \ \ \ \ \ =\ 0x06,}
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00040}\doxymbox{\hyperlink{fatek__protocol_8h_abfa559125bf51d4568d9bed9212f3cb6a76f8110e9a0796b85e95bff51b3b9f99}{00040}}\ \ \ \ \ \doxymbox{\hyperlink{fatek__protocol_8h_abfa559125bf51d4568d9bed9212f3cb6a76f8110e9a0796b85e95bff51b3b9f99}{ERR\_SYNTAX\_ERROR}}\ \ \ \ \ \ \ \ \ \ \ \ =\ 0x07,}
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00041}\doxymbox{\hyperlink{fatek__protocol_8h_abfa559125bf51d4568d9bed9212f3cb6ace2b8f86066db7be6b348b0f4583fc5e}{00041}}\ \ \ \ \ \doxymbox{\hyperlink{fatek__protocol_8h_abfa559125bf51d4568d9bed9212f3cb6ace2b8f86066db7be6b348b0f4583fc5e}{ERR\_FUNCTION\_NOT\_SUPPORTED}}\ \ =\ 0x09,}
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00042}\doxymbox{\hyperlink{fatek__protocol_8h_abfa559125bf51d4568d9bed9212f3cb6a3a5a523db39dc2f0a4984487a2d994c1}{00042}}\ \ \ \ \ \doxymbox{\hyperlink{fatek__protocol_8h_abfa559125bf51d4568d9bed9212f3cb6a3a5a523db39dc2f0a4984487a2d994c1}{ERR\_ILLEGAL\_ADDRESS}}\ \ \ \ \ \ \ \ \ =\ 0x0A}
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00043}00043\ \}\ \doxymbox{\hyperlink{fatek__protocol_8h_abfa559125bf51d4568d9bed9212f3cb6}{FatekErrorCode}};}
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00044}00044\ }
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00045}00045\ \textcolor{comment}{//\ ====================\ Public\ Functions\ ====================}}
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00046}00046\ }
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00050}\doxymbox{\hyperlink{fatek__protocol_8h_a692586403cc5d4e638dc699452729f9e}{00050}}\ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{fatek__protocol_8h_a692586403cc5d4e638dc699452729f9e}{fatek\_build\_query}}(uint8\_t\ stationId,\ uint8\_t\ command,\ }
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00051}00051\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ uint8\_t*\ data,\ \textcolor{keywordtype}{size\_t}\ dataLen,}
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00052}00052\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ uint8\_t**\ outFrame);}
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00053}00053\ }
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00057}\doxymbox{\hyperlink{fatek__protocol_8h_af0a3f3041a871b9a646fb58ce8749492}{00057}}\ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{fatek__protocol_8h_af0a3f3041a871b9a646fb58ce8749492}{fatek\_parse\_response}}(\textcolor{keyword}{const}\ uint8\_t*\ frame,\ \textcolor{keywordtype}{size\_t}\ frameLen,}
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00058}00058\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ uint8\_t*\ outStationId,\ uint8\_t*\ outCommand,}
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00059}00059\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ uint8\_t*\ outError,\ uint8\_t**\ outData,\ }
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00060}00060\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{size\_t}*\ outDataLen);}
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00061}00061\ }
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00062}00062\ \textcolor{comment}{//\ ====================\ Public\ Functions\ ====================}}
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00063}00063\ }
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00070}\doxymbox{\hyperlink{fatek__protocol_8h_a325d6f7fef03831690543b1d4e68dd29}{00070}}\ uint16\_t\ \doxymbox{\hyperlink{fatek__protocol_8h_a325d6f7fef03831690543b1d4e68dd29}{fatek\_calculate\_crc}}(\textcolor{keyword}{const}\ uint8\_t*\ data,\ \textcolor{keywordtype}{size\_t}\ len);}
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00071}00071\ }
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00075}\doxymbox{\hyperlink{fatek__protocol_8h_ad9419adb3d08bfffa820a4bd1a1d7320}{00075}}\ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{fatek__protocol_8h_ad9419adb3d08bfffa820a4bd1a1d7320}{fatek\_verify\_crc}}(\textcolor{keyword}{const}\ uint8\_t*\ frame,\ \textcolor{keywordtype}{size\_t}\ frameLen);}
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00076}00076\ }
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00080}\doxymbox{\hyperlink{fatek__protocol_8h_a79928d3a3972ad0279d8d6f39d6231d2}{00080}}\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{char}*\ \doxymbox{\hyperlink{fatek__protocol_8h_a79928d3a3972ad0279d8d6f39d6231d2}{fatek\_error\_string}}(uint8\_t\ errorCode);}
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00081}00081\ }
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00082}00082\ \textcolor{preprocessor}{\#ifdef\ \_\_cplusplus}}
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00083}00083\ \}}
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00084}00084\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00085}00085\ }
+\DoxyCodeLine{\Hypertarget{fatek__protocol_8h_source_l00086}00086\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{//\ FATEK\_PROTOCOL\_H}}
+
+\end{DoxyCode}
