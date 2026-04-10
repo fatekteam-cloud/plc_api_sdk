@@ -76,7 +76,7 @@
     uint16_t fatek_calculate_crc(const uint8_t* data, size_t len);
 ```
 ---
-### 1.2 Client Library (client_lib)
+### 1.2 Client Library (`client_lib`)
 - **Purpose:** High-level C client for PLC communication
 - **Components:**
 - `plc_client.h/c`    - Main client API
@@ -97,7 +97,7 @@
                                 uint16_t count, uint16_t* values);
 ```
 ---
-### 1.3 C++ Wrapper (cpp_wrapper)
+### 1.3 C++ Wrapper (`cpp_wrapper`)
 - **Purpose:** Modern C++ interface with RAII and exceptions
 - **Components:**
 -`MPlcClient.hpp/cpp` - C++ wrapper class
@@ -254,7 +254,7 @@
     └───────────────────┘   └───────────────────┘   └───────────────────┘
 ```
 ---
-### Build System (CMake)
+### Build System (`CMake`)
 ```text
     Communication_API/
     ├── CMakeLists.txt              # Root configuration
