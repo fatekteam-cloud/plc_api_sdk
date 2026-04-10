@@ -262,6 +262,7 @@
     ├── client_lib/                 # Client library
     ├── cpp_wrapper/                # C++ wrapper
     ├── python_bindings/            # Python bindings
+    ├── c#_bindings/                # Csharp bindings
     ├── tests/                      # Unit tests
     └── examples/                   # Example applications
 ```
