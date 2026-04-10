@@ -11,432 +11,334 @@ Building a professional-grade communication SDK for Fatek M-Series PLCs that can
 - **Modern C++17** - RAII, smart pointers, lambdas
 - **Multi-language Ready** - C API wrapper for Python/C# bindings
 
-## 3. API Interface Definition
+## 3. API Layers
 
-### 3.1 Main Interface - IPlcClient
-```cpp
-    namespace MPlc {
-
-    /**
-    * @brief Main PLC communication interface
-    * 
-    * Implements RAII pattern - resources automatically freed on destruction
-    * Thread-safe for all public methods
-    * Designed for multi-language binding (C API wrapper available)
-    */
-    class IPlcClient {
-    public:
-        virtual ~IPlcClient() = default;
-        
-        // ==================== Connection Management ====================
-        
-        /**
-        * @brief Connect to PLC
-        * @param params Connection parameters
-        * @return true if connection successful
-        * @throws PlcException on failure
-        */
-        virtual bool connect(const ConnectionParams& params) = 0;
-        
-        /**
-        * @brief Disconnect from PLC (automatically unsubscribes all)
-        */
-        virtual void disconnect() = 0;
-        
-        /**
-        * @brief Check connection status
-        * @return true if connected and communication active
-        */
-        virtual bool isConnected() const = 0;
-        
-        // ==================== Basic Data Operations ====================
-        
-        /**
-        * @brief Read single value from PLC
-        * @param address PLC address (e.g., "D100", "M0", "X10", "DD100")
-        * @param type Expected data type (auto-detected if not specified)
-        * @return Value as QVariant
-        */
-        virtual QVariant read(const QString& address, 
-                            DataType type = DataType::Auto) = 0;
-        
-        /**
-        * @brief Write single value to PLC
-        * @param address PLC address
-        * @param value Value to write
-        * @param type Data type (auto-detected if not specified)
-        * @return true if write successful
-        */
-        virtual bool write(const QString& address, 
-                        const QVariant& value,
-                        DataType type = DataType::Auto) = 0;
-        
-        // ==================== Batch Operations ====================
-        
-        /**
-        * @brief Read multiple contiguous values efficiently
-        * @param startAddress Starting PLC address
-        * @param count Number of values to read
-        * @param type Data type for all values
-        * @return List of values
-        */
-        virtual QList<QVariant> readContiguous(const QString& startAddress, 
-                                                int count,
-                                                DataType type = DataType::Auto) = 0;
-        
-        /**
-        * @brief Write multiple contiguous values efficiently
-        * @param startAddress Starting PLC address
-        * @param values List of values to write
-        * @param type Data type for all values
-        * @return true if all writes successful
-        */
-        virtual bool writeContiguous(const QString& startAddress,
-                                    const QList<QVariant>& values,
-                                    DataType type = DataType::Auto) = 0;
-        
-        /**
-        * @brief Read multiple non-contiguous addresses (Random Read - CMD 48H)
-        * @param items List of address/type pairs
-        * @return List of values in same order
-        */
-        virtual QList<QVariant> readRandom(const QList<ReadItem>& items) = 0;
-        
-        /**
-        * @brief Write multiple non-contiguous addresses (Random Write - CMD 49H)
-        * @param items List of address/value/type tuples
-        * @return true if all writes successful
-        */
-        virtual bool writeRandom(const QList<WriteItem>& items) = 0;
-        
-        // ==================== Fatek-Specific Commands ====================
-        
-        /**
-        * @brief Get PLC system status (CMD 40H)
-        * @return SystemStatus structure with detailed PLC state
-        */
-        virtual SystemStatus getSystemStatus() = 0;
-        
-        /**
-        * @brief Control PLC RUN/STOP (CMD 41H)
-        * @param run true for RUN, false for STOP
-        * @return true if successful
-        */
-        virtual bool setRunStop(bool run) = 0;
-        
-        /**
-        * @brief Single discrete control (CMD 42H - SET/RESET/ENABLE/DISABLE)
-        * @param address PLC address (X, Y, M, etc.)
-        * @param action Control action
-        * @return true if successful
-        */
-        virtual bool controlDiscrete(const QString& address, DiscreteAction action) = 0;
-        
-        /**
-        * @brief Read enable/disable status of continuous discrete (CMD 43H)
-        * @param startAddress Starting address
-        * @param count Number of points to read (max 256)
-        * @return List of enable/disable statuses (true=ENABLE, false=DISABLE)
-        */
-        virtual QList<bool> readEnableStatus(const QString& startAddress, int count) = 0;
-        
-        /**
-        * @brief Write set/reset status to continuous discrete (CMD 45H)
-        * @param startAddress Starting address
-        * @param statuses List of statuses to write (true=SET, false=RESET)
-        * @return true if successful
-        */
-        virtual bool writeSetStatus(const QString& startAddress, const QList<bool>& statuses) = 0;
-        
-        /**
-        * @brief Loopback test for communication verification (CMD 4EH)
-        * @param testData Data to send (max 256 bytes)
-        * @return Received data (should match testData)
-        */
-        virtual QByteArray loopbackTest(const QByteArray& testData) = 0;
-        
-        // ==================== Subscription (Real-time Monitoring) ====================
-        
-        /**
-        * @brief Subscribe to address changes
-        * @param address PLC address to monitor
-        * @param callback Function called on value change
-        * @param intervalMs Polling interval (default 1000ms)
-        * @return Handle for unsubscribe operation
-        */
-        virtual SubscriptionHandle subscribe(const QString& address,
-                                            DataChangeCallback callback,
-                                            int intervalMs = 1000) = 0;
-        
-        /**
-        * @brief Subscribe to multiple addresses
-        * @param addresses List of PLC addresses
-        * @param callback Function called when any changes
-        * @param intervalMs Polling interval
-        * @return Handle for unsubscribe
-        */
-        virtual SubscriptionHandle subscribeMultiple(const QStringList& addresses,
-                                                    MultiDataChangeCallback callback,
-                                                    int intervalMs = 1000) = 0;
-        
-        /**
-        * @brief Unsubscribe from address monitoring
-        * @param handle Handle returned from subscribe()
-        */
-        virtual void unsubscribe(SubscriptionHandle handle) = 0;
-        
-        /**
-        * @brief Unsubscribe from all monitored addresses
-        */
-        virtual void unsubscribeAll() = 0;
-        
-        // ==================== Configuration ====================
-        
-        /**
-        * @brief Set operation timeout
-        * @param ms Timeout in milliseconds (default 3000)
-        */
-        virtual void setTimeout(int ms) = 0;
-        
-        /**
-        * @brief Get current timeout setting
-        */
-        virtual int getTimeout() const = 0;
-        
-        /**
-        * @brief Set retry count for failed operations
-        * @param count Number of retries (default 3)
-        */
-        virtual void setRetryCount(int count) = 0;
-        
-        /**
-        * @brief Get current retry count
-        */
-        virtual int getRetryCount() const = 0;
-        
-        /**
-        * @brief Enable/disable auto-reconnection
-        * @param enable true to auto-reconnect on connection loss
-        * @param intervalMs Reconnection attempt interval
-        */
-        virtual void setAutoReconnect(bool enable, int intervalMs = 5000) = 0;
-        
-        // ==================== Diagnostics & Statistics ====================
-        
-        /**
-        * @brief Get last error information
-        */
-        virtual ErrorInfo getLastError() const = 0;
-        
-        /**
-        * @brief Get communication statistics
-        */
-        virtual Statistics getStatistics() const = 0;
-        
-        /**
-        * @brief Get client information string
-        */
-        virtual QString getInfo() const = 0;
-        
-        /**
-        * @brief Reset communication statistics
-        */
-        virtual void resetStatistics() = 0;
-        
-        // ==================== Callbacks ====================
-        
-        /**
-        * @brief Set connection status callback
-        * @param callback Called when connection state changes
-        */
-        virtual void setConnectionCallback(ConnectionCallback callback) = 0;
-        
-        /**
-        * @brief Set error callback
-        * @param callback Called when errors occur
-        */
-        virtual void setErrorCallback(ErrorCallback callback) = 0;
-    };
-
-    } // namespace MPlc
+```
+    ┌──────────────────────────────────────────────────────────┐
+    │                   Language Bindings                      │
+    │ (Python - pybind11, C# - P/Invoke, Future - Java/JNI)    │
+    ├──────────────────────────────────────────────────────────┤
+    │                   C++ Wrapper Layer                      │
+    │       (RAII, Exceptions, Lambdas, Smart Pointers)        │
+    ├──────────────────────────────────────────────────────────┤
+    │                C Client Library (client_lib)             │
+    │ (Connection Mgmt, Read/Write, Batch, Random, Control)    │
+    ├──────────────────────────────────────────────────────────┤
+    │               C Protocol Library (packet_maker)          │
+    │          (CRC16-Modbus, Frame Builder, Frame Parser)     │
+    └──────────────────────────────────────────────────────────┘
 ```
 ---
-#### 2. **Data Structures** 
+## 4. C API (Core Interface)
+### 4.1 Client Lifecycle
+
+| Function | Description | Example |
+|----------|-------------|---------|
+| `plc_client_create()` | Create client instance | `PlcClient* client = plc_client_create();` |
+| `plc_client_destroy()` | Destroy client and free resources | `plc_client_destroy(client);` |
+| `plc_client_connect()` | Connect to PLC | `plc_client_connect(client, &params);` |
+| `plc_client_disconnect()` | Disconnect from PLC | `plc_client_disconnect(client);` |
+| `plc_client_is_connected()` | Check connection status | `if(plc_client_is_connected(client))` |
+
+### 4.2 Register Operations
+
+| Function | Description | Example |
+|----------|-------------|---------|
+| `plc_client_read_register()` | Read 16-bit register | `plc_client_read_register(client, 100, &value);` |
+| `plc_client_write_register()` | Write 16-bit register | `plc_client_write_register(client, 200, 12345);` |
+| `plc_client_read_registers()` | Read multiple registers | `plc_client_read_registers(client, 100, 5, values);` |
+| `plc_client_write_registers()` | Write multiple registers | `plc_client_write_registers(client, 200, 3, values);` |
+
+### 4.3 Discrete Operations
+
+| Function | Description | Example |
+|----------|-------------|---------|
+| `plc_client_read_discrete_single()` | Read single bit | `plc_client_read_discrete_single(client, 0x58, 0, &value);` |
+| `plc_client_write_discrete_single()` | Write single bit | `plc_client_write_discrete_single(client, 0x59, 10, 1);` |
+| `plc_client_read_discrete_batch()` | Read multiple bits | `plc_client_read_discrete_batch(client, 0x59, 0, 8, values);` |
+| `plc_client_write_discrete_batch()` | Write multiple bits | `plc_client_write_discrete_batch(client, 0x59, 0, 8, values);` |
+
+### 4.4 PLC Control Commands
+
+| Function | Description | Example |
+|----------|-------------|---------|
+| `plc_client_get_system_status()` | Get PLC status | `plc_client_get_system_status(client, &status);` |
+| `plc_client_set_run_stop()` | Control RUN/STOP | `plc_client_set_run_stop(client, 1);` |
+| `plc_client_control_discrete()` | Single point control | `plc_client_control_discrete(client, 0x59, 10, 0x03);` |
+| `plc_client_read_enable_status()` | Read enable/disable | `plc_client_read_enable_status(client, 0x59, 0, 8, enabled);` |
+| `plc_client_loopback_test()` | Communication test | `plc_client_loopback_test(client, data, len, resp, &respLen);` |
+
+### 4.5 Random Mixed Access
+
+| Function | Description | Example |
+|----------|-------------|---------|
+| `plc_client_random_read()` | Read non-contiguous items | `plc_client_random_read(client, items, 3, results);` |
+| `plc_client_random_write()` | Write non-contiguous items | `plc_client_random_write(client, items, 3);` |
+
+### 4.6 Configuration & Diagnostics
+
+| Function | Description | Example |
+|----------|-------------|---------|
+| `plc_client_set_timeout()` | Set operation timeout | `plc_client_set_timeout(client, 5000);` |
+| `plc_client_set_retry_count()` | Set retry count | `plc_client_set_retry_count(client, 3);` |
+| `plc_client_get_last_error()` | Get last error code | `int err = plc_client_get_last_error(client);` |
+| `plc_client_get_last_error_string()` | Get error description | `const char* msg = plc_client_get_last_error_string(client);` |
+
+-----
+
+## 5. C++ API (Wrapper Interface)
+
 ```cpp
     namespace MPlc {
 
-    // ==================== Supported Protocols ====================
-    enum class ProtocolType {
-        Auto,           // Auto-detect (default)
-        ModbusTCP,      // Modbus TCP/IP (port 502)
-        ModbusRTU,      // Modbus RTU (serial)
-        FatekBinary,    // Native Fatek binary protocol (port 500)
-        FatekModbus     // Fatek Modbus mode
-    };
-
-    // ==================== Supported Data Types ====================
-    enum class DataType {
-        Auto,           // Auto-detect from value/address
-        Bit,            // Single bit (0/1) - X, Y, M, S, T, C
-        Byte,           // 8-bit unsigned
-        Word,           // 16-bit unsigned - D, R, WX, WY, WM, WS, WT, WC
-        Int,            // 16-bit signed
-        DWord,          // 32-bit unsigned - DD, DR, DF, DWX, DWY, DWM, DWS, DWT, DWC
-        DInt,           // 32-bit signed
-        Float,          // 32-bit floating point
-        String,         // ASCII string
-        BCD             // Binary coded decimal
-    };
-
-    // ==================== Connection Parameters ====================
-    struct ConnectionParams {
-        ProtocolType protocol = ProtocolType::FatekBinary;
-        QString ipAddress = "192.168.1.100";
-        int port = 500;                     // 500 for Fatek, 502 for Modbus
-        int timeoutMs = 3000;
-        int retryCount = 3;
-        int stationId = 1;                  // STN byte for Fatek protocol (1-254)
-        QString serialPort;                 // For RTU mode
-        int baudRate = 19200;               // For RTU mode
-        
-        // Protocol-specific custom parameters
-        QVariantMap customParams;
-    };
-
-    // ==================== System Status (CMD 40H Response) ====================
-    struct SystemStatus {
-        bool isRunning;           // B0: RUN=1, STOP=0
-        bool batteryLow;          // B1: Battery Low
-        bool checksumError;       // B2: Ladder checksum error
-        bool memoryCardPresent;   // B3: SD card present
-        bool watchdogTimeout;     // B4: WDT timeout
-        bool idSet;               // B5: ID is set
-        bool emergencyStop;       // B6: Emergency stop active
-        
-        QString toString() const;
-    };
-
-    // ==================== Discrete Control Actions (CMD 42H) ====================
-    enum class DiscreteAction : uint8_t {
-        Disable = 0x01,   // Force OFF
-        Enable  = 0x02,   // Force ON
-        Set     = 0x03,   // Set (for flip-flop)
-        Reset   = 0x04    // Reset (for flip-flop)
-    };
-
-    // ==================== Read/Write Items ====================
-    struct ReadItem {
-        QString address;
-        DataType type = DataType::Auto;
-    };
-
-    struct WriteItem {
-        QString address;
-        QVariant value;
-        DataType type = DataType::Auto;
-    };
-
-    // ==================== Error Handling ====================
-    enum class ErrorCode : uint16_t {
-        Success = 0,
-        
-        // Connection errors (100-199)
-        ConnectionFailed = 100,
-        ConnectionLost = 101,
-        ConnectionTimeout = 102,
-        ConnectionRefused = 103,
-        
-        // Protocol errors (200-299)
-        InvalidAddress = 200,
-        InvalidDataType = 201,
-        InvalidValue = 202,
-        ProtocolError = 203,
-        CRCError = 204,
-        FrameError = 205,
-        
-        // Device errors (300-399) - Maps to Fatek ERR codes
-        DeviceNoError = 300,                // 00H
-        DeviceIllegalValue = 302,           // 02H
-        DeviceIllegalFormat = 304,          // 04H
-        DeviceChecksumError = 305,          // 05H
-        DeviceIDMismatch = 306,             // 06H
-        DeviceSyntaxError = 307,            // 07H
-        DeviceFunctionNotSupported = 309,   // 09H
-        DeviceIllegalAddress = 310,         // 0AH
-        
-        // Operation errors (400-499)
-        NotConnected = 400,
-        AlreadyConnected = 401,
-        OperationTimeout = 402,
-        OperationCancelled = 403,
-        
-        // Subscription errors (500-599)
-        SubscriptionFailed = 500,
-        InvalidHandle = 501,
-        SubscriptionLimitReached = 502,
-        
-        // Internal errors (900-999)
-        InternalError = 900,
-        NotInitialized = 901,
-        ResourceExhausted = 902
-    };
-
-    struct ErrorInfo {
-        ErrorCode code = ErrorCode::Success;
-        QString message;
-        QDateTime timestamp;
-    };
-
-    class PlcException : public std::exception {
+    class Client {
     public:
-        PlcException(ErrorCode code, const QString& message);
-        ErrorCode code() const noexcept;
-        const char* what() const noexcept override;
-        QString message() const;
-    };
-
-    // ==================== Statistics ====================
-    struct Statistics {
-        uint64_t totalRequests = 0;
-        uint64_t successfulRequests = 0;
-        uint64_t failedRequests = 0;
-        uint64_t timeoutErrors = 0;
-        uint64_t crcErrors = 0;
-        uint64_t protocolErrors = 0;
-        uint64_t bytesSent = 0;
-        uint64_t bytesReceived = 0;
-        double averageResponseTimeMs = 0.0;
-        QDateTime lastSuccessfulCommunication;
+        Client();                              // RAII - auto cleanup
+        ~Client();                             // Auto disconnect & destroy
         
-        void reset();
-        QString toString() const;
+        // Connection
+        void connect(const ConnectionParams& params);
+        void disconnect();
+        bool isConnected() const;
+        
+        // Register Operations (Type-safe)
+        uint16_t readRegister(uint16_t address);
+        void writeRegister(uint16_t address, uint16_t value);
+        std::vector<uint16_t> readRegisters(uint16_t startAddress, uint16_t count);
+        void writeRegisters(uint16_t startAddress, const std::vector<uint16_t>& values);
+        
+        // Discrete Operations
+        bool readDiscrete(uint8_t deviceType, uint16_t address);
+        void writeDiscrete(uint8_t deviceType, uint16_t address, bool value);
+        
+        // PLC Control
+        SystemStatus getSystemStatus();
+        void setRunStop(bool run);
+        void controlDiscrete(uint8_t deviceType, uint16_t address, uint8_t action);
+        std::vector<bool> readEnableStatus(uint8_t deviceType, uint16_t startAddress, uint16_t count);
+        
+        // Diagnostics
+        std::vector<uint8_t> loopbackTest(const std::vector<uint8_t>& data);
+        std::string getLastError() const;
+        
+        // Configuration
+        void setTimeout(int timeoutMs);
+        void setRetryCount(int retryCount);
+        
+        // Subscription with Lambda Callbacks
+        SubscriptionHandle subscribeRegister(uint16_t address, 
+                                            DataChangeCallback callback, 
+                                            int intervalMs = 1000);
+        SubscriptionHandle subscribeDiscrete(uint8_t deviceType, 
+                                            uint16_t address, 
+                                            DataChangeCallback callback, 
+                                            int intervalMs = 1000);
+        void unsubscribe(SubscriptionHandle handle);
+        void unsubscribeAll();
+        
+        // Callbacks
+        void setConnectionCallback(ConnectionStatusCallback callback);
+        void setErrorCallback(ErrorCallback callback);
     };
-
-    // ==================== Callback Types ====================
-    using SubscriptionHandle = uint64_t;
-    using DataChangeCallback = std::function<void(const QString& address, const QVariant& value)>;
-    using MultiDataChangeCallback = std::function<void(const QMap<QString, QVariant>& values)>;
-    using ConnectionCallback = std::function<void(bool connected, const QString& message)>;
-    using ErrorCallback = std::function<void(ErrorCode code, const QString& message)>;
 
     } // namespace MPlc
 ```
------
+## Data Structures
+### 6.1 Connection Parameters
+```c
+    typedef struct {
+    char* ipAddress;      // PLC IP address (e.g., "192.168.1.100")
+    int port;             // Port number (500 for Fatek, 502 for Modbus)
+    int timeoutMs;        // Timeout in milliseconds (default 3000)
+    int retryCount;       // Number of retries (default 3)
+    uint8_t stationId;    // Station ID (1-254)
+    } ConnectionParams;
+```
 
-# Comparison with Vendor APIs
-## Siemens S7 API
+### 6.2 System Status (CMD 40H Response)
+```c
+    typedef struct {
+    uint8_t isRunning;           // 1=RUN, 0=STOP
+    uint8_t batteryLow;          // 1=Battery Low Warning
+    uint8_t checksumError;       // 1=Ladder Checksum Error
+    uint8_t memoryCardPresent;   // 1=SD Card Present
+    uint8_t watchdogTimeout;     // 1=WDT Timeout
+    uint8_t idSet;               // 1=ID Configured
+    uint8_t emergencyStop;       // 1=Emergency Stop Active
+    } PlcSystemStatus;
+```
+
+### 6.3 Device Type Codes
+
+|Device  |	Code	|       Description	              |    Example Address      |
+|--------|----------|---------------------------------|-------------------------|
+|X	     |   0x58	|       Input	                  |     X0, X10, X255       |
+|Y	     |   0x59	|       Output	                  |     Y0, Y20, Y377       |
+|M	     |   0x4D	|       Internal Relay	          |     M0, M100, M999      |
+|S	     |   0x53	|       Step Relay	              |     S0, S10             |
+|T	     |   0x54	|       Timer Contact	          |     T0, T255            |
+|C	     |   0x43	|       Counter Contact           |     C0, C255            |
+|D	     |   0x44	|       Data Register (16-bit)	  |     D0, D100, D9999     |
+|DD	     |   0x4444	|       Double Word (32-bit)	  |     DD0, DD100          |
+
+### 6.4 Error Codes
+
+|Code	|       Name	          |             Description                 | 
+|-------|-------------------------|-----------------------------------------|
+|0	    |      Success	          |  Operation completed successfully       |
+|100	|   ConnectionFailed	  |  Failed to establish TCP connection     |
+|101	|   ConnectionLost	      |  Connection was lost during operation   |
+|200	|   InvalidAddress	      |  PLC address format is invalid          |
+|300	|   DeviceNotResponding   |	PLC did not respond within timeout      |
+|302	|   DeviceIllegalValue	  |  Value out of valid range               |
+|310	|   DeviceIllegalAddress  |	Address out of bounds                   |
+|400	|    NotConnected	      |   Operation requires active connection  |
+
+---
+## 7. Complete Usage Examples
+### Example 1: Basic Read/Write (C)
+```c
+    #include <stdio.h>
+    #include "plc_client.h"
+
+    int main() {
+        PlcClient* client = plc_client_create();
+        
+        ConnectionParams params;
+        params.ipAddress = "192.168.1.100";
+        params.port = 500;
+        params.timeoutMs = 3000;
+        params.retryCount = 3;
+        params.stationId = 1;
+        
+        if (plc_client_connect(client, &params) == 0) {
+            printf("Connected to PLC\n");
+            
+            uint16_t value;
+            if (plc_client_read_register(client, 100, &value) == 0) {
+                printf("D100 = %d\n", value);
+            }
+            
+            if (plc_client_write_register(client, 200, 12345) == 0) {
+                printf("D200 = 12345 written\n");
+            }
+            
+            plc_client_disconnect(client);
+        }
+        
+        plc_client_destroy(client);
+        return 0;
+    }
+```
+### Example 2: Batch Operations (C)
+```c
+    // Read 10 registers
+    uint16_t values[10];
+    plc_client_read_registers(client, 100, 10, values);
+
+    // Write 3 registers
+    uint16_t writeValues[3] = {100, 200, 300};
+    plc_client_write_registers(client, 200, 3, writeValues);
+```
+### Example 3: Discrete Operations (C)
+```c
+    // Read input X0
+    uint8_t x0;
+    plc_client_read_discrete_single(client, 0x58, 0, &x0);
+
+    // Write output Y10 ON
+    plc_client_write_discrete_single(client, 0x59, 10, 1);
+
+    // Read 8 outputs Y0-Y7
+    uint8_t yStatus[8];
+    plc_client_read_discrete_batch(client, 0x59, 0, 8, yStatus);
+```
+### Example 4: C++ with Lambda Callbacks
+```cpp
+    #include <iostream>
+    #include "MPlcClient.hpp"
+
+    int main() {
+        try {
+            MPlc::Client client;
+            
+            MPlc::ConnectionParams params;
+            params.ipAddress = "192.168.1.100";
+            client.connect(params);
+            
+            // Subscribe with lambda
+            auto handle = client.subscribeRegister(100, 
+                [](const std::string& addr, uint32_t value) {
+                    std::cout << addr << " changed to: " << value << std::endl;
+                }, 500);
+            
+            // Get PLC status
+            auto status = client.getSystemStatus();
+            std::cout << "PLC Running: " << (status.isRunning ? "YES" : "NO") << std::endl;
+            
+            std::this_thread::sleep_for(std::chrono::seconds(10));
+            client.unsubscribe(handle);
+            client.disconnect();
+            
+        } catch (const MPlc::PlcException& e) {
+            std::cerr << "Error: " << e.what() << std::endl;
+        }
+        return 0;
+    }
+```
+### Example 5: Python
+```python
+    import mplc
+    import time
+
+    def on_change(address, value):
+        print(f"{address} changed to {value}")
+
+    client = mplc.Client()
+    params = mplc.ConnectionParams()
+    params.ip_address = "192.168.1.100"
+    client.connect(params)
+
+    handle = client.subscribe_register(100, on_change, 500)
+    status = client.get_system_status()
+    print(f"PLC Running: {status.is_running}")
+
+    time.sleep(10)
+    client.unsubscribe(handle)
+    client.disconnect()
+```
+### Example 6: C#
+```csharp
+    using MPlc;
+
+    var client = new PlcClient();
+    var params = new ConnectionParams();
+    params.ipAddress = "192.168.1.100";
+    client.Connect(params);
+
+    ushort value = client.ReadRegister(100);
+    Console.WriteLine($"D100 = {value}");
+
+    var status = client.GetSystemStatus();
+    Console.WriteLine($"PLC Running: {status.IsRunning}");
+
+    client.Disconnect();
+```
+----
+
+## 8. Comparison with Vendor APIs
+### Siemens S7 API
 - What they do well: Clear separation of connection and data operations
 - What we can improve: Modern C++ features (smart pointers, lambdas)
 ---
-## Rockwell Logix API
+### Rockwell Logix API
 - What they do well: Comprehensive error handling
 - What we can improve: Simpler subscription model
 ---
-## Mitsubishi MC Protocol
+### Mitsubishi MC Protocol
 - What they do well: Batch operations for performance
 - What we can improve: Type-safe data access
 ---
-
 # Our Proposed API Features
 
 ### 1. Modern C++ Design
@@ -460,44 +362,18 @@ Building a professional-grade communication SDK for Fatek M-Series PLCs that can
     - Logging integration
 
 ----
-## **Example Usage**
-```cpp
-    // Simple example
-    #include "MPlcApi.h"
 
-    int main() {
-        try {
-            // Create client
-            auto client = PlcClientFactory::create(ProtocolType::ModbusTCP);
-            
-            // Configure connection
-            ConnectionParams params;
-            params.ipAddress = "192.168.1.100";
-            params.port = 502;
-            
-            // Connect
-            client->connect(params);
-            
-            // Read a value
-            int value = client->read<int>("D100");
-            std::cout << "D100 = " << value << std::endl;
-            
-            // Write a value
-            client->write("D200", 12345);
-            
-            // Subscribe to changes
-            auto handle = client->subscribe("M10", [](const QVariant& value) {
-                std::cout << "M10 changed to: " << value.toBool() << std::endl;
-            });
-            
-            // Disconnect
-            client->disconnect();
-            
-        } catch (const PlcException& e) {
-            std::cerr << "Error: " << e.message() << std::endl;
-        }
-        
-        return 0;
-    }
-```
+# 9. Implementation Status
+|Phase |                    Component	                |     Status      |
+|------|------------------------------------------------|-----------------|
+|1	   |   Core C Library (packet_maker + client_lib)	|  ✅ Complete   |
+|2	   |   All 11 Fatek Protocol Commands (40H-4EH)	    |  ✅ Complete   |
+|3	   |   Modern C++ Wrapper (RAII + Callbacks)	    |  ✅ Complete   |
+|4	   |   Python Bindings (pybind11)                   |  ✅ Complete   |
+|5	   |   C# Bindings (P/Invoke)	                    |  ✅ Complete   |
+|6	   |   Unit Tests (6/6 passing)	                    |  ✅ Complete   |
 
+
+Version: 1.0.0
+Last Updated: 2026-04-10
+Status: Still in Progress

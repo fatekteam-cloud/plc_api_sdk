@@ -1,319 +1,277 @@
-# API Architecture
+# M-PLC Communication SDK - API Architecture
+
+## Architecture Overview
 ```
-    ┌──────────────────────────────────────────┐
-    │             User Application             │
-    └──────────────────┬───────────────────────┘
-                       │
-    ┌──────────────────▼───────────────────────┐
-    │         IPlcClient (Abstract)            │
-    │       - connect() / disconnect()         │
-    │       - read() / write()                 │
-    │       - subscribe() / unsubscribe()      │
-    └─────────────────┬────────────────────────┘
-                      │
-        ┌─────────────┼─────────────┐
-        ▼             ▼             ▼
-    ┌─────────┐  ┌─────────┐   ┌─────────┐
-    │ Modbus  │  │  M-PLC  │   │ Future  │
-    │ Client  │  │  Binary │   │Protocols│
-    └─────────┘  └─────────┘   └─────────┘ 
-```
----
-## 1. Core Component
-### 1.1 Transport Layer
-```cpp
-    class TransportLayer {
-    public:
-        virtual bool connect(const QString& host, int port) = 0;
-        virtual void disconnect() = 0;
-        virtual bool isConnected() const = 0;
-        virtual bool send(const QByteArray& data, QByteArray& response, int timeoutMs) = 0;
-        
-    protected:
-        QTcpSocket* m_socket;
-        QMutex m_mutex;
-        int m_timeoutMs;
-    };
-```
----
-### 1.2 Frame Builder (Fatek Protocol)
-```cpp
-    class FatekFrameBuilder {
-    public:
-        struct Frame {
-            uint8_t header;     // 0x51 (query) or 0x52 (response)
-            uint8_t id;         // 0x10 fixed
-            uint16_t length;    // Payload length
-            QByteArray payload; // STN + CMD + DATA
-            uint16_t crc;       // CRC16-Modbus
-            uint16_t terminator;// 0x55AA
-        };
-        
-        static QByteArray buildQuery(uint8_t stationId, uint8_t cmd, const QByteArray& data);
-        static bool parseResponse(const QByteArray& raw, Frame& frame);
-        static uint16_t calculateCRC(const QByteArray& data);
-        
-    private:
-        static constexpr uint8_t QUERY_HEADER = 0x51;
-        static constexpr uint8_t RESPONSE_HEADER = 0x52;
-        static constexpr uint8_t PROTOCOL_ID = 0x10;
-        static constexpr uint16_t TERMINATOR = 0x55AA;
-    };
+    ┌─────────────────────────────────────────────────────────────────────────────┐
+    │                           USER APPLICATIONS                                 │
+    ├─────────────┬─────────────┬─────────────┬─────────────┬─────────────────────┤
+    │ C/C++ App   │ Python App  │    C# App   │      Other Languages              │
+    └──────┬──────┴──────┬──────┴──────┬──────┴──────┬──────┴─────────┬───────────┘
+           │             │             │             │                │
+           ▼             ▼             ▼             ▼                ▼
+    ┌─────────────────────────────────────────────────────────────────────────────┐
+    │                        LANGUAGE BINDINGS LAYER                              │
+    │ ┌──────────────┐ ┌──────────────┐ ┌──────────────┐ ┌────────────────────┐   │
+    │ │     C API    │ │   pybind11   │ │   P/Invoke   │ │   C++ (Wrapper)    │   │
+    │ │ (ABI Stable) │ │   (Python)   │ │  (C#/.NET)   │ │      (C++)         │   │
+    │ └──────────────┘ └──────────────┘ └──────────────┘ └────────────────────┘   │
+    └─────────────────────────────────────────────────────────────────────────────┘
+                                        │
+    ┌───────────────────────────────────▼─────────────────────────────────────────┐
+    │                     C++ WRAPPER (MPlcClient.hpp)                            │
+    │ ┌─────────────────────────────────────────────────────────────────────────┐ │
+    │ │                 • RAII Pattern • Exception Handling                     │ │
+    │ │                 • Smart Pointers • Lambda Callbacks                     │ │
+    │ │                 • Type-safe Interfaces • Thread-safe Operations         │ │
+    │ └─────────────────────────────────────────────────────────────────────────┘ │
+    └─────────────────────────────────────────────────────────────────────────────┘
+                                       │
+    ┌──────────────────────────────────▼──────────────────────────────────────────┐
+    │                     C CLIENT LIBRARY (plc_client)                           │
+    │ ┌─────────────────────────────────────────────────────────────────────────┐ │
+    │ │              • Connection Management • Read/Write Operations            │ │
+    │ │              • Batch Operations • Random Mixed Access                   │ │
+    │ │              • PLC Control Commands • Subscription/Polling              │ │
+    │ │              • Error Handling • Statistics Collection                   │ │
+    │ └─────────────────────────────────────────────────────────────────────────┘ │
+    └─────────────────────────────────────────────────────────────────────────────┘
+                                        │
+    ┌───────────────────────────────────▼─────────────────────────────────────────┐
+    │                       PROTOCOL LAYER (packet_maker)                         │
+    │ ┌─────────────────────────────────────────────────────────────────────────┐ │
+    │ │               • CRC16-Modbus Calculator • Frame Builder (Query)         │ │
+    │ │               • Frame Parser (Response) • Address Parser                │ │
+    │ │               • All 11 Fatek Commands (40H-4EH)                         │ │
+    │ └─────────────────────────────────────────────────────────────────────────┘ │
+    └─────────────────────────────────────────────────────────────────────────────┘
+                                        │
+    ┌───────────────────────────────────▼─────────────────────────────────────────┐
+    │                          TRANSPORT LAYER (TCP)                              │
+    │ ┌─────────────────────────────────────────────────────────────────────────┐ │
+    │ │                 • Cross-platform Socket (Windows/Linux)                 │ │
+    │ │                 • Timeout Handling • Auto-reconnection                  │ │
+    │ │                 • Thread-safe Operations • Non-blocking I/O             │ │
+    │ └─────────────────────────────────────────────────────────────────────────┘ │
+    └─────────────────────────────────────────────────────────────────────────────┘
 ```
 ---
-### 1.3 Address Parser
-```cpp
-    class AddressParser {
-    public:
-        struct ParsedAddress {
-            QByteArray typeCode;    // Device code (0x44 for D, 0x4D for M, etc.)
-            uint16_t address;       // Address number (0-based)
-            bool is32Bit;           // True for DD, DR, DF, etc.
-            DataType inferredType;  // Auto-detected data type
-            int byteCount;          // 1 for bits, 2 for 16-bit, 4 for 32-bit
-        };
-        
-        static ParsedAddress parse(const QString& address);
-        static QString formatAddress(const ParsedAddress& parsed);
-        
-    private:
-        static QByteArray getTypeCode(const QString& type);
-        static uint16_t getAddressNumber(const QString& address);
-        static DataType inferType(const QString& address);
-    };
+## 1.  Module Breakdown
+### 1.1  Packet Maker Library (`packet_maker`)
+- **Purpose:** Pure C library for building/parsing Fatek protocol frames
+- **Components:**
+- `fatek_protocol.h/c` - Frame builder and parser
+- `fatek_crc.h/c`      - CRC16-Modbus implementation
+
+- **Key Functions:**
+```c
+    int fatek_build_query(uint8_t stationId, uint8_t command, 
+                      const uint8_t* data, size_t dataLen,
+                      uint8_t** outFrame);
+
+    int fatek_parse_response(const uint8_t* frame, size_t frameLen,
+                            uint8_t* outStationId, uint8_t* outCommand,
+                            uint8_t* outError, uint8_t** outData, 
+                            size_t* outDataLen);
+
+    uint16_t fatek_calculate_crc(const uint8_t* data, size_t len);
 ```
 ---
-## API Interface Definition
-### Main Interface
+### 1.2 Client Library (client_lib)
+- **Purpose:** High-level C client for PLC communication
+- **Components:**
+- `plc_client.h/c`    - Main client API
+- `tcp_transport.h/c` - Cross-platform TCP transport
+
+- **Key Functions:**
+
+```c
+    // Lifecycle
+    PlcClient* plc_client_create(void);
+    void plc_client_destroy(PlcClient* client);
+    int plc_client_connect(PlcClient* client, const ConnectionParams* params);
+
+    // Data Operations
+    int plc_client_read_register(PlcClient* client, uint16_t address, uint16_t* value);
+    int plc_client_write_register(PlcClient* client, uint16_t address, uint16_t value);
+    int plc_client_read_registers(PlcClient* client, uint16_t startAddress, 
+                                uint16_t count, uint16_t* values);
+```
+---
+### 1.3 C++ Wrapper (cpp_wrapper)
+- **Purpose:** Modern C++ interface with RAII and exceptions
+- **Components:**
+-`MPlcClient.hpp/cpp` - C++ wrapper class
+
+- **Key Features:**
 
 ```cpp
-    namespace MPlc {
-    /**
-    * @brief Main PLC communication interface
-    * Implements RAII pattern - resources automatically freed on destruction
-    * Thread-safe for all public methods
-    * Designed for multi-language binding (C API wrapper available)
-    */
-    class IPlcClient {
+    class Client {
     public:
-        virtual ~IPlcClient() = default;
+        Client();  // RAII - auto cleanup
+        void connect(const ConnectionParams& params);
+        uint16_t readRegister(uint16_t address);
+        void writeRegister(uint16_t address, uint16_t value);
         
-        // ==================== Connection Management ====================
-        
-        /**
-        * @brief Connect to PLC
-        * @param params Connection parameters
-        * @return true if connection successful
-        * @throws PlcException on failure
-        */
-        virtual bool connect(const ConnectionParams& params) = 0;
-        /**
-        * @brief Disconnect from PLC (automatically unsubscribes all)
-        */
-        virtual void disconnect() = 0;
-        /**
-        * @brief Check connection status
-        * @return true if connected and communication active
-        */
-        virtual bool isConnected() const = 0;
-        
-        // ==================== Basic Data Operations ====================
-        
-        /**
-        * @brief Read single value from PLC
-        * @param address PLC address (e.g., "D100", "M0", "X10", "DD100")
-        * @param type Expected data type (auto-detected if not specified)
-        * @return Value as QVariant
-        */
-        virtual QVariant read(const QString& address, 
-                            DataType type = DataType::Auto) = 0;
-        
-        /**
-        * @brief Write single value to PLC
-        * @param address PLC address
-        * @param value Value to write
-        * @param type Data type (auto-detected if not specified)
-        * @return true if write successful
-        */
-        virtual bool write(const QString& address, 
-                        const QVariant& value,
-                        DataType type = DataType::Auto) = 0;
-        
-        // ==================== Batch Operations ====================
-        /**
-        * @brief Read multiple contiguous values efficiently
-        * @param startAddress Starting PLC address
-        * @param count Number of values to read
-        * @param type Data type for all values
-        * @return List of values
-        */
-        virtual QList<QVariant> readContiguous(const QString& startAddress, int count,DataType type = DataType::Auto) = 0;
-        
-        /**
-        * @brief Write multiple contiguous values efficiently
-        * @param startAddress Starting PLC address
-        * @param values List of values to write
-        * @param type Data type for all values
-        * @return true if all writes successful
-        */
-        virtual bool writeContiguous(const QString& startAddress,const QList<QVariant>& values,DataType type = DataType::Auto) = 0;
-        /**
-        * @brief Read multiple non-contiguous addresses (Random Read)
-        * @param items List of address/type pairs
-        * @return List of values in same order
-        */
-        virtual QList<QVariant> readRandom(const QList<ReadItem>& items) = 0;
-        
-        /**
-        * @brief Write multiple non-contiguous addresses (Random Write)
-        * @param items List of address/value/type tuples
-        * @return true if all writes successful
-        */
-        virtual bool writeRandom(const QList<WriteItem>& items) = 0;
-        
-        // ==================== Fatek-Specific Commands ====================
-        
-        /**
-        * @brief Get PLC system status
-        * @return SystemStatus structure with detailed PLC state
-        */
-        virtual SystemStatus getSystemStatus() = 0;
-        
-        /**
-        * @brief Control PLC RUN/STOP
-        * @param run true for RUN, false for STOP
-        * @return true if successful
-        */
-        virtual bool setRunStop(bool run) = 0;
-        
-        /**
-        * @brief Single discrete control (SET/RESET/ENABLE/DISABLE)
-        * @param address PLC address (X, Y, M, etc.)
-        * @param action Control action
-        * @return true if successful
-        */
-        virtual bool controlDiscrete(const QString& address, DiscreteAction action) = 0;
-        
-        /**
-        * @brief Read enable/disable status of continuous discrete
-        * @param startAddress Starting address
-        * @param count Number of points to read (max 256)
-        * @return List of enable/disable statuses
-        */
-        virtual QList<bool> readEnableStatus(const QString& startAddress, int count) = 0;
-        
-        /**
-        * @brief Write set/reset status to continuous discrete
-        * @param startAddress Starting address
-        * @param statuses List of statuses to write
-        * @return true if successful
-        */
-        virtual bool writeSetStatus(const QString& startAddress, const QList<bool>& statuses) = 0;
-        
-        /**
-        * @brief Loopback test for communication verification
-        * @param testData Data to send (max 256 bytes)
-        * @return Received data (should match testData)
-        */
-        virtual QByteArray loopbackTest(const QByteArray& testData) = 0;
-        
-        // ==================== Subscription (Real-time Monitoring) ====================
-        
-        /**
-        * @brief Subscribe to address changes
-        * @param address PLC address to monitor
-        * @param callback Function called on value change
-        * @param intervalMs Polling interval (default 1000ms)
-        * @return Handle for unsubscribe operation
-        */
-        virtual SubscriptionHandle subscribe(const QString& address,DataChangeCallback callback,int intervalMs = 1000) = 0;
-        /**
-        * @brief Subscribe to multiple addresses
-        * @param addresses List of PLC addresses
-        * @param callback Function called when any changes
-        * @param intervalMs Polling interval
-        * @return Handle for unsubscribe
-        */
-        virtual SubscriptionHandle subscribeMultiple(const QStringList& addresses,MultiDataChangeCallback callback,int intervalMs = 1000) = 0;
-        
-        /**
-        * @brief Unsubscribe from address monitoring
-        * @param handle Handle returned from subscribe()
-        */
-        virtual void unsubscribe(SubscriptionHandle handle) = 0;
-        
-        /**
-        * @brief Unsubscribe from all monitored addresses
-        */
-        virtual void unsubscribeAll() = 0;
-        
-        // ==================== Configuration ====================
-        
-        /**
-        * @brief Set operation timeout
-        * @param ms Timeout in milliseconds (default 3000)
-        */
-        virtual void setTimeout(int ms) = 0;
-        
-        /**
-        * @brief Get current timeout setting
-        */
-        virtual int getTimeout() const = 0;
-        
-        /**
-        * @brief Set retry count for failed operations
-        * @param count Number of retries (default 3)
-        */
-        virtual void setRetryCount(int count) = 0;
-        
-        /**
-        * @brief Get current retry count
-        */
-        virtual int getRetryCount() const = 0;
-        
-        /**
-        * @brief Enable/disable auto-reconnection
-        * @param enable true to auto-reconnect on connection loss
-        * @param intervalMs Reconnection attempt interval
-        */
-        virtual void setAutoReconnect(bool enable, int intervalMs = 5000) = 0;
-        
-        // ==================== Diagnostics & Statistics ====================
-        
-        /**
-        * @brief Get last error information
-        */
-        virtual ErrorInfo getLastError() const = 0;
-        
-        /**
-        * @brief Get communication statistics
-        */
-        virtual Statistics getStatistics() const = 0;
-        
-        /**
-        * @brief Get client information string
-        */
-        virtual QString getInfo() const = 0;
-        
-        /**
-        * @brief Reset communication statistics
-        */
-        virtual void resetStatistics() = 0;
-        
-        // ==================== Callbacks ====================
-        
-        /**
-        * @brief Set connection status callback
-        * @param callback Called when connection state changes
-        */
-        virtual void setConnectionCallback(ConnectionCallback callback) = 0;
-        
-        /**
-        * @brief Set error callback
-        * @param callback Called when errors occur
-        */
-        virtual void setErrorCallback(ErrorCallback callback) = 0;
+        // Lambda callbacks
+        SubscriptionHandle subscribeRegister(uint16_t address, 
+                                            DataChangeCallback callback, 
+                                            int intervalMs = 1000);
     };
-
-    } // namespace MPlc
 ```
+---
+## Language Bindings
+
+|Language	|   Technology	|   Entry Point   |
+|-----------|---------------|-----------------|
+|Python	    |   pybind11	|   import mplc   |
+|C#/.NET	|   P/Invoke    |	using MPlc;   |
+
+---
+## Protocol Command Support
+
+|CMD	|       Name	        |  Implemented  | Tested |
+|-------|-----------------------|---------------|--------|
+|40H	|    System Status	    |   ✅         |	   ✅  |
+|41H	|   RUN/STOP Control	|   ✅         |	   ✅  |
+|42H	|   Single Discrete	    |   ✅         |	   ✅  |
+|43H	|   Read Enable Status	|   ✅         |	   ✅  |
+|44H	|   Read Discrete	    |   ✅         |	   ✅  |
+|45H	|   Write Discrete	    |   ✅         |	   ✅  |
+|46H	|   Read Register	    |   ✅         |	   ✅  |
+|47H	|   Write Register  	|   ✅         |	   ✅  |
+|48H	|   Random Read	        |   ✅         |	   ✅  |
+|49H	|   Random Write    	|   ✅         |	   ✅  |
+|4EH	|   Loopback Test	    |   ✅         |	   ✅  |
+
+---
+## Data Flow Diagram
+
+```text
+                            User Code
+                                │
+                                ▼
+    ┌─────────────────────────────────────────────────────────────────────────┐
+    │ 1. Create Client: client = new PlcClient()                              │
+    │ 2. Configure: params.ip = "192.168.1.100", params.port = 500            │
+    │ 3. Connect: client.connect(params)                                      │
+    └─────────────────────────────────────────────────────────────────────────┘
+                                │
+                                ▼
+    ┌─────────────────────────────────────────────────────────────────────────┐
+    │ 4. Build Request: fatek_build_query(stationId, CMD_READ_REGISTER, ...)  │
+    │    Output: [0x51][0x10][Length][Payload][CRC][0x55AA]                   │
+    └─────────────────────────────────────────────────────────────────────────┘
+                                │
+                                ▼
+    ┌─────────────────────────────────────────────────────────────────────────┐
+    │ 5. Send via TCP: tcp_send(frame, frameLen)                              │
+    └─────────────────────────────────────────────────────────────────────────┘
+                                │
+                                ▼
+    ┌─────────────────────────────────────────────────────────────────────────┐
+    │ 6. Receive Response: tcp_receive(buffer, size)                          │
+    └─────────────────────────────────────────────────────────────────────────┘
+                                │
+                                ▼
+    ┌─────────────────────────────────────────────────────────────────────────┐
+    │ 7. Parse Response: fatek_parse_response(frame, len, ...)                │
+    │    Verify CRC, Extract payload, Check error code                        │
+    └─────────────────────────────────────────────────────────────────────────┘
+                                │
+                                ▼
+    ┌─────────────────────────────────────────────────────────────────────────┐
+    │ 8. Return to User: value = response_data                                │
+    └─────────────────────────────────────────────────────────────────────────┘
+```
+---
+
+## Thread Safety Model
+``` text
+    ┌─────────────────────────────────────────────────────────────────────────┐
+    │                         USER APPLICATION                                │
+    │          ┌─────────────────┐         ┌─────────────────┐                │
+    │          │   Thread 1      │         │   Thread 2      │                │
+    │          │ readRegister()  │         │ writeRegister() │                │
+    │          └────────┬────────┘         └────────┬────────┘                │
+    │                   │                           │                         │
+    │                   └───────────┬───────────────┘                         │
+    │                               ▼                                         │
+    │  ┌────────────────────────────────────────────────────────────────────┐ │
+    │  │                    MUTEX PROTECTED ZONE                            │ │
+    │  │  ┌──────────────────────────────────────────────────────────────┐  │ │
+    │  │  │              Transport Layer (Socket Operations)             │  │ │
+    │  │  └──────────────────────────────────────────────────────────────┘  │ │
+    │  └────────────────────────────────────────────────────────────────────┘ │
+    └─────────────────────────────────────────────────────────────────────────┘
+```
+---
+## Error Handling Flow
+``` text
+            User Operation
+                │
+                ▼
+        ┌─────────────────┐
+        │ Execute Request │
+        └────────┬────────┘
+                 │
+                 ▼
+            ┌────────┐
+            │ Success│────► Return Result
+            └────────┘
+                │
+                ▼
+            ┌─────────┐
+            │  Error  │
+            └────┬────┘
+                 │
+        ┌────────▼────────────────────────────────────────────────┐
+        │                             │                           │
+        ▼                             ▼                           ▼
+    ┌──────────────┐          ┌──────────────┐  ┌──────────────────────────┐
+    │ C Library    │          │ C++ Wrapper  │  │ Python/C# Bindings       │
+    │ Return -1    │          │ Throw        │  │ Raise Exception          │
+    │ + error code │          │ PlcException │  │                          │
+    └──────────────┘          └──────────────┘  └──────────────────────────┘
+```
+---
+## Multi-Language Architecture
+``` text
+    ┌─────────────────────────────────────────────────────────────────────────┐
+    │                         CORE (C Library)                                │
+    │                    client_lib.dll + packet_maker.dll                    │
+    └─────────────────────────────────────────────────────────────────────────┘
+                                        │
+                ┌───────────────────────┼───────────────────────┐
+                │                       │                       │
+                ▼                       ▼                       ▼
+    ┌───────────────────┐   ┌───────────────────┐   ┌───────────────────┐
+    │   C++ Wrapper     │   │   Python Binding  │   │   C# Binding      │
+    │   (Static Lib)    │   │   (pybind11)      │   │   (P/Invoke)      │
+    ├───────────────────┤   ├───────────────────┤   ├───────────────────┤
+    │ • RAII            │   │ • import mplc     │   │ • using MPlc      │
+    │ • Exceptions      │   │ • Native types    │   │ • IDisposable     │
+    │ • Lambdas         │   │ • Callbacks       │   │ • Events          │
+    └───────────────────┘   └───────────────────┘   └───────────────────┘
+```
+---
+### Build System (CMake)
+```text
+    Communication_API/
+    ├── CMakeLists.txt              # Root configuration
+    ├── packet_maker/               # Protocol library
+    ├── client_lib/                 # Client library
+    ├── cpp_wrapper/                # C++ wrapper
+    ├── python_bindings/            # Python bindings
+    ├── tests/                      # Unit tests
+    └── examples/                   # Example applications
+```
+
+#### Targets
+|Platform      |	Library Type   |    	        Output                |
+|--------------|-------------------|--------------------------------------|
+|Windows       |	DLL	           |    client_lib.dll, packet_maker.dll  |
+|Windows       |	Static LIB	   |    client_lib.lib, packet_maker.lib  |
+|Python        |	PYD	           |    mplc.pyd (Windows)                |
+|C#	           |   DLL Reference   |    MPlcSDK.dll                       |
+
+
