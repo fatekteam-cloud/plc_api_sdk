@@ -23,8 +23,8 @@ int main() {
         
         // Connect
         MPlc::ConnectionParams params;
-        params.ipAddress = "192.168.1.100";
-        params.port = 500;
+        params.ipAddress = "192.168.2.4";
+        params.port = 501;
         params.timeoutMs = 3000;
         
         std::cout << "Connecting..." << std::endl;

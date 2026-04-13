@@ -1,0 +1,10 @@
+^C:\USERS\FATEK\DESKTOP\VS_PROJ\FATEK_COM_API\COMMUNICATION_API\BUILD\_DEPS\PYBIND11-SUBBUILD\CMAKEFILES\D772D33EEAA1BA275FE71A68A5EF0B40\GENERATE.STAMP.RULE
+setlocal
+"C:\Program Files\CMake\bin\cmake.exe" -SC:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/build/_deps/pybind11-subbuild -BC:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/build/_deps/pybind11-subbuild --check-stamp-list CMakeFiles/generate.stamp.list --vs-solution-file C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/build/_deps/pybind11-subbuild/pybind11-populate.sln
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd

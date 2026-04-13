@@ -18,8 +18,8 @@ namespace MPlc
                 // Configure connection
                 var parameters = new ConnectionParams
                 {
-                    ipAddress = "192.168.1.100",
-                    port = 500,
+                    ipAddress = "192.168.2.4",
+                    port = 501,
                     timeoutMs = 3000,
                     retryCount = 3,
                     stationId = 1

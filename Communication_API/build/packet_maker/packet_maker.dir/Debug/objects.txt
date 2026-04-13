@@ -1,0 +1,3 @@
+C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/build/packet_maker/packet_maker.dir/Debug/fatek_protocol.obj
+C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/build/packet_maker/packet_maker.dir/Debug/fatek_crc.obj
+C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/build/packet_maker/packet_maker.dir/Debug/address_parser.obj

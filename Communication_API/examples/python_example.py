@@ -41,8 +41,8 @@ def main():
     
     # Configure connection
     params = mplc.ConnectionParams()
-    params.ip_address = "192.168.1.100"  # Change to your PLC's IP
-    params.port = 500
+    params.ip_address = "192.168.2.4"  # Change to your PLC's IP
+    params.port = 501
     params.timeout_ms = 3000
     params.retry_count = 3
     params.station_id = 1
@@ -63,7 +63,7 @@ def main():
     print("and set the correct IP address.")
     
     # Uncomment below to actually connect to a PLC
-    """
+    
     try:
         print(f"Connecting to {params.ip_address}...")
         client.connect(params)
@@ -87,7 +87,7 @@ def main():
         
     except mplc.PlcException as e:
         print(f"PLC Error: {e}")
-    """
+    
     
     print()
     print("Done!")

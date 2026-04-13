@@ -9,8 +9,8 @@ int main() {
     if (!client) return 1;
     
     ConnectionParams params;
-    params.ipAddress = "192.168.1.100";
-    params.port = 500;
+    params.ipAddress = "192.168.2.4";
+    params.port = 501;
     params.timeoutMs = 3000;
     params.retryCount = 3;
     params.stationId = 1;

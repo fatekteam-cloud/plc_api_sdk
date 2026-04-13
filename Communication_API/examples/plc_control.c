@@ -11,8 +11,8 @@ int main() {
     }
     
     ConnectionParams params;
-    params.ipAddress = "192.168.1.100";  // Change to your PLC IP
-    params.port = 500;
+    params.ipAddress = "192.168.2.4";  // Change to your PLC IP
+    params.port = 501;
     params.timeoutMs = 3000;
     params.retryCount = 3;
     params.stationId = 1;
