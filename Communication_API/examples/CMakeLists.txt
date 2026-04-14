@@ -23,6 +23,14 @@ add_mplc_example(plc_control plc_control.c)
 add_mplc_example(enable_status enable_status.c)
 add_mplc_example(loopback_test loopback_test.c)
 add_mplc_example(test_real_plc test_real_plc.c)
+add_mplc_example(test_system_status test_system_status.c)
+# Write-Verify Test Programs
+add_mplc_example(full_test full_test.c)
+add_mplc_example(register_write_verify register_write_verify.c)
+add_mplc_example(discrete_write_verify discrete_write_verify.c)
+add_mplc_example(enable_disable_test enable_disable_test.c)
+add_mplc_example(enable_interactive enable_interactive.c)
+
 
 # C++ Example
 add_executable(cpp_example cpp_example.cpp)

@@ -2,6 +2,7 @@
 #include "tcp_transport.h"
 #include "address_parser.h"
 #include <stdlib.h>
+#include <stdio.h>
 #include <string.h>
 
 struct PlcClient {
@@ -17,6 +18,15 @@ struct PlcClient {
     ErrorCallback errorCallback;
     void* callbackUserData;
 };
+
+// helper function
+static void debug_print_frame(const char* title, const uint8_t* data, int len) {
+    printf("%s (%d bytes): ", title, len);
+    for (int i = 0; i < len; i++) {
+        printf("%02X ", data[i]);
+    }
+    printf("\n");
+}
 
 PlcClient* plc_client_create(void) {
     PlcClient* client = (PlcClient*)calloc(1, sizeof(PlcClient));
@@ -202,6 +212,8 @@ int plc_client_write_register(PlcClient* client, uint16_t address, uint16_t valu
     int frameLen = fatek_build_query(client->params.stationId, 
                                       CMD_WRITE_REGISTER, 
                                       payload, 6, &frame);
+
+    debug_print_frame("DEBUG: Sending frame", frame, frameLen);
     if (frameLen < 0) {
         LeaveCriticalSection(&client->mutex);
         return -1;
@@ -352,6 +364,7 @@ int plc_client_write_registers(PlcClient* client, uint16_t startAddress,
     int frameLen = fatek_build_query(client->params.stationId, 
                                       CMD_WRITE_REGISTER, 
                                       payload, payloadLen, &frame);
+    debug_print_frame("DEBUG: Sending frame", frame, frameLen);
     free(payload);
     
     if (frameLen < 0) {
@@ -607,7 +620,6 @@ static int get_device_data_size(uint8_t deviceType, uint8_t isBit) {
 
 int plc_client_random_read(PlcClient* client, const RandomReadItem* items, 
                            uint16_t count, RandomReadResult* results) {
-    // Parameter validation
     if (!client || !items || !results) return -1;
     if (count == 0 || count > 64) return -1;
     
@@ -618,50 +630,71 @@ int plc_client_random_read(PlcClient* client, const RandomReadItem* items,
         return -1;
     }
     
-    // Calculate payload size: For each item: TYPE(x) + ADDR(2)
-    // TYPE can be 1, 2, or 3 bytes depending on device
-    size_t payloadLen = 0;
+    // Format: NUM(1) + for each item: TYPE(x) + ADDR(2)
+    size_t payloadLen = 1;  // +1 for NUM byte
+    int* typeByteCount = (int*)malloc(count * sizeof(int));
+    if (!typeByteCount) {
+        LeaveCriticalSection(&client->mutex);
+        return -1;
+    }
+    
     for (int i = 0; i < count; i++) {
         if (items[i].isBit) {
-            payloadLen += 1 + 2;  // TYPE(1) + ADDR(2)
+            typeByteCount[i] = 1;  // Bit devices: 1 byte type code
+            payloadLen += 1 + 2;   // TYPE(1) + ADDR(2)
         } else {
-            // Register device codes are 1, 2, or 3 bytes
-            if (items[i].deviceType == 0x44 || items[i].deviceType == 0x52 || 
-                items[i].deviceType == 0x46) {
-                payloadLen += 1 + 2;  // TYPE(1) + ADDR(2)
-            } else if ((items[i].deviceType & 0xFF00) != 0) {
-                payloadLen += 2 + 2;  // TYPE(2) + ADDR(2)
+            uint32_t deviceType = items[i].deviceType;
+            if ((deviceType & 0xFF0000) != 0 && ((deviceType >> 16) & 0xFF) == 0x44) {
+                typeByteCount[i] = 3;  // 3-byte device code
+                payloadLen += 3 + 2;   // TYPE(3) + ADDR(2)
+            } else if ((deviceType & 0xFF00) != 0) {
+                typeByteCount[i] = 2;  // 2-byte device code (WX, WY, etc.)
+                payloadLen += 2 + 2;   // TYPE(2) + ADDR(2)
             } else {
-                payloadLen += 1 + 2;  // TYPE(1) + ADDR(2)
+                typeByteCount[i] = 1;  // 1-byte device code
+                payloadLen += 1 + 2;   // TYPE(1) + ADDR(2)
             }
         }
     }
     
-    // Build payload
     uint8_t* payload = (uint8_t*)malloc(payloadLen);
     if (!payload) {
+        free(typeByteCount);
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
     
     size_t pos = 0;
+    payload[pos++] = (uint8_t)count; 
+    
     for (int i = 0; i < count; i++) {
+        uint32_t deviceType = items[i].deviceType;
+        
         if (items[i].isBit) {
             // Bit device: 1-byte type code
-            payload[pos++] = items[i].deviceType;
+            payload[pos++] = deviceType & 0xFF;
         } else {
-            // Register device: handle multi-byte type codes
-            if ((items[i].deviceType & 0xFF00) != 0) {
-                payload[pos++] = (items[i].deviceType >> 8) & 0xFF;
-                payload[pos++] = items[i].deviceType & 0xFF;
+            // Register device: handle 1, 2, or 3 byte type codes
+            if (typeByteCount[i] == 3) {
+                // 3-byte code: high, middle, low
+                payload[pos++] = (deviceType >> 16) & 0xFF;
+                payload[pos++] = (deviceType >> 8) & 0xFF;
+                payload[pos++] = deviceType & 0xFF;
+            } else if (typeByteCount[i] == 2) {
+                // 2-byte code: high, low
+                payload[pos++] = (deviceType >> 8) & 0xFF;
+                payload[pos++] = deviceType & 0xFF;
             } else {
-                payload[pos++] = items[i].deviceType;
+                // 1-byte code
+                payload[pos++] = deviceType & 0xFF;
             }
         }
         // Address (2 bytes)
         payload[pos++] = (items[i].address >> 8) & 0xFF;
         payload[pos++] = items[i].address & 0xFF;
     }
+    
+    debug_print_frame("DEBUG: Random Read payload", payload, payloadLen);
     
     // Build query frame
     uint8_t* frame = NULL;
@@ -671,13 +704,16 @@ int plc_client_random_read(PlcClient* client, const RandomReadItem* items,
     free(payload);
     
     if (frameLen < 0) {
+        free(typeByteCount);
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
     
-    // Send frame
+    debug_print_frame("DEBUG: Random Read frame", frame, frameLen);
+    
     if (tcp_send(&client->conn, frame, frameLen) != frameLen) {
         free(frame);
+        free(typeByteCount);
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
@@ -687,9 +723,12 @@ int plc_client_random_read(PlcClient* client, const RandomReadItem* items,
     uint8_t response[4096];
     size_t received = 0;
     if (tcp_receive(&client->conn, response, sizeof(response), &received) != 0) {
+        free(typeByteCount);
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
+    
+    debug_print_frame("DEBUG: Random Read response", response, received);
     
     // Parse response
     uint8_t stationId, command, error;
@@ -698,6 +737,7 @@ int plc_client_random_read(PlcClient* client, const RandomReadItem* items,
     
     if (fatek_parse_response(response, received, &stationId, &command, 
                               &error, &data, &dataLen) != 0) {
+        free(typeByteCount);
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
@@ -706,6 +746,7 @@ int plc_client_random_read(PlcClient* client, const RandomReadItem* items,
         client->lastError = error;
         strcpy(client->errorString, fatek_error_string(error));
         if (data) free(data);
+        free(typeByteCount);
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
@@ -713,22 +754,32 @@ int plc_client_random_read(PlcClient* client, const RandomReadItem* items,
     // Parse results from response data
     size_t dataPos = 0;
     for (int i = 0; i < count && dataPos < dataLen; i++) {
-        int dataSize = get_device_data_size(items[i].deviceType, items[i].isBit);
+        int dataSize = 1;  // Default 1 byte for bits
+        
+        if (!items[i].isBit) {
+            uint32_t deviceType = items[i].deviceType;
+            if (deviceType == 0x4444 || deviceType == 0x4452 || deviceType == 0x4446) {
+                dataSize = 4;  // 32-bit registers
+            } else if ((deviceType & 0xFF0000) != 0 && ((deviceType >> 16) & 0xFF) == 0x44) {
+                dataSize = 4;  // 3-byte type codes (DWM, etc.) are 32-bit
+            } else {
+                dataSize = 2;  // 16-bit registers
+            }
+        }
         
         if (dataPos + dataSize <= dataLen) {
             results[i].success = 1;
             results[i].errorCode = 0;
             
             if (items[i].isBit) {
-                // Bit value: 0x00=OFF, 0x01=ON
                 results[i].value = data[dataPos];
             } else if (dataSize == 2) {
-                // 16-bit register
                 results[i].value = (data[dataPos] << 8) | data[dataPos + 1];
             } else if (dataSize == 4) {
-                // 32-bit register
-                results[i].value = (data[dataPos] << 24) | (data[dataPos + 1] << 16) |
-                                   (data[dataPos + 2] << 8) | data[dataPos + 3];
+                results[i].value = ((uint32_t)data[dataPos] << 24) | 
+                                   ((uint32_t)data[dataPos + 1] << 16) |
+                                   ((uint32_t)data[dataPos + 2] << 8) | 
+                                   data[dataPos + 3];
             }
             dataPos += dataSize;
         } else {
@@ -739,13 +790,12 @@ int plc_client_random_read(PlcClient* client, const RandomReadItem* items,
     }
     
     if (data) free(data);
+    free(typeByteCount);
     LeaveCriticalSection(&client->mutex);
     return 0;
 }
-
 int plc_client_random_write(PlcClient* client, const RandomWriteItem* items, 
                             uint16_t count) {
-    // Parameter validation
     if (!client || !items) return -1;
     if (count == 0 || count > 32) return -1;
     
@@ -756,22 +806,37 @@ int plc_client_random_write(PlcClient* client, const RandomWriteItem* items,
         return -1;
     }
     
-    // Calculate payload size
-    size_t payloadLen = 0;
+    // Format: NUM(1) + for each item: TYPE(x) + ADDR(2) + DATA(y)
+    size_t payloadLen = 1;  
+    
     for (int i = 0; i < count; i++) {
         if (items[i].isBit) {
             payloadLen += 1 + 2 + 1;  // TYPE(1) + ADDR(2) + DATA(1)
         } else {
-            int dataSize = get_device_data_size(items[i].deviceType, items[i].isBit);
-            if ((items[i].deviceType & 0xFF00) != 0) {
-                payloadLen += 2 + 2 + dataSize;  // TYPE(2) + ADDR(2) + DATA
+            uint32_t deviceType = items[i].deviceType;
+            int dataSize = 2;  
+            int typeBytes = 1;
+            
+            // Determine data size and type byte count
+            if (deviceType == 0x4444 || deviceType == 0x4452 || deviceType == 0x4446) {
+                dataSize = 4;
+                typeBytes = 1;
+            } else if ((deviceType & 0xFF0000) != 0 && ((deviceType >> 16) & 0xFF) == 0x44) {
+                dataSize = 4;
+                typeBytes = 3;
+            } else if ((deviceType & 0xFF00) != 0) {
+                dataSize = 2;
+                typeBytes = 2;
             } else {
-                payloadLen += 1 + 2 + dataSize;  // TYPE(1) + ADDR(2) + DATA
+                dataSize = 2;
+                typeBytes = 1;
             }
+            
+            payloadLen += typeBytes + 2 + dataSize;
         }
     }
     
-    // Build payload
+    // Build payload with NUM byte first
     uint8_t* payload = (uint8_t*)malloc(payloadLen);
     if (!payload) {
         LeaveCriticalSection(&client->mutex);
@@ -779,33 +844,56 @@ int plc_client_random_write(PlcClient* client, const RandomWriteItem* items,
     }
     
     size_t pos = 0;
+    payload[pos++] = (uint8_t)count; 
+    
     for (int i = 0; i < count; i++) {
+        uint32_t deviceType = items[i].deviceType;
+        
         if (items[i].isBit) {
             // Bit device: 1-byte type code
-            payload[pos++] = items[i].deviceType;
+            payload[pos++] = deviceType & 0xFF;
             // Address (2 bytes)
             payload[pos++] = (items[i].address >> 8) & 0xFF;
             payload[pos++] = items[i].address & 0xFF;
-            // Data (1 byte: 0x00 or 0x01)
             payload[pos++] = items[i].value ? 0x01 : 0x00;
         } else {
-            // Register device
-            if ((items[i].deviceType & 0xFF00) != 0) {
-                payload[pos++] = (items[i].deviceType >> 8) & 0xFF;
-                payload[pos++] = items[i].deviceType & 0xFF;
+            int dataSize = 2;
+            int typeBytes = 1;
+            
+            if (deviceType == 0x4444 || deviceType == 0x4452 || deviceType == 0x4446) {
+                dataSize = 4;
+                typeBytes = 1;
+            } else if ((deviceType & 0xFF0000) != 0 && ((deviceType >> 16) & 0xFF) == 0x44) {
+                dataSize = 4;
+                typeBytes = 3;
+            } else if ((deviceType & 0xFF00) != 0) {
+                dataSize = 2;
+                typeBytes = 2;
             } else {
-                payload[pos++] = items[i].deviceType;
+                dataSize = 2;
+                typeBytes = 1;
             }
+            
+            if (typeBytes == 3) {
+                payload[pos++] = (deviceType >> 16) & 0xFF;
+                payload[pos++] = (deviceType >> 8) & 0xFF;
+                payload[pos++] = deviceType & 0xFF;
+            } else if (typeBytes == 2) {
+                payload[pos++] = (deviceType >> 8) & 0xFF;
+                payload[pos++] = deviceType & 0xFF;
+            } else {
+                payload[pos++] = deviceType & 0xFF;
+            }
+            
             // Address (2 bytes)
             payload[pos++] = (items[i].address >> 8) & 0xFF;
             payload[pos++] = items[i].address & 0xFF;
             
-            // Data based on size
-            int dataSize = get_device_data_size(items[i].deviceType, items[i].isBit);
+            // Data
             if (dataSize == 2) {
                 payload[pos++] = (items[i].value >> 8) & 0xFF;
                 payload[pos++] = items[i].value & 0xFF;
-            } else if (dataSize == 4) {
+            } else {  // dataSize == 4
                 payload[pos++] = (items[i].value >> 24) & 0xFF;
                 payload[pos++] = (items[i].value >> 16) & 0xFF;
                 payload[pos++] = (items[i].value >> 8) & 0xFF;
@@ -813,6 +901,8 @@ int plc_client_random_write(PlcClient* client, const RandomWriteItem* items,
             }
         }
     }
+    
+    debug_print_frame("DEBUG: Random Write payload", payload, payloadLen);
     
     // Build query frame
     uint8_t* frame = NULL;
@@ -826,7 +916,8 @@ int plc_client_random_write(PlcClient* client, const RandomWriteItem* items,
         return -1;
     }
     
-    // Send frame
+    debug_print_frame("DEBUG: Random Write frame", frame, frameLen);
+    
     if (tcp_send(&client->conn, frame, frameLen) != frameLen) {
         free(frame);
         LeaveCriticalSection(&client->mutex);
@@ -842,6 +933,8 @@ int plc_client_random_write(PlcClient* client, const RandomWriteItem* items,
         return -1;
     }
     
+    debug_print_frame("DEBUG: Random Write response", response, received);
+    
     // Parse response
     uint8_t stationId, command, error;
     uint8_t* data = NULL;
@@ -865,7 +958,6 @@ int plc_client_random_write(PlcClient* client, const RandomWriteItem* items,
     LeaveCriticalSection(&client->mutex);
     return 0;
 }
-
 // ==================== PLC Control Functions Implementation ====================
 
 int plc_client_get_system_status(PlcClient* client, PlcSystemStatus* status) {
@@ -1274,7 +1366,6 @@ int plc_client_read_enable_status(PlcClient* client, uint8_t deviceType,
 
 int plc_client_loopback_test(PlcClient* client, const uint8_t* testData,
                               size_t dataLen, uint8_t* response, size_t* responseLen) {
-    // Parameter validation
     if (!client || !testData || !response || !responseLen) return -1;
     if (dataLen == 0 || dataLen > 256) return -1;
     
@@ -1285,8 +1376,6 @@ int plc_client_loopback_test(PlcClient* client, const uint8_t* testData,
         return -1;
     }
     
-    // Build payload: DATA(n) - just the test data
-    // According to Fatek manual CMD 4EH format
     uint8_t* payload = (uint8_t*)malloc(dataLen);
     if (!payload) {
         LeaveCriticalSection(&client->mutex);
@@ -1294,7 +1383,6 @@ int plc_client_loopback_test(PlcClient* client, const uint8_t* testData,
     }
     memcpy(payload, testData, dataLen);
     
-    // Build query frame
     uint8_t* frame = NULL;
     int frameLen = fatek_build_query(client->params.stationId, 
                                       CMD_LOOPBACK, 
@@ -1306,7 +1394,8 @@ int plc_client_loopback_test(PlcClient* client, const uint8_t* testData,
         return -1;
     }
     
-    // Send frame to PLC
+    debug_print_frame("DEBUG: Loopback frame", frame, frameLen);
+    
     if (tcp_send(&client->conn, frame, frameLen) != frameLen) {
         free(frame);
         LeaveCriticalSection(&client->mutex);
@@ -1314,7 +1403,6 @@ int plc_client_loopback_test(PlcClient* client, const uint8_t* testData,
     }
     free(frame);
     
-    // Receive response
     uint8_t recvBuffer[512];
     size_t received = 0;
     if (tcp_receive(&client->conn, recvBuffer, sizeof(recvBuffer), &received) != 0) {
@@ -1322,34 +1410,35 @@ int plc_client_loopback_test(PlcClient* client, const uint8_t* testData,
         return -1;
     }
     
-    // Parse response
-    uint8_t stationId, command, error;
-    uint8_t* data = NULL;
-    size_t respDataLen = 0;
-    
-    if (fatek_parse_response(recvBuffer, received, &stationId, &command, 
-                              &error, &data, &respDataLen) != 0) {
-        LeaveCriticalSection(&client->mutex);
-        return -1;
+    debug_print_frame("DEBUG: Loopback response", recvBuffer, received);
+    if (received >= 6) {
+        // Verify response header
+        if (recvBuffer[0] != FATEK_RESPONSE_HEADER || recvBuffer[1] != FATEK_PROTOCOL_ID) {
+            LeaveCriticalSection(&client->mutex);
+            return -1;
+        }
+        
+        uint16_t respPayloadLen = (recvBuffer[2] << 8) | recvBuffer[3];    
+        size_t dataOffset = 4 + 2;  
+        
+        if (received > dataOffset && respPayloadLen > 0) {
+            size_t expectedDataLen = respPayloadLen - 2;
+            size_t copyLen = (expectedDataLen < dataLen) ? expectedDataLen : dataLen;
+            
+            if (dataOffset + copyLen <= received) {
+                memcpy(response, recvBuffer + dataOffset, copyLen);
+                *responseLen = copyLen;
+                
+                if (copyLen == dataLen && memcmp(testData, response, copyLen) == 0) {
+                    LeaveCriticalSection(&client->mutex);
+                    return 0;
+                }
+            }
+        }
     }
     
-    // Check for PLC error
-    if (error != ERR_NO_ERROR) {
-        client->lastError = error;
-        strcpy(client->errorString, fatek_error_string(error));
-        if (data) free(data);
-        LeaveCriticalSection(&client->mutex);
-        return -1;
-    }
-    
-    // Copy response data (should match sent data)
-    size_t copyLen = (respDataLen < dataLen) ? respDataLen : dataLen;
-    memcpy(response, data, copyLen);
-    *responseLen = copyLen;
-    
-    if (data) free(data);
     LeaveCriticalSection(&client->mutex);
-    return 0;
+    return -1;
 }
 
 int plc_client_read_string(PlcClient* client, const char* address, uint32_t* value) {

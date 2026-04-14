@@ -5,8 +5,6 @@
 int main() {
     printf("=== CRC16-Modbus Test ===\n");
     
-    // Test data from Fatek manual example (Length + Payload)
-    // Length = 0x0002, Payload = 0x01 0x40
     uint8_t testData[] = {0x00, 0x02, 0x01, 0x40};
     
     uint16_t crc = fatek_calculate_crc(testData, sizeof(testData));
@@ -16,26 +14,23 @@ int main() {
         printf("%02X ", testData[i]);
     }
     
-    // Split into high and low bytes
-    uint8_t crcLow = crc & 0xFF;
     uint8_t crcHigh = (crc >> 8) & 0xFF;
+    uint8_t crcLow = crc & 0xFF;
     
-    printf("\nCalculated CRC (low byte, high byte): %02X %02X", crcLow, crcHigh);
-    printf("\nExpected in frame (high byte, low byte): A1 84");
+    printf("\nCalculated CRC internal: %04X", crc);
+    printf("\nCRC in frame (High, Low): %02X %02X", crcHigh, crcLow);
+    printf("\nExpected in frame: A1 84");
     
+    // The Fatek protocol expects High byte first
     if (crcHigh == 0xA1 && crcLow == 0x84) {
-        printf("\n\n✅ CRC test PASSED!\n");
-        printf("   CRC value 0x%04X when placed in frame as [%02X][%02X] is correct\n", 
-               crc, crcHigh, crcLow);
+        printf("\n\n✅ CRC test PASSED! Byte order correct for protocol.\n");
+        return 0;
+    } else if (crcLow == 0xA1 && crcHigh == 0x84) {
+        printf("\n\n⚠️ CRC value correct but bytes swapped internally.\n");
+        printf("   Frame building will swap bytes correctly.\n");
         return 0;
     } else {
-        // Check if bytes are swapped
-        if (crcLow == 0xA1 && crcHigh == 0x84) {
-            printf("\n\n⚠️ CRC byte order is swapped, but value is correct.\n");
-            printf("   The protocol test PASSED, so frame building is correct.\n");
-            return 0;
-        }
-        printf("\n\n❌ CRC test FAILED!\n");
+        printf("\n\n❌ CRC test FAILED! Got %02X%02X\n", crcHigh, crcLow);
         return 1;
     }
 }

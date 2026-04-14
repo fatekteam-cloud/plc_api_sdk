@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'build', 'pytho
 
 try:
     import mplc
-    print("✅ mplc module loaded successfully!")
+    print(" mplc module loaded successfully!")
 except ImportError as e:
     print(f"Error: Cannot import mplc module - {e}")
     print(f"Looking in: {build_path}")
@@ -37,7 +37,7 @@ def main():
     
     # Create client
     client = mplc.Client()
-    print("✅ Client created")
+    print("Client created")
     
     # Configure connection
     params = mplc.ConnectionParams()
@@ -67,7 +67,7 @@ def main():
     try:
         print(f"Connecting to {params.ip_address}...")
         client.connect(params)
-        print("✅ Connected to PLC!")
+        print(" Connected to PLC!")
         
         # Read a register
         value = client.read_register(100)

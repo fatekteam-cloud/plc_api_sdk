@@ -37,9 +37,9 @@ int main() {
         printf("\n");
         
         if (recvLen == sizeof(sendData) && memcmp(sendData, recvData, recvLen) == 0) {
-            printf("✅ Loopback test PASSED! Communication is working.\n");
+            printf(" Loopback test PASSED! Communication is working.\n");
         } else {
-            printf("❌ Loopback test FAILED! Data mismatch.\n");
+            printf(" Loopback test FAILED! Data mismatch.\n");
         }
     } else {
         printf("Loopback test failed: %s\n", plc_client_get_last_error_string(client));
