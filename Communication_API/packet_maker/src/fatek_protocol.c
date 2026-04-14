@@ -57,8 +57,10 @@ int fatek_build_query(uint8_t stationId, uint8_t command,
     frame[pos++] = length & 0xFF;
     memcpy(frame + pos, payload, payloadLen);
     pos += payloadLen;
+
     frame[pos++] = (crc >> 8) & 0xFF;
     frame[pos++] = crc & 0xFF;
+    
     frame[pos++] = FATEK_TERMINATOR_HIGH;
     frame[pos++] = FATEK_TERMINATOR_LOW;
     

@@ -1,3 +1,0 @@
-C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/build/packet_maker/packet_maker.dir/MinSizeRel/fatek_protocol.obj
-C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/build/packet_maker/packet_maker.dir/MinSizeRel/fatek_crc.obj
-C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/build/packet_maker/packet_maker.dir/MinSizeRel/address_parser.obj
