@@ -1,0 +1,2 @@
+C:/testingcomm/fatek_com_api/Communication_API/build/client_lib/client_lib.dir/Release/plc_client.obj
+C:/testingcomm/fatek_com_api/Communication_API/build/client_lib/client_lib.dir/Release/tcp_transport.obj

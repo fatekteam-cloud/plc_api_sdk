@@ -1,0 +1,7 @@
+# CMake generated Testfile for 
+# Source directory: C:/testingcomm/fatek_com_api/Communication_API/python_bindings
+# Build directory: C:/testingcomm/fatek_com_api/Communication_API/build/python_bindings
+# 
+# This file includes the relevant testing commands required for 
+# testing this directory and lists subdirectories to be tested as well.
+subdirs("../_deps/pybind11-build")

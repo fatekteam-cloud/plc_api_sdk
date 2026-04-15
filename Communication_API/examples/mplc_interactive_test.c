@@ -16,16 +16,16 @@ void clear_screen() {
 
 void print_header(const char* title) {
     printf("\n");
-    printf("╔════════════════════════════════════════════════════════════════════╗\n");
-    printf("║  %-60s  ║\n", title);
-    printf("╚════════════════════════════════════════════════════════════════════╝\n");
+    printf("----------------------------------------------------------------------\n");
+    printf("|  %-60s  |\n", title);
+    printf("----------------------------------------------------------------------\n");
 }
 
 void print_status() {
     if (g_connected && plc_client_is_connected(g_client)) {
-        printf("\n✅ STATUS: Connected to 192.168.2.4:501\n");
+        printf("\nSTATUS: Connected to 192.168.2.4:501\n");
     } else {
-        printf("\n❌ STATUS: Not connected\n");
+        printf("\nSTATUS: Not connected\n");
     }
 }
 
@@ -45,7 +45,7 @@ int connect_to_plc() {
     
     g_client = plc_client_create();
     if (!g_client) {
-        printf("❌ Failed to create client\n");
+        printf("Failed to create client\n");
         return 0;
     }
     
@@ -77,10 +77,10 @@ int connect_to_plc() {
     
     if (plc_client_connect(g_client, &params) == 0) {
         g_connected = 1;
-        printf("✅ Connected successfully!\n");
+        printf("Connected successfully!\n");
         return 1;
     } else {
-        printf("❌ Connection failed: %s\n", plc_client_get_last_error_string(g_client));
+        printf("Connection failed: %s\n", plc_client_get_last_error_string(g_client));
         plc_client_destroy(g_client);
         g_client = NULL;
         return 0;
@@ -93,7 +93,7 @@ void disconnect_from_plc() {
         plc_client_destroy(g_client);
         g_client = NULL;
         g_connected = 0;
-        printf("✅ Disconnected\n");
+        printf("Disconnected\n");
     } else {
         printf("Not connected\n");
     }
@@ -103,7 +103,7 @@ void disconnect_from_plc() {
 
 void test_read_register() {
     if (!g_connected) {
-        printf("❌ Not connected to PLC\n");
+        printf("Not connected to PLC\n");
         return;
     }
     
@@ -111,14 +111,14 @@ void test_read_register() {
     
     uint16_t address;
     printf("\nEnter register address (100-199): ");
-    scanf("%d", &address);
+    scanf("%hd", &address);
     getchar(); // Clear buffer
     
     uint16_t value;
     if (plc_client_read_register(g_client, address, &value) == 0) {
-        printf("\n✅ D%d = %d (0x%04X)\n", address, value, value);
+        printf("\n D%d = %d (0x%04X)\n", address, value, value);
     } else {
-        printf("❌ Read failed: %s\n", plc_client_get_last_error_string(g_client));
+        printf("Read failed: %s\n", plc_client_get_last_error_string(g_client));
     }
     
     wait_for_enter();
@@ -126,7 +126,7 @@ void test_read_register() {
 
 void test_write_register() {
     if (!g_connected) {
-        printf("❌ Not connected to PLC\n");
+        printf("Not connected to PLC\n");
         return;
     }
     
@@ -134,26 +134,26 @@ void test_write_register() {
     
     uint16_t address, value;
     printf("\nEnter register address (200-299): ");
-    scanf("%d", &address);
+    scanf("%hd", &address);
     printf("Enter value to write (0-65535): ");
-    scanf("%d", &value);
+    scanf("%hd", &value);
     getchar(); // Clear buffer
     
     if (plc_client_write_register(g_client, address, value) == 0) {
-        printf("\n✅ D%d = %d written\n", address, value);
+        printf("\n D%d = %d written\n", address, value);
         
         // Verify by reading back
         uint16_t readBack;
         Sleep(100);
         if (plc_client_read_register(g_client, address, &readBack) == 0) {
             if (readBack == value) {
-                printf("✅ Verification: Read back %d - MATCH!\n", readBack);
+                printf("Verification: Read back %d - MATCH!\n", readBack);
             } else {
-                printf("⚠️ Verification: Wrote %d, Read %d - MISMATCH!\n", value, readBack);
+                printf("Verification: Wrote %d, Read %d - MISMATCH!\n", value, readBack);
             }
         }
     } else {
-        printf("❌ Write failed: %s\n", plc_client_get_last_error_string(g_client));
+        printf("Write failed: %s\n", plc_client_get_last_error_string(g_client));
     }
     
     wait_for_enter();
@@ -161,7 +161,7 @@ void test_write_register() {
 
 void test_batch_read() {
     if (!g_connected) {
-        printf("❌ Not connected to PLC\n");
+        printf("Not connected to PLC\n");
         return;
     }
     
@@ -169,16 +169,16 @@ void test_batch_read() {
     
     uint16_t start, count;
     printf("\nEnter start address: ");
-    scanf("%d", &start);
+    scanf("%hd", &start);
     printf("Enter number of registers to read (1-64): ");
-    scanf("%d", &count);
+    scanf("%hd", &count);
     getchar();
     
     if (count > 64) count = 64;
     
     uint16_t* values = (uint16_t*)malloc(count * sizeof(uint16_t));
     if (plc_client_read_registers(g_client, start, count, values) == 0) {
-        printf("\n✅ Read %d registers from D%d:\n", count, start);
+        printf("\nRead %d registers from D%d:\n", count, start);
         printf("  ");
         for (int i = 0; i < count; i++) {
             printf("D%d=%d ", start + i, values[i]);
@@ -186,7 +186,7 @@ void test_batch_read() {
         }
         printf("\n");
     } else {
-        printf("❌ Batch read failed: %s\n", plc_client_get_last_error_string(g_client));
+        printf("Batch read failed: %s\n", plc_client_get_last_error_string(g_client));
     }
     
     free(values);
@@ -195,7 +195,7 @@ void test_batch_read() {
 
 void test_batch_write() {
     if (!g_connected) {
-        printf("❌ Not connected to PLC\n");
+        printf("Not connected to PLC\n");
         return;
     }
     
@@ -203,9 +203,9 @@ void test_batch_write() {
     
     uint16_t start, count;
     printf("\nEnter start address: ");
-    scanf("%d", &start);
+    scanf("%hd", &start);
     printf("Enter number of registers to write (1-64): ");
-    scanf("%d", &count);
+    scanf("%hd", &count);
     getchar();
     
     if (count > 64) count = 64;
@@ -214,12 +214,12 @@ void test_batch_write() {
     printf("\nEnter %d values:\n", count);
     for (int i = 0; i < count; i++) {
         printf("  D%d: ", start + i);
-        scanf("%d", &values[i]);
+        scanf("%hd", &values[i]);
     }
     getchar();
     
     if (plc_client_write_registers(g_client, start, count, values) == 0) {
-        printf("\n✅ Batch write successful\n");
+        printf("\nBatch write successful\n");
         
         // Verify
         Sleep(100);
@@ -230,14 +230,14 @@ void test_batch_write() {
                 if (readBack[i] != values[i]) allMatch = 0;
             }
             if (allMatch) {
-                printf("✅ Verification PASSED! All values match.\n");
+                printf(" Verification PASSED! All values match.\n");
             } else {
-                printf("❌ Verification FAILED! Values don't match.\n");
+                printf("Verification FAILED! Values don't match.\n");
             }
             free(readBack);
         }
     } else {
-        printf("❌ Batch write failed: %s\n", plc_client_get_last_error_string(g_client));
+        printf("Batch write failed: %s\n", plc_client_get_last_error_string(g_client));
     }
     
     free(values);
@@ -248,7 +248,7 @@ void test_batch_write() {
 
 void test_read_discrete() {
     if (!g_connected) {
-        printf("❌ Not connected to PLC\n");
+        printf(" Not connected to PLC\n");
         return;
     }
     
@@ -269,7 +269,7 @@ void test_read_discrete() {
     printf("\nSelect device type (1-6): ");
     scanf("%d", &deviceChoice);
     printf("Enter address: ");
-    scanf("%d", &address);
+    scanf("%hd", &address);
     getchar();
     
     switch(deviceChoice) {
@@ -284,9 +284,9 @@ void test_read_discrete() {
     
     uint8_t value;
     if (plc_client_read_discrete_single(g_client, deviceType, address, &value) == 0) {
-        printf("\n✅ Value = %d (%s)\n", value, value ? "ON" : "OFF");
+        printf("\nValue = %d (%s)\n", value, value ? "ON" : "OFF");
     } else {
-        printf("❌ Read failed: %s\n", plc_client_get_last_error_string(g_client));
+        printf("Read failed: %s\n", plc_client_get_last_error_string(g_client));
     }
     
     wait_for_enter();
@@ -294,7 +294,7 @@ void test_read_discrete() {
 
 void test_write_discrete() {
     if (!g_connected) {
-        printf("❌ Not connected to PLC\n");
+        printf("Not connected to PLC\n");
         return;
     }
     
@@ -312,7 +312,7 @@ void test_write_discrete() {
     printf("\nSelect device type (1-2): ");
     scanf("%d", &deviceChoice);
     printf("Enter address: ");
-    scanf("%d", &address);
+    scanf("%hd", &address);
     printf("Enter value (0=OFF, 1=ON): ");
     scanf("%d", &value);
     getchar();
@@ -324,20 +324,20 @@ void test_write_discrete() {
     }
     
     if (plc_client_write_discrete_single(g_client, deviceType, address, value) == 0) {
-        printf("\n✅ Written successfully\n");
+        printf("\nWritten successfully\n");
         
         // Verify
         Sleep(100);
         uint8_t readBack;
         if (plc_client_read_discrete_single(g_client, deviceType, address, &readBack) == 0) {
             if (readBack == value) {
-                printf("✅ Verification PASSED! Read back %d\n", readBack);
+                printf("Verification PASSED! Read back %d\n", readBack);
             } else {
-                printf("❌ Verification FAILED! Wrote %d, Read %d\n", value, readBack);
+                printf("Verification FAILED! Wrote %d, Read %d\n", value, readBack);
             }
         }
     } else {
-        printf("❌ Write failed: %s\n", plc_client_get_last_error_string(g_client));
+        printf("Write failed: %s\n", plc_client_get_last_error_string(g_client));
     }
     
     wait_for_enter();
@@ -345,7 +345,7 @@ void test_write_discrete() {
 
 void test_batch_discrete() {
     if (!g_connected) {
-        printf("❌ Not connected to PLC\n");
+        printf(" Not connected to PLC\n");
         return;
     }
     
@@ -363,13 +363,13 @@ void test_batch_discrete() {
     
     if (choice == 1) {
         if (plc_client_read_discrete_batch(g_client, 0x59, 0, 8, values) == 0) {
-            printf("\n✅ Y0-Y7: ");
+            printf("\n Y0-Y7: ");
             for (int i = 0; i < 8; i++) {
                 printf("%d", values[i]);
             }
             printf("\n");
         } else {
-            printf("❌ Read failed: %s\n", plc_client_get_last_error_string(g_client));
+            printf("Read failed: %s\n", plc_client_get_last_error_string(g_client));
         }
     } else if (choice == 2) {
         printf("\nEnter 8-bit pattern (e.g., 10101010): ");
@@ -382,7 +382,7 @@ void test_batch_discrete() {
         }
         
         if (plc_client_write_discrete_batch(g_client, 0x59, 0, 8, values) == 0) {
-            printf("\n✅ Pattern written to Y0-Y7\n");
+            printf("\nPattern written to Y0-Y7\n");
             
             // Verify
             Sleep(100);
@@ -396,13 +396,13 @@ void test_batch_discrete() {
                 }
                 printf("\n");
                 if (allMatch) {
-                    printf("✅ Verification PASSED!\n");
+                    printf("Verification PASSED!\n");
                 } else {
-                    printf("❌ Verification FAILED!\n");
+                    printf("Verification FAILED!\n");
                 }
             }
         } else {
-            printf("❌ Write failed: %s\n", plc_client_get_last_error_string(g_client));
+            printf("Write failed: %s\n", plc_client_get_last_error_string(g_client));
         }
     }
     
@@ -413,7 +413,7 @@ void test_batch_discrete() {
 
 void test_enable_status() {
     if (!g_connected) {
-        printf("❌ Not connected to PLC\n");
+        printf("Not connected to PLC\n");
         return;
     }
     
@@ -426,7 +426,7 @@ void test_enable_status() {
             printf("  Y%d: %s\n", i, enabled[i] ? "ENABLED" : "DISABLED");
         }
     } else {
-        printf("❌ Read failed: %s\n", plc_client_get_last_error_string(g_client));
+        printf("Read failed: %s\n", plc_client_get_last_error_string(g_client));
     }
     
     printf("\nOptions:\n");
@@ -446,30 +446,30 @@ void test_enable_status() {
     switch(choice) {
         case 1:
             if (plc_client_control_discrete(g_client, 0x59, 0, DISCRETE_ENABLE) == 0) {
-                printf("\n✅ Y0 ENABLED\n");
+                printf("\nY0 ENABLED\n");
             } else {
-                printf("❌ Failed: %s\n", plc_client_get_last_error_string(g_client));
+                printf("Failed: %s\n", plc_client_get_last_error_string(g_client));
             }
             break;
         case 2:
             if (plc_client_control_discrete(g_client, 0x59, 0, DISCRETE_DISABLE) == 0) {
-                printf("\n✅ Y0 DISABLED\n");
+                printf("\nY0 DISABLED\n");
             } else {
-                printf("❌ Failed: %s\n", plc_client_get_last_error_string(g_client));
+                printf("Failed: %s\n", plc_client_get_last_error_string(g_client));
             }
             break;
         case 3:
             if (plc_client_write_discrete_single(g_client, 0x59, 0, 1) == 0) {
-                printf("\n✅ Y0 = ON\n");
+                printf("\nY0 = ON\n");
             } else {
-                printf("❌ Failed: %s\n", plc_client_get_last_error_string(g_client));
+                printf("Failed: %s\n", plc_client_get_last_error_string(g_client));
             }
             break;
         case 4:
             if (plc_client_write_discrete_single(g_client, 0x59, 0, 0) == 0) {
-                printf("\n✅ Y0 = OFF\n");
+                printf("\nY0 = OFF\n");
             } else {
-                printf("❌ Failed: %s\n", plc_client_get_last_error_string(g_client));
+                printf("Failed: %s\n", plc_client_get_last_error_string(g_client));
             }
             break;
         case 5:
@@ -477,14 +477,14 @@ void test_enable_status() {
                 plc_client_control_discrete(g_client, 0x59, i, DISCRETE_ENABLE);
                 Sleep(50);
             }
-            printf("\n✅ All Y0-Y7 ENABLED\n");
+            printf("\nAll Y0-Y7 ENABLED\n");
             break;
         case 6:
             for (int i = 0; i < 8; i++) {
                 plc_client_control_discrete(g_client, 0x59, i, DISCRETE_DISABLE);
                 Sleep(50);
             }
-            printf("\n✅ All Y0-Y7 DISABLED\n");
+            printf("\nAll Y0-Y7 DISABLED\n");
             break;
         default:
             return;
@@ -497,7 +497,7 @@ void test_enable_status() {
 
 void test_system_status() {
     if (!g_connected) {
-        printf("❌ Not connected to PLC\n");
+        printf(" Not connected to PLC\n");
         return;
     }
     
@@ -506,19 +506,19 @@ void test_system_status() {
     PlcSystemStatus status;
     if (plc_client_get_system_status(g_client, &status) == 0) {
         printf("\n");
-        printf("  ┌─────────────────────────────────────────┐\n");
-        printf("  │  PLC Status                            │\n");
-        printf("  ├─────────────────────────────────────────┤\n");
-        printf("  │  RUN:           %-10s                │\n", status.isRunning ? "RUNNING" : "STOPPED");
-        printf("  │  Battery Low:   %-10s                │\n", status.batteryLow ? "WARNING" : "OK");
-        printf("  │  Checksum Err:  %-10s                │\n", status.checksumError ? "ERROR" : "OK");
-        printf("  │  SD Card:       %-10s                │\n", status.memoryCardPresent ? "Present" : "None");
-        printf("  │  WDT Timeout:   %-10s                │\n", status.watchdogTimeout ? "TIMEOUT" : "OK");
-        printf("  │  ID Set:        %-10s                │\n", status.idSet ? "Set" : "Not Set");
-        printf("  │  Emergency Stop:%-10s                │\n", status.emergencyStop ? "ACTIVE" : "Normal");
-        printf("  └─────────────────────────────────────────┘\n");
+        printf("  -------------------------------------------\n");
+        printf("  |              PLC Status                 |\n");
+        printf("  |-----------------------------------------|\n");
+        printf("  |  RUN:           %-10s                |\n", status.isRunning ? "RUNNING" : "STOPPED");
+        printf("  |  Battery Low:   %-10s                |\n", status.batteryLow ? "WARNING" : "OK");
+        printf("  |  Checksum Err:  %-10s                |\n", status.checksumError ? "ERROR" : "OK");
+        printf("  |  SD Card:       %-10s                |\n", status.memoryCardPresent ? "Present" : "None");
+        printf("  |  WDT Timeout:   %-10s                |\n", status.watchdogTimeout ? "TIMEOUT" : "OK");
+        printf("  |  ID Set:        %-10s                |\n", status.idSet ? "Set" : "Not Set");
+        printf("  |  Emergency Stop:%-10s                |\n", status.emergencyStop ? "ACTIVE" : "Normal");
+        printf("  |-----------------------------------------|\n");
     } else {
-        printf("❌ Failed: %s\n", plc_client_get_last_error_string(g_client));
+        printf("Failed: %s\n", plc_client_get_last_error_string(g_client));
     }
     
     wait_for_enter();
@@ -526,13 +526,13 @@ void test_system_status() {
 
 void test_run_stop() {
     if (!g_connected) {
-        printf("❌ Not connected to PLC\n");
+        printf(" Not connected to PLC\n");
         return;
     }
     
     print_header("RUN/STOP CONTROL (USE WITH CAUTION!)");
     
-    printf("\n⚠️  WARNING: This will affect PLC execution!\n");
+    printf("\nWARNING: This will affect PLC execution!\n");
     printf("   Press 1 to STOP PLC, 2 to RUN PLC, 0 to cancel: ");
     
     int choice;
@@ -541,15 +541,15 @@ void test_run_stop() {
     
     if (choice == 1) {
         if (plc_client_set_run_stop(g_client, 0) == 0) {
-            printf("\n✅ PLC STOPPED\n");
+            printf("\nPLC STOPPED\n");
         } else {
-            printf("❌ Failed: %s\n", plc_client_get_last_error_string(g_client));
+            printf(" Failed: %s\n", plc_client_get_last_error_string(g_client));
         }
     } else if (choice == 2) {
         if (plc_client_set_run_stop(g_client, 1) == 0) {
-            printf("\n✅ PLC RUNNING\n");
+            printf("\n PLC RUNNING\n");
         } else {
-            printf("❌ Failed: %s\n", plc_client_get_last_error_string(g_client));
+            printf("Failed: %s\n", plc_client_get_last_error_string(g_client));
         }
     }
     
@@ -558,7 +558,7 @@ void test_run_stop() {
 
 void test_single_discrete_control() {
     if (!g_connected) {
-        printf("❌ Not connected to PLC\n");
+        printf(" Not connected to PLC\n");
         return;
     }
     
@@ -585,13 +585,13 @@ void test_single_discrete_control() {
     
     uint16_t address;
     printf("Enter Y address (0-255): ");
-    scanf("%d", &address);
+    scanf("%hd", &address);
     getchar();
     
     if (plc_client_control_discrete(g_client, 0x59, address, action) == 0) {
-        printf("\n✅ Command sent to Y%d\n", address);
+        printf("\n Command sent to Y%d\n", address);
     } else {
-        printf("❌ Failed: %s\n", plc_client_get_last_error_string(g_client));
+        printf(" Failed: %s\n", plc_client_get_last_error_string(g_client));
     }
     
     wait_for_enter();
@@ -600,7 +600,7 @@ void test_single_discrete_control() {
 // ==================== Random Mixed Access ====================
 void test_random_read() {
     if (!g_connected) {
-        printf("❌ Not connected to PLC\n");
+        printf("Not connected to PLC\n");
         return;
     }
     
@@ -622,7 +622,7 @@ void test_random_read() {
         int type;
         scanf("%d", &type);
         printf("  Address: ");
-        scanf("%d", &items[i].address);
+        scanf("%hd", &items[i].address);
         
         if (type == 1) {
             items[i].deviceType = 0x44;  // D register
@@ -639,7 +639,7 @@ void test_random_read() {
     
     printf("\nReading...\n");
     if (plc_client_random_read(g_client, items, count, results) == 0) {
-        printf("\n✅ Results:\n");
+        printf("\nResults:\n");
         for (int i = 0; i < count; i++) {
             if (items[i].isBit) {
                 const char* deviceName = (items[i].deviceType == 0x4D) ? "M" : "Y";
@@ -652,7 +652,7 @@ void test_random_read() {
             }
         }
     } else {
-        printf("❌ Random read failed: %s\n", plc_client_get_last_error_string(g_client));
+        printf("Random read failed: %s\n", plc_client_get_last_error_string(g_client));
     }
     
     free(items);
@@ -661,7 +661,7 @@ void test_random_read() {
 }
 void test_random_write() {
     if (!g_connected) {
-        printf("❌ Not connected to PLC\n");
+        printf("Not connected to PLC\n");
         return;
     }
     
@@ -682,7 +682,7 @@ void test_random_write() {
         int type;
         scanf("%d", &type);
         printf("  Address: ");
-        scanf("%d", &items[i].address);
+        scanf("%hd", &items[i].address);
         
         if (type == 1) {
             items[i].deviceType = 0x44;  // D register
@@ -705,7 +705,7 @@ void test_random_write() {
     
     printf("\nWriting...\n");
     if (plc_client_random_write(g_client, items, count) == 0) {
-        printf("✅ Random write successful!\n");
+        printf("Random write successful!\n");
         
         // Optional verification
         printf("\nVerify writes? (y/n): ");
@@ -734,16 +734,16 @@ void test_random_write() {
                     }
                 }
                 if (allMatch) {
-                    printf("✅ All values verified!\n");
+                    printf("All values verified!\n");
                 }
             } else {
-                printf("❌ Verification read failed\n");
+                printf("Verification read failed\n");
             }
             free(readItems);
             free(readResults);
         }
     } else {
-        printf("❌ Random write failed: %s\n", plc_client_get_last_error_string(g_client));
+        printf(" Random write failed: %s\n", plc_client_get_last_error_string(g_client));
     }
     
     free(items);
@@ -753,7 +753,7 @@ void test_random_write() {
 
 void test_loopback() {
     if (!g_connected) {
-        printf("❌ Not connected to PLC\n");
+        printf(" Not connected to PLC\n");
         return;
     }
     
@@ -776,14 +776,14 @@ void test_loopback() {
     printf("\nSending: %s\n", message);
     
     if (plc_client_loopback_test(g_client, sendData, dataLen, response, &responseLen) == 0) {
-        printf("✅ Received: %.*s\n", (int)responseLen, response);
+        printf(" Received: %.*s\n", (int)responseLen, response);
         if (responseLen == dataLen && memcmp(sendData, response, dataLen) == 0) {
-            printf("✅ Loopback PASSED! Data matches.\n");
+            printf("Loopback PASSED! Data matches.\n");
         } else {
-            printf("❌ Loopback FAILED! Data mismatch.\n");
+            printf("Loopback FAILED! Data mismatch.\n");
         }
     } else {
-        printf("❌ Loopback failed: %s\n", plc_client_get_last_error_string(g_client));
+        printf("Loopback failed: %s\n", plc_client_get_last_error_string(g_client));
     }
     
     wait_for_enter();
@@ -794,59 +794,59 @@ void test_loopback() {
 void print_main_menu() {
     clear_screen();
     printf("\n");
-    printf("╔════════════════════════════════════════════════════════════════════════════╗\n");
-    printf("║                    M-PLC SDK - COMPLETE INTERACTIVE TEST                   ║\n");
-    printf("╠════════════════════════════════════════════════════════════════════════════╣\n");
-    printf("║                                                                             ║\n");
-    printf("║  ┌─────────────────────────────────────────────────────────────────────┐   ║\n");
-    printf("║  │                         CONNECTION                                   │   ║\n");
-    printf("║  ├─────────────────────────────────────────────────────────────────────┤   ║\n");
-    printf("║  │  1. Connect to PLC                                                   │   ║\n");
-    printf("║  │  2. Disconnect from PLC                                              │   ║\n");
-    printf("║  └─────────────────────────────────────────────────────────────────────┘   ║\n");
-    printf("║                                                                             ║\n");
-    printf("║  ┌─────────────────────────────────────────────────────────────────────┐   ║\n");
-    printf("║  │                      REGISTER OPERATIONS                             │   ║\n");
-    printf("║  ├─────────────────────────────────────────────────────────────────────┤   ║\n");
-    printf("║  │  3. Read Single Register (D100-D199)                                 │   ║\n");
-    printf("║  │  4. Write Single Register (D200-D299)                                │   ║\n");
-    printf("║  │  5. Batch Read Registers                                             │   ║\n");
-    printf("║  │  6. Batch Write Registers                                            │   ║\n");
-    printf("║  └─────────────────────────────────────────────────────────────────────┘   ║\n");
-    printf("║                                                                             ║\n");
-    printf("║  ┌─────────────────────────────────────────────────────────────────────┐   ║\n");
-    printf("║  │                     DISCRETE OPERATIONS                              │   ║\n");
-    printf("║  ├─────────────────────────────────────────────────────────────────────┤   ║\n");
-    printf("║  │  7. Read Discrete (Single Point)                                     │   ║\n");
-    printf("║  │  8. Write Discrete (Single Point)                                    │   ║\n");
-    printf("║  │  9. Batch Discrete (Y0-Y7)                                           │   ║\n");
-    printf("║  │ 10. Enable/Disable Status (Y0-Y7)                                    │   ║\n");
-    printf("║  └─────────────────────────────────────────────────────────────────────┘   ║\n");
-    printf("║                                                                             ║\n");
-    printf("║  ┌─────────────────────────────────────────────────────────────────────┐   ║\n");
-    printf("║  │                         PLC CONTROL                                  │   ║\n");
-    printf("║  ├─────────────────────────────────────────────────────────────────────┤   ║\n");
-    printf("║  │ 11. Get System Status                                                │   ║\n");
-    printf("║  │ 12. RUN/STOP Control (⚠️ CAUTION)                                    │   ║\n");
-    printf("║  │ 13. Single Discrete Control (SET/RESET/ENABLE/DISABLE)               │   ║\n");
-    printf("║  └─────────────────────────────────────────────────────────────────────┘   ║\n");
-    printf("║                                                                             ║\n");
-    printf("║  ┌─────────────────────────────────────────────────────────────────────┐   ║\n");
-    printf("║  │                      RANDOM MIXED ACCESS                             │   ║\n");
-    printf("║  ├─────────────────────────────────────────────────────────────────────┤   ║\n");
-    printf("║  │ 14. Random Mixed Read (CMD 48H)                                      │   ║\n");
-    printf("║  │ 15. Random Mixed Write (CMD 49H)                                     │   ║\n");
-    printf("║  └─────────────────────────────────────────────────────────────────────┘   ║\n");
-    printf("║                                                                             ║\n");
-    printf("║  ┌─────────────────────────────────────────────────────────────────────┐   ║\n");
-    printf("║  │                         DIAGNOSTICS                                  │   ║\n");
-    printf("║  ├─────────────────────────────────────────────────────────────────────┤   ║\n");
-    printf("║  │ 16. Loopback Test (CMD 4EH)                                          │   ║\n");
-    printf("║  └─────────────────────────────────────────────────────────────────────┘   ║\n");
-    printf("║                                                                             ║\n");
-    printf("║  0. Exit                                                                     ║\n");
-    printf("║                                                                             ║\n");
-    printf("╚════════════════════════════════════════════════════════════════════════════╝\n");
+    printf("|-----------------------------------------------------------------------------|\n");
+    printf("|                    M-PLC SDK - COMPLETE INTERACTIVE TEST                    |\n");
+    printf("|-----------------------------------------------------------------------------|\n");
+    printf("|                                                                             |\n");
+    printf("|  |----------------------------------------------------------------------|   |\n");
+    printf("|  |                         CONNECTION                                   |   |\n");
+    printf("|  |----------------------------------------------------------------------|   |\n");
+    printf("|  |  1. Connect to PLC                                                   |   |\n");
+    printf("|  |  2. Disconnect from PLC                                              |   |\n");
+    printf("|  |----------------------------------------------------------------------|   |\n");
+    printf("|                                                                             |\n");
+    printf("|  |----------------------------------------------------------------------|   |\n");
+    printf("|  |                      REGISTER OPERATIONS                             |   |\n");
+    printf("|  |----------------------------------------------------------------------|   |\n");
+    printf("|  |  3. Write Single Register (D200-D299)                                |   |\n");
+    printf("|  |  4. Read Single Register (D100-D199)                                 |   |\n");
+    printf("|  |  5. Batch Read Registers                                             |   |\n");
+    printf("|  |  6. Batch Write Registers                                            |   |\n");
+    printf("|  |----------------------------------------------------------------------|   |\n");
+    printf("|                                                                             |\n");
+    printf("|  |----------------------------------------------------------------------|   |\n");
+    printf("|  |                     DISCRETE OPERATIONS                              |   |\n");
+    printf("|  |----------------------------------------------------------------------|   |\n");
+    printf("|  |  7. Read Discrete (Single Point)                                     |   |\n");
+    printf("|  |  8. Write Discrete (Single Point)                                    |   |\n");
+    printf("|  |  9. Batch Discrete (Y0-Y7)                                           |   |\n");
+    printf("|  | 10. Enable/Disable Status (Y0-Y7)                                    |   |\n");
+    printf("|  |----------------------------------------------------------------------|   |\n");
+    printf("|                                                                             |\n");
+    printf("|  |----------------------------------------------------------------------|   |\n");
+    printf("|  |                         PLC CONTROL                                  |   |\n");
+    printf("|  |----------------------------------------------------------------------|   |\n");
+    printf("|  | 11. Get System Status                                                |   |\n");
+    printf("|  | 12. RUN/STOP Control (CAUTION)                                       |   |\n");
+    printf("|  | 13. Single Discrete Control (SET/RESET/ENABLE/DISABLE)               |   |\n");
+    printf("|  |----------------------------------------------------------------------|   |\n");
+    printf("|                                                                             |\n");
+    printf("|  |----------------------------------------------------------------------|   |\n");
+    printf("|  |                      RANDOM MIXED ACCESS                             |   |\n");
+    printf("|  |----------------------------------------------------------------------|   |\n");
+    printf("|  | 14. Random Mixed Read (CMD 48H)                                      |   |\n");
+    printf("|  | 15. Random Mixed Write (CMD 49H)                                     |   |\n");
+    printf("|  |----------------------------------------------------------------------|   |\n");
+    printf("|                                                                             |\n");
+    printf("|  |----------------------------------------------------------------------|   |\n");
+    printf("|  |                         DIAGNOSTICS                                  |   |\n");
+    printf("|  |----------------------------------------------------------------------|   |\n");
+    printf("|  | 16. Loopback Test (CMD 4EH)                                          |   |\n");
+    printf("|  |----------------------------------------------------------------------|   |\n");
+    printf("|                                                                             |\n");
+    printf("|  0. Exit                                                                    |\n");
+    printf("|                                                                             |\n");
+    printf("|-----------------------------------------------------------------------------|\n");
     print_status();
     printf("\nEnter choice: ");
 }
@@ -862,8 +862,8 @@ int main() {
         switch(choice) {
             case 1: connect_to_plc(); break;
             case 2: disconnect_from_plc(); break;
-            case 3: test_read_register(); break;
-            case 4: test_write_register(); break;
+            case 3: test_write_register(); break;
+            case 4: test_read_register();break;
             case 5: test_batch_read(); break;
             case 6: test_batch_write(); break;
             case 7: test_read_discrete(); break;
