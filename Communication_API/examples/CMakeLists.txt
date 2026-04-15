@@ -29,7 +29,7 @@ add_mplc_example(full_test full_test.c)
 add_mplc_example(register_write_verify register_write_verify.c)
 add_mplc_example(discrete_write_verify discrete_write_verify.c)
 add_mplc_example(enable_disable_test enable_disable_test.c)
-add_mplc_example(enable_interactive enable_interactive.c)
+add_mplc_example(mplc_interactive_test mplc_interactive_test.c)
 
 
 # C++ Example
