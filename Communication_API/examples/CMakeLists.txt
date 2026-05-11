@@ -1,10 +1,26 @@
-# Example Applications - Simplified (DLLs already in bin)
+# Example Applications
 
 function(add_mplc_example EXAMPLE_NAME SOURCE_FILE)
     add_executable(${EXAMPLE_NAME} ${SOURCE_FILE})
     target_link_libraries(${EXAMPLE_NAME} client_lib packet_maker)
-    # No POST_BUILD copy needed - DLLs are already in bin with the executable
-endfunction()
+
+    # Add Windows version resource
+    if(WIN32)
+        configure_file(
+            ${CMAKE_CURRENT_SOURCE_DIR}/../resources/version.rc.in
+            ${CMAKE_CURRENT_BINARY_DIR}/${EXAMPLE_NAME}.rc
+            @ONLY
+        )
+        target_sources(${EXAMPLE_NAME} PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/${EXAMPLE_NAME}.rc)
+    endif()
+    
+    # Set target properties
+    set_target_properties(${EXAMPLE_NAME} PROPERTIES
+        OUTPUT_NAME ${EXAMPLE_NAME}
+        VERSION ${PRODUCT_VERSION_STRING}
+        SOVERSION 1
+    )
+    endfunction()
 
 # C Examples
 add_mplc_example(basic_read basic_read.c)
@@ -26,6 +42,20 @@ add_mplc_example(mplc_interactive_test mplc_interactive_test.c)
 # C++ Example
 add_executable(cpp_example cpp_example.cpp)
 target_link_libraries(cpp_example cpp_wrapper)
+
+if(WIN32)
+    configure_file(
+        ${CMAKE_CURRENT_SOURCE_DIR}/../resources/version.rc.in
+        ${CMAKE_CURRENT_BINARY_DIR}/cpp_example.rc
+        @ONLY
+    )
+    target_sources(cpp_example PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/cpp_example.rc)
+endif()
+
+set_target_properties(cpp_example PROPERTIES
+    OUTPUT_NAME cpp_example
+    VERSION ${PRODUCT_VERSION_STRING}
+)
 
 # Python Example - copy script only
 if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/python_example.py)

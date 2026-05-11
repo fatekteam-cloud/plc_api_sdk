@@ -6,7 +6,22 @@ include(CTest)
 function(add_mplc_test TEST_NAME SOURCE_FILE)
     add_executable(${TEST_NAME} ${SOURCE_FILE})
     target_link_libraries(${TEST_NAME} client_lib packet_maker)
-    # No POST_BUILD copy needed - DLLs are already in bin with the executable
+    
+    # Add Windows version resource
+    if(WIN32)
+        configure_file(
+            ${CMAKE_CURRENT_SOURCE_DIR}/../resources/version.rc.in
+            ${CMAKE_CURRENT_BINARY_DIR}/${TEST_NAME}.rc
+            @ONLY
+        )
+        target_sources(${TEST_NAME} PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/${TEST_NAME}.rc)
+    endif()
+    
+    set_target_properties(${TEST_NAME} PROPERTIES
+        OUTPUT_NAME ${TEST_NAME}
+        VERSION ${PRODUCT_VERSION_STRING}
+    )
+    
     add_test(NAME ${TEST_NAME} COMMAND ${TEST_NAME})
 endfunction()
 

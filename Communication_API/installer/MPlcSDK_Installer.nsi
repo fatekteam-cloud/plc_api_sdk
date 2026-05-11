@@ -199,7 +199,6 @@ SectionEnd
 Section "Desktop Shortcuts" SecDesktop
     CreateShortcut "$DESKTOP\M-PLC SDK Documentation.lnk" "$INSTDIR\docs\index.html"
     CreateShortcut "$DESKTOP\M-PLC SDK Interactive Test.lnk" "$INSTDIR\bin\mplc_interactive_test.exe"
-    CreateShortcut "$DESKTOP\M-PLC SDK Debug Tool.lnk" "$INSTDIR\tools\MPlcDebugTool.exe"
 SectionEnd
 
 ;-------------------------------

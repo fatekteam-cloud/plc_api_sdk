@@ -7,6 +7,13 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTORCC ON)
 
+# Version info
+set(PRODUCT_VERSION_MAJOR 1)
+set(PRODUCT_VERSION_MINOR 0)
+set(PRODUCT_VERSION_PATCH 0)
+set(PRODUCT_VERSION_BUILD 0)
+set(PRODUCT_VERSION_STRING "${PRODUCT_VERSION_MAJOR}.${PRODUCT_VERSION_MINOR}.${PRODUCT_VERSION_PATCH}.${PRODUCT_VERSION_BUILD}")
+
 # Find Qt6
 find_package(Qt6 REQUIRED COMPONENTS Widgets Network Core)
 
@@ -24,6 +31,21 @@ set(SOURCES
 qt6_add_executable(MPlcDebugTool
     ${SOURCES}
     mainwindow.ui
+)
+
+# Add Windows version resource
+if(WIN32)
+    configure_file(
+        ${CMAKE_CURRENT_SOURCE_DIR}/../../resources/version.rc.in
+        ${CMAKE_CURRENT_BINARY_DIR}/MPlcDebugTool.rc
+        @ONLY
+    )
+    target_sources(MPlcDebugTool PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/MPlcDebugTool.rc)
+endif()
+
+set_target_properties(MPlcDebugTool PROPERTIES
+    OUTPUT_NAME MPlcDebugTool
+    VERSION ${PRODUCT_VERSION_STRING}
 )
 
 # Include directories

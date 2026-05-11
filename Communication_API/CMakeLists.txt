@@ -1,6 +1,13 @@
 cmake_minimum_required(VERSION 3.16)
 project(Communication_API VERSION 1.0.0 LANGUAGES C CXX)
 
+# ==================== Version Information ====================
+set(PRODUCT_VERSION_MAJOR 1)
+set(PRODUCT_VERSION_MINOR 0)
+set(PRODUCT_VERSION_PATCH 0)
+set(PRODUCT_VERSION_BUILD 0)
+set(PRODUCT_VERSION_STRING "${PRODUCT_VERSION_MAJOR}.${PRODUCT_VERSION_MINOR}.${PRODUCT_VERSION_PATCH}.${PRODUCT_VERSION_BUILD}")
+
 # ==================== Build Options ====================
 option(BUILD_TESTS "Build unit tests" ON)
 option(BUILD_EXAMPLES "Build example applications" ON)
@@ -21,6 +28,11 @@ set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY_RELEASE ${CMAKE_BINARY_DIR}/bin)
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY_RELEASE ${CMAKE_BINARY_DIR}/lib)
+
+# ==================== Version Resource for Windows ====================
+if(WIN32)
+    set(CMAKE_RC_FLAGS "${CMAKE_RC_FLAGS} /I${CMAKE_CURRENT_SOURCE_DIR}/resources")
+endif()
 
 # ==================== Include Directories ====================
 include_directories(
