@@ -10,20 +10,6 @@ Professional communication SDK for Fatek M-Series PLCs with multi-language suppo
 
 > **⚠️ Note:** This project is actively developed and tested with actual M-PLC hardware.
 
-## 📋 Table of Contents
-
-- [Features](#features)
-- [Quick Start](#quick-start)
-- [Installation](#installation)
-- [SDK Components](#sdk-components)
-- [Debug Tool](#debug-tool)
-- [Usage Examples](#usage-examples)
-- [Testing](#testing)
-- [Documentation](#documentation)
-- [Troubleshooting](#troubleshooting)
-- [Building from Source](#building-from-source)
-
-
 ---
 
 ## ✨ Features
