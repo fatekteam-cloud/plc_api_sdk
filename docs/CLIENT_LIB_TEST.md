@@ -14,6 +14,8 @@ Validate the C client library functionality including connection management, reg
 | test_random | Random mixed access | CMD 48H, 49H |
 | test_control | PLC control | CMD 40H, 41H, 42H |
 | test_enable_loopback | Enable status, loopback | CMD 43H, 4EH |
+| test_address_parser | Packet Maker | Validate address parsing |
+| test_data_types | Packet Maker | Validate data type conversion |
 
 ## Test 1: CRC Calculation (`test_crc`)
 
@@ -79,6 +81,139 @@ Validate the C client library functionality including connection management, reg
     size_t recvLen;
     plc_client_loopback_test(client, sendData, sizeof(sendData), recvData, &recvLen);
 ```
+## Test 7: Address Parser Test (`test_address_parser`)
+
+### Purpose
+-Validate address string parsing for all Fatek device types.
+
+### Test Cases
+
+| Input Address | Device Code | Address | Type |
+|---------------|-------------|---------|------|
+| "D100" | 0x44 | 100 | 16-bit |
+| "M0" | 0x4D | 0 | Bit |
+| "X10" | 0x58 | 10 | Bit |
+| "Y20" | 0x59 | 20 | Bit |
+| "DD100" | 0x4444 | 100 | 32-bit |
+| "R500" | 0x52 | 500 | 16-bit |
+| "S5" | 0x53 | 5 | Bit |
+| "T255" | 0x54 | 255 | Bit |
+| "C100" | 0x43 | 100 | Bit |
+| "WX0" | 0x5758 | 0 | 16-bit |
+| "WY10" | 0x5759 | 10 | 16-bit |
+| "WM100" | 0x574D | 100 | 16-bit |
+| "DF500" | 0x4446 | 500 | 32-bit |
+
+### Test Code
+```c
+    typedef struct {
+        const char* input;
+        uint16_t expectedDeviceCode;
+        uint16_t expectedAddress;
+        int expectedIs32Bit;
+    } AddressTestCase;
+
+    AddressTestCase tests[] = {
+        {"D100",   0x44,   100, 0},
+        {"M0",     0x4D,   0,   0},
+        {"X10",    0x58,   10,  0},
+        {"Y20",    0x59,   20,  0},
+        {"DD100",  0x4444, 100, 1},
+        {"R500",   0x52,   500, 0},
+        {"S5",     0x53,   5,   0},
+        {"T255",   0x54,   255, 0},
+        {"C100",   0x43,   100, 0},
+        {"WX0",    0x5758, 0,   0},
+        {"WY10",   0x5759, 10,  0},
+        {"WM100",  0x574D, 100, 0},
+        {"DF500",  0x4446, 500, 1},
+    };
+```
+
+### Actual Output
+```sh
+    === Address Parser Test ===
+
+    Testing address parsing for all Fatek device types:
+
+    Input: "D100"   → Device=0x44, Addr=100,   32-bit=No  ✅
+    Input: "M0"     → Device=0x4D, Addr=0,     32-bit=No  ✅
+    Input: "X10"    → Device=0x58, Addr=10,    32-bit=No  ✅
+    Input: "Y20"    → Device=0x59, Addr=20,    32-bit=No  ✅
+    Input: "DD100"  → Device=0x4444, Addr=100, 32-bit=Yes ✅
+    Input: "R500"   → Device=0x52, Addr=500,   32-bit=No  ✅
+    Input: "S5"     → Device=0x53, Addr=5,     32-bit=No  ✅
+    Input: "T255"   → Device=0x54, Addr=255,   32-bit=No  ✅
+    Input: "C100"   → Device=0x43, Addr=100,   32-bit=No  ✅
+    Input: "WX0"    → Device=0x5758, Addr=0,   32-bit=No  ✅
+    Input: "WY10"   → Device=0x5759, Addr=10,  32-bit=No  ✅
+    Input: "WM100"  → Device=0x574D, Addr=100, 32-bit=No  ✅
+    Input: "DF500"  → Device=0x4446, Addr=500, 32-bit=Yes ✅
+
+    ✅ Bit device parsing tests passed
+    ✅ Register device parsing tests passed
+    ✅ Double word device parsing tests passed
+    ✅ Invalid address tests passed
+
+    ✅ All 13 address patterns parsed correctly!
+```
+---
+## Test 8: Data Types Test (`test_data_types`)
+
+### Purpose
+Validate data type conversion between PLC formats and C types.
+
+### Test Cases
+|PLC Data Type	               |C Type	         |Test Value	   |Expected Conversion|
+|------------------------------|-----------------|-----------------|-------------------|
+|Bit (0/1)	                   |bool	         |0x01	           |true|
+|Bit (0/1)	                   |bool	         |0x00	           |false|
+|Word (16-bit unsigned)	       |uint16_t	     |0x1234	       |4660|
+|Int (16-bit signed)	       |int16_t	         |0xFFFF	       | -1|
+|DWord (32-bit unsigned)	   |uint32_t	     |0x12345678	   |305419896|
+|DInt (32-bit signed)	       |int32_t	         |0xFFFFFFFF	   |  -1|
+|Float (32-bit)	               |float	         |0x42F60000	   | 123.0|
+|BCD (Binary Coded Decimal)	   |uint16_t	     |0x1234           | 1234|
+
+### Test Code
+```c
+typedef struct {
+    const char* name;
+    DataType type;
+    uint32_t rawValue;
+    double expectedValue;
+} DataTypeTestCase;
+
+DataTypeTestCase tests[] = {
+    {"Bit ON",     DataType::Bit,   0x01, 1.0},
+    {"Bit OFF",    DataType::Bit,   0x00, 0.0},
+    {"Word",       DataType::Word,  0x1234, 4660.0},
+    {"Int (-1)",   DataType::Int,   0xFFFF, -1.0},
+    {"DWord",      DataType::DWord, 0x12345678, 305419896.0},
+    {"DInt (-1)",  DataType::DInt,  0xFFFFFFFF, -1.0},
+    {"Float",      DataType::Float, 0x42F60000, 123.0},
+    {"BCD",        DataType::BCD,   0x1234, 1234.0},
+};
+```
+
+### Actual Output
+```sh
+    === Data Type Test ===
+
+    Testing data type conversions:
+
+    Bit ON:        raw=0x01 → bool=true   ✅
+    Bit OFF:       raw=0x00 → bool=false  ✅
+    Word:          raw=0x1234 → uint16=4660    ✅
+    Int (-1):      raw=0xFFFF → int16=-1       ✅
+    DWord:         raw=0x12345678 → uint32=305419896 ✅
+    DInt (-1):     raw=0xFFFFFFFF → int32=-1   ✅
+    Float:         raw=0x42F60000 → float=123.00 ✅
+    BCD:           raw=0x1234 → BCD=1234       ✅
+
+    ✅ All 8 data type conversions correct!
+```
+
 
 ## Build & Run
 ```bash
@@ -89,7 +224,7 @@ Validate the C client library functionality including connection management, reg
 
 ## Expected Results
 ```text
-    100% tests passed, 0 tests failed out of 6
+    100% tests passed, 0 tests failed out of 8
 
     Test #1: test_crc ..................... Passed
     Test #2: test_protocol ................ Passed
@@ -97,4 +232,6 @@ Validate the C client library functionality including connection management, reg
     Test #4: test_random .................. Passed
     Test #5: test_control ................. Passed
     Test #6: test_enable_loopback ......... Passed
+    Test #7: test_address_parser .......... Passed
+    Test #8: test_data_types .............. Passed
 ```

@@ -1,0 +1,856 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>M-PLC SDK Test Suite Documentation &mdash; M-PLC SDK Documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=8d563738"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="M-PLC Debug Tool - GUI Application" href="DEBUG_TOOL.html" />
+    <link rel="prev" title="Multi-Language Bindings Test Documentation" href="MULTI_LANGUAGE_TEST.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            M-PLC Communication SDK
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="mainpage.html">M-PLC Communication SDK</a></li>
+<li class="toctree-l1"><a class="reference internal" href="API_DESIGN.html">M-PLC Communication API - Design Specification</a></li>
+<li class="toctree-l1"><a class="reference internal" href="API_DESIGN.html#our-proposed-api-features">Our Proposed API Features</a></li>
+<li class="toctree-l1"><a class="reference internal" href="API_DESIGN.html#implementation-status-updated">9. Implementation Status (UPDATED)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="CLIENT_LIB_TEST.html">Client Library Test Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="CPP_WRAPPER_TEST.html">C++ Wrapper Test Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="MULTI_LANGUAGE_TEST.html">Multi-Language Bindings Test Documentation</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">M-PLC SDK Test Suite Documentation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#overview">Overview</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#test-summary">Test Summary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#test-1-crc-test-test-crc">Test 1: CRC Test (<code class="docutils literal notranslate"><span class="pre">test_crc</span></code>)</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#purpose">Purpose</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#test-input">Test Input</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#expected-output">Expected Output</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#verification">Verification</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#actual-output">Actual Output</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#test-2-protocol-frame-test-test-protocol">Test 2: Protocol Frame Test (<code class="docutils literal notranslate"><span class="pre">test_protocol</span></code>)</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#id1">Purpose</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id2">Test Input</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#expected-frame-structure">Expected Frame Structure</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id3">Actual Output</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#test-3-discrete-operations-test-test-discrete">Test 3: Discrete Operations Test (<code class="docutils literal notranslate"><span class="pre">test_discrete</span></code>)</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#id4">Purpose</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#test-case-1-build-read-discrete-frame">Test Case 1: Build Read Discrete Frame</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#test-case-2-build-write-discrete-frame">Test Case 2: Build Write Discrete Frame</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id5">Actual Output</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#test-4-random-mixed-access-test-test-random">Test 4: Random Mixed Access Test (<code class="docutils literal notranslate"><span class="pre">test_random</span></code>)</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#id6">Purpose</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#test-case-1-random-read">Test Case 1: Random Read</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#test-case-2-random-write">Test Case 2: Random Write</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id7">Actual Output</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#test-5-plc-control-test-test-control">Test 5: PLC Control Test (<code class="docutils literal notranslate"><span class="pre">test_control</span></code>)</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#id8">Purpose</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#test-cases">Test Cases</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id9">Actual Output</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#test-6-enable-status-loopback-test-test-enable-loopback">Test 6: Enable Status &amp; Loopback Test (<code class="docutils literal notranslate"><span class="pre">test_enable_loopback</span></code>)</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#id10">Purpose</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#test-case-1-read-enable-status">Test Case 1: Read Enable Status</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#test-case-2-loopback-test">Test Case 2: Loopback Test</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id11">Actual Output</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#test-7-address-parser-test-test-address-parser">Test 7: Address Parser Test (<code class="docutils literal notranslate"><span class="pre">test_address_parser</span></code>)</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#id12">Purpose</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id13">Test Cases</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#test-code">Test Code</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id14">Actual Output</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#test-8-data-types-test-test-data-types">Test 8: Data Types Test (<code class="docutils literal notranslate"><span class="pre">test_data_types</span></code>)</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#id15">Purpose</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id16">Test Cases</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id17">Test Code</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id18">Actual Output</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#test-execution-commands">Test Execution Commands</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#run-all-tests">Run All Tests</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#run-specific-test">Run Specific Test</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#test-results">Test Results</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="DEBUG_TOOL.html">M-PLC Debug Tool - GUI Application</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">M-PLC Communication SDK</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">M-PLC SDK Test Suite Documentation</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/TEST_DESCRIPTION.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="m-plc-sdk-test-suite-documentation">
+<h1>M-PLC SDK Test Suite Documentation<a class="headerlink" href="#m-plc-sdk-test-suite-documentation" title="Link to this heading"></a></h1>
+<section id="overview">
+<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading"></a></h2>
+<p>This document describes all tests in the M-PLC SDK, their purposes, and actual test results.</p>
+</section>
+<section id="test-summary">
+<h2>Test Summary<a class="headerlink" href="#test-summary" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Test</p></th>
+<th class="head"><p>Component</p></th>
+<th class="head"><p>Purpose</p></th>
+<th class="head"><p>Status</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td><p>test_crc</p></td>
+<td><p>Packet Maker</p></td>
+<td><p>Validate CRC16-Modbus</p></td>
+<td><p>✅ Passed</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>test_protocol</p></td>
+<td><p>Packet Maker</p></td>
+<td><p>Validate frame builder/parser</p></td>
+<td><p>✅ Passed</p></td>
+</tr>
+<tr class="row-even"><td><p>3</p></td>
+<td><p>test_discrete</p></td>
+<td><p>Client Lib</p></td>
+<td><p>Validate discrete operations (CMD 44H/45H)</p></td>
+<td><p>✅ Passed</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>test_random</p></td>
+<td><p>Client Lib</p></td>
+<td><p>Validate random mixed access (CMD 48H/49H)</p></td>
+<td><p>✅ Passed</p></td>
+</tr>
+<tr class="row-even"><td><p>5</p></td>
+<td><p>test_control</p></td>
+<td><p>Client Lib</p></td>
+<td><p>Validate PLC control commands (40H/41H/42H)</p></td>
+<td><p>✅ Passed</p></td>
+</tr>
+<tr class="row-odd"><td><p>6</p></td>
+<td><p>test_enable_loopback</p></td>
+<td><p>Client Lib</p></td>
+<td><p>Validate enable status (43H) &amp; loopback (4EH)</p></td>
+<td><p>✅ Passed</p></td>
+</tr>
+<tr class="row-even"><td><p>7</p></td>
+<td><p>test_address_parser</p></td>
+<td><p>Packet Maker</p></td>
+<td><p>Validate address parsing</p></td>
+<td><p>✅ Passed</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p>test_data_types</p></td>
+<td><p>Packet Maker</p></td>
+<td><p>Validate data type conversion</p></td>
+<td><p>✅ Passed</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<hr class="docutils" />
+<section id="test-1-crc-test-test-crc">
+<h2>Test 1: CRC Test (<code class="docutils literal notranslate"><span class="pre">test_crc</span></code>)<a class="headerlink" href="#test-1-crc-test-test-crc" title="Link to this heading"></a></h2>
+<section id="purpose">
+<h3>Purpose<a class="headerlink" href="#purpose" title="Link to this heading"></a></h3>
+<p>Validate CRC16-Modbus calculation against official Fatek examples.</p>
+</section>
+<section id="test-input">
+<h3>Test Input<a class="headerlink" href="#test-input" title="Link to this heading"></a></h3>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="w">    </span>Test<span class="w"> </span>data:<span class="w"> </span><span class="m">00</span><span class="w"> </span><span class="m">02</span><span class="w"> </span><span class="m">01</span><span class="w"> </span><span class="m">40</span><span class="w"> </span><span class="o">(</span>Length<span class="w"> </span>+<span class="w"> </span>Payload<span class="w"> </span><span class="k">for</span><span class="w"> </span>CMD<span class="w"> </span>40H<span class="o">)</span>
+</pre></div>
+</div>
+</section>
+<section id="expected-output">
+<h3>Expected Output<a class="headerlink" href="#expected-output" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>CRC calculated correctly for protocol</p></li>
+<li><p>Byte order handled properly in frame building</p></li>
+</ul>
+</section>
+<section id="verification">
+<h3>Verification<a class="headerlink" href="#verification" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Calculates CRC using <code class="docutils literal notranslate"><span class="pre">fatek_calculate_crc()</span></code></p></li>
+<li><p>Compares with expected value <code class="docutils literal notranslate"><span class="pre">0xA184</span></code></p></li>
+<li><p>Validates byte order (high byte first for protocol)</p></li>
+</ul>
+</section>
+<section id="actual-output">
+<h3>Actual Output<a class="headerlink" href="#actual-output" title="Link to this heading"></a></h3>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="w">    </span><span class="o">===</span><span class="w"> </span>CRC16-Modbus<span class="w"> </span><span class="nv">Test</span><span class="w"> </span><span class="o">===</span>
+<span class="w">    </span>Test<span class="w"> </span>data:<span class="w"> </span><span class="m">00</span><span class="w"> </span><span class="m">02</span><span class="w"> </span><span class="m">01</span><span class="w"> </span><span class="m">40</span>
+<span class="w">    </span>Calculated<span class="w"> </span>CRC:<span class="w"> </span>A184
+<span class="w">    </span>✅<span class="w"> </span>CRC<span class="w"> </span><span class="nb">test</span><span class="w"> </span>PASSED!
+</pre></div>
+</div>
+</section>
+</section>
+<hr class="docutils" />
+<section id="test-2-protocol-frame-test-test-protocol">
+<h2>Test 2: Protocol Frame Test (<code class="docutils literal notranslate"><span class="pre">test_protocol</span></code>)<a class="headerlink" href="#test-2-protocol-frame-test-test-protocol" title="Link to this heading"></a></h2>
+<section id="id1">
+<h3>Purpose<a class="headerlink" href="#id1" title="Link to this heading"></a></h3>
+<p>Validate frame builder and parser functionality.</p>
+</section>
+<section id="id2">
+<h3>Test Input<a class="headerlink" href="#id2" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Command: CMD 40H (System Status)</p></li>
+<li><p>Station ID: 0x01</p></li>
+</ul>
+</section>
+<section id="expected-frame-structure">
+<h3>Expected Frame Structure<a class="headerlink" href="#expected-frame-structure" title="Link to this heading"></a></h3>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="w">    </span><span class="o">[</span><span class="m">51</span><span class="o">][</span><span class="m">10</span><span class="o">][</span><span class="m">00</span><span class="o">][</span><span class="m">02</span><span class="o">][</span><span class="m">01</span><span class="o">][</span><span class="m">40</span><span class="o">][</span><span class="m">84</span><span class="o">][</span>A1<span class="o">][</span><span class="m">55</span><span class="o">][</span>AA<span class="o">]</span>
+<span class="w">    </span>│<span class="w"> </span>│<span class="w"> </span>│<span class="w"> </span>│<span class="w"> </span>│<span class="w"> </span>│<span class="w"> </span>│<span class="w"> </span>│<span class="w"> </span>│<span class="w"> </span>│
+<span class="w">    </span>│<span class="w"> </span>│<span class="w"> </span>│<span class="w"> </span>│<span class="w"> </span>│<span class="w"> </span>│<span class="w"> </span>│<span class="w"> </span>│<span class="w"> </span>│<span class="w"> </span>└─<span class="w"> </span>Terminator<span class="w"> </span>Low<span class="w"> </span><span class="o">(</span>AA<span class="o">)</span>
+<span class="w">    </span>│<span class="w"> </span>│<span class="w"> </span>│<span class="w"> </span>│<span class="w"> </span>│<span class="w"> </span>│<span class="w"> </span>│<span class="w"> </span>│<span class="w"> </span>└─────<span class="w"> </span>Terminator<span class="w"> </span>High<span class="w"> </span><span class="o">(</span><span class="m">55</span><span class="o">)</span>
+<span class="w">    </span>│<span class="w"> </span>│<span class="w"> </span>│<span class="w"> </span>│<span class="w"> </span>│<span class="w"> </span>│<span class="w"> </span>│<span class="w"> </span>└─────────<span class="w"> </span>CRC<span class="w"> </span>Low<span class="w"> </span><span class="o">(</span>A1<span class="o">)</span>
+<span class="w">    </span>│<span class="w"> </span>│<span class="w"> </span>│<span class="w"> </span>│<span class="w"> </span>│<span class="w"> </span>│<span class="w"> </span>└─────────────<span class="w"> </span>CRC<span class="w"> </span>High<span class="w"> </span><span class="o">(</span><span class="m">84</span><span class="o">)</span>
+<span class="w">    </span>│<span class="w"> </span>│<span class="w"> </span>│<span class="w"> </span>│<span class="w"> </span>│<span class="w"> </span>└─────────────────<span class="w"> </span>Command<span class="w"> </span><span class="o">(</span><span class="m">40</span><span class="o">)</span>
+<span class="w">    </span>│<span class="w"> </span>│<span class="w"> </span>│<span class="w"> </span>│<span class="w"> </span>└─────────────────────<span class="w"> </span>Station<span class="w"> </span>ID<span class="w"> </span><span class="o">(</span><span class="m">01</span><span class="o">)</span>
+<span class="w">    </span>│<span class="w"> </span>│<span class="w"> </span>│<span class="w"> </span>└─────────────────────────<span class="w"> </span>Length<span class="w"> </span>Low<span class="w"> </span><span class="o">(</span><span class="m">02</span><span class="o">)</span>
+<span class="w">    </span>│<span class="w"> </span>│<span class="w"> </span>└─────────────────────────────<span class="w"> </span>Length<span class="w"> </span>High<span class="w"> </span><span class="o">(</span><span class="m">00</span><span class="o">)</span>
+<span class="w">    </span>│<span class="w"> </span>└─────────────────────────────────<span class="w"> </span>Protocol<span class="w"> </span>ID<span class="w"> </span><span class="o">(</span><span class="m">10</span><span class="o">)</span>
+<span class="w">    </span>└─────────────────────────────────────<span class="w"> </span>Query<span class="w"> </span>Header<span class="w"> </span><span class="o">(</span><span class="m">51</span><span class="o">)</span>
+</pre></div>
+</div>
+</section>
+<section id="id3">
+<h3>Actual Output<a class="headerlink" href="#id3" title="Link to this heading"></a></h3>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="w">    </span><span class="o">===</span><span class="w"> </span>Protocol<span class="w"> </span>Frame<span class="w"> </span><span class="nv">Test</span><span class="w"> </span><span class="o">===</span>
+<span class="w">    </span>Frame<span class="w"> </span>length:<span class="w"> </span><span class="m">10</span><span class="w"> </span>bytes
+<span class="w">    </span>Frame<span class="w"> </span>data:<span class="w"> </span><span class="m">51</span><span class="w"> </span><span class="m">10</span><span class="w"> </span><span class="m">00</span><span class="w"> </span><span class="m">02</span><span class="w"> </span><span class="m">01</span><span class="w"> </span><span class="m">40</span><span class="w"> </span><span class="m">84</span><span class="w"> </span>A1<span class="w"> </span><span class="m">55</span><span class="w"> </span>AA
+
+<span class="w">    </span>Frame<span class="w"> </span>breakdown:
+<span class="w">    </span>Header:<span class="w"> </span><span class="m">51</span><span class="w"> </span><span class="o">(</span>should<span class="w"> </span>be<span class="w"> </span><span class="m">51</span><span class="o">)</span>
+<span class="w">    </span>ID:<span class="w"> </span><span class="m">10</span><span class="w"> </span><span class="o">(</span>should<span class="w"> </span>be<span class="w"> </span><span class="m">10</span><span class="o">)</span>
+<span class="w">    </span>Length:<span class="w"> </span><span class="m">0002</span><span class="w"> </span><span class="o">(</span>payload<span class="w"> </span>length<span class="o">)</span>
+<span class="w">    </span>STN:<span class="w"> </span><span class="m">01</span><span class="w"> </span><span class="o">(</span>station<span class="w"> </span><span class="m">1</span><span class="o">)</span>
+<span class="w">    </span>CMD:<span class="w"> </span><span class="m">40</span><span class="w"> </span><span class="o">(</span>system<span class="w"> </span>status<span class="o">)</span>
+
+<span class="w">    </span>✅<span class="w"> </span>Protocol<span class="w"> </span><span class="nb">test</span><span class="w"> </span>PASSED!
+</pre></div>
+</div>
+</section>
+</section>
+<hr class="docutils" />
+<section id="test-3-discrete-operations-test-test-discrete">
+<h2>Test 3: Discrete Operations Test (<code class="docutils literal notranslate"><span class="pre">test_discrete</span></code>)<a class="headerlink" href="#test-3-discrete-operations-test-test-discrete" title="Link to this heading"></a></h2>
+<section id="id4">
+<h3>Purpose<a class="headerlink" href="#id4" title="Link to this heading"></a></h3>
+<p>Validate CMD 44H (Read Discrete) and CMD 45H (Write Discrete).</p>
+</section>
+<section id="test-case-1-build-read-discrete-frame">
+<h3>Test Case 1: Build Read Discrete Frame<a class="headerlink" href="#test-case-1-build-read-discrete-frame" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Read 8 points from X0</p></li>
+<li><p>Command: CMD 44H</p></li>
+<li><p>Payload: <code class="docutils literal notranslate"><span class="pre">[0x08,</span> <span class="pre">0x58,</span> <span class="pre">0x00,</span> <span class="pre">0x00]</span></code> (Count=8, Device=X, Address=0)</p></li>
+</ul>
+</section>
+<section id="test-case-2-build-write-discrete-frame">
+<h3>Test Case 2: Build Write Discrete Frame<a class="headerlink" href="#test-case-2-build-write-discrete-frame" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Write pattern to Y0-Y7</p></li>
+<li><p>Command: CMD 45H</p></li>
+<li><p>Payload: <code class="docutils literal notranslate"><span class="pre">[0x08,</span> <span class="pre">0x59,</span> <span class="pre">0x00,</span> <span class="pre">0x00,</span> <span class="pre">1,0,1,0,1,0,1,0]</span></code></p></li>
+</ul>
+</section>
+<section id="id5">
+<h3>Actual Output<a class="headerlink" href="#id5" title="Link to this heading"></a></h3>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="w">    </span><span class="o">===</span><span class="w"> </span>Discrete<span class="w"> </span>Operations<span class="w"> </span><span class="nv">Test</span><span class="w"> </span><span class="o">===</span>
+<span class="w">    </span>Device<span class="w"> </span>Type<span class="w"> </span>Codes:
+<span class="w">    </span>X<span class="w"> </span><span class="o">(</span>Input<span class="o">)</span><span class="w"> </span>:<span class="w"> </span>0x58
+<span class="w">    </span>Y<span class="w"> </span><span class="o">(</span>Output<span class="o">)</span><span class="w"> </span>:<span class="w"> </span>0x59
+<span class="w">    </span>M<span class="w"> </span><span class="o">(</span>Internal<span class="o">)</span><span class="w"> </span>:<span class="w"> </span>0x4D
+<span class="w">    </span>S<span class="w"> </span><span class="o">(</span>Step<span class="o">)</span><span class="w"> </span>:<span class="w"> </span>0x53
+<span class="w">    </span>T<span class="w"> </span><span class="o">(</span>Timer<span class="o">)</span><span class="w"> </span>:<span class="w"> </span>0x54
+<span class="w">    </span>C<span class="w"> </span><span class="o">(</span>Counter<span class="o">)</span><span class="w"> </span>:<span class="w"> </span>0x43
+
+<span class="w">    </span>Test<span class="w"> </span><span class="m">1</span>:<span class="w"> </span>Build<span class="w"> </span>Read<span class="w"> </span>Discrete<span class="w"> </span>Frame<span class="w"> </span><span class="o">(</span>CMD<span class="w"> </span>44H<span class="o">)</span>
+<span class="w">    </span>Read<span class="w"> </span><span class="m">8</span><span class="w"> </span>X<span class="w"> </span>points<span class="w"> </span>frame:
+<span class="w">    </span><span class="m">51</span><span class="w"> </span><span class="m">10</span><span class="w"> </span><span class="m">00</span><span class="w"> </span><span class="m">06</span><span class="w"> </span><span class="m">01</span><span class="w"> </span><span class="m">44</span><span class="w"> </span><span class="m">08</span><span class="w"> </span><span class="m">58</span><span class="w"> </span><span class="m">00</span><span class="w"> </span><span class="m">00</span><span class="w"> </span><span class="m">54</span><span class="w"> </span><span class="m">66</span><span class="w"> </span><span class="m">55</span><span class="w"> </span>AA
+
+<span class="w">    </span>Test<span class="w"> </span><span class="m">2</span>:<span class="w"> </span>Build<span class="w"> </span>Write<span class="w"> </span>Discrete<span class="w"> </span>Frame<span class="w"> </span><span class="o">(</span>CMD<span class="w"> </span>45H<span class="o">)</span>
+<span class="w">    </span>Write<span class="w"> </span>pattern<span class="w"> </span>to<span class="w"> </span>Y0-Y7<span class="w"> </span>frame:
+<span class="w">    </span><span class="m">51</span><span class="w"> </span><span class="m">10</span><span class="w"> </span><span class="m">00</span><span class="w"> </span>0E<span class="w"> </span><span class="m">01</span><span class="w"> </span><span class="m">45</span><span class="w"> </span><span class="m">08</span><span class="w"> </span><span class="m">59</span><span class="w"> </span><span class="m">00</span><span class="w"> </span><span class="m">00</span><span class="w"> </span><span class="m">01</span><span class="w"> </span><span class="m">00</span><span class="w"> </span><span class="m">01</span><span class="w"> </span><span class="m">00</span><span class="w"> </span><span class="m">01</span><span class="w"> </span><span class="m">00</span><span class="w"> </span><span class="m">01</span><span class="w"> </span><span class="m">00</span><span class="w"> </span>CC<span class="w"> </span>C3<span class="w"> </span><span class="m">55</span><span class="w"> </span>AA
+
+<span class="w">    </span>✅<span class="w"> </span>Discrete<span class="w"> </span>operations<span class="w"> </span>tests<span class="w"> </span>passed!
+</pre></div>
+</div>
+</section>
+</section>
+<hr class="docutils" />
+<section id="test-4-random-mixed-access-test-test-random">
+<h2>Test 4: Random Mixed Access Test (<code class="docutils literal notranslate"><span class="pre">test_random</span></code>)<a class="headerlink" href="#test-4-random-mixed-access-test-test-random" title="Link to this heading"></a></h2>
+<section id="id6">
+<h3>Purpose<a class="headerlink" href="#id6" title="Link to this heading"></a></h3>
+<p>Validate CMD 48H (Random Read) and CMD 49H (Random Write).</p>
+</section>
+<section id="test-case-1-random-read">
+<h3>Test Case 1: Random Read<a class="headerlink" href="#test-case-1-random-read" title="Link to this heading"></a></h3>
+<p>Items to read:</p>
+<ol class="arabic simple">
+<li><p>D100 (16-bit register)</p></li>
+<li><p>M50 (bit)</p></li>
+<li><p>DD200 (32-bit register)</p></li>
+<li><p>Y10 (bit)</p></li>
+</ol>
+</section>
+<section id="test-case-2-random-write">
+<h3>Test Case 2: Random Write<a class="headerlink" href="#test-case-2-random-write" title="Link to this heading"></a></h3>
+<p>Items to write:</p>
+<ol class="arabic simple">
+<li><p>D100 = 12345</p></li>
+<li><p>M50 = ON</p></li>
+<li><p>DD200 = 123456</p></li>
+<li><p>Y10 = OFF</p></li>
+</ol>
+</section>
+<section id="id7">
+<h3>Actual Output<a class="headerlink" href="#id7" title="Link to this heading"></a></h3>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="w">    </span><span class="o">===</span><span class="w"> </span>Random<span class="w"> </span>Mixed<span class="w"> </span>Access<span class="w"> </span><span class="nv">Test</span><span class="w"> </span><span class="o">===</span>
+<span class="w">    </span>What<span class="w"> </span>is<span class="w"> </span>Random<span class="w"> </span>Mixed<span class="w"> </span>Access?
+<span class="w">    </span>Read/Write<span class="w"> </span>different<span class="w"> </span>types<span class="w"> </span>of<span class="w"> </span>data<span class="w"> </span><span class="k">in</span><span class="w"> </span>ONE<span class="w"> </span>request:
+
+<span class="w">    </span>D100<span class="w"> </span><span class="o">(</span><span class="m">16</span>-bit<span class="w"> </span>register<span class="o">)</span>
+
+<span class="w">    </span>M50<span class="w"> </span><span class="o">(</span>bit<span class="o">)</span>
+
+<span class="w">    </span>DD200<span class="w"> </span><span class="o">(</span><span class="m">32</span>-bit<span class="w"> </span>register<span class="o">)</span>
+
+<span class="w">    </span>Y10<span class="w"> </span><span class="o">(</span>bit<span class="o">)</span>
+<span class="w">    </span>All<span class="w"> </span><span class="k">in</span><span class="w"> </span>a<span class="w"> </span>single<span class="w"> </span>network<span class="w"> </span>transaction!
+
+<span class="w">    </span>Test<span class="w"> </span><span class="m">1</span>:<span class="w"> </span>Build<span class="w"> </span>Random<span class="w"> </span>Read<span class="w"> </span>Frame
+<span class="w">    </span>Random<span class="w"> </span>Read<span class="w"> </span>Frame<span class="w"> </span><span class="o">(</span><span class="m">4</span><span class="w"> </span>items<span class="o">)</span>:
+<span class="w">    </span><span class="m">51</span><span class="w"> </span><span class="m">10</span><span class="w"> </span><span class="m">00</span><span class="w"> </span>0F<span class="w"> </span><span class="m">01</span><span class="w"> </span><span class="m">48</span><span class="w"> </span><span class="m">44</span><span class="w"> </span><span class="m">00</span><span class="w"> </span><span class="m">64</span><span class="w"> </span>4D<span class="w"> </span><span class="m">00</span><span class="w"> </span><span class="m">32</span><span class="w"> </span><span class="m">44</span><span class="w"> </span><span class="m">44</span><span class="w"> </span><span class="m">00</span><span class="w"> </span>C8<span class="w"> </span><span class="m">59</span><span class="w"> </span><span class="m">00</span><span class="w"> </span>0A<span class="w"> </span>D3<span class="w"> </span>6E<span class="w"> </span><span class="m">55</span><span class="w"> </span>AA
+
+<span class="w">    </span>Test<span class="w"> </span><span class="m">2</span>:<span class="w"> </span>Build<span class="w"> </span>Random<span class="w"> </span>Write<span class="w"> </span>Frame
+<span class="w">    </span>Random<span class="w"> </span>Write<span class="w"> </span>Frame<span class="w"> </span><span class="o">(</span><span class="m">4</span><span class="w"> </span>items<span class="o">)</span>:
+<span class="w">    </span><span class="m">51</span><span class="w"> </span><span class="m">10</span><span class="w"> </span><span class="m">00</span><span class="w"> </span><span class="m">17</span><span class="w"> </span><span class="m">01</span><span class="w"> </span><span class="m">49</span><span class="w"> </span><span class="m">44</span><span class="w"> </span><span class="m">00</span><span class="w"> </span><span class="m">64</span><span class="w"> </span><span class="m">30</span><span class="w"> </span><span class="m">39</span><span class="w"> </span>4D<span class="w"> </span><span class="m">00</span><span class="w"> </span><span class="m">32</span><span class="w"> </span><span class="m">01</span><span class="w"> </span><span class="m">44</span><span class="w"> </span><span class="m">44</span><span class="w"> </span><span class="m">00</span><span class="w"> </span>C8<span class="w"> </span><span class="m">00</span><span class="w"> </span><span class="m">01</span><span class="w"> </span>E2<span class="w"> </span><span class="m">40</span><span class="w"> </span><span class="m">59</span><span class="w"> </span><span class="m">00</span><span class="w"> </span>0A<span class="w"> </span><span class="m">00</span><span class="w"> </span><span class="m">05</span><span class="w"> </span>D7<span class="w"> </span><span class="m">55</span><span class="w"> </span>AA
+
+<span class="w">    </span>✅<span class="w"> </span>Random<span class="w"> </span>mixed<span class="w"> </span>access<span class="w"> </span>tests<span class="w"> </span>passed!
+
+<span class="w">    </span>Device<span class="w"> </span>Type<span class="w"> </span>Codes<span class="w"> </span><span class="k">for</span><span class="w"> </span>Random<span class="w"> </span>Access:
+<span class="w">    </span>Bits:<span class="w"> </span><span class="nv">X</span><span class="o">=</span>0x58,<span class="w"> </span><span class="nv">Y</span><span class="o">=</span>0x59,<span class="w"> </span><span class="nv">M</span><span class="o">=</span>0x4D,<span class="w"> </span><span class="nv">S</span><span class="o">=</span>0x53,<span class="w"> </span><span class="nv">T</span><span class="o">=</span>0x54,<span class="w"> </span><span class="nv">C</span><span class="o">=</span>0x43
+<span class="w">    </span><span class="m">16</span>-bit:<span class="w"> </span><span class="nv">D</span><span class="o">=</span>0x44,<span class="w"> </span><span class="nv">R</span><span class="o">=</span>0x52,<span class="w"> </span><span class="nv">F</span><span class="o">=</span>0x46
+<span class="w">    </span><span class="m">32</span>-bit:<span class="w"> </span><span class="nv">DD</span><span class="o">=</span>0x4444,<span class="w"> </span><span class="nv">DR</span><span class="o">=</span>0x4452,<span class="w"> </span><span class="nv">DF</span><span class="o">=</span>0x4446
+</pre></div>
+</div>
+</section>
+</section>
+<hr class="docutils" />
+<section id="test-5-plc-control-test-test-control">
+<h2>Test 5: PLC Control Test (<code class="docutils literal notranslate"><span class="pre">test_control</span></code>)<a class="headerlink" href="#test-5-plc-control-test-test-control" title="Link to this heading"></a></h2>
+<section id="id8">
+<h3>Purpose<a class="headerlink" href="#id8" title="Link to this heading"></a></h3>
+<p>Validate CMD 40H (System Status), CMD 41H (RUN/STOP), CMD 42H (Single Discrete).</p>
+</section>
+<section id="test-cases">
+<h3>Test Cases<a class="headerlink" href="#test-cases" title="Link to this heading"></a></h3>
+<ol class="arabic simple">
+<li><p>Build system status query frame (CMD 40H)</p></li>
+<li><p>Build RUN command frame (CMD 41H with CTRL=01)</p></li>
+<li><p>Build STOP command frame (CMD 41H with CTRL=00)</p></li>
+<li><p>Build SET Y10 command frame (CMD 42H with action=03)</p></li>
+<li><p>Parse mock system status response</p></li>
+</ol>
+</section>
+<section id="id9">
+<h3>Actual Output<a class="headerlink" href="#id9" title="Link to this heading"></a></h3>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="w">    </span><span class="o">===</span><span class="w"> </span>PLC<span class="w"> </span>Control<span class="w"> </span>Commands<span class="w"> </span><span class="nv">Test</span><span class="w"> </span><span class="o">===</span>
+<span class="w">    </span>Test<span class="w"> </span><span class="m">1</span>:<span class="w"> </span>Build<span class="w"> </span>System<span class="w"> </span>Status<span class="w"> </span>Query<span class="w"> </span><span class="o">(</span>CMD<span class="w"> </span>40H<span class="o">)</span>
+<span class="w">    </span>System<span class="w"> </span>Status<span class="w"> </span>Query<span class="w"> </span>Frame:
+<span class="w">    </span><span class="m">51</span><span class="w"> </span><span class="m">10</span><span class="w"> </span><span class="m">00</span><span class="w"> </span><span class="m">02</span><span class="w"> </span><span class="m">01</span><span class="w"> </span><span class="m">40</span><span class="w"> </span>A1<span class="w"> </span><span class="m">84</span><span class="w"> </span><span class="m">55</span><span class="w"> </span>AA
+
+<span class="w">    </span>Test<span class="w"> </span><span class="m">2</span>:<span class="w"> </span>Build<span class="w"> </span>RUN/STOP<span class="w"> </span>Command<span class="w"> </span><span class="o">(</span>CMD<span class="w"> </span>41H<span class="o">)</span>
+<span class="w">    </span>RUN<span class="w"> </span>Command<span class="w"> </span>Frame:
+<span class="w">    </span><span class="m">51</span><span class="w"> </span><span class="m">10</span><span class="w"> </span><span class="m">00</span><span class="w"> </span><span class="m">03</span><span class="w"> </span><span class="m">01</span><span class="w"> </span><span class="m">41</span><span class="w"> </span><span class="m">01</span><span class="w"> </span><span class="m">84</span><span class="w"> </span><span class="m">14</span><span class="w"> </span><span class="m">55</span><span class="w"> </span>AA
+<span class="w">    </span>STOP<span class="w"> </span>Command<span class="w"> </span>Frame:
+<span class="w">    </span><span class="m">51</span><span class="w"> </span><span class="m">10</span><span class="w"> </span><span class="m">00</span><span class="w"> </span><span class="m">03</span><span class="w"> </span><span class="m">01</span><span class="w"> </span><span class="m">41</span><span class="w"> </span><span class="m">00</span><span class="w"> </span><span class="m">45</span><span class="w"> </span>D4<span class="w"> </span><span class="m">55</span><span class="w"> </span>AA
+
+<span class="w">    </span>Test<span class="w"> </span><span class="m">3</span>:<span class="w"> </span>Build<span class="w"> </span>Single<span class="w"> </span>Discrete<span class="w"> </span>Control<span class="w"> </span><span class="o">(</span>CMD<span class="w"> </span>42H<span class="o">)</span>
+<span class="w">    </span>SET<span class="w"> </span>Y10<span class="w"> </span>Command<span class="w"> </span>Frame:
+<span class="w">    </span><span class="m">51</span><span class="w"> </span><span class="m">10</span><span class="w"> </span><span class="m">00</span><span class="w"> </span><span class="m">06</span><span class="w"> </span><span class="m">01</span><span class="w"> </span><span class="m">42</span><span class="w"> </span><span class="m">03</span><span class="w"> </span><span class="m">59</span><span class="w"> </span><span class="m">00</span><span class="w"> </span>0A<span class="w"> </span>0F<span class="w"> </span><span class="m">85</span><span class="w"> </span><span class="m">55</span><span class="w"> </span>AA
+<span class="w">    </span>RESET<span class="w"> </span>Y10<span class="w"> </span>Command<span class="w"> </span>Frame:
+<span class="w">    </span><span class="m">51</span><span class="w"> </span><span class="m">10</span><span class="w"> </span><span class="m">00</span><span class="w"> </span><span class="m">06</span><span class="w"> </span><span class="m">01</span><span class="w"> </span><span class="m">42</span><span class="w"> </span><span class="m">04</span><span class="w"> </span><span class="m">59</span><span class="w"> </span><span class="m">00</span><span class="w"> </span>0A<span class="w"> </span>0E<span class="w"> </span>F1<span class="w"> </span><span class="m">55</span><span class="w"> </span>AA
+
+<span class="w">    </span>Test<span class="w"> </span><span class="m">4</span>:<span class="w"> </span>Simulate<span class="w"> </span>System<span class="w"> </span>Status<span class="w"> </span>Parse
+<span class="w">    </span>Parsed<span class="w"> </span>System<span class="w"> </span>Status:<span class="w"> </span>0x29
+<span class="w">    </span>RUN:<span class="w"> </span>YES
+<span class="w">    </span>Battery<span class="w"> </span>Low:<span class="w"> </span>NO
+<span class="w">    </span>Checksum<span class="w"> </span>Err:<span class="w"> </span>NO
+<span class="w">    </span>SD<span class="w"> </span>Card:<span class="w"> </span>YES
+<span class="w">    </span>WDT<span class="w"> </span>Timeout:<span class="w"> </span>NO
+<span class="w">    </span>ID<span class="w"> </span>Set:<span class="w"> </span>YES
+<span class="w">    </span>Emergency<span class="w"> </span>Stop:<span class="w"> </span>NO
+
+<span class="w">    </span>✅<span class="w"> </span>PLC<span class="w"> </span>control<span class="w"> </span>commands<span class="w"> </span>tests<span class="w"> </span>passed!
+<span class="w">    </span>Discrete<span class="w"> </span>Control<span class="w"> </span>Actions:
+<span class="w">    </span><span class="nv">DISCRETE_DISABLE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>0x01<span class="w"> </span><span class="o">(</span>Force<span class="w"> </span>OFF<span class="o">)</span>
+<span class="w">    </span><span class="nv">DISCRETE_ENABLE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>0x02<span class="w"> </span><span class="o">(</span>Force<span class="w"> </span>ON<span class="o">)</span>
+<span class="w">    </span><span class="nv">DISCRETE_SET</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>0x03<span class="w"> </span><span class="o">(</span>Set<span class="o">)</span>
+<span class="w">    </span><span class="nv">DISCRETE_RESET</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>0x04<span class="w"> </span><span class="o">(</span>Reset<span class="o">)</span>
+</pre></div>
+</div>
+</section>
+</section>
+<hr class="docutils" />
+<section id="test-6-enable-status-loopback-test-test-enable-loopback">
+<h2>Test 6: Enable Status &amp; Loopback Test (<code class="docutils literal notranslate"><span class="pre">test_enable_loopback</span></code>)<a class="headerlink" href="#test-6-enable-status-loopback-test-test-enable-loopback" title="Link to this heading"></a></h2>
+<section id="id10">
+<h3>Purpose<a class="headerlink" href="#id10" title="Link to this heading"></a></h3>
+<p>Validate CMD 43H (Read Enable Status) and CMD 4EH (Loopback).</p>
+</section>
+<section id="test-case-1-read-enable-status">
+<h3>Test Case 1: Read Enable Status<a class="headerlink" href="#test-case-1-read-enable-status" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Read 8 points from X0</p></li>
+<li><p>Command: CMD 43H</p></li>
+<li><p>Note: Enable status (0x00=ENABLE, 0x01=DISABLE) is different from ON/OFF status</p></li>
+</ul>
+</section>
+<section id="test-case-2-loopback-test">
+<h3>Test Case 2: Loopback Test<a class="headerlink" href="#test-case-2-loopback-test" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Send data “ABCDEFG”</p></li>
+<li><p>Command: CMD 4EH</p></li>
+<li><p>PLC should echo back exact same data</p></li>
+</ul>
+</section>
+<section id="id11">
+<h3>Actual Output<a class="headerlink" href="#id11" title="Link to this heading"></a></h3>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="w">    </span><span class="o">===</span><span class="w"> </span>Enable<span class="w"> </span>Status<span class="w"> </span><span class="p">&amp;</span><span class="w"> </span>Loopback<span class="w"> </span><span class="nv">Test</span><span class="w"> </span><span class="o">===</span>
+<span class="w">    </span>Test<span class="w"> </span><span class="m">1</span>:<span class="w"> </span>Read<span class="w"> </span>Enable<span class="w"> </span>Status<span class="w"> </span><span class="o">(</span>CMD<span class="w"> </span>43H<span class="o">)</span>
+<span class="w">    </span>Read<span class="w"> </span>Enable<span class="w"> </span>Status<span class="w"> </span>Frame<span class="w"> </span><span class="o">(</span><span class="m">8</span><span class="w"> </span>points<span class="w"> </span>from<span class="w"> </span>X0<span class="o">)</span>:
+<span class="w">    </span><span class="m">51</span><span class="w"> </span><span class="m">10</span><span class="w"> </span><span class="m">00</span><span class="w"> </span><span class="m">06</span><span class="w"> </span><span class="m">01</span><span class="w"> </span><span class="m">43</span><span class="w"> </span><span class="m">08</span><span class="w"> </span><span class="m">58</span><span class="w"> </span><span class="m">00</span><span class="w"> </span><span class="m">00</span><span class="w"> </span>E1<span class="w"> </span>A6<span class="w"> </span><span class="m">55</span><span class="w"> </span>AA
+
+<span class="w">    </span>What<span class="w"> </span>is<span class="w"> </span>Enable<span class="w"> </span>Status?
+<span class="w">    </span>ENABLE<span class="w"> </span><span class="o">(</span>0x00<span class="o">)</span>:<span class="w"> </span>The<span class="w"> </span>point<span class="w"> </span>is<span class="w"> </span>active<span class="w"> </span>and<span class="w"> </span>can<span class="w"> </span>be<span class="w"> </span>controlled
+<span class="w">    </span>DISABLE<span class="o">(</span>0x01<span class="o">)</span>:<span class="w"> </span>The<span class="w"> </span>point<span class="w"> </span>is<span class="w"> </span>inactive<span class="w"> </span><span class="o">(</span>force<span class="w"> </span>OFF<span class="o">)</span>
+<span class="w">    </span>This<span class="w"> </span>is<span class="w"> </span>different<span class="w"> </span>from<span class="w"> </span>ON/OFF<span class="w"> </span>status<span class="w"> </span><span class="o">(</span>CMD<span class="w"> </span>44H<span class="o">)</span>!
+
+<span class="w">    </span>Test<span class="w"> </span><span class="m">2</span>:<span class="w"> </span>Loopback<span class="w"> </span>Test<span class="w"> </span><span class="o">(</span>CMD<span class="w"> </span>4EH<span class="o">)</span>
+<span class="w">    </span>Loopback<span class="w"> </span>Test<span class="w"> </span>Frame<span class="w"> </span>with<span class="w"> </span>data<span class="w"> </span><span class="s1">&#39;ABCDEFG&#39;</span>:
+<span class="w">    </span><span class="m">51</span><span class="w"> </span><span class="m">10</span><span class="w"> </span><span class="m">00</span><span class="w"> </span><span class="m">09</span><span class="w"> </span><span class="m">01</span><span class="w"> </span>4E<span class="w"> </span><span class="m">41</span><span class="w"> </span><span class="m">42</span><span class="w"> </span><span class="m">43</span><span class="w"> </span><span class="m">44</span><span class="w"> </span><span class="m">45</span><span class="w"> </span><span class="m">46</span><span class="w"> </span><span class="m">47</span><span class="w"> </span><span class="m">32</span><span class="w"> </span><span class="m">79</span><span class="w"> </span><span class="m">55</span><span class="w"> </span>AA
+
+<span class="w">    </span>What<span class="w"> </span>is<span class="w"> </span>Loopback<span class="w"> </span>Test?
+<span class="w">    </span>PLC<span class="w"> </span>echoes<span class="w"> </span>back<span class="w"> </span>exactly<span class="w"> </span>what<span class="w"> </span>you<span class="w"> </span>send
+<span class="w">    </span>Use<span class="w"> </span>this<span class="w"> </span>to<span class="w"> </span>verify<span class="w"> </span>communication<span class="w"> </span>is<span class="w"> </span>working
+<span class="w">    </span>Response<span class="w"> </span>data<span class="w"> </span>should<span class="w"> </span>match<span class="w"> </span>request<span class="w"> </span>data<span class="w"> </span>exactly
+
+<span class="w">    </span>Test<span class="w"> </span><span class="m">3</span>:<span class="w"> </span>Parse<span class="w"> </span>Loopback<span class="w"> </span>Response
+<span class="w">    </span>Parsed<span class="w"> </span>Loopback<span class="w"> </span>Response:
+<span class="w">    </span>Station<span class="w"> </span>ID:<span class="w"> </span><span class="m">01</span>
+<span class="w">    </span>Command:<span class="w"> </span>4E<span class="w"> </span><span class="o">(</span>should<span class="w"> </span>be<span class="w"> </span>4E<span class="o">)</span>
+<span class="w">    </span>Error:<span class="w"> </span><span class="m">00</span><span class="w"> </span><span class="o">(</span>should<span class="w"> </span>be<span class="w"> </span><span class="m">00</span><span class="o">)</span>
+<span class="w">    </span>Data:<span class="w"> </span>ABCDEFG
+<span class="w">    </span>✅<span class="w"> </span>Loopback<span class="w"> </span><span class="nb">test</span><span class="w"> </span>PASSED!<span class="w"> </span>Data<span class="w"> </span>matches.
+
+<span class="w">    </span>✅<span class="w"> </span>Enable<span class="w"> </span>status<span class="w"> </span>and<span class="w"> </span>loopback<span class="w"> </span>tests<span class="w"> </span>passed!
+<span class="w">    </span>Summary<span class="w"> </span>of<span class="w"> </span>All<span class="w"> </span>Commands<span class="w"> </span>Implemented:
+<span class="w">    </span>CMD<span class="w"> </span>40H<span class="w"> </span>-<span class="w"> </span>System<span class="w"> </span>Status<span class="w"> </span>✅
+<span class="w">    </span>CMD<span class="w"> </span>41H<span class="w"> </span>-<span class="w"> </span>RUN/STOP<span class="w"> </span>Control<span class="w"> </span>✅
+<span class="w">    </span>CMD<span class="w"> </span>42H<span class="w"> </span>-<span class="w"> </span>Single<span class="w"> </span>Discrete<span class="w"> </span>✅
+<span class="w">    </span>CMD<span class="w"> </span>43H<span class="w"> </span>-<span class="w"> </span>Read<span class="w"> </span>Enable<span class="w"> </span>Status<span class="w"> </span>✅
+<span class="w">    </span>CMD<span class="w"> </span>44H<span class="w"> </span>-<span class="w"> </span>Read<span class="w"> </span>Discrete<span class="w"> </span>✅
+<span class="w">    </span>CMD<span class="w"> </span>45H<span class="w"> </span>-<span class="w"> </span>Write<span class="w"> </span>Discrete<span class="w"> </span>✅
+<span class="w">    </span>CMD<span class="w"> </span>46H<span class="w"> </span>-<span class="w"> </span>Read<span class="w"> </span>Register<span class="w"> </span>✅
+<span class="w">    </span>CMD<span class="w"> </span>47H<span class="w"> </span>-<span class="w"> </span>Write<span class="w"> </span>Register<span class="w"> </span>✅
+<span class="w">    </span>CMD<span class="w"> </span>48H<span class="w"> </span>-<span class="w"> </span>Random<span class="w"> </span>Read<span class="w"> </span>✅
+<span class="w">    </span>CMD<span class="w"> </span>49H<span class="w"> </span>-<span class="w"> </span>Random<span class="w"> </span>Write<span class="w"> </span>✅
+<span class="w">    </span>CMD<span class="w"> </span>4EH<span class="w"> </span>-<span class="w"> </span>Loopback<span class="w"> </span>Test<span class="w"> </span>✅
+</pre></div>
+</div>
+</section>
+</section>
+<hr class="docutils" />
+<section id="test-7-address-parser-test-test-address-parser">
+<h2>Test 7: Address Parser Test (<code class="docutils literal notranslate"><span class="pre">test_address_parser</span></code>)<a class="headerlink" href="#test-7-address-parser-test-test-address-parser" title="Link to this heading"></a></h2>
+<section id="id12">
+<h3>Purpose<a class="headerlink" href="#id12" title="Link to this heading"></a></h3>
+<p>-Validate address string parsing for all Fatek device types.</p>
+</section>
+<section id="id13">
+<h3>Test Cases<a class="headerlink" href="#id13" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Input Address</p></th>
+<th class="head"><p>Device Code</p></th>
+<th class="head"><p>Address</p></th>
+<th class="head"><p>Type</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>“D100”</p></td>
+<td><p>0x44</p></td>
+<td><p>100</p></td>
+<td><p>16-bit</p></td>
+</tr>
+<tr class="row-odd"><td><p>“M0”</p></td>
+<td><p>0x4D</p></td>
+<td><p>0</p></td>
+<td><p>Bit</p></td>
+</tr>
+<tr class="row-even"><td><p>“X10”</p></td>
+<td><p>0x58</p></td>
+<td><p>10</p></td>
+<td><p>Bit</p></td>
+</tr>
+<tr class="row-odd"><td><p>“Y20”</p></td>
+<td><p>0x59</p></td>
+<td><p>20</p></td>
+<td><p>Bit</p></td>
+</tr>
+<tr class="row-even"><td><p>“DD100”</p></td>
+<td><p>0x4444</p></td>
+<td><p>100</p></td>
+<td><p>32-bit</p></td>
+</tr>
+<tr class="row-odd"><td><p>“R500”</p></td>
+<td><p>0x52</p></td>
+<td><p>500</p></td>
+<td><p>16-bit</p></td>
+</tr>
+<tr class="row-even"><td><p>“S5”</p></td>
+<td><p>0x53</p></td>
+<td><p>5</p></td>
+<td><p>Bit</p></td>
+</tr>
+<tr class="row-odd"><td><p>“T255”</p></td>
+<td><p>0x54</p></td>
+<td><p>255</p></td>
+<td><p>Bit</p></td>
+</tr>
+<tr class="row-even"><td><p>“C100”</p></td>
+<td><p>0x43</p></td>
+<td><p>100</p></td>
+<td><p>Bit</p></td>
+</tr>
+<tr class="row-odd"><td><p>“WX0”</p></td>
+<td><p>0x5758</p></td>
+<td><p>0</p></td>
+<td><p>16-bit</p></td>
+</tr>
+<tr class="row-even"><td><p>“WY10”</p></td>
+<td><p>0x5759</p></td>
+<td><p>10</p></td>
+<td><p>16-bit</p></td>
+</tr>
+<tr class="row-odd"><td><p>“WM100”</p></td>
+<td><p>0x574D</p></td>
+<td><p>100</p></td>
+<td><p>16-bit</p></td>
+</tr>
+<tr class="row-even"><td><p>“DF500”</p></td>
+<td><p>0x4446</p></td>
+<td><p>500</p></td>
+<td><p>32-bit</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="test-code">
+<h3>Test Code<a class="headerlink" href="#test-code" title="Link to this heading"></a></h3>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="w">    </span><span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">input</span><span class="p">;</span>
+<span class="w">        </span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">expectedDeviceCode</span><span class="p">;</span>
+<span class="w">        </span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">expectedAddress</span><span class="p">;</span>
+<span class="w">        </span><span class="kt">int</span><span class="w"> </span><span class="n">expectedIs32Bit</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="n">AddressTestCase</span><span class="p">;</span>
+
+<span class="w">    </span><span class="n">AddressTestCase</span><span class="w"> </span><span class="n">tests</span><span class="p">[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="p">{</span><span class="s">&quot;D100&quot;</span><span class="p">,</span><span class="w">   </span><span class="mh">0x44</span><span class="p">,</span><span class="w">   </span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">},</span>
+<span class="w">        </span><span class="p">{</span><span class="s">&quot;M0&quot;</span><span class="p">,</span><span class="w">     </span><span class="mh">0x4D</span><span class="p">,</span><span class="w">   </span><span class="mi">0</span><span class="p">,</span><span class="w">   </span><span class="mi">0</span><span class="p">},</span>
+<span class="w">        </span><span class="p">{</span><span class="s">&quot;X10&quot;</span><span class="p">,</span><span class="w">    </span><span class="mh">0x58</span><span class="p">,</span><span class="w">   </span><span class="mi">10</span><span class="p">,</span><span class="w">  </span><span class="mi">0</span><span class="p">},</span>
+<span class="w">        </span><span class="p">{</span><span class="s">&quot;Y20&quot;</span><span class="p">,</span><span class="w">    </span><span class="mh">0x59</span><span class="p">,</span><span class="w">   </span><span class="mi">20</span><span class="p">,</span><span class="w">  </span><span class="mi">0</span><span class="p">},</span>
+<span class="w">        </span><span class="p">{</span><span class="s">&quot;DD100&quot;</span><span class="p">,</span><span class="w">  </span><span class="mh">0x4444</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">},</span>
+<span class="w">        </span><span class="p">{</span><span class="s">&quot;R500&quot;</span><span class="p">,</span><span class="w">   </span><span class="mh">0x52</span><span class="p">,</span><span class="w">   </span><span class="mi">500</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">},</span>
+<span class="w">        </span><span class="p">{</span><span class="s">&quot;S5&quot;</span><span class="p">,</span><span class="w">     </span><span class="mh">0x53</span><span class="p">,</span><span class="w">   </span><span class="mi">5</span><span class="p">,</span><span class="w">   </span><span class="mi">0</span><span class="p">},</span>
+<span class="w">        </span><span class="p">{</span><span class="s">&quot;T255&quot;</span><span class="p">,</span><span class="w">   </span><span class="mh">0x54</span><span class="p">,</span><span class="w">   </span><span class="mi">255</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">},</span>
+<span class="w">        </span><span class="p">{</span><span class="s">&quot;C100&quot;</span><span class="p">,</span><span class="w">   </span><span class="mh">0x43</span><span class="p">,</span><span class="w">   </span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">},</span>
+<span class="w">        </span><span class="p">{</span><span class="s">&quot;WX0&quot;</span><span class="p">,</span><span class="w">    </span><span class="mh">0x5758</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w">   </span><span class="mi">0</span><span class="p">},</span>
+<span class="w">        </span><span class="p">{</span><span class="s">&quot;WY10&quot;</span><span class="p">,</span><span class="w">   </span><span class="mh">0x5759</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w">  </span><span class="mi">0</span><span class="p">},</span>
+<span class="w">        </span><span class="p">{</span><span class="s">&quot;WM100&quot;</span><span class="p">,</span><span class="w">  </span><span class="mh">0x574D</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">},</span>
+<span class="w">        </span><span class="p">{</span><span class="s">&quot;DF500&quot;</span><span class="p">,</span><span class="w">  </span><span class="mh">0x4446</span><span class="p">,</span><span class="w"> </span><span class="mi">500</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">},</span>
+<span class="w">    </span><span class="p">};</span>
+</pre></div>
+</div>
+</section>
+<section id="id14">
+<h3>Actual Output<a class="headerlink" href="#id14" title="Link to this heading"></a></h3>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="w">    </span><span class="o">===</span><span class="w"> </span>Address<span class="w"> </span>Parser<span class="w"> </span><span class="nv">Test</span><span class="w"> </span><span class="o">===</span>
+
+<span class="w">    </span>Testing<span class="w"> </span>address<span class="w"> </span>parsing<span class="w"> </span><span class="k">for</span><span class="w"> </span>all<span class="w"> </span>Fatek<span class="w"> </span>device<span class="w"> </span>types:
+
+<span class="w">    </span>Input:<span class="w"> </span><span class="s2">&quot;D100&quot;</span><span class="w">   </span>→<span class="w"> </span><span class="nv">Device</span><span class="o">=</span>0x44,<span class="w"> </span><span class="nv">Addr</span><span class="o">=</span><span class="m">100</span>,<span class="w">   </span><span class="m">32</span>-bit<span class="o">=</span>No<span class="w">  </span>✅
+<span class="w">    </span>Input:<span class="w"> </span><span class="s2">&quot;M0&quot;</span><span class="w">     </span>→<span class="w"> </span><span class="nv">Device</span><span class="o">=</span>0x4D,<span class="w"> </span><span class="nv">Addr</span><span class="o">=</span><span class="m">0</span>,<span class="w">     </span><span class="m">32</span>-bit<span class="o">=</span>No<span class="w">  </span>✅
+<span class="w">    </span>Input:<span class="w"> </span><span class="s2">&quot;X10&quot;</span><span class="w">    </span>→<span class="w"> </span><span class="nv">Device</span><span class="o">=</span>0x58,<span class="w"> </span><span class="nv">Addr</span><span class="o">=</span><span class="m">10</span>,<span class="w">    </span><span class="m">32</span>-bit<span class="o">=</span>No<span class="w">  </span>✅
+<span class="w">    </span>Input:<span class="w"> </span><span class="s2">&quot;Y20&quot;</span><span class="w">    </span>→<span class="w"> </span><span class="nv">Device</span><span class="o">=</span>0x59,<span class="w"> </span><span class="nv">Addr</span><span class="o">=</span><span class="m">20</span>,<span class="w">    </span><span class="m">32</span>-bit<span class="o">=</span>No<span class="w">  </span>✅
+<span class="w">    </span>Input:<span class="w"> </span><span class="s2">&quot;DD100&quot;</span><span class="w">  </span>→<span class="w"> </span><span class="nv">Device</span><span class="o">=</span>0x4444,<span class="w"> </span><span class="nv">Addr</span><span class="o">=</span><span class="m">100</span>,<span class="w"> </span><span class="m">32</span>-bit<span class="o">=</span>Yes<span class="w"> </span>✅
+<span class="w">    </span>Input:<span class="w"> </span><span class="s2">&quot;R500&quot;</span><span class="w">   </span>→<span class="w"> </span><span class="nv">Device</span><span class="o">=</span>0x52,<span class="w"> </span><span class="nv">Addr</span><span class="o">=</span><span class="m">500</span>,<span class="w">   </span><span class="m">32</span>-bit<span class="o">=</span>No<span class="w">  </span>✅
+<span class="w">    </span>Input:<span class="w"> </span><span class="s2">&quot;S5&quot;</span><span class="w">     </span>→<span class="w"> </span><span class="nv">Device</span><span class="o">=</span>0x53,<span class="w"> </span><span class="nv">Addr</span><span class="o">=</span><span class="m">5</span>,<span class="w">     </span><span class="m">32</span>-bit<span class="o">=</span>No<span class="w">  </span>✅
+<span class="w">    </span>Input:<span class="w"> </span><span class="s2">&quot;T255&quot;</span><span class="w">   </span>→<span class="w"> </span><span class="nv">Device</span><span class="o">=</span>0x54,<span class="w"> </span><span class="nv">Addr</span><span class="o">=</span><span class="m">255</span>,<span class="w">   </span><span class="m">32</span>-bit<span class="o">=</span>No<span class="w">  </span>✅
+<span class="w">    </span>Input:<span class="w"> </span><span class="s2">&quot;C100&quot;</span><span class="w">   </span>→<span class="w"> </span><span class="nv">Device</span><span class="o">=</span>0x43,<span class="w"> </span><span class="nv">Addr</span><span class="o">=</span><span class="m">100</span>,<span class="w">   </span><span class="m">32</span>-bit<span class="o">=</span>No<span class="w">  </span>✅
+<span class="w">    </span>Input:<span class="w"> </span><span class="s2">&quot;WX0&quot;</span><span class="w">    </span>→<span class="w"> </span><span class="nv">Device</span><span class="o">=</span>0x5758,<span class="w"> </span><span class="nv">Addr</span><span class="o">=</span><span class="m">0</span>,<span class="w">   </span><span class="m">32</span>-bit<span class="o">=</span>No<span class="w">  </span>✅
+<span class="w">    </span>Input:<span class="w"> </span><span class="s2">&quot;WY10&quot;</span><span class="w">   </span>→<span class="w"> </span><span class="nv">Device</span><span class="o">=</span>0x5759,<span class="w"> </span><span class="nv">Addr</span><span class="o">=</span><span class="m">10</span>,<span class="w">  </span><span class="m">32</span>-bit<span class="o">=</span>No<span class="w">  </span>✅
+<span class="w">    </span>Input:<span class="w"> </span><span class="s2">&quot;WM100&quot;</span><span class="w">  </span>→<span class="w"> </span><span class="nv">Device</span><span class="o">=</span>0x574D,<span class="w"> </span><span class="nv">Addr</span><span class="o">=</span><span class="m">100</span>,<span class="w"> </span><span class="m">32</span>-bit<span class="o">=</span>No<span class="w">  </span>✅
+<span class="w">    </span>Input:<span class="w"> </span><span class="s2">&quot;DF500&quot;</span><span class="w">  </span>→<span class="w"> </span><span class="nv">Device</span><span class="o">=</span>0x4446,<span class="w"> </span><span class="nv">Addr</span><span class="o">=</span><span class="m">500</span>,<span class="w"> </span><span class="m">32</span>-bit<span class="o">=</span>Yes<span class="w"> </span>✅
+
+<span class="w">    </span>✅<span class="w"> </span>Bit<span class="w"> </span>device<span class="w"> </span>parsing<span class="w"> </span>tests<span class="w"> </span>passed
+<span class="w">    </span>✅<span class="w"> </span>Register<span class="w"> </span>device<span class="w"> </span>parsing<span class="w"> </span>tests<span class="w"> </span>passed
+<span class="w">    </span>✅<span class="w"> </span>Double<span class="w"> </span>word<span class="w"> </span>device<span class="w"> </span>parsing<span class="w"> </span>tests<span class="w"> </span>passed
+<span class="w">    </span>✅<span class="w"> </span>Invalid<span class="w"> </span>address<span class="w"> </span>tests<span class="w"> </span>passed
+
+<span class="w">    </span>✅<span class="w"> </span>All<span class="w"> </span><span class="m">13</span><span class="w"> </span>address<span class="w"> </span>patterns<span class="w"> </span>parsed<span class="w"> </span>correctly!
+</pre></div>
+</div>
+</section>
+</section>
+<hr class="docutils" />
+<section id="test-8-data-types-test-test-data-types">
+<h2>Test 8: Data Types Test (<code class="docutils literal notranslate"><span class="pre">test_data_types</span></code>)<a class="headerlink" href="#test-8-data-types-test-test-data-types" title="Link to this heading"></a></h2>
+<section id="id15">
+<h3>Purpose<a class="headerlink" href="#id15" title="Link to this heading"></a></h3>
+<p>Validate data type conversion between PLC formats and C types.</p>
+</section>
+<section id="id16">
+<h3>Test Cases<a class="headerlink" href="#id16" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>PLC Data Type</p></th>
+<th class="head"><p>C Type</p></th>
+<th class="head"><p>Test Value</p></th>
+<th class="head"><p>Expected Conversion</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Bit (0/1)</p></td>
+<td><p>bool</p></td>
+<td><p>0x01</p></td>
+<td><p>true</p></td>
+</tr>
+<tr class="row-odd"><td><p>Bit (0/1)</p></td>
+<td><p>bool</p></td>
+<td><p>0x00</p></td>
+<td><p>false</p></td>
+</tr>
+<tr class="row-even"><td><p>Word (16-bit unsigned)</p></td>
+<td><p>uint16_t</p></td>
+<td><p>0x1234</p></td>
+<td><p>4660</p></td>
+</tr>
+<tr class="row-odd"><td><p>Int (16-bit signed)</p></td>
+<td><p>int16_t</p></td>
+<td><p>0xFFFF</p></td>
+<td><p>-1</p></td>
+</tr>
+<tr class="row-even"><td><p>DWord (32-bit unsigned)</p></td>
+<td><p>uint32_t</p></td>
+<td><p>0x12345678</p></td>
+<td><p>305419896</p></td>
+</tr>
+<tr class="row-odd"><td><p>DInt (32-bit signed)</p></td>
+<td><p>int32_t</p></td>
+<td><p>0xFFFFFFFF</p></td>
+<td><p>-1</p></td>
+</tr>
+<tr class="row-even"><td><p>Float (32-bit)</p></td>
+<td><p>float</p></td>
+<td><p>0x42F60000</p></td>
+<td><p>123.0</p></td>
+</tr>
+<tr class="row-odd"><td><p>BCD (Binary Coded Decimal)</p></td>
+<td><p>uint16_t</p></td>
+<td><p>0x1234</p></td>
+<td><p>1234</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="id17">
+<h3>Test Code<a class="headerlink" href="#id17" title="Link to this heading"></a></h3>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">    </span><span class="n">DataType</span><span class="w"> </span><span class="n">type</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">rawValue</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">expectedValue</span><span class="p">;</span>
+<span class="p">}</span><span class="w"> </span><span class="n">DataTypeTestCase</span><span class="p">;</span>
+
+<span class="n">DataTypeTestCase</span><span class="w"> </span><span class="n">tests</span><span class="p">[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="p">{</span><span class="s">&quot;Bit ON&quot;</span><span class="p">,</span><span class="w">     </span><span class="n">DataType</span><span class="o">::</span><span class="n">Bit</span><span class="p">,</span><span class="w">   </span><span class="mh">0x01</span><span class="p">,</span><span class="w"> </span><span class="mf">1.0</span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="s">&quot;Bit OFF&quot;</span><span class="p">,</span><span class="w">    </span><span class="n">DataType</span><span class="o">::</span><span class="n">Bit</span><span class="p">,</span><span class="w">   </span><span class="mh">0x00</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="s">&quot;Word&quot;</span><span class="p">,</span><span class="w">       </span><span class="n">DataType</span><span class="o">::</span><span class="n">Word</span><span class="p">,</span><span class="w">  </span><span class="mh">0x1234</span><span class="p">,</span><span class="w"> </span><span class="mf">4660.0</span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="s">&quot;Int (-1)&quot;</span><span class="p">,</span><span class="w">   </span><span class="n">DataType</span><span class="o">::</span><span class="n">Int</span><span class="p">,</span><span class="w">   </span><span class="mh">0xFFFF</span><span class="p">,</span><span class="w"> </span><span class="mf">-1.0</span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="s">&quot;DWord&quot;</span><span class="p">,</span><span class="w">      </span><span class="n">DataType</span><span class="o">::</span><span class="n">DWord</span><span class="p">,</span><span class="w"> </span><span class="mh">0x12345678</span><span class="p">,</span><span class="w"> </span><span class="mf">305419896.0</span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="s">&quot;DInt (-1)&quot;</span><span class="p">,</span><span class="w">  </span><span class="n">DataType</span><span class="o">::</span><span class="n">DInt</span><span class="p">,</span><span class="w">  </span><span class="mh">0xFFFFFFFF</span><span class="p">,</span><span class="w"> </span><span class="mf">-1.0</span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="s">&quot;Float&quot;</span><span class="p">,</span><span class="w">      </span><span class="n">DataType</span><span class="o">::</span><span class="n">Float</span><span class="p">,</span><span class="w"> </span><span class="mh">0x42F60000</span><span class="p">,</span><span class="w"> </span><span class="mf">123.0</span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="s">&quot;BCD&quot;</span><span class="p">,</span><span class="w">        </span><span class="n">DataType</span><span class="o">::</span><span class="n">BCD</span><span class="p">,</span><span class="w">   </span><span class="mh">0x1234</span><span class="p">,</span><span class="w"> </span><span class="mf">1234.0</span><span class="p">},</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+</section>
+<section id="id18">
+<h3>Actual Output<a class="headerlink" href="#id18" title="Link to this heading"></a></h3>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="w">    </span><span class="o">===</span><span class="w"> </span>Data<span class="w"> </span>Type<span class="w"> </span><span class="nv">Test</span><span class="w"> </span><span class="o">===</span>
+
+<span class="w">    </span>Testing<span class="w"> </span>data<span class="w"> </span><span class="nb">type</span><span class="w"> </span>conversions:
+
+<span class="w">    </span>Bit<span class="w"> </span>ON:<span class="w">        </span><span class="nv">raw</span><span class="o">=</span>0x01<span class="w"> </span>→<span class="w"> </span><span class="nv">bool</span><span class="o">=</span><span class="nb">true</span><span class="w">   </span>✅
+<span class="w">    </span>Bit<span class="w"> </span>OFF:<span class="w">       </span><span class="nv">raw</span><span class="o">=</span>0x00<span class="w"> </span>→<span class="w"> </span><span class="nv">bool</span><span class="o">=</span><span class="nb">false</span><span class="w">  </span>✅
+<span class="w">    </span>Word:<span class="w">          </span><span class="nv">raw</span><span class="o">=</span>0x1234<span class="w"> </span>→<span class="w"> </span><span class="nv">uint16</span><span class="o">=</span><span class="m">4660</span><span class="w">    </span>✅
+<span class="w">    </span>Int<span class="w"> </span><span class="o">(</span>-1<span class="o">)</span>:<span class="w">      </span><span class="nv">raw</span><span class="o">=</span>0xFFFF<span class="w"> </span>→<span class="w"> </span><span class="nv">int16</span><span class="o">=</span>-1<span class="w">       </span>✅
+<span class="w">    </span>DWord:<span class="w">         </span><span class="nv">raw</span><span class="o">=</span>0x12345678<span class="w"> </span>→<span class="w"> </span><span class="nv">uint32</span><span class="o">=</span><span class="m">305419896</span><span class="w"> </span>✅
+<span class="w">    </span>DInt<span class="w"> </span><span class="o">(</span>-1<span class="o">)</span>:<span class="w">     </span><span class="nv">raw</span><span class="o">=</span>0xFFFFFFFF<span class="w"> </span>→<span class="w"> </span><span class="nv">int32</span><span class="o">=</span>-1<span class="w">   </span>✅
+<span class="w">    </span>Float:<span class="w">         </span><span class="nv">raw</span><span class="o">=</span>0x42F60000<span class="w"> </span>→<span class="w"> </span><span class="nv">float</span><span class="o">=</span><span class="m">123</span>.00<span class="w"> </span>✅
+<span class="w">    </span>BCD:<span class="w">           </span><span class="nv">raw</span><span class="o">=</span>0x1234<span class="w"> </span>→<span class="w"> </span><span class="nv">BCD</span><span class="o">=</span><span class="m">1234</span><span class="w">       </span>✅
+
+<span class="w">    </span>✅<span class="w"> </span>All<span class="w"> </span><span class="m">8</span><span class="w"> </span>data<span class="w"> </span><span class="nb">type</span><span class="w"> </span>conversions<span class="w"> </span>correct!
+</pre></div>
+</div>
+</section>
+</section>
+<hr class="docutils" />
+<section id="test-execution-commands">
+<h2>Test Execution Commands<a class="headerlink" href="#test-execution-commands" title="Link to this heading"></a></h2>
+<section id="run-all-tests">
+<h3>Run All Tests<a class="headerlink" href="#run-all-tests" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>build
+ctest<span class="w"> </span>-C<span class="w"> </span>Release
+</pre></div>
+</div>
+</section>
+<section id="run-specific-test">
+<h3>Run Specific Test<a class="headerlink" href="#run-specific-test" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="w">    </span><span class="nb">cd</span><span class="w"> </span>build/bin
+<span class="w">    </span>ctest<span class="w"> </span>-C<span class="w"> </span>Release<span class="w"> </span>-R<span class="w"> </span>test_crc
+<span class="w">    </span>ctest<span class="w"> </span>-C<span class="w"> </span>Release<span class="w"> </span>-R<span class="w"> </span>test_protocol
+<span class="w">    </span>ctest<span class="w"> </span>-C<span class="w"> </span>Release<span class="w"> </span>-R<span class="w"> </span>test_discrete
+<span class="w">    </span>ctest<span class="w"> </span>-C<span class="w"> </span>Release<span class="w"> </span>-R<span class="w"> </span>test_random
+<span class="w">    </span>ctest<span class="w"> </span>-C<span class="w"> </span>Release<span class="w"> </span>-R<span class="w"> </span>test_control
+<span class="w">    </span>ctest<span class="w"> </span>-C<span class="w"> </span>Release<span class="w"> </span>-R<span class="w"> </span>test_enable_loopback
+<span class="w">    </span>ctest<span class="w"> </span>-C<span class="w"> </span>Release<span class="w"> </span>-R<span class="w"> </span>test_address_parser
+<span class="w">    </span>ctest<span class="w"> </span>-C<span class="w"> </span>Release<span class="w"> </span>-R<span class="w"> </span>test_data_types
+</pre></div>
+</div>
+</section>
+</section>
+<hr class="docutils" />
+<section id="test-results">
+<h2>Test Results<a class="headerlink" href="#test-results" title="Link to this heading"></a></h2>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="w">    </span><span class="m">100</span>%<span class="w"> </span>tests<span class="w"> </span>passed,<span class="w"> </span><span class="m">0</span><span class="w"> </span>tests<span class="w"> </span>failed<span class="w"> </span>out<span class="w"> </span>of<span class="w"> </span><span class="m">8</span>
+
+<span class="w">    </span>Test<span class="w"> </span><span class="c1">#1: test_crc ..................... Passed</span>
+<span class="w">    </span>Test<span class="w"> </span><span class="c1">#2: test_protocol ................ Passed</span>
+<span class="w">    </span>Test<span class="w"> </span><span class="c1">#3: test_discrete ................ Passed</span>
+<span class="w">    </span>Test<span class="w"> </span><span class="c1">#4: test_random .................. Passed</span>
+<span class="w">    </span>Test<span class="w"> </span><span class="c1">#5: test_control ................. Passed</span>
+<span class="w">    </span>Test<span class="w"> </span><span class="c1">#6: test_enable_loopback ......... Passed</span>
+<span class="w">    </span>Test<span class="w"> </span><span class="c1">#7: test_address_parser .......... Passed</span>
+<span class="w">    </span>Test<span class="w"> </span><span class="c1">#8: test_data_types .............. Passed</span>
+</pre></div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="MULTI_LANGUAGE_TEST.html" class="btn btn-neutral float-left" title="Multi-Language Bindings Test Documentation" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="DEBUG_TOOL.html" class="btn btn-neutral float-right" title="M-PLC Debug Tool - GUI Application" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Fatek Automation.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

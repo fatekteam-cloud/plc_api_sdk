@@ -1,3 +1,0 @@
-C:/testingcomm/fatek_com_api/Communication_API/build/packet_maker/packet_maker.dir/Release/fatek_protocol.obj
-C:/testingcomm/fatek_com_api/Communication_API/build/packet_maker/packet_maker.dir/Release/fatek_crc.obj
-C:/testingcomm/fatek_com_api/Communication_API/build/packet_maker/packet_maker.dir/Release/address_parser.obj

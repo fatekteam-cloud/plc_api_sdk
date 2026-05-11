@@ -143,7 +143,7 @@ Building a professional-grade communication SDK for Fatek M-Series PLCs that can
 
     } // namespace MPlc
 ```
-## Data Structures
+## 6. Data Structures
 ### 6.1 Connection Parameters
 ```c
     typedef struct {
@@ -339,6 +339,34 @@ Building a professional-grade communication SDK for Fatek M-Series PLCs that can
 - What they do well: Batch operations for performance
 - What we can improve: Type-safe data access
 ---
+
+## 9. Implementation Status (UPDATED)
+
+| Phase | Component | Status |
+|-------|-----------|--------|
+| 1 | Core C Library (packet_maker + client_lib) | ✅ Complete |
+| 2 | All 11 Fatek Protocol Commands (40H-4EH) | ✅ Complete |
+| 3 | Modern C++ Wrapper (RAII + Callbacks) | ✅ Complete |
+| 4 | Python Bindings (pybind11) | ✅ Complete |
+| 5 | C# Bindings (P/Invoke) | ✅ Complete |
+| 6 | Unit Tests (8/8 passing) | ✅ Complete |
+| 7 | Qt GUI Debug Tool | ✅ Complete |
+| 8 | Documentation (Sphinx) | ✅ Complete |
+
+## 10. Debug Tool
+
+The SDK includes a complete Qt-based GUI debug tool with 7 tabs:
+- **Connection** - Configure and connect to PLC
+- **Registers** - Read/write single/batch registers
+- **Discrete** - Read/write discrete I/O with LED indicators
+- **Random Access** - Mixed read/write with dynamic items
+- **Control** - PLC RUN/STOP, System Status
+- **Diagnostics** - Loopback test, Enable status
+- **Log** - Real-time logging with save capability
+
+See `DEBUG_TOOL.md` for complete documentation.
+
+---
 # Our Proposed API Features
 
 ### 1. Modern C++ Design
@@ -361,19 +389,7 @@ Building a professional-grade communication SDK for Fatek M-Series PLCs that can
     - Exception or error code options
     - Logging integration
 
-----
-
-# 9. Implementation Status
-|Phase |                    Component	                |     Status      |
-|------|------------------------------------------------|-----------------|
-|1	   |   Core C Library (packet_maker + client_lib)	|  ✅ Complete   |
-|2	   |   All 11 Fatek Protocol Commands (40H-4EH)	    |  ✅ Complete   |
-|3	   |   Modern C++ Wrapper (RAII + Callbacks)	    |  ✅ Complete   |
-|4	   |   Python Bindings (pybind11)                   |  ✅ Complete   |
-|5	   |   C# Bindings (P/Invoke)	                    |  ✅ Complete   |
-|6	   |   Unit Tests (6/6 passing)	                    |  ✅ Complete   |
-
-
-Version: 1.0.0
-Last Updated: 2026-04-10
-Status: Still in Progress
+## 11. Version
+**Version:** 1.0.0
+**Last Updated:** 2026-05-09
+**Status:** Ready

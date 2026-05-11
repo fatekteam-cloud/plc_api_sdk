@@ -1,32 +1,35 @@
 #!/usr/bin/env python3
 """
-M-PLC Python Example
+M-PLC Python Example - For Installed SDK
 """
 
 import sys
 import os
 
-# Add the build directory with the renamed module
-build_path = os.path.join(os.path.dirname(__file__), '..', 'build', 'python', 'Release')
-sys.path.insert(0, build_path)
+# Get the SDK root directory (where this script is located)
+# Script is in: SDK_ROOT\examples\Python\
+script_dir = os.path.dirname(os.path.abspath(__file__))
+sdk_root = os.path.dirname(os.path.dirname(script_dir))  # Go up 2 levels to SDK root
 
-# Also add the parent directory in case
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'build', 'python'))
+# The python module is in: SDK_ROOT\python\
+python_path = os.path.join(sdk_root, 'python')
+
+# Add to Python path
+sys.path.insert(0, python_path)
+
+# Add to PATH for DLL loading
+os.environ['PATH'] = python_path + os.pathsep + os.environ.get('PATH', '')
+
+print(f"SDK Root: {sdk_root}")
+print(f"Python Path: {python_path}")
+print()
 
 try:
     import mplc
-    print(" mplc module loaded successfully!")
+    print("✅ mplc module loaded successfully!")
+    print(f"   Module path: {mplc.__file__}")
 except ImportError as e:
     print(f"Error: Cannot import mplc module - {e}")
-    print(f"Looking in: {build_path}")
-    
-    # List files to help debug
-    if os.path.exists(build_path):
-        print(f"\nFiles in {build_path}:")
-        for f in os.listdir(build_path):
-            print(f"  - {f}")
-    else:
-        print(f"Directory {build_path} does not exist!")
     sys.exit(1)
 
 def main():
@@ -37,7 +40,7 @@ def main():
     
     # Create client
     client = mplc.Client()
-    print("Client created")
+    print("✅ Client created")
     
     # Configure connection
     params = mplc.ConnectionParams()
@@ -47,47 +50,38 @@ def main():
     params.retry_count = 3
     params.station_id = 1
     
-    print(f"Connection parameters configured for {params.ip_address}:{params.port}")
+    print(f"Connection: {params.ip_address}:{params.port}")
     print()
     
-    # Display available constants
-    print("Available constants:")
+    # Display constants
+    print("Constants:")
     print(f"  DEVICE_X = 0x{mplc.DEVICE_X:02X}")
     print(f"  DEVICE_Y = 0x{mplc.DEVICE_Y:02X}")
     print(f"  DEVICE_M = 0x{mplc.DEVICE_M:02X}")
-    print(f"  REGISTER_D = 0x{mplc.REGISTER_D:02X}")
     print()
     
-    # Note: This will fail if no PLC is connected
-    print("Note: To connect to an actual PLC, uncomment the connection code")
-    print("and set the correct IP address.")
-    
-    # Uncomment below to actually connect to a PLC
-    
     try:
-        print(f"Connecting to {params.ip_address}...")
+        print(f"Connecting...")
         client.connect(params)
-        print(" Connected to PLC!")
+        print("✅ Connected to PLC!")
         
-        # Read a register
+        # Read register
         value = client.read_register(100)
         print(f"D100 = {value}")
         
-        # Write a register
+        # Write register
         client.write_register(200, 12345)
         print("D200 = 12345 written")
         
-        # Read multiple registers
+        # Batch read
         values = client.read_registers(100, 5)
         print(f"D100-D104: {values}")
         
-        # Disconnect
         client.disconnect()
-        print("Disconnected from PLC")
+        print("Disconnected")
         
     except mplc.PlcException as e:
-        print(f"PLC Error: {e}")
-    
+        print(f"PLC Error: {e} (This is expected if no PLC connected)")
     
     print()
     print("Done!")

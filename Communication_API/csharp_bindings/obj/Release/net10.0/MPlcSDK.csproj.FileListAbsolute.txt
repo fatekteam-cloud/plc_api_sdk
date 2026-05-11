@@ -1,0 +1,12 @@
+C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\csharp_bindings\bin\Release\net10.0\MPlcSDK.exe
+C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\csharp_bindings\bin\Release\net10.0\MPlcSDK.deps.json
+C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\csharp_bindings\bin\Release\net10.0\MPlcSDK.runtimeconfig.json
+C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\csharp_bindings\bin\Release\net10.0\MPlcSDK.dll
+C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\csharp_bindings\obj\Release\net10.0\MPlcSDK.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\csharp_bindings\obj\Release\net10.0\MPlcSDK.AssemblyInfoInputs.cache
+C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\csharp_bindings\obj\Release\net10.0\MPlcSDK.AssemblyInfo.cs
+C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\csharp_bindings\obj\Release\net10.0\MPlcSDK.csproj.CoreCompileInputs.cache
+C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\csharp_bindings\obj\Release\net10.0\MPlcSDK.dll
+C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\csharp_bindings\obj\Release\net10.0\refint\MPlcSDK.dll
+C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\csharp_bindings\obj\Release\net10.0\MPlcSDK.genruntimeconfig.cache
+C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\csharp_bindings\obj\Release\net10.0\ref\MPlcSDK.dll

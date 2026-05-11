@@ -7,6 +7,7 @@ option(BUILD_EXAMPLES "Build example applications" ON)
 option(BUILD_CPP_WRAPPER "Build C++ wrapper" ON)
 option(BUILD_PYTHON_BINDINGS "Build Python bindings" ON)
 option(BUILD_CSHARP_BINDINGS "Build C# bindings" OFF)
+option(BUILD_DEBUG_TOOL "Build GUI Debug Tool" OFF)
 
 # ==================== Global Settings ====================
 set(CMAKE_C_STANDARD 11)
@@ -45,6 +46,10 @@ endif()
 
 if(BUILD_PYTHON_BINDINGS)
     add_subdirectory(python_bindings)
+endif()
+
+if(BUILD_DEBUG_TOOL)
+    add_subdirectory(tools/MPlcDebugTool)
 endif()
 
 # ==================== Install ====================

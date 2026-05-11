@@ -1,0 +1,25 @@
+M-PLC Communication SDK License Agreement
+
+Copyright (c) 2026 Fatek Automation Corporation
+
+1. Grant of License:
+   This SDK is provided free of charge for development and production use.
+
+2. Redistribution:
+   You may redistribute the SDK DLLs and header files with your applications.
+
+3. Restrictions:
+   - Do not reverse engineer the SDK
+   - Do not remove copyright notices
+
+4. Disclaimer:
+   THIS SOFTWARE IS PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND.
+
+5. Support:
+   For technical support, contact support@fatek.com
+
+6. Third-Party Components:
+   - pybind11 (BSD-style license)
+   - CMake (BSD 3-Clause)
+
+For full license details, visit: https://fatek.com/license
