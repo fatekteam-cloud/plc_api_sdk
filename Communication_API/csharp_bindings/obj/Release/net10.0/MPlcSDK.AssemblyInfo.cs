@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("MPlcSDK")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+bd80e1f675652b68aa446b6adb64df4b1187a36d")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+a5b88728cfd9517b4dafec5cae223b3767ac46f1")]
 [assembly: System.Reflection.AssemblyProductAttribute("MPlcSDK")]
 [assembly: System.Reflection.AssemblyTitleAttribute("MPlcSDK")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

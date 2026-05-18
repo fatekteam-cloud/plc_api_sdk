@@ -4,10 +4,7 @@
 #include <QFileDialog>
 #include <QTextStream>
 #include <QScrollBar>
-#include <QTextEdit>
-#include <QComboBox>
-#include <QSpinBox>
-#include <QLineEdit>
+#include <QDateTime>
 
 #ifdef _WIN32
 #define strdup _strdup
@@ -18,115 +15,70 @@ MainWindow::MainWindow(QWidget *parent)
     , ui(new Ui::MainWindow)
     , m_client(nullptr)
     , m_connected(false)
+    , m_connectionType(0)
 {
     ui->setupUi(this);
-    setWindowTitle("M-PLC Debug Tool - Communication SDK Tester");
 
-    // Initialize LED styles
+    // LED styles
     m_ledOnStyle = "background-color: #4CAF50; border-radius: 10px; min-width: 20px; min-height: 20px;";
     m_ledOffStyle = "background-color: #9E9E9E; border-radius: 10px; min-width: 20px; min-height: 20px;";
 
-    // Initialize LEDs (Y0-Y7)
+    // Initialize LEDs
     for (int i = 0; i < 8; i++) {
         QLabel* led = findChild<QLabel*>(QString("ledY%1").arg(i));
         if (led) led->setStyleSheet(m_ledOffStyle);
     }
 
-    // Setup Register Results Table - Make it editable for batch write
+    // Initialize tables
     if (ui->twRegResults) {
         ui->twRegResults->setColumnCount(2);
         ui->twRegResults->setHorizontalHeaderLabels({"Address", "Value"});
-        ui->twRegResults->horizontalHeader()->setStretchLastSection(true);
-        ui->twRegResults->setEditTriggers(QAbstractItemView::DoubleClicked | QAbstractItemView::EditKeyPressed);
     }
 
-    // Setup Random Read Table
-    if (ui->twRandomRead) {
-        ui->twRandomRead->setColumnCount(4);
-        ui->twRandomRead->setHorizontalHeaderLabels({"Item", "Type", "Address", "Value"});
-        ui->twRandomRead->horizontalHeader()->setStretchLastSection(true);
-        ui->twRandomRead->setSelectionBehavior(QAbstractItemView::SelectRows);
-    }
-
-    // Setup Random Write Table
-    if (ui->twRandomWrite) {
-        ui->twRandomWrite->setColumnCount(4);
-        ui->twRandomWrite->setHorizontalHeaderLabels({"Item", "Type", "Address", "Value"});
-        ui->twRandomWrite->horizontalHeader()->setStretchLastSection(true);
-        ui->twRandomWrite->setSelectionBehavior(QAbstractItemView::SelectRows);
-    }
-
-    // Populate register addresses for combo box
+    // Populate register addresses
     if (ui->cbRegAddress) {
-        for (int i = 0; i < 100; i++) ui->cbRegAddress->addItem(QString("D%1").arg(i));
+        for (int i = 0; i < 100; i++) {
+            ui->cbRegAddress->addItem(QString("D%1").arg(i));
+        }
         ui->cbRegAddress->setCurrentText("D100");
     }
 
-    // Setup discrete device types
+    // Populate 32-bit addresses
+    if (ui->cbReg32Address) {
+        for (int i = 0; i < 100; i++) {
+            ui->cbReg32Address->addItem(QString("DD%1").arg(i));
+        }
+        ui->cbReg32Address->setCurrentText("DD100");
+    }
+
+    // Populate float addresses
+    if (ui->cbFloatAddress) {
+        for (int i = 0; i < 100; i++) {
+            ui->cbFloatAddress->addItem(QString("DD%1").arg(i));
+        }
+        ui->cbFloatAddress->setCurrentText("DD100");
+    }
+
+    // Populate device types for discrete
     if (ui->cbDiscDevice) {
         ui->cbDiscDevice->addItem("X (Input)", 0x58);
         ui->cbDiscDevice->addItem("Y (Output)", 0x59);
         ui->cbDiscDevice->addItem("M (Internal)", 0x4D);
+        ui->cbDiscDevice->addItem("S (Step)", 0x53);
+        ui->cbDiscDevice->addItem("T (Timer)", 0x54);
+        ui->cbDiscDevice->addItem("C (Counter)", 0x43);
     }
 
-    // Setup discrete value options
-    if (ui->cbDiscValue) {
-        ui->cbDiscValue->addItem("OFF", 0);
-        ui->cbDiscValue->addItem("ON", 1);
-    }
-
-    // Setup control actions
+    // Populate discrete actions
     if (ui->cbCtrlAction) {
-        ui->cbCtrlAction->addItem("DISABLE (Force OFF)", 0x01);
-        ui->cbCtrlAction->addItem("ENABLE (Force ON)", 0x02);
-        ui->cbCtrlAction->addItem("SET (Toggle ON)", 0x03);
-        ui->cbCtrlAction->addItem("RESET (Toggle OFF)", 0x04);
+        ui->cbCtrlAction->addItem("DISABLE", 0x01);
+        ui->cbCtrlAction->addItem("ENABLE", 0x02);
+        ui->cbCtrlAction->addItem("SET", 0x03);
+        ui->cbCtrlAction->addItem("RESET", 0x04);
     }
 
-    // ==================== Connect Signals ====================
-    // Connection
-    connect(ui->btnConnect, &QPushButton::clicked, this, &MainWindow::onConnect);
-    connect(ui->btnDisconnect, &QPushButton::clicked, this, &MainWindow::onDisconnect);
-
-    // Register Operations
-    connect(ui->btnRegRead, &QPushButton::clicked, this, &MainWindow::onReadRegister);
-    connect(ui->btnRegWrite, &QPushButton::clicked, this, &MainWindow::onWriteRegister);
-    connect(ui->btnBatchRead, &QPushButton::clicked, this, &MainWindow::onBatchRead);
-    connect(ui->btnBatchWrite, &QPushButton::clicked, this, &MainWindow::onBatchWrite);
-
-    // Discrete Operations
-    connect(ui->btnDiscRead, &QPushButton::clicked, this, &MainWindow::onReadDiscrete);
-    connect(ui->btnDiscWrite, &QPushButton::clicked, this, &MainWindow::onWriteDiscrete);
-    connect(ui->btnBatchDiscRead, &QPushButton::clicked, this, &MainWindow::onBatchReadDiscrete);
-    connect(ui->btnBatchDiscWrite, &QPushButton::clicked, this, &MainWindow::onBatchWriteDiscrete);
-
-    // PLC Control
-    connect(ui->btnGetStatus, &QPushButton::clicked, this, &MainWindow::onGetSystemStatus);
-    connect(ui->btnRun, &QPushButton::clicked, this, &MainWindow::onSetRun);
-    connect(ui->btnStop, &QPushButton::clicked, this, &MainWindow::onSetStop);
-    connect(ui->btnCtrlExecute, &QPushButton::clicked, this, &MainWindow::onControlDiscrete);
-    connect(ui->btnEnableStatus, &QPushButton::clicked, this, &MainWindow::onReadEnableStatus);
-
-    // Diagnostics
-    connect(ui->btnLoopback, &QPushButton::clicked, this, &MainWindow::onLoopbackTest);
-
-    // Log
-    connect(ui->btnClearLog, &QPushButton::clicked, this, &MainWindow::onClearLog);
-    connect(ui->btnSaveLog, &QPushButton::clicked, this, &MainWindow::onSaveLog);
-    connect(ui->chkAutoScroll, &QCheckBox::toggled, this, &MainWindow::onAutoScrollChanged);
-
-    // Random Access
-    if (ui->btnReadAdd) connect(ui->btnReadAdd, &QPushButton::clicked, this, &MainWindow::onReadAddItem);
-    if (ui->btnReadRemove) connect(ui->btnReadRemove, &QPushButton::clicked, this, &MainWindow::onReadRemoveItem);
-    if (ui->btnReadClear) connect(ui->btnReadClear, &QPushButton::clicked, this, &MainWindow::onReadClearItems);
-    if (ui->btnRandomRead) connect(ui->btnRandomRead, &QPushButton::clicked, this, &MainWindow::onRandomRead);
-    if (ui->btnWriteAdd) connect(ui->btnWriteAdd, &QPushButton::clicked, this, &MainWindow::onWriteAddItem);
-    if (ui->btnWriteRemove) connect(ui->btnWriteRemove, &QPushButton::clicked, this, &MainWindow::onWriteRemoveItem);
-    if (ui->btnWriteClear) connect(ui->btnWriteClear, &QPushButton::clicked, this, &MainWindow::onWriteClearItems);
-    if (ui->btnRandomWrite) connect(ui->btnRandomWrite, &QPushButton::clicked, this, &MainWindow::onRandomWrite);
-    if (ui->btnLoadReadTemplate) connect(ui->btnLoadReadTemplate, &QPushButton::clicked, this, &MainWindow::onLoadReadTemplate);
-    if (ui->btnLoadWriteTemplate) connect(ui->btnLoadWriteTemplate, &QPushButton::clicked, this, &MainWindow::onLoadWriteTemplate);
-    if (ui->btnClearBoth) connect(ui->btnClearBoth, &QPushButton::clicked, this, &MainWindow::onClearBoth);
+    // Connect signals
+    setupUI();
 
     // Initialize client
     m_client = plc_client_create();
@@ -136,18 +88,25 @@ MainWindow::MainWindow(QWidget *parent)
         addLog("Failed to create client", "ERROR");
     }
 
-    // Default params
-    if (ui->leIp) m_params.ipAddress = strdup(ui->leIp->text().toUtf8().data());
-    m_params.port = ui->sbPort ? ui->sbPort->value() : 501;
-    m_params.timeoutMs = ui->sbTimeout ? ui->sbTimeout->value() : 3000;
-    m_params.retryCount = ui->sbRetry ? ui->sbRetry->value() : 3;
-    m_params.stationId = ui->sbStation ? ui->sbStation->value() : 1;
+    // Set default Ethernet parameters
+    m_ethParams.ipAddress = strdup("192.168.2.4");
+    m_ethParams.port = 501;
+    m_ethParams.timeoutMs = 3000;
+    m_ethParams.retryCount = 3;
+    m_ethParams.stationId = 1;
 
-    // Add default random access items
-    addDefaultReadItems();
-    addDefaultWriteItems();
+    // Set default Serial parameters
+    m_serialParams.type = CONNECTION_SERIAL;
+    m_serialParams.timeoutMs = 3000;
+    m_serialParams.retryCount = 3;
+    m_serialParams.stationId = 1;
+    strcpy(m_serialParams.connection.serial.portName, "COM1");
+    m_serialParams.connection.serial.baudRate = 9600;
+    m_serialParams.connection.serial.dataBits = 8;
+    m_serialParams.connection.serial.stopBits = 1;
+    m_serialParams.connection.serial.parity = 'N';
 
-    addLog("Ready. Click Connect to begin.", "INFO");
+    addLog("Ready. Select connection type and click Connect.", "INFO");
 }
 
 MainWindow::~MainWindow()
@@ -159,52 +118,113 @@ MainWindow::~MainWindow()
     delete ui;
 }
 
-void MainWindow::addLog(const QString& message, const QString& level)
+void MainWindow::setupUI()
 {
-    QString timestamp = QDateTime::currentDateTime().toString("hh:mm:ss.zzz");
-    if (ui->pteLog) {
-        ui->pteLog->appendPlainText(QString("[%1] [%2] %3").arg(timestamp, level, message));
-    }
-    if (ui->chkAutoScroll && ui->chkAutoScroll->isChecked() && ui->pteLog) {
-        QScrollBar* bar = ui->pteLog->verticalScrollBar();
-        if (bar) bar->setValue(bar->maximum());
-    }
+    // Connection tab connections
+    if (ui->rbEthernet) connect(ui->rbEthernet, &QRadioButton::toggled, [this](bool checked) {
+            if (checked) onConnectionTypeChanged(0);
+        });
+    if (ui->rbSerial) connect(ui->rbSerial, &QRadioButton::toggled, [this](bool checked) {
+            if (checked) onConnectionTypeChanged(1);
+        });
+    if (ui->btnConnect) connect(ui->btnConnect, &QPushButton::clicked, this, &MainWindow::onConnect);
+    if (ui->btnDisconnect) connect(ui->btnDisconnect, &QPushButton::clicked, this, &MainWindow::onDisconnect);
+
+    // Register tab connections
+    if (ui->btnRegRead) connect(ui->btnRegRead, &QPushButton::clicked, this, &MainWindow::onReadRegister16);
+    if (ui->btnRegWrite) connect(ui->btnRegWrite, &QPushButton::clicked, this, &MainWindow::onWriteRegister16);
+    if (ui->btnBatchRead) connect(ui->btnBatchRead, &QPushButton::clicked, this, &MainWindow::onBatchRead16);
+    if (ui->btnBatchWrite) connect(ui->btnBatchWrite, &QPushButton::clicked, this, &MainWindow::onBatchWrite16);
+    if (ui->btnReg32Read) connect(ui->btnReg32Read, &QPushButton::clicked, this, &MainWindow::onReadRegister32);
+    if (ui->btnReg32Write) connect(ui->btnReg32Write, &QPushButton::clicked, this, &MainWindow::onWriteRegister32);
+    if (ui->btnFloatRead) connect(ui->btnFloatRead, &QPushButton::clicked, this, &MainWindow::onReadFloat);
+    if (ui->btnFloatWrite) connect(ui->btnFloatWrite, &QPushButton::clicked, this, &MainWindow::onWriteFloat);
+
+    // Discrete tab connections
+    if (ui->btnDiscRead) connect(ui->btnDiscRead, &QPushButton::clicked, this, &MainWindow::onReadDiscrete);
+    if (ui->btnDiscWrite) connect(ui->btnDiscWrite, &QPushButton::clicked, this, &MainWindow::onWriteDiscrete);
+    if (ui->btnBatchDiscRead) connect(ui->btnBatchDiscRead, &QPushButton::clicked, this, &MainWindow::onBatchReadDiscrete);
+    if (ui->btnBatchDiscWrite) connect(ui->btnBatchDiscWrite, &QPushButton::clicked, this, &MainWindow::onBatchWriteDiscrete);
+    if (ui->btnEnableStatus) connect(ui->btnEnableStatus, &QPushButton::clicked, this, &MainWindow::onReadEnableStatus);
+
+    // Control tab connections
+    if (ui->btnGetStatus) connect(ui->btnGetStatus, &QPushButton::clicked, this, &MainWindow::onGetSystemStatus);
+    if (ui->btnRun) connect(ui->btnRun, &QPushButton::clicked, this, &MainWindow::onSetRun);
+    if (ui->btnStop) connect(ui->btnStop, &QPushButton::clicked, this, &MainWindow::onSetStop);
+    if (ui->btnCtrlExecute) connect(ui->btnCtrlExecute, &QPushButton::clicked, this, &MainWindow::onControlDiscrete);
+
+    // Random tab connections
+    if (ui->btnRandomRead) connect(ui->btnRandomRead, &QPushButton::clicked, this, &MainWindow::onRandomRead);
+    if (ui->btnRandomWrite) connect(ui->btnRandomWrite, &QPushButton::clicked, this, &MainWindow::onRandomWrite);
+
+    // Diagnostics tab connections
+    if (ui->btnLoopback) connect(ui->btnLoopback, &QPushButton::clicked, this, &MainWindow::onLoopbackTest);
+
+    // Log tab connections
+    if (ui->btnClearLog) connect(ui->btnClearLog, &QPushButton::clicked, this, &MainWindow::onClearLog);
+    if (ui->btnSaveLog) connect(ui->btnSaveLog, &QPushButton::clicked, this, &MainWindow::onSaveLog);
+    if (ui->chkAutoScroll) connect(ui->chkAutoScroll, &QCheckBox::toggled, this, &MainWindow::onAutoScrollChanged);
 }
 
-void MainWindow::updateConnectionUI(bool connected)
+void MainWindow::onConnectionTypeChanged(int id)
 {
-    if (ui->lblStatus) {
-        ui->lblStatus->setText(connected ? "Status: Connected" : "Status: Disconnected");
-        ui->lblStatus->setStyleSheet(connected ? "color: green; font-weight: bold;" : "color: red; font-weight: bold;");
+    m_connectionType = id;
+    if (id == 0) {
+        addLog("Connection type: Ethernet", "INFO");
+        ui->gbEthernetParams->setEnabled(true);
+        ui->gbSerialParams->setEnabled(false);
+    } else {
+        addLog("Connection type: Serial/COM", "INFO");
+        ui->gbEthernetParams->setEnabled(false);
+        ui->gbSerialParams->setEnabled(true);
     }
 }
-
-void MainWindow::updateLedDisplay(const uint8_t* values)
-{
-    for (int i = 0; i < 8; i++) {
-        QLabel* led = findChild<QLabel*>(QString("ledY%1").arg(i));
-        if (led) led->setStyleSheet(values[i] ? m_ledOnStyle : m_ledOffStyle);
-    }
-}
-
-// ==================== Connection ====================
 
 void MainWindow::onConnect()
 {
-    if (!m_client) { addLog("Client not initialized", "ERROR"); return; }
-    if (ui->leIp) m_params.ipAddress = strdup(ui->leIp->text().toUtf8().data());
-    m_params.port = ui->sbPort ? ui->sbPort->value() : 501;
-    m_params.timeoutMs = ui->sbTimeout ? ui->sbTimeout->value() : 3000;
-    m_params.retryCount = ui->sbRetry ? ui->sbRetry->value() : 3;
-    m_params.stationId = ui->sbStation ? ui->sbStation->value() : 1;
+    if (!m_client) {
+        addLog("Client not initialized", "ERROR");
+        return;
+    }
 
-    addLog(QString("Connecting to %1:%2...").arg(m_params.ipAddress).arg(m_params.port), "INFO");
-    if (plc_client_connect(m_client, &m_params) == 0) {
+    int result = -1;
+
+    if (m_connectionType == 0) {
+        // Ethernet connection
+        if (ui->leIp) m_ethParams.ipAddress = strdup(ui->leIp->text().toUtf8().data());
+        m_ethParams.port = ui->sbPort ? ui->sbPort->value() : 501;
+        m_ethParams.timeoutMs = ui->sbTimeout ? ui->sbTimeout->value() : 3000;
+        m_ethParams.retryCount = ui->sbRetry ? ui->sbRetry->value() : 3;
+        m_ethParams.stationId = ui->sbStation ? ui->sbStation->value() : 1;
+
+        addLog(QString("Connecting via Ethernet to %1:%2...").arg(m_ethParams.ipAddress).arg(m_ethParams.port), "INFO");
+        result = plc_client_connect(m_client, &m_ethParams);
+    } else {
+        // Serial connection
+        if (ui->cbComPort) m_serialParams.connection.serial.portName[0] = '\0';
+        strcpy(m_serialParams.connection.serial.portName, ui->cbComPort->currentText().toUtf8().data());
+        m_serialParams.connection.serial.baudRate = ui->cbBaudRate->currentText().toInt();
+        m_serialParams.connection.serial.dataBits = ui->cbDataBits->currentText().toInt();
+        m_serialParams.connection.serial.stopBits = ui->cbStopBits->currentText().toInt();
+        m_serialParams.connection.serial.parity = ui->cbParity->currentText().at(0).toLatin1();
+        m_serialParams.timeoutMs = ui->sbSerialTimeout ? ui->sbSerialTimeout->value() : 3000;
+        m_serialParams.retryCount = ui->sbSerialRetry ? ui->sbSerialRetry->value() : 3;
+        m_serialParams.stationId = ui->sbSerialStation ? ui->sbSerialStation->value() : 1;
+
+        addLog(QString("Connecting via Serial to %1 at %2 baud...")
+                   .arg(m_serialParams.connection.serial.portName)
+                   .arg(m_serialParams.connection.serial.baudRate), "INFO");
+        result = plc_client_connect_ex(m_client, &m_serialParams);
+    }
+
+    if (result == 0) {
         m_connected = true;
         updateConnectionUI(true);
-        addLog("✅ Connected successfully", "SUCCESS");
+        addLog("✅ Connected successfully!", "SUCCESS");
     } else {
+        m_connected = false;
         addLog(QString("❌ Connection failed: %1").arg(plc_client_get_last_error_string(m_client)), "ERROR");
+        updateConnectionUI(false);
     }
 }
 
@@ -218,14 +238,44 @@ void MainWindow::onDisconnect()
     }
 }
 
+void MainWindow::updateConnectionUI(bool connected)
+{
+    if (ui->lblStatus) {
+        ui->lblStatus->setText(connected ? "Status: Connected" : "Status: Disconnected");
+        ui->lblStatus->setStyleSheet(connected ? "color: green; font-weight: bold;" : "color: red; font-weight: bold;");
+    }
+}
+
+void MainWindow::addLog(const QString& message, const QString& level)
+{
+    QString timestamp = QDateTime::currentDateTime().toString("hh:mm:ss.zzz");
+    if (ui->pteLog) {
+        ui->pteLog->appendPlainText(QString("[%1] [%2] %3").arg(timestamp).arg(level).arg(message));
+    }
+    if (ui->chkAutoScroll && ui->chkAutoScroll->isChecked() && ui->pteLog) {
+        QScrollBar* bar = ui->pteLog->verticalScrollBar();
+        if (bar) bar->setValue(bar->maximum());
+    }
+}
+
+void MainWindow::updateLedDisplay(const uint8_t* values)
+{
+    for (int i = 0; i < 8; i++) {
+        QLabel* led = findChild<QLabel*>(QString("ledY%1").arg(i));
+        if (led) led->setStyleSheet(values[i] ? m_ledOnStyle : m_ledOffStyle);
+    }
+}
+
 // ==================== Register Operations ====================
 
-void MainWindow::onReadRegister()
+void MainWindow::onReadRegister16()
 {
     if (!m_connected) { addLog("Not connected", "ERROR"); return; }
-    QString addrStr = ui->cbRegAddress ? ui->cbRegAddress->currentText() : "D100";
+
+    QString addrStr = ui->cbRegAddress->currentText();
     int addr = addrStr.mid(1).toInt();
     uint16_t value;
+
     if (plc_client_read_register(m_client, addr, &value) == 0) {
         if (ui->leRegValue) ui->leRegValue->setText(QString::number(value));
         addLog(QString("✅ %1 = %2").arg(addrStr).arg(value), "SUCCESS");
@@ -234,34 +284,30 @@ void MainWindow::onReadRegister()
     }
 }
 
-void MainWindow::onWriteRegister()
+void MainWindow::onWriteRegister16()
 {
     if (!m_connected) { addLog("Not connected", "ERROR"); return; }
-    QString addrStr = ui->cbRegAddress ? ui->cbRegAddress->currentText() : "D100";
+
+    QString addrStr = ui->cbRegAddress->currentText();
     int addr = addrStr.mid(1).toInt();
-    uint16_t value = ui->leRegValue ? ui->leRegValue->text().toUShort() : 0;
+    uint16_t value = ui->leRegValue->text().toUShort();
+
     if (plc_client_write_register(m_client, addr, value) == 0) {
         addLog(QString("✅ %1 = %2 written").arg(addrStr).arg(value), "SUCCESS");
-        // Verify
-        uint16_t readBack;
-        if (plc_client_read_register(m_client, addr, &readBack) == 0) {
-            if (readBack == value) {
-                addLog(QString("   Verification: Read back %1 - MATCH").arg(readBack), "SUCCESS");
-            } else {
-                addLog(QString("   Verification: Wrote %1, Read %2 - MISMATCH").arg(value).arg(readBack), "WARNING");
-            }
-        }
     } else {
         addLog(QString("❌ Write failed: %1").arg(plc_client_get_last_error_string(m_client)), "ERROR");
     }
 }
 
-void MainWindow::onBatchRead()
+void MainWindow::onBatchRead16()
 {
     if (!m_connected) { addLog("Not connected", "ERROR"); return; }
-    uint16_t start = ui->sbBatchStart ? ui->sbBatchStart->value() : 100;
-    uint16_t count = ui->sbBatchCount ? ui->sbBatchCount->value() : 5;
+
+    uint16_t start = ui->sbBatchStart->value();
+    uint16_t count = ui->sbBatchCount->value();
     uint16_t values[64];
+
+    if (count > 64) count = 64;
 
     if (plc_client_read_registers(m_client, start, count, values) == 0) {
         if (ui->twRegResults) {
@@ -278,58 +324,106 @@ void MainWindow::onBatchRead()
     }
 }
 
-void MainWindow::onBatchWrite()
+void MainWindow::onBatchWrite16()
 {
     if (!m_connected) { addLog("Not connected", "ERROR"); return; }
 
-    if (!ui->twRegResults || ui->twRegResults->rowCount() == 0) {
-        addLog("No data in results table. Click 'Batch Read' first to load values, then edit the Value column.", "WARNING");
+    if (!ui->twRegResults) return;
+
+    int count = ui->twRegResults->rowCount();
+    if (count == 0) {
+        addLog("No data in table. Use Batch Read first.", "WARNING");
         return;
     }
 
-    int count = ui->twRegResults->rowCount();
-    uint16_t start = 0;
+    uint16_t start = ui->sbBatchStart->value();
     uint16_t values[64];
 
-    // Get values from editable table
-    for (int i = 0; i < count; i++) {
-        QTableWidgetItem* addrItem = ui->twRegResults->item(i, 0);
-        QTableWidgetItem* valItem = ui->twRegResults->item(i, 1);
-
-        if (addrItem && valItem) {
-            QString addrStr = addrItem->text();
-            start = addrStr.mid(1).toInt();
-            values[i] = valItem->text().toUShort();
-        }
+    for (int i = 0; i < count && i < 64; i++) {
+        QTableWidgetItem* item = ui->twRegResults->item(i, 1);
+        if (item) values[i] = item->text().toUShort();
     }
-
-    addLog(QString("Batch writing D%1-D%2...").arg(start).arg(start + count - 1), "INFO");
 
     if (plc_client_write_registers(m_client, start, count, values) == 0) {
         addLog("✅ Batch write successful", "SUCCESS");
-
-        // Verify by reading back
-        uint16_t readBack[64];
-        if (plc_client_read_registers(m_client, start, count, readBack) == 0) {
-            bool allMatch = true;
-            for (int i = 0; i < count; i++) {
-                if (readBack[i] != values[i]) allMatch = false;
-                // Update table with verified values
-                if (ui->twRegResults->item(i, 1)) {
-                    ui->twRegResults->item(i, 1)->setText(QString::number(readBack[i]));
-                }
-            }
-            if (allMatch) {
-                addLog("   Verification: All values match!", "SUCCESS");
-            } else {
-                addLog("   Verification: Values mismatch detected", "WARNING");
-            }
-        }
     } else {
         addLog(QString("❌ Batch write failed: %1").arg(plc_client_get_last_error_string(m_client)), "ERROR");
     }
 }
 
+// ==================== 32-bit Operations ====================
+
+void MainWindow::onReadRegister32()
+{
+    if (!m_connected) { addLog("Not connected", "ERROR"); return; }
+
+    QString addrStr = ui->cbReg32Address->currentText();
+    int addr = addrStr.mid(2).toInt();
+    uint32_t value;
+    char fullAddr[20];
+    sprintf(fullAddr, "DD%d", addr);
+
+    if (plc_client_read_typed(m_client, fullAddr, DATA_TYPE_DWORD, &value) == 0) {
+        if (ui->leReg32Value) ui->leReg32Value->setText(QString::number(value));
+        addLog(QString("✅ %1 = %2 (0x%3)").arg(fullAddr).arg(value).arg(value, 8, 16, QChar('0')), "SUCCESS");
+    } else {
+        addLog(QString("❌ Read failed: %1").arg(plc_client_get_last_error_string(m_client)), "ERROR");
+    }
+}
+
+void MainWindow::onWriteRegister32()
+{
+    if (!m_connected) { addLog("Not connected", "ERROR"); return; }
+
+    QString addrStr = ui->cbReg32Address->currentText();
+    int addr = addrStr.mid(2).toInt();
+    uint32_t value = ui->leReg32Value->text().toUInt();
+    char fullAddr[20];
+    sprintf(fullAddr, "DD%d", addr);
+
+    if (plc_client_write_typed(m_client, fullAddr, DATA_TYPE_DWORD, &value) == 0) {
+        addLog(QString("✅ %1 = %2 written").arg(fullAddr).arg(value), "SUCCESS");
+    } else {
+        addLog(QString("❌ Write failed: %1").arg(plc_client_get_last_error_string(m_client)), "ERROR");
+    }
+}
+
+// ==================== Float Operations ====================
+
+void MainWindow::onReadFloat()
+{
+    if (!m_connected) { addLog("Not connected", "ERROR"); return; }
+
+    QString addrStr = ui->cbFloatAddress->currentText();
+    int addr = addrStr.mid(2).toInt();
+    float value;
+    char fullAddr[20];
+    sprintf(fullAddr, "DD%d", addr);
+
+    if (plc_client_read_typed(m_client, fullAddr, DATA_TYPE_FLOAT, &value) == 0) {
+        if (ui->leFloatValue) ui->leFloatValue->setText(QString::number(value, 'f', 6));
+        addLog(QString("✅ %1 = %2").arg(fullAddr).arg(value, 0, 'f', 6), "SUCCESS");
+    } else {
+        addLog(QString("❌ Read failed: %1").arg(plc_client_get_last_error_string(m_client)), "ERROR");
+    }
+}
+
+void MainWindow::onWriteFloat()
+{
+    if (!m_connected) { addLog("Not connected", "ERROR"); return; }
+
+    QString addrStr = ui->cbFloatAddress->currentText();
+    int addr = addrStr.mid(2).toInt();
+    float value = ui->leFloatValue->text().toFloat();
+    char fullAddr[20];
+    sprintf(fullAddr, "DD%d", addr);
+
+    if (plc_client_write_typed(m_client, fullAddr, DATA_TYPE_FLOAT, &value) == 0) {
+        addLog(QString("✅ %1 = %2 written").arg(fullAddr).arg(value, 0, 'f', 6), "SUCCESS");
+    } else {
+        addLog(QString("❌ Write failed: %1").arg(plc_client_get_last_error_string(m_client)), "ERROR");
+    }
+}
 // ==================== Discrete Operations ====================
 
 void MainWindow::onReadDiscrete()
@@ -362,6 +456,7 @@ void MainWindow::onWriteDiscrete()
 void MainWindow::onBatchReadDiscrete()
 {
     if (!m_connected) { addLog("Not connected", "ERROR"); return; }
+
     uint8_t values[8];
     if (plc_client_read_discrete_batch(m_client, 0x59, 0, 8, values) == 0) {
         QString pattern;
@@ -377,9 +472,14 @@ void MainWindow::onBatchReadDiscrete()
 void MainWindow::onBatchWriteDiscrete()
 {
     if (!m_connected) { addLog("Not connected", "ERROR"); return; }
-    QString pattern = ui->lePattern ? ui->lePattern->text() : "10101010";
+
+    QString pattern = ui->lePattern->text();
     uint8_t values[8];
-    for (int i = 0; i < 8 && i < pattern.length(); i++) values[i] = (pattern.at(i) == '1') ? 1 : 0;
+
+    for (int i = 0; i < 8 && i < pattern.length(); i++) {
+        values[i] = (pattern.at(i) == '1') ? 1 : 0;
+    }
+
     if (plc_client_write_discrete_batch(m_client, 0x59, 0, 8, values) == 0) {
         updateLedDisplay(values);
         addLog(QString("✅ Pattern '%1' written to Y0-Y7").arg(pattern), "SUCCESS");
@@ -388,35 +488,50 @@ void MainWindow::onBatchWriteDiscrete()
     }
 }
 
-// ==================== PLC Control ====================
+void MainWindow::onReadEnableStatus()
+{
+    if (!m_connected) { addLog("Not connected", "ERROR"); return; }
+
+    uint8_t enabled[8];
+    if (plc_client_read_enable_status(m_client, 0x59, 0, 8, enabled) == 0) {
+        QString status;
+        for (int i = 0; i < 8; i++) {
+            status += QString("Y%1:%2 ").arg(i).arg(enabled[i] ? "EN" : "DIS");
+        }
+        addLog(QString("✅ Enable Status: %1").arg(status), "SUCCESS");
+    } else {
+        addLog(QString("❌ Read enable status failed: %1").arg(plc_client_get_last_error_string(m_client)), "ERROR");
+    }
+}
+
+// ==================== Control Tab ====================
 
 void MainWindow::onGetSystemStatus()
 {
     if (!m_connected) { addLog("Not connected", "ERROR"); return; }
+
     PlcSystemStatus status;
     if (plc_client_get_system_status(m_client, &status) == 0) {
         QString text = QString(
-                           "╔══════════════════════════════════════════════════════════════╗\n"
-                           "║                    PLC SYSTEM STATUS                         ║\n"
-                           "╠══════════════════════════════════════════════════════════════╣\n"
-                           "║  RUN:              %1\n"
-                           "║  Battery Low:      %2\n"
-                           "║  Checksum Error:   %3\n"
-                           "║  SD Card:          %4\n"
-                           "║  WDT Timeout:      %5\n"
-                           "║  ID Set:           %6\n"
-                           "║  Emergency Stop:   %7\n"
-                           "╚══════════════════════════════════════════════════════════════╝")
+                           "PLC SYSTEM STATUS\n"
+                           "┌─────────────────────────────────────────┐\n"
+                           "│ RUN:           %1\n"
+                           "│ Battery Low:   %2\n"
+                           "│ Checksum Err:  %3\n"
+                           "│ SD Card:       %4\n"
+                           "│ WDT Timeout:   %5\n"
+                           "│ ID Set:        %6\n"
+                           "│ Emergency Stop:%7\n"
+                           "└─────────────────────────────────────────┘")
                            .arg(status.isRunning ? "RUNNING" : "STOPPED")
-                           .arg(status.batteryLow ? "⚠️ WARNING" : "OK")
-                           .arg(status.checksumError ? "❌ ERROR" : "OK")
-                           .arg(status.memoryCardPresent ? "✅ Present" : "None")
-                           .arg(status.watchdogTimeout ? "⚠️ TIMEOUT" : "OK")
-                           .arg(status.idSet ? "✅ Set" : "Not Set")
-                           .arg(status.emergencyStop ? "🛑 ACTIVE" : "Normal");
-
+                           .arg(status.batteryLow ? "WARNING" : "OK")
+                           .arg(status.checksumError ? "ERROR" : "OK")
+                           .arg(status.memoryCardPresent ? "Present" : "None")
+                           .arg(status.watchdogTimeout ? "TIMEOUT" : "OK")
+                           .arg(status.idSet ? "Set" : "Not Set")
+                           .arg(status.emergencyStop ? "ACTIVE" : "Normal");
         if (ui->teStatus) ui->teStatus->setPlainText(text);
-        addLog("System status retrieved", "SUCCESS");
+        addLog("✅ System status retrieved", "SUCCESS");
     } else {
         addLog(QString("❌ Get status failed: %1").arg(plc_client_get_last_error_string(m_client)), "ERROR");
     }
@@ -454,341 +569,82 @@ void MainWindow::onControlDiscrete()
     }
 }
 
-// ==================== Diagnostics ====================
 
-void MainWindow::onReadEnableStatus()
-{
-    if (!m_connected) { addLog("Not connected", "ERROR"); return; }
-    uint8_t enabled[8];
-    if (plc_client_read_enable_status(m_client, 0x59, 0, 8, enabled) == 0) {
-        QString status;
-        for (int i = 0; i < 8; i++) status += QString("Y%1:%2 ").arg(i).arg(enabled[i] ? "EN" : "DIS");
-        addLog(QString("✅ %1").arg(status), "SUCCESS");
-    } else {
-        addLog("❌ Read enable status failed", "ERROR");
-    }
-}
-
-void MainWindow::onLoopbackTest()
-{
-    if (!m_connected) { addLog("Not connected", "ERROR"); return; }
-    QByteArray msg = ui->leLoopbackMsg ? ui->leLoopbackMsg->text().toUtf8() : QByteArray("Hello M-PLC!");
-    uint8_t recvData[256];
-    size_t recvLen;
-
-    addLog(QString("Sending: %1").arg(QString(msg)), "INFO");
-
-    if (plc_client_loopback_test(m_client, (uint8_t*)msg.data(), msg.size(), recvData, &recvLen) == 0) {
-        QString received = QString::fromUtf8((char*)recvData, recvLen);
-        if (ui->leLoopbackResult) ui->leLoopbackResult->setText(received);
-        if (received == QString(msg)) {
-            addLog(QString("✅ Loopback PASSED! Received: %1").arg(received), "SUCCESS");
-        } else {
-            addLog(QString("⚠️ Loopback: Sent '%1', Received '%2' - MISMATCH").arg(QString(msg), received), "WARNING");
-        }
-    } else {
-        addLog(QString("❌ Loopback failed: %1").arg(plc_client_get_last_error_string(m_client)), "ERROR");
-    }
-}
-
-// ==================== Random Read Functions ====================
-
-void MainWindow::addDefaultReadItems()
-{
-    if (!ui->twRandomRead) return;
-
-    ui->twRandomRead->setRowCount(0);
-    addReadItemRow(1, "D (16-bit Register)", 100);
-    addReadItemRow(2, "M (Internal Bit)", 50);
-    addReadItemRow(3, "D (16-bit Register)", 200);
-    addReadItemRow(4, "Y (Output Bit)", 10);
-}
-
-void MainWindow::addReadItemRow(int itemNum, const QString& type, int address)
-{
-    int row = ui->twRandomRead->rowCount();
-    ui->twRandomRead->insertRow(row);
-
-    // Item number
-    QTableWidgetItem* itemNumItem = new QTableWidgetItem(QString::number(itemNum));
-    itemNumItem->setFlags(itemNumItem->flags() & ~Qt::ItemIsEditable);
-    ui->twRandomRead->setItem(row, 0, itemNumItem);
-
-    // Type combo box
-    QComboBox* typeCombo = new QComboBox();
-    typeCombo->addItem("D (16-bit Register)", 0x44);
-    typeCombo->addItem("R (16-bit Register)", 0x52);
-    typeCombo->addItem("F (16-bit Register)", 0x46);
-    typeCombo->addItem("DD (32-bit Double)", 0x4444);
-    typeCombo->addItem("DR (32-bit Double)", 0x4452);
-    typeCombo->addItem("DF (32-bit Double)", 0x4446);
-    typeCombo->addItem("X (Input Bit)", 0x58);
-    typeCombo->addItem("Y (Output Bit)", 0x59);
-    typeCombo->addItem("M (Internal Bit)", 0x4D);
-    typeCombo->addItem("S (Step Bit)", 0x53);
-
-    int index = typeCombo->findText(type);
-    if (index >= 0) typeCombo->setCurrentIndex(index);
-    ui->twRandomRead->setCellWidget(row, 1, typeCombo);
-
-    // Address spin box
-    QSpinBox* addressSpin = new QSpinBox();
-    addressSpin->setRange(0, 9999);
-    addressSpin->setValue(address);
-    ui->twRandomRead->setCellWidget(row, 2, addressSpin);
-
-    // Value display (read-only)
-    QLineEdit* valueEdit = new QLineEdit("");
-    valueEdit->setReadOnly(true);
-    ui->twRandomRead->setCellWidget(row, 3, valueEdit);
-}
-
-void MainWindow::onReadAddItem()
-{
-    int newItemNum = ui->twRandomRead->rowCount() + 1;
-    addReadItemRow(newItemNum, "D (16-bit Register)", 0);
-}
-
-void MainWindow::onReadRemoveItem()
-{
-    int currentRow = ui->twRandomRead->currentRow();
-    if (currentRow >= 0) {
-        ui->twRandomRead->removeRow(currentRow);
-        for (int i = 0; i < ui->twRandomRead->rowCount(); i++) {
-            QTableWidgetItem* item = ui->twRandomRead->item(i, 0);
-            if (item) item->setText(QString::number(i + 1));
-        }
-    }
-}
-
-void MainWindow::onReadClearItems()
-{
-    ui->twRandomRead->setRowCount(0);
-}
+// ==================== Random Tab ====================
 
 void MainWindow::onRandomRead()
 {
     if (!m_connected) { addLog("Not connected", "ERROR"); return; }
 
-    int itemCount = ui->twRandomRead->rowCount();
-    if (itemCount == 0) {
-        addLog("No items to read", "WARNING");
-        return;
-    }
+    addLog("=== Random Mixed Read (CMD 48H) ===", "INFO");
+    addLog("Reading: D100, M50, D200, Y10", "INFO");
 
-    if (itemCount > 64) {
-        addLog("Maximum 64 items allowed", "ERROR");
-        return;
-    }
+    RandomReadItem items[4];
+    items[0].deviceType = 0x44; items[0].address = 100; items[0].isBit = 0;
+    items[1].deviceType = 0x4D; items[1].address = 50;  items[1].isBit = 1;
+    items[2].deviceType = 0x44; items[2].address = 200; items[2].isBit = 0;
+    items[3].deviceType = 0x59; items[3].address = 10;  items[3].isBit = 1;
 
-    addLog(QString("Performing random read on %1 items...").arg(itemCount), "INFO");
+    RandomReadResult results[4];
 
-    RandomReadItem* items = new RandomReadItem[itemCount];
-    RandomReadResult* results = new RandomReadResult[itemCount];
-
-    for (int i = 0; i < itemCount; i++) {
-        // Get type from combo box
-        QComboBox* typeCombo = qobject_cast<QComboBox*>(ui->twRandomRead->cellWidget(i, 1));
-        if (typeCombo) {
-            items[i].deviceType = typeCombo->currentData().toUInt();
-            uint32_t typeVal = items[i].deviceType;
-            items[i].isBit = (typeVal == 0x58 || typeVal == 0x59 || typeVal == 0x4D || typeVal == 0x53);
-        }
-
-        // Get address
-        QSpinBox* addressSpin = qobject_cast<QSpinBox*>(ui->twRandomRead->cellWidget(i, 2));
-        if (addressSpin) {
-            items[i].address = addressSpin->value();
-        }
-    }
-
-    if (plc_client_random_read(m_client, items, itemCount, results) == 0) {
-        addLog("✅ Random read successful!", "SUCCESS");
-
-        for (int i = 0; i < itemCount; i++) {
-            QLineEdit* valueEdit = qobject_cast<QLineEdit*>(ui->twRandomRead->cellWidget(i, 3));
-            if (valueEdit) {
-                valueEdit->setText(QString::number(results[i].value));
-            }
-
-            QComboBox* typeCombo = qobject_cast<QComboBox*>(ui->twRandomRead->cellWidget(i, 1));
-            QString typeName = typeCombo ? typeCombo->currentText() : "Unknown";
-            addLog(QString("   Item %1 (%2) Address %3: %4")
-                       .arg(i+1).arg(typeName).arg(items[i].address).arg(results[i].value), "INFO");
-        }
+    if (plc_client_random_read(m_client, items, 4, results) == 0) {
+        addLog("✅ Random read successful:", "SUCCESS");
+        addLog(QString("  D100 = %1").arg(results[0].value), "INFO");
+        addLog(QString("  M50  = %1 (%2)").arg(results[1].value).arg(results[1].value ? "ON" : "OFF"), "INFO");
+        addLog(QString("  D200 = %1").arg(results[2].value), "INFO");
+        addLog(QString("  Y10  = %1 (%2)").arg(results[3].value).arg(results[3].value ? "ON" : "OFF"), "INFO");
     } else {
         addLog(QString("❌ Random read failed: %1").arg(plc_client_get_last_error_string(m_client)), "ERROR");
     }
-
-    delete[] items;
-    delete[] results;
-}
-
-// ==================== Random Write Functions ====================
-
-void MainWindow::addDefaultWriteItems()
-{
-    if (!ui->twRandomWrite) return;
-
-    ui->twRandomWrite->setRowCount(0);
-    addWriteItemRow(1, "D (16-bit Register)", 300, "9999");
-    addWriteItemRow(2, "M (Internal Bit)", 100, "ON");
-    addWriteItemRow(3, "Y (Output Bit)", 20, "OFF");
-}
-
-void MainWindow::addWriteItemRow(int itemNum, const QString& type, int address, const QString& value)
-{
-    int row = ui->twRandomWrite->rowCount();
-    ui->twRandomWrite->insertRow(row);
-
-    // Item number
-    QTableWidgetItem* itemNumItem = new QTableWidgetItem(QString::number(itemNum));
-    itemNumItem->setFlags(itemNumItem->flags() & ~Qt::ItemIsEditable);
-    ui->twRandomWrite->setItem(row, 0, itemNumItem);
-
-    // Type combo box
-    QComboBox* typeCombo = new QComboBox();
-    typeCombo->addItem("D (16-bit Register)", 0x44);
-    typeCombo->addItem("R (16-bit Register)", 0x52);
-    typeCombo->addItem("F (16-bit Register)", 0x46);
-    typeCombo->addItem("DD (32-bit Double)", 0x4444);
-    typeCombo->addItem("DR (32-bit Double)", 0x4452);
-    typeCombo->addItem("DF (32-bit Double)", 0x4446);
-    typeCombo->addItem("X (Input Bit)", 0x58);
-    typeCombo->addItem("Y (Output Bit)", 0x59);
-    typeCombo->addItem("M (Internal Bit)", 0x4D);
-    typeCombo->addItem("S (Step Bit)", 0x53);
-
-    int index = typeCombo->findText(type);
-    if (index >= 0) typeCombo->setCurrentIndex(index);
-    ui->twRandomWrite->setCellWidget(row, 1, typeCombo);
-
-    // Address spin box
-    QSpinBox* addressSpin = new QSpinBox();
-    addressSpin->setRange(0, 9999);
-    addressSpin->setValue(address);
-    ui->twRandomWrite->setCellWidget(row, 2, addressSpin);
-
-    // Value (editable)
-    if (type.contains("Bit")) {
-        QComboBox* valueCombo = new QComboBox();
-        valueCombo->addItem("OFF", 0);
-        valueCombo->addItem("ON", 1);
-        int valIndex = valueCombo->findText(value);
-        if (valIndex >= 0) valueCombo->setCurrentIndex(valIndex);
-        ui->twRandomWrite->setCellWidget(row, 3, valueCombo);
-    } else {
-        QLineEdit* valueEdit = new QLineEdit(value);
-        ui->twRandomWrite->setCellWidget(row, 3, valueEdit);
-    }
-}
-
-void MainWindow::onWriteAddItem()
-{
-    int newItemNum = ui->twRandomWrite->rowCount() + 1;
-    addWriteItemRow(newItemNum, "D (16-bit Register)", 0, "0");
-}
-
-void MainWindow::onWriteRemoveItem()
-{
-    int currentRow = ui->twRandomWrite->currentRow();
-    if (currentRow >= 0) {
-        ui->twRandomWrite->removeRow(currentRow);
-        for (int i = 0; i < ui->twRandomWrite->rowCount(); i++) {
-            QTableWidgetItem* item = ui->twRandomWrite->item(i, 0);
-            if (item) item->setText(QString::number(i + 1));
-        }
-    }
-}
-
-void MainWindow::onWriteClearItems()
-{
-    ui->twRandomWrite->setRowCount(0);
 }
 
 void MainWindow::onRandomWrite()
 {
     if (!m_connected) { addLog("Not connected", "ERROR"); return; }
 
-    int itemCount = ui->twRandomWrite->rowCount();
-    if (itemCount == 0) {
-        addLog("No items to write", "WARNING");
-        return;
-    }
+    addLog("=== Random Mixed Write (CMD 49H) ===", "INFO");
+    addLog("Writing: D300=9999, M100=ON, Y20=OFF", "INFO");
 
-    if (itemCount > 32) {
-        addLog("Maximum 32 items allowed for random write", "ERROR");
-        return;
-    }
+    RandomWriteItem items[3];
+    items[0].deviceType = 0x44; items[0].address = 300; items[0].isBit = 0; items[0].value = 9999;
+    items[1].deviceType = 0x4D; items[1].address = 100; items[1].isBit = 1; items[1].value = 1;
+    items[2].deviceType = 0x59; items[2].address = 20;  items[2].isBit = 1; items[2].value = 0;
 
-    addLog(QString("Performing random write on %1 items...").arg(itemCount), "INFO");
-
-    RandomWriteItem* items = new RandomWriteItem[itemCount];
-
-    for (int i = 0; i < itemCount; i++) {
-        // Get type from combo box
-        QComboBox* typeCombo = qobject_cast<QComboBox*>(ui->twRandomWrite->cellWidget(i, 1));
-        if (typeCombo) {
-            items[i].deviceType = typeCombo->currentData().toUInt();
-            uint32_t typeVal = items[i].deviceType;
-            items[i].isBit = (typeVal == 0x58 || typeVal == 0x59 || typeVal == 0x4D || typeVal == 0x53);
-        }
-
-        // Get address
-        QSpinBox* addressSpin = qobject_cast<QSpinBox*>(ui->twRandomWrite->cellWidget(i, 2));
-        if (addressSpin) {
-            items[i].address = addressSpin->value();
-        }
-
-        // Get value
-        if (items[i].isBit) {
-            QComboBox* valueCombo = qobject_cast<QComboBox*>(ui->twRandomWrite->cellWidget(i, 3));
-            if (valueCombo) {
-                items[i].value = valueCombo->currentData().toUInt();
-            }
-        } else {
-            QLineEdit* valueEdit = qobject_cast<QLineEdit*>(ui->twRandomWrite->cellWidget(i, 3));
-            if (valueEdit) {
-                items[i].value = valueEdit->text().toUInt();
-            }
-        }
-
-        QComboBox* typeCombo2 = qobject_cast<QComboBox*>(ui->twRandomWrite->cellWidget(i, 1));
-        addLog(QString("   Writing %1 Address %2 = %3")
-                   .arg(typeCombo2->currentText()).arg(items[i].address).arg(items[i].value), "INFO");
-    }
-
-    if (plc_client_random_write(m_client, items, itemCount) == 0) {
-        addLog("✅ Random write successful! All items written in ONE request.", "SUCCESS");
+    if (plc_client_random_write(m_client, items, 3) == 0) {
+        addLog("✅ Random write successful!", "SUCCESS");
+        addLog("  D300=9999, M100=ON, Y20=OFF written in one request", "INFO");
     } else {
         addLog(QString("❌ Random write failed: %1").arg(plc_client_get_last_error_string(m_client)), "ERROR");
     }
-
-    delete[] items;
 }
 
-// ==================== Template Functions ====================
+// ==================== Diagnostics Tab ====================
 
-void MainWindow::onLoadReadTemplate()
+void MainWindow::onLoopbackTest()
 {
-    addDefaultReadItems();
-    addLog("Loaded default random read template", "INFO");
+    if (!m_connected) { addLog("Not connected", "ERROR"); return; }
+
+    QByteArray msg = ui->leLoopbackMsg->text().toUtf8();
+    uint8_t recvData[256];
+    size_t recvLen;
+
+    addLog(QString("Loopback test - Sending: %1").arg(QString(msg)), "INFO");
+
+    if (plc_client_loopback_test(m_client, (uint8_t*)msg.data(), msg.size(), recvData, &recvLen) == 0) {
+        QString received = QString::fromUtf8((char*)recvData, recvLen);
+        if (ui->leLoopbackResult) ui->leLoopbackResult->setText(received);
+        addLog(QString("✅ Received: %1").arg(received), received == QString(msg) ? "SUCCESS" : "WARNING");
+        if (received == QString(msg)) {
+            addLog("✅ Loopback PASSED! Data matches.", "SUCCESS");
+        } else {
+            addLog("❌ Loopback FAILED! Data mismatch.", "ERROR");
+        }
+    } else {
+        addLog(QString("❌ Loopback failed: %1").arg(plc_client_get_last_error_string(m_client)), "ERROR");
+    }
 }
 
-void MainWindow::onLoadWriteTemplate()
-{
-    addDefaultWriteItems();
-    addLog("Loaded default random write template", "INFO");
-}
-
-void MainWindow::onClearBoth()
-{
-    if (ui->twRandomRead) ui->twRandomRead->setRowCount(0);
-    if (ui->twRandomWrite) ui->twRandomWrite->setRowCount(0);
-    addLog("Cleared all random access items", "INFO");
-}
-
-// ==================== Log Functions ====================
+// ==================== Log Tab ====================
 
 void MainWindow::onClearLog()
 {
@@ -800,15 +656,13 @@ void MainWindow::onSaveLog()
 {
     if (!ui->pteLog) return;
 
-    QString file = QFileDialog::getSaveFileName(this, "Save Log", "", "Text Files (*.txt)");
-    if (!file.isEmpty()) {
-        QFile f(file);
-        if (f.open(QIODevice::WriteOnly)) {
-            f.write(ui->pteLog->toPlainText().toUtf8());
-            f.close();
-            addLog(QString("✅ Log saved to %1").arg(file), "SUCCESS");
-        } else {
-            addLog(QString("❌ Failed to save log to %1").arg(file), "ERROR");
+    QString fileName = QFileDialog::getSaveFileName(this, "Save Log", "", "Text Files (*.txt)");
+    if (!fileName.isEmpty()) {
+        QFile file(fileName);
+        if (file.open(QIODevice::WriteOnly)) {
+            file.write(ui->pteLog->toPlainText().toUtf8());
+            file.close();
+            addLog(QString("✅ Log saved to: %1").arg(fileName), "INFO");
         }
     }
 }

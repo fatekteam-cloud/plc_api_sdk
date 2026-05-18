@@ -1,12 +1,19 @@
 cmake_minimum_required(VERSION 3.16)
-project(Communication_API VERSION 1.0.0 LANGUAGES C CXX)
+project(Communication_API VERSION 1.0.1 LANGUAGES C CXX)
 
 # ==================== Version Information ====================
 set(PRODUCT_VERSION_MAJOR 1)
 set(PRODUCT_VERSION_MINOR 0)
-set(PRODUCT_VERSION_PATCH 0)
+set(PRODUCT_VERSION_PATCH 1)
 set(PRODUCT_VERSION_BUILD 0)
 set(PRODUCT_VERSION_STRING "${PRODUCT_VERSION_MAJOR}.${PRODUCT_VERSION_MINOR}.${PRODUCT_VERSION_PATCH}.${PRODUCT_VERSION_BUILD}")
+
+# Configure version resource
+configure_file(
+    ${CMAKE_CURRENT_SOURCE_DIR}/resources/version.rc.in
+    ${CMAKE_CURRENT_BINARY_DIR}/version.rc
+    @ONLY
+)
 
 # ==================== Build Options ====================
 option(BUILD_TESTS "Build unit tests" ON)

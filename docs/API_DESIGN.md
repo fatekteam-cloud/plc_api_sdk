@@ -353,7 +353,84 @@ Building a professional-grade communication SDK for Fatek M-Series PLCs that can
 | 7 | Qt GUI Debug Tool | ✅ Complete |
 | 8 | Documentation (Sphinx) | ✅ Complete |
 
-## 10. Debug Tool
+---
+## 10. Typed Operations (UperLogic Compatible)
+
+### Data Types Supported
+
+| Type | C Enum | C++ Enum | Python Constant | Size |
+|------|--------|----------|-----------------|------|
+| Bit | `DATA_TYPE_BIT` | `DataType::BIT` | `TYPE_BIT` | 1 bit |
+| Byte | `DATA_TYPE_BYTE` | `DataType::BYTE` | `TYPE_BYTE` | 8 bits |
+| Word (UINT16) | `DATA_TYPE_WORD` | `DataType::WORD` | `TYPE_WORD` | 16 bits |
+| Int (INT16) | `DATA_TYPE_INT` | `DataType::INT` | `TYPE_INT` | 16 bits |
+| DWord (UINT32) | `DATA_TYPE_DWORD` | `DataType::DWORD` | `TYPE_DWORD` | 32 bits |
+| DInt (INT32) | `DATA_TYPE_DINT` | `DataType::DINT` | `TYPE_DINT` | 32 bits |
+| Float | `DATA_TYPE_FLOAT` | `DataType::FLOAT` | `TYPE_FLOAT` | 32 bits |
+
+### Extended Device Types
+
+| Device | Code | Description |
+|--------|------|-------------|
+| D | 0x44 | 16-bit Data Register |
+| DD | 0x4444 | 32-bit Double Word Register |
+| R | 0x52 | 16-bit General Register |
+| DR | 0x4452 | 32-bit Double Register |
+| F | 0x46 | 16-bit File Register |
+| DF | 0x4446 | 32-bit Double File |
+| WX | 0x5758 | 16-bit Word Input |
+| WY | 0x5759 | 16-bit Word Output |
+| WM | 0x574D | 16-bit Word Internal |
+
+### C API Typed Functions
+
+```c
+// Read with type conversion
+int plc_client_read_typed(PlcClient* client, const char* address, 
+                          DataType type, void* outValue);
+
+// Write with type conversion
+int plc_client_write_typed(PlcClient* client, const char* address,
+                           DataType type, const void* value);
+```
+---
+
+### C++ API Typed Functions
+```cpp
+// Read typed values
+PlcValue readTyped(const std::string& address);
+uint32_t readUInt32(ExtendedDeviceType type, uint16_t address);
+float readFloat(ExtendedDeviceType type, uint16_t address);
+
+// Write typed values
+void writeTyped(const std::string& address, const PlcValue& value);
+void writeUInt32(ExtendedDeviceType type, uint16_t address, uint32_t value);
+void writeFloat(ExtendedDeviceType type, uint16_t address, float value);
+```
+
+### Python API Typed Functions
+```python
+# Read typed values
+value = client.read_typed("DD100")
+float_val = client.read_float(ExtendedDeviceType.DD, 100)
+
+# Write typed values
+client.write_typed("DD200", PlcValue(123.456))
+client.write_float(ExtendedDeviceType.DD, 200, 123.456)
+```
+---
+### C# API Typed Functions
+``` csharp
+// Read typed values
+uint dd100 = client.ReadUInt32("DD100");
+float dd200 = client.ReadFloat("DD200");
+
+// Write typed values
+client.WriteUInt32("DD300", 0x12345678);
+client.WriteFloat("DD400", 123.456f);
+```
+---
+## 11. Debug Tool
 
 The SDK includes a complete Qt-based GUI debug tool with 7 tabs:
 - **Connection** - Configure and connect to PLC
@@ -367,7 +444,7 @@ The SDK includes a complete Qt-based GUI debug tool with 7 tabs:
 See `DEBUG_TOOL.md` for complete documentation.
 
 ---
-# Our Proposed API Features
+# Proposed API Features
 
 ### 1. Modern C++ Design
     - RAII principles
@@ -390,6 +467,6 @@ See `DEBUG_TOOL.md` for complete documentation.
     - Logging integration
 
 ## 11. Version
-**Version:** 1.0.0
-**Last Updated:** 2026-05-09
+**Version:** 1.0.1
+**Last Updated:** 2026-05-18
 **Status:** Ready

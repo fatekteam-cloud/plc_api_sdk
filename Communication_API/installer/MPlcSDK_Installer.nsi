@@ -15,6 +15,16 @@ RequestExecutionLevel admin
 SetCompressor /SOLID lzma
 
 ;--------------------------------
+; Version Information
+VIProductVersion "1.0.1.0"
+VIAddVersionKey "ProductName" "M-PLC Communication SDK"
+VIAddVersionKey "CompanyName" "Fatek Automation"
+VIAddVersionKey "FileDescription" "M-PLC SDK Installer"
+VIAddVersionKey "FileVersion" "1.0.1.0"
+VIAddVersionKey "ProductVersion" "1.0.1.0"
+VIAddVersionKey "LegalCopyright" "Copyright (c) 2026 Fatek Automation"
+
+;--------------------------------
 ; Interface Settings
 !define MUI_ABORTWARNING
 !insertmacro MUI_PAGE_LICENSE "license.txt"
@@ -51,10 +61,16 @@ Section "Core SDK (Required)" SecCore
     CreateDirectory "$INSTDIR\examples\c\basic_write"
     CreateDirectory "$INSTDIR\examples\c\batch_operations"
     CreateDirectory "$INSTDIR\examples\c\discrete_operations"
-    CreateDirectory "$INSTDIR\examples\c\random_access"
-    CreateDirectory "$INSTDIR\examples\c\plc_control"
-    CreateDirectory "$INSTDIR\examples\c\loopback_test"
+    CreateDirectory "$INSTDIR\examples\c\discrete_write_verify"
+    CreateDirectory "$INSTDIR\examples\c\enable_disable_test"
     CreateDirectory "$INSTDIR\examples\c\enable_status"
+    CreateDirectory "$INSTDIR\examples\c\full_test"
+    CreateDirectory "$INSTDIR\examples\c\loopback_test"
+    CreateDirectory "$INSTDIR\examples\c\plc_control"
+    CreateDirectory "$INSTDIR\examples\c\random_access"
+    CreateDirectory "$INSTDIR\examples\c\register_write_verify"
+    CreateDirectory "$INSTDIR\examples\c\test_real_plc"
+    CreateDirectory "$INSTDIR\examples\c\test_system_status"
     CreateDirectory "$INSTDIR\examples\c\interactive_test"
     CreateDirectory "$INSTDIR\examples\cpp\basic_example"
     CreateDirectory "$INSTDIR\examples\cpp\subscription_example"
@@ -91,49 +107,100 @@ Section "Core SDK (Required)" SecCore
     File "..\csharp_bindings\bin\Release\net10.0\*.exe"
     File "..\csharp_bindings\bin\Release\net10.0\*.dll"
     
-    ; Copy C Examples
+    ; ========================================
+    ; Copy C Examples (with CMakeLists.txt)
+    ; ========================================
     SetOutPath "$INSTDIR\examples\c\basic_read"
     File "..\examples\basic_read.c"
+    File "..\examples\installer_files\c\basic_read\CMakeLists.txt"
     
     SetOutPath "$INSTDIR\examples\c\basic_write"
     File "..\examples\basic_write.c"
+    File "..\examples\installer_files\c\basic_write\CMakeLists.txt"
     
     SetOutPath "$INSTDIR\examples\c\batch_operations"
     File "..\examples\batch_operations.c"
+    File "..\examples\installer_files\c\batch_operations\CMakeLists.txt"
     
     SetOutPath "$INSTDIR\examples\c\discrete_operations"
     File "..\examples\discrete_operations.c"
+    File "..\examples\installer_files\c\discrete_operations\CMakeLists.txt"
     
-    SetOutPath "$INSTDIR\examples\c\random_access"
-    File "..\examples\random_access.c"
+    SetOutPath "$INSTDIR\examples\c\discrete_write_verify"
+    File "..\examples\discrete_write_verify.c"
+    File "..\examples\installer_files\c\discrete_write_verify\CMakeLists.txt"
     
-    SetOutPath "$INSTDIR\examples\c\plc_control"
-    File "..\examples\plc_control.c"
-    
-    SetOutPath "$INSTDIR\examples\c\loopback_test"
-    File "..\examples\loopback_test.c"
+    SetOutPath "$INSTDIR\examples\c\enable_disable_test"
+    File "..\examples\enable_disable_test.c"
+    File "..\examples\installer_files\c\enable_disable_test\CMakeLists.txt"
     
     SetOutPath "$INSTDIR\examples\c\enable_status"
     File "..\examples\enable_status.c"
+    File "..\examples\installer_files\c\enable_status\CMakeLists.txt"
+    
+    SetOutPath "$INSTDIR\examples\c\full_test"
+    File "..\examples\full_test.c"
+    File "..\examples\installer_files\c\full_test\CMakeLists.txt"
+    
+    SetOutPath "$INSTDIR\examples\c\loopback_test"
+    File "..\examples\loopback_test.c"
+    File "..\examples\installer_files\c\loopback_test\CMakeLists.txt"
+    
+    SetOutPath "$INSTDIR\examples\c\plc_control"
+    File "..\examples\plc_control.c"
+    File "..\examples\installer_files\c\plc_control\CMakeLists.txt"
+    
+    SetOutPath "$INSTDIR\examples\c\random_access"
+    File "..\examples\random_access.c"
+    File "..\examples\installer_files\c\random_access\CMakeLists.txt"
+    
+    SetOutPath "$INSTDIR\examples\c\register_write_verify"
+    File "..\examples\register_write_verify.c"
+    File "..\examples\installer_files\c\register_write_verify\CMakeLists.txt"
+    
+    SetOutPath "$INSTDIR\examples\c\test_real_plc"
+    File "..\examples\test_real_plc.c"
+    File "..\examples\installer_files\c\test_real_plc\CMakeLists.txt"
+    
+    SetOutPath "$INSTDIR\examples\c\test_system_status"
+    File "..\examples\test_system_status.c"
+    File "..\examples\installer_files\c\test_system_status\CMakeLists.txt"
     
     SetOutPath "$INSTDIR\examples\c\interactive_test"
     File "..\examples\mplc_interactive_test.c"
+    File "..\examples\installer_files\c\interactive_test\CMakeLists.txt"
     
-    ; Copy C++ Examples
+    ; ========================================
+    ; Copy C++ Examples (with CMakeLists.txt)
+    ; ========================================
     SetOutPath "$INSTDIR\examples\cpp\basic_example"
     File "..\examples\cpp_example.cpp"
+    File "..\examples\installer_files\cpp\basic_example\CMakeLists.txt"
     
     SetOutPath "$INSTDIR\examples\cpp\subscription_example"
     File "..\examples\cpp_callbacks_example.cpp"
+    File "..\examples\installer_files\cpp\subscription_example\CMakeLists.txt"
     
-    ; Copy Python Examples
+    ; ========================================
+    ; Copy Python Examples (with CMakeLists.txt)
+    ; ========================================
     SetOutPath "$INSTDIR\examples\python"
     File "..\examples\python_example.py"
+    File "..\examples\installer_files\python\CMakeLists.txt"
     
-    ; Copy C# Examples
+    ; ========================================
+    ; Copy C# Examples (with CMakeLists.txt)
+    ; ========================================
     SetOutPath "$INSTDIR\examples\csharp"
     File "..\csharp_bindings\Program.cs"
     File "..\csharp_bindings\MPlcSDK.csproj"
+    File "..\examples\installer_files\csharp\CMakeLists.txt"
+
+    ; ========================================
+    ; Copy Example Helper Files
+    ; ========================================
+    SetOutPath "$INSTDIR\examples"
+    File "..\examples\CMakeLists.txt"
     
     ; ========================================
     ; Copy Debug Tool and its dependencies
@@ -160,8 +227,10 @@ Section "Core SDK (Required)" SecCore
     
     ; Copy Documentation (entire Sphinx HTML output)
     SetOutPath "$INSTDIR\docs"
-    File /r "..\docs\build\html\*.*"
-    
+    File "..\docs\build\html\*.html"
+    File "..\docs\build\html\*.js"
+    File /r "..\docs\build\html\_static"
+
     ; Registry entries
     WriteRegStr HKLM "Software\MPlcSDK" "Install_Dir" "$INSTDIR"
     WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\MPlcSDK" "DisplayName" "M-PLC Communication SDK"

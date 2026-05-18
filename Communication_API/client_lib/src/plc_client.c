@@ -1,17 +1,24 @@
 #include "plc_client.h"
 #include "tcp_transport.h"
+#include "serial_transport.h"
 #include "address_parser.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
 
+#ifdef _WIN32
+#include <windows.h>
+#endif
+
 struct PlcClient {
     TcpConnection conn;
-    ConnectionParams params;
+    SerialConnection serial;
+    ExtendedConnectionParams params;
     int lastError;
     char errorString[256];
     int isConnected;
-    CRITICAL_SECTION mutex;  // Windows critical thread safety
+    int isSerial;
+    CRITICAL_SECTION mutex;
 
     // Callbacks
     ConnectionCallback connectionCallback;
@@ -19,7 +26,7 @@ struct PlcClient {
     void* callbackUserData;
 };
 
-// helper function
+// Helper function for debug printing
 static void debug_print_frame(const char* title, const uint8_t* data, int len) {
     printf("%s (%d bytes): ", title, len);
     for (int i = 0; i < len; i++) {
@@ -28,11 +35,38 @@ static void debug_print_frame(const char* title, const uint8_t* data, int len) {
     printf("\n");
 }
 
+// ==================== Transport Layer Abstraction ====================
+
+static int transport_send(PlcClient* client, const uint8_t* data, size_t len) {
+    if (client->isSerial) {
+        return serial_send(&client->serial, data, len);
+    } else {
+        return tcp_send(&client->conn, data, len);
+    }
+}
+
+static int transport_receive(PlcClient* client, uint8_t* buffer, size_t bufferSize, size_t* received) {
+    if (client->isSerial) {
+        return serial_receive(&client->serial, buffer, bufferSize, received);
+    } else {
+        return tcp_receive(&client->conn, buffer, bufferSize, received);
+    }
+}
+
+// ==================== Client Lifecycle ====================
+
 PlcClient* plc_client_create(void) {
     PlcClient* client = (PlcClient*)calloc(1, sizeof(PlcClient));
     if (client) {
         InitializeCriticalSection(&client->mutex);
         client->conn.sock = INVALID_SOCKET_VAL;
+#ifdef _WIN32
+        client->serial.handle = INVALID_HANDLE_VALUE;
+#else
+        client->serial.fd = -1;
+#endif
+        client->params.type = CONNECTION_ETHERNET;
+        client->isSerial = 0;
     }
     return client;
 }
@@ -47,23 +81,31 @@ void plc_client_destroy(PlcClient* client) {
     }
 }
 
+// Legacy connect function (for backward compatibility)
 int plc_client_connect(PlcClient* client, const ConnectionParams* params) {
     if (!client || !params) return -1;
     
     EnterCriticalSection(&client->mutex);
     
-    memcpy(&client->params, params, sizeof(ConnectionParams));
+    // Convert legacy params to extended params
+    client->params.type = CONNECTION_ETHERNET;
+    client->params.timeoutMs = params->timeoutMs;
+    client->params.retryCount = params->retryCount;
+    client->params.stationId = params->stationId;
+    
+    // Allocate and copy IP address
     if (params->ipAddress) {
-        client->params.ipAddress = strdup(params->ipAddress);
+        client->params.connection.ethernet.ipAddress = strdup(params->ipAddress);
     }
+    client->params.connection.ethernet.port = params->port;
     
     int result = tcp_connect(&client->conn, params->ipAddress, 
                               params->port, params->timeoutMs);
     if (result == 0) {
         client->isConnected = 1;
+        client->isSerial = 0;
         client->lastError = 0;
         
-        // Call connection callback
         if (client->connectionCallback) {
             client->connectionCallback(1, "Connected successfully", 
                                         client->callbackUserData);
@@ -75,7 +117,67 @@ int plc_client_connect(PlcClient* client, const ConnectionParams* params) {
     client->lastError = -1;
     strcpy(client->errorString, "Connection failed");
     
-    // Call connection callback with error
+    if (client->connectionCallback) {
+        client->connectionCallback(0, "Connection failed", 
+                                    client->callbackUserData);
+    }
+    LeaveCriticalSection(&client->mutex);
+    return -1;
+}
+
+// Extended connect function (for COM port support)
+int plc_client_connect_ex(PlcClient* client, const ExtendedConnectionParams* params) {
+    if (!client || !params) return -1;
+    
+    EnterCriticalSection(&client->mutex);
+    
+    // Save parameters
+    client->params.type = params->type;
+    client->params.timeoutMs = params->timeoutMs;
+    client->params.retryCount = params->retryCount;
+    client->params.stationId = params->stationId;
+    
+    int result = -1;
+    
+    if (params->type == CONNECTION_ETHERNET) {
+        client->isSerial = 0;
+        // Allocate and copy IP address
+        if (params->connection.ethernet.ipAddress) {
+            client->params.connection.ethernet.ipAddress = strdup(params->connection.ethernet.ipAddress);
+        }
+        client->params.connection.ethernet.port = params->connection.ethernet.port;
+        
+        result = tcp_connect(&client->conn, 
+                              params->connection.ethernet.ipAddress, 
+                              params->connection.ethernet.port, 
+                              params->timeoutMs);
+    } 
+    else if (params->type == CONNECTION_SERIAL || params->type == CONNECTION_USB) {
+        client->isSerial = 1;
+        // Copy serial parameters
+        memcpy(&client->params.connection.serial, &params->connection.serial, sizeof(SerialParams));
+        
+        // Open serial port
+        result = serial_open(&client->serial, 
+                             params->connection.serial.portName,
+                             params->connection.serial.baudRate);
+    }
+    
+    if (result == 0) {
+        client->isConnected = 1;
+        client->lastError = 0;
+        
+        if (client->connectionCallback) {
+            client->connectionCallback(1, "Connected successfully", 
+                                        client->callbackUserData);
+        }
+        LeaveCriticalSection(&client->mutex);
+        return 0;
+    }
+    
+    client->lastError = -1;
+    strcpy(client->errorString, "Connection failed");
+    
     if (client->connectionCallback) {
         client->connectionCallback(0, "Connection failed", 
                                     client->callbackUserData);
@@ -87,7 +189,11 @@ int plc_client_connect(PlcClient* client, const ConnectionParams* params) {
 void plc_client_disconnect(PlcClient* client) {
     if (client) {
         EnterCriticalSection(&client->mutex);
-        tcp_disconnect(&client->conn);
+        if (client->isSerial) {
+            serial_close(&client->serial);
+        } else {
+            tcp_disconnect(&client->conn);
+        }
         client->isConnected = 0;
         
         if (client->connectionCallback) {
@@ -95,9 +201,11 @@ void plc_client_disconnect(PlcClient* client) {
                                         client->callbackUserData);
         }
         
-        if (client->params.ipAddress) {
-            free(client->params.ipAddress);
-            client->params.ipAddress = NULL;
+        // Free allocated IP address string
+        if (!client->isSerial && client->params.type == CONNECTION_ETHERNET && 
+            client->params.connection.ethernet.ipAddress) {
+            free(client->params.connection.ethernet.ipAddress);
+            client->params.connection.ethernet.ipAddress = NULL;
         }
         LeaveCriticalSection(&client->mutex);
     }
@@ -112,10 +220,17 @@ static void notify_error(PlcClient* client, int errorCode, const char* message) 
 int plc_client_is_connected(PlcClient* client) {
     if (!client) return 0;
     EnterCriticalSection(&client->mutex);
-    int result = client->isConnected && tcp_is_connected(&client->conn);
+    int result;
+    if (client->isSerial) {
+        result = client->isConnected && serial_is_open(&client->serial);
+    } else {
+        result = client->isConnected && tcp_is_connected(&client->conn);
+    }
     LeaveCriticalSection(&client->mutex);
     return result;
 }
+
+// ==================== Register Operations ====================
 
 int plc_client_read_register(PlcClient* client, uint16_t address, uint16_t* value) {
     if (!client || !value) return -1;
@@ -127,11 +242,9 @@ int plc_client_read_register(PlcClient* client, uint16_t address, uint16_t* valu
         return -1;
     }
     
-    // Build payload: NUM(1) + TYPE(1) + ADDR(2)
-    // For register read: CMD 46H
     uint8_t payload[4];
-    payload[0] = 0x01;  // Read 1 register
-    payload[1] = 0x44;  // Device code for D register
+    payload[0] = 0x01;
+    payload[1] = 0x44;
     payload[2] = (address >> 8) & 0xFF;
     payload[3] = address & 0xFF;
     
@@ -144,23 +257,20 @@ int plc_client_read_register(PlcClient* client, uint16_t address, uint16_t* valu
         return -1;
     }
     
-    // Send frame
-    if (tcp_send(&client->conn, frame, frameLen) != frameLen) {
+    if (transport_send(client, frame, frameLen) != frameLen) {
         free(frame);
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
     free(frame);
     
-    // Receive response
     uint8_t response[1024];
     size_t received = 0;
-    if (tcp_receive(&client->conn, response, sizeof(response), &received) != 0) {
+    if (transport_receive(client, response, sizeof(response), &received) != 0) {
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
     
-    // Parse response
     uint8_t stationId, command, error;
     uint8_t* data = NULL;
     size_t dataLen = 0;
@@ -179,7 +289,6 @@ int plc_client_read_register(PlcClient* client, uint16_t address, uint16_t* valu
         return -1;
     }
     
-    // Extract value (2 bytes per register)
     if (dataLen >= 2) {
         *value = (data[0] << 8) | data[1];
     }
@@ -199,10 +308,9 @@ int plc_client_write_register(PlcClient* client, uint16_t address, uint16_t valu
         return -1;
     }
     
-    // Build payload: NUM(1) + TYPE(1) + ADDR(2) + DATA(2)
     uint8_t payload[6];
-    payload[0] = 0x01;  // Write 1 register
-    payload[1] = 0x44;  // Device code for D register
+    payload[0] = 0x01;
+    payload[1] = 0x44;
     payload[2] = (address >> 8) & 0xFF;
     payload[3] = address & 0xFF;
     payload[4] = (value >> 8) & 0xFF;
@@ -212,30 +320,25 @@ int plc_client_write_register(PlcClient* client, uint16_t address, uint16_t valu
     int frameLen = fatek_build_query(client->params.stationId, 
                                       CMD_WRITE_REGISTER, 
                                       payload, 6, &frame);
-
-    debug_print_frame("DEBUG: Sending frame", frame, frameLen);
     if (frameLen < 0) {
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
     
-    // Send frame
-    if (tcp_send(&client->conn, frame, frameLen) != frameLen) {
+    if (transport_send(client, frame, frameLen) != frameLen) {
         free(frame);
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
     free(frame);
     
-    // Receive response
     uint8_t response[256];
     size_t received = 0;
-    if (tcp_receive(&client->conn, response, sizeof(response), &received) != 0) {
+    if (transport_receive(client, response, sizeof(response), &received) != 0) {
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
     
-    // Parse response
     uint8_t stationId, command, error;
     uint8_t* data = NULL;
     size_t dataLen = 0;
@@ -259,6 +362,7 @@ int plc_client_write_register(PlcClient* client, uint16_t address, uint16_t valu
     return 0;
 }
 
+// Batch operations
 int plc_client_read_registers(PlcClient* client, uint16_t startAddress,
                                uint16_t count, uint16_t* values) {
     if (!client || !values || count == 0 || count > 64) return -1;
@@ -270,10 +374,9 @@ int plc_client_read_registers(PlcClient* client, uint16_t startAddress,
         return -1;
     }
     
-    // Build payload: NUM(1) + TYPE(1) + ADDR(2)
     uint8_t payload[4];
     payload[0] = (uint8_t)count;
-    payload[1] = 0x44;  // Device code for D register
+    payload[1] = 0x44;
     payload[2] = (startAddress >> 8) & 0xFF;
     payload[3] = startAddress & 0xFF;
     
@@ -286,23 +389,20 @@ int plc_client_read_registers(PlcClient* client, uint16_t startAddress,
         return -1;
     }
     
-    // Send frame
-    if (tcp_send(&client->conn, frame, frameLen) != frameLen) {
+    if (transport_send(client, frame, frameLen) != frameLen) {
         free(frame);
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
     free(frame);
     
-    // Receive response
     uint8_t response[4096];
     size_t received = 0;
-    if (tcp_receive(&client->conn, response, sizeof(response), &received) != 0) {
+    if (transport_receive(client, response, sizeof(response), &received) != 0) {
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
     
-    // Parse response
     uint8_t stationId, command, error;
     uint8_t* data = NULL;
     size_t dataLen = 0;
@@ -321,7 +421,6 @@ int plc_client_read_registers(PlcClient* client, uint16_t startAddress,
         return -1;
     }
     
-    // Extract values (2 bytes each)
     for (int i = 0; i < count && (i * 2 + 1) < dataLen; i++) {
         values[i] = (data[i * 2] << 8) | data[i * 2 + 1];
     }
@@ -342,7 +441,6 @@ int plc_client_write_registers(PlcClient* client, uint16_t startAddress,
         return -1;
     }
     
-    // Build payload: NUM(1) + TYPE(1) + ADDR(2) + DATA(2*count)
     size_t payloadLen = 4 + (count * 2);
     uint8_t* payload = (uint8_t*)malloc(payloadLen);
     if (!payload) {
@@ -351,7 +449,7 @@ int plc_client_write_registers(PlcClient* client, uint16_t startAddress,
     }
     
     payload[0] = (uint8_t)count;
-    payload[1] = 0x44;  // Device code for D register
+    payload[1] = 0x44;
     payload[2] = (startAddress >> 8) & 0xFF;
     payload[3] = startAddress & 0xFF;
     
@@ -364,7 +462,6 @@ int plc_client_write_registers(PlcClient* client, uint16_t startAddress,
     int frameLen = fatek_build_query(client->params.stationId, 
                                       CMD_WRITE_REGISTER, 
                                       payload, payloadLen, &frame);
-    debug_print_frame("DEBUG: Sending frame", frame, frameLen);
     free(payload);
     
     if (frameLen < 0) {
@@ -372,23 +469,20 @@ int plc_client_write_registers(PlcClient* client, uint16_t startAddress,
         return -1;
     }
     
-    // Send frame
-    if (tcp_send(&client->conn, frame, frameLen) != frameLen) {
+    if (transport_send(client, frame, frameLen) != frameLen) {
         free(frame);
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
     free(frame);
     
-    // Receive response
     uint8_t response[256];
     size_t received = 0;
-    if (tcp_receive(&client->conn, response, sizeof(response), &received) != 0) {
+    if (transport_receive(client, response, sizeof(response), &received) != 0) {
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
     
-    // Parse response
     uint8_t stationId, command, error;
     uint8_t* data = NULL;
     size_t dataLen = 0;
@@ -412,24 +506,22 @@ int plc_client_write_registers(PlcClient* client, uint16_t startAddress,
     return 0;
 }
 
-// Single point discrete read (1 point only)
+// Single point discrete
 int plc_client_read_discrete_single(PlcClient* client, uint8_t deviceType,
                                      uint16_t address, uint8_t* value) {
     return plc_client_read_discrete_batch(client, deviceType, address, 1, value);
 }
 
-// Single point discrete write (1 point only)
 int plc_client_write_discrete_single(PlcClient* client, uint8_t deviceType,
                                       uint16_t address, uint8_t value) {
     return plc_client_write_discrete_batch(client, deviceType, address, 1, &value);
 }
 
-// ==================== Discrete Operations Implementation ====================
+// Batch discrete
 int plc_client_read_discrete_batch(PlcClient* client, uint8_t deviceType,
                                     uint16_t startAddress, uint16_t count,
                                     uint8_t* values) {
-    if (!client || !values) return -1;
-    if (count == 0 || count > 256) return -1;
+    if (!client || !values || count == 0 || count > 256) return -1;
     
     EnterCriticalSection(&client->mutex);
     
@@ -438,7 +530,6 @@ int plc_client_read_discrete_batch(PlcClient* client, uint8_t deviceType,
         return -1;
     }
     
-    // Build payload: NUM(1) + TYPE(1) + ADDR(2)
     uint8_t payload[4];
     payload[0] = (uint8_t)count;
     payload[1] = deviceType;
@@ -454,9 +545,7 @@ int plc_client_read_discrete_batch(PlcClient* client, uint8_t deviceType,
         return -1;
     }
     
-    debug_print_frame("DEBUG: Read Discrete frame", frame, frameLen);
-    
-    if (tcp_send(&client->conn, frame, frameLen) != frameLen) {
+    if (transport_send(client, frame, frameLen) != frameLen) {
         free(frame);
         LeaveCriticalSection(&client->mutex);
         return -1;
@@ -465,12 +554,10 @@ int plc_client_read_discrete_batch(PlcClient* client, uint8_t deviceType,
     
     uint8_t response[1024];
     size_t received = 0;
-    if (tcp_receive(&client->conn, response, sizeof(response), &received) != 0) {
+    if (transport_receive(client, response, sizeof(response), &received) != 0) {
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
-    
-    debug_print_frame("DEBUG: Read Discrete response", response, received);
     
     uint8_t stationId, command, error;
     uint8_t* data = NULL;
@@ -490,7 +577,6 @@ int plc_client_read_discrete_batch(PlcClient* client, uint8_t deviceType,
         return -1;
     }
     
-    // Copy status values (1 byte per point)
     for (int i = 0; i < count && i < (int)dataLen; i++) {
         values[i] = data[i];
     }
@@ -503,8 +589,7 @@ int plc_client_read_discrete_batch(PlcClient* client, uint8_t deviceType,
 int plc_client_write_discrete_batch(PlcClient* client, uint8_t deviceType,
                                       uint16_t startAddress, uint16_t count,
                                       const uint8_t* values) {
-    if (!client || !values) return -1;
-    if (count == 0 || count > 256) return -1;
+    if (!client || !values || count == 0 || count > 256) return -1;
     
     EnterCriticalSection(&client->mutex);
     
@@ -513,7 +598,6 @@ int plc_client_write_discrete_batch(PlcClient* client, uint8_t deviceType,
         return -1;
     }
     
-    // Build payload: NUM(1) + TYPE(1) + ADDR(2) + DATA(count)
     size_t payloadLen = 4 + count;
     uint8_t* payload = (uint8_t*)malloc(payloadLen);
     if (!payload) {
@@ -538,9 +622,7 @@ int plc_client_write_discrete_batch(PlcClient* client, uint8_t deviceType,
         return -1;
     }
     
-    debug_print_frame("DEBUG: Write Discrete frame", frame, frameLen);
-    
-    if (tcp_send(&client->conn, frame, frameLen) != frameLen) {
+    if (transport_send(client, frame, frameLen) != frameLen) {
         free(frame);
         LeaveCriticalSection(&client->mutex);
         return -1;
@@ -549,12 +631,10 @@ int plc_client_write_discrete_batch(PlcClient* client, uint8_t deviceType,
     
     uint8_t response[256];
     size_t received = 0;
-    if (tcp_receive(&client->conn, response, sizeof(response), &received) != 0) {
+    if (transport_receive(client, response, sizeof(response), &received) != 0) {
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
-    
-    debug_print_frame("DEBUG: Write Discrete response", response, received);
     
     uint8_t stationId, command, error;
     uint8_t* data = NULL;
@@ -579,34 +659,23 @@ int plc_client_write_discrete_batch(PlcClient* client, uint8_t deviceType,
     return 0;
 }
 
-// ==================== Random Mixed Access Implementation ====================
-
-// Helper: Get data size for device type
+// Random Mixed Access
 static int get_device_data_size(uint8_t deviceType, uint8_t isBit) {
-    if (isBit) return 1;  // Bit devices: 1 byte
-    
-    // Register devices: check if 32-bit
+    if (isBit) return 1;
     switch (deviceType) {
-        case 0x44:  // D (16-bit)
-        case 0x52:  // R (16-bit)
-        case 0x46:  // F (16-bit)
-        case 0x57: // WX (16-bit)
-        case 0x5759: // WY (16-bit)
-        case 0x574D: // WM (16-bit)
+        case 0x44: case 0x52: case 0x46:
+        case 0x57: case 0x5759: case 0x574D:
             return 2;
-        case 0x4444: // DD (32-bit)
-        case 0x4452: // DR (32-bit)
-        case 0x4446: // DF (32-bit)
+        case 0x4444: case 0x4452: case 0x4446:
             return 4;
         default:
-            return 2;  // Default to 16-bit
+            return 2;
     }
 }
 
 int plc_client_random_read(PlcClient* client, const RandomReadItem* items, 
                            uint16_t count, RandomReadResult* results) {
-    if (!client || !items || !results) return -1;
-    if (count == 0 || count > 64) return -1;
+    if (!client || !items || !results || count == 0 || count > 64) return -1;
     
     EnterCriticalSection(&client->mutex);
     
@@ -615,14 +684,12 @@ int plc_client_random_read(PlcClient* client, const RandomReadItem* items,
         return -1;
     }
     
-    // Build payload: NUM(1) + for each item: TYPE(x) + ADDR(2)
-    size_t payloadLen = 1;  // NUM byte
+    size_t payloadLen = 1;
     for (int i = 0; i < count; i++) {
         if (items[i].isBit) {
-            payloadLen += 1 + 2;  // TYPE(1) + ADDR(2)
+            payloadLen += 1 + 2;
         } else {
-            // D register is 1 byte type
-            payloadLen += 1 + 2;  // TYPE(1) + ADDR(2)
+            payloadLen += 1 + 2;
         }
     }
     
@@ -633,14 +700,10 @@ int plc_client_random_read(PlcClient* client, const RandomReadItem* items,
     }
     
     size_t pos = 0;
-    payload[pos++] = (uint8_t)count;  // NUM byte
+    payload[pos++] = (uint8_t)count;
     
     for (int i = 0; i < count; i++) {
-        if (items[i].isBit) {
-            payload[pos++] = items[i].deviceType & 0xFF;
-        } else {
-            payload[pos++] = items[i].deviceType & 0xFF;
-        }
+        payload[pos++] = items[i].deviceType & 0xFF;
         payload[pos++] = (items[i].address >> 8) & 0xFF;
         payload[pos++] = items[i].address & 0xFF;
     }
@@ -656,9 +719,7 @@ int plc_client_random_read(PlcClient* client, const RandomReadItem* items,
         return -1;
     }
     
-    debug_print_frame("DEBUG: Random Read frame", frame, frameLen);
-    
-    if (tcp_send(&client->conn, frame, frameLen) != frameLen) {
+    if (transport_send(client, frame, frameLen) != frameLen) {
         free(frame);
         LeaveCriticalSection(&client->mutex);
         return -1;
@@ -667,12 +728,10 @@ int plc_client_random_read(PlcClient* client, const RandomReadItem* items,
     
     uint8_t response[4096];
     size_t received = 0;
-    if (tcp_receive(&client->conn, response, sizeof(response), &received) != 0) {
+    if (transport_receive(client, response, sizeof(response), &received) != 0) {
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
-    
-    debug_print_frame("DEBUG: Random Read response", response, received);
     
     uint8_t stationId, command, error;
     uint8_t* data = NULL;
@@ -692,19 +751,27 @@ int plc_client_random_read(PlcClient* client, const RandomReadItem* items,
         return -1;
     }
     
-    // Parse results - each item returns 2 bytes (16-bit value)
     size_t dataPos = 0;
-    for (int i = 0; i < count && dataPos + 1 < dataLen; i++) {
-        results[i].success = 1;
-        results[i].errorCode = 0;
+    for (int i = 0; i < count && dataPos < dataLen; i++) {
+        int dataSize = get_device_data_size(items[i].deviceType, items[i].isBit);
         
-        if (items[i].isBit) {
-            results[i].value = data[dataPos];
-            dataPos += 1;
+        if (dataPos + dataSize <= dataLen) {
+            results[i].success = 1;
+            results[i].errorCode = 0;
+            
+            if (items[i].isBit) {
+                results[i].value = data[dataPos];
+            } else if (dataSize == 2) {
+                results[i].value = (data[dataPos] << 8) | data[dataPos + 1];
+            } else if (dataSize == 4) {
+                results[i].value = (data[dataPos] << 24) | (data[dataPos + 1] << 16) |
+                                   (data[dataPos + 2] << 8) | data[dataPos + 3];
+            }
+            dataPos += dataSize;
         } else {
-            // 16-bit register value (2 bytes)
-            results[i].value = (data[dataPos] << 8) | data[dataPos + 1];
-            dataPos += 2;
+            results[i].success = 0;
+            results[i].errorCode = 0xFF;
+            results[i].value = 0;
         }
     }
     
@@ -715,8 +782,7 @@ int plc_client_random_read(PlcClient* client, const RandomReadItem* items,
 
 int plc_client_random_write(PlcClient* client, const RandomWriteItem* items, 
                             uint16_t count) {
-    if (!client || !items) return -1;
-    if (count == 0 || count > 32) return -1;
+    if (!client || !items || count == 0 || count > 32) return -1;
     
     EnterCriticalSection(&client->mutex);
     
@@ -725,37 +791,16 @@ int plc_client_random_write(PlcClient* client, const RandomWriteItem* items,
         return -1;
     }
     
-    // Format: NUM(1) + for each item: TYPE(x) + ADDR(2) + DATA(y)
-    size_t payloadLen = 1;  
-    
+    size_t payloadLen = 1;
     for (int i = 0; i < count; i++) {
         if (items[i].isBit) {
-            payloadLen += 1 + 2 + 1;  // TYPE(1) + ADDR(2) + DATA(1)
+            payloadLen += 1 + 2 + 1;
         } else {
-            uint32_t deviceType = items[i].deviceType;
-            int dataSize = 2;  
-            int typeBytes = 1;
-            
-            // Determine data size and type byte count
-            if (deviceType == 0x4444 || deviceType == 0x4452 || deviceType == 0x4446) {
-                dataSize = 4;
-                typeBytes = 1;
-            } else if ((deviceType & 0xFF0000) != 0 && ((deviceType >> 16) & 0xFF) == 0x44) {
-                dataSize = 4;
-                typeBytes = 3;
-            } else if ((deviceType & 0xFF00) != 0) {
-                dataSize = 2;
-                typeBytes = 2;
-            } else {
-                dataSize = 2;
-                typeBytes = 1;
-            }
-            
-            payloadLen += typeBytes + 2 + dataSize;
+            int dataSize = get_device_data_size(items[i].deviceType, items[i].isBit);
+            payloadLen += 1 + 2 + dataSize;
         }
     }
     
-    // Build payload with NUM byte first
     uint8_t* payload = (uint8_t*)malloc(payloadLen);
     if (!payload) {
         LeaveCriticalSection(&client->mutex);
@@ -763,56 +808,21 @@ int plc_client_random_write(PlcClient* client, const RandomWriteItem* items,
     }
     
     size_t pos = 0;
-    payload[pos++] = (uint8_t)count; 
+    payload[pos++] = (uint8_t)count;
     
     for (int i = 0; i < count; i++) {
-        uint32_t deviceType = items[i].deviceType;
+        payload[pos++] = items[i].deviceType & 0xFF;
+        payload[pos++] = (items[i].address >> 8) & 0xFF;
+        payload[pos++] = items[i].address & 0xFF;
         
         if (items[i].isBit) {
-            // Bit device: 1-byte type code
-            payload[pos++] = deviceType & 0xFF;
-            // Address (2 bytes)
-            payload[pos++] = (items[i].address >> 8) & 0xFF;
-            payload[pos++] = items[i].address & 0xFF;
             payload[pos++] = items[i].value ? 0x01 : 0x00;
         } else {
-            int dataSize = 2;
-            int typeBytes = 1;
-            
-            if (deviceType == 0x4444 || deviceType == 0x4452 || deviceType == 0x4446) {
-                dataSize = 4;
-                typeBytes = 1;
-            } else if ((deviceType & 0xFF0000) != 0 && ((deviceType >> 16) & 0xFF) == 0x44) {
-                dataSize = 4;
-                typeBytes = 3;
-            } else if ((deviceType & 0xFF00) != 0) {
-                dataSize = 2;
-                typeBytes = 2;
-            } else {
-                dataSize = 2;
-                typeBytes = 1;
-            }
-            
-            if (typeBytes == 3) {
-                payload[pos++] = (deviceType >> 16) & 0xFF;
-                payload[pos++] = (deviceType >> 8) & 0xFF;
-                payload[pos++] = deviceType & 0xFF;
-            } else if (typeBytes == 2) {
-                payload[pos++] = (deviceType >> 8) & 0xFF;
-                payload[pos++] = deviceType & 0xFF;
-            } else {
-                payload[pos++] = deviceType & 0xFF;
-            }
-            
-            // Address (2 bytes)
-            payload[pos++] = (items[i].address >> 8) & 0xFF;
-            payload[pos++] = items[i].address & 0xFF;
-            
-            // Data
+            int dataSize = get_device_data_size(items[i].deviceType, items[i].isBit);
             if (dataSize == 2) {
                 payload[pos++] = (items[i].value >> 8) & 0xFF;
                 payload[pos++] = items[i].value & 0xFF;
-            } else {  // dataSize == 4
+            } else if (dataSize == 4) {
                 payload[pos++] = (items[i].value >> 24) & 0xFF;
                 payload[pos++] = (items[i].value >> 16) & 0xFF;
                 payload[pos++] = (items[i].value >> 8) & 0xFF;
@@ -821,9 +831,6 @@ int plc_client_random_write(PlcClient* client, const RandomWriteItem* items,
         }
     }
     
-    debug_print_frame("DEBUG: Random Write payload", payload, payloadLen);
-    
-    // Build query frame
     uint8_t* frame = NULL;
     int frameLen = fatek_build_query(client->params.stationId, 
                                       CMD_RANDOM_WRITE, 
@@ -835,26 +842,20 @@ int plc_client_random_write(PlcClient* client, const RandomWriteItem* items,
         return -1;
     }
     
-    debug_print_frame("DEBUG: Random Write frame", frame, frameLen);
-    
-    if (tcp_send(&client->conn, frame, frameLen) != frameLen) {
+    if (transport_send(client, frame, frameLen) != frameLen) {
         free(frame);
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
     free(frame);
     
-    // Receive response
     uint8_t response[256];
     size_t received = 0;
-    if (tcp_receive(&client->conn, response, sizeof(response), &received) != 0) {
+    if (transport_receive(client, response, sizeof(response), &received) != 0) {
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
     
-    debug_print_frame("DEBUG: Random Write response", response, received);
-    
-    // Parse response
     uint8_t stationId, command, error;
     uint8_t* data = NULL;
     size_t dataLen = 0;
@@ -877,8 +878,8 @@ int plc_client_random_write(PlcClient* client, const RandomWriteItem* items,
     LeaveCriticalSection(&client->mutex);
     return 0;
 }
-// ==================== PLC Control Functions Implementation ====================
 
+// PLC Control
 int plc_client_get_system_status(PlcClient* client, PlcSystemStatus* status) {
     if (!client || !status) return -1;
     
@@ -889,7 +890,6 @@ int plc_client_get_system_status(PlcClient* client, PlcSystemStatus* status) {
         return -1;
     }
     
-    // CMD 40H has no additional data in payload
     uint8_t* frame = NULL;
     int frameLen = fatek_build_query(client->params.stationId, 
                                       CMD_SYSTEM_STATUS, 
@@ -899,23 +899,20 @@ int plc_client_get_system_status(PlcClient* client, PlcSystemStatus* status) {
         return -1;
     }
     
-    // Send frame
-    if (tcp_send(&client->conn, frame, frameLen) != frameLen) {
+    if (transport_send(client, frame, frameLen) != frameLen) {
         free(frame);
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
     free(frame);
     
-    // Receive response
     uint8_t response[256];
     size_t received = 0;
-    if (tcp_receive(&client->conn, response, sizeof(response), &received) != 0) {
+    if (transport_receive(client, response, sizeof(response), &received) != 0) {
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
     
-    // Parse response
     uint8_t stationId, command, error;
     uint8_t* data = NULL;
     size_t dataLen = 0;
@@ -934,12 +931,8 @@ int plc_client_get_system_status(PlcClient* client, PlcSystemStatus* status) {
         return -1;
     }
     
-    // Parse status bytes (3 bytes according to Fatek manual)
     if (dataLen >= 3) {
-        uint8_t status1 = data[0];  // PLC Status 1
-        uint8_t status2 = data[1];  // PLC Status 2 (reserved)
-        uint8_t status3 = data[2];  // PLC Status 3 (reserved)
-        
+        uint8_t status1 = data[0];
         status->isRunning = (status1 >> 0) & 0x01;
         status->batteryLow = (status1 >> 1) & 0x01;
         status->checksumError = (status1 >> 2) & 0x01;
@@ -969,7 +962,6 @@ int plc_client_set_run_stop(PlcClient* client, uint8_t run) {
         return -1;
     }
     
-    // Build payload: CTRL(1) - 0x00=STOP, 0x01=RUN
     uint8_t payload[1];
     payload[0] = run ? 0x01 : 0x00;
     
@@ -982,23 +974,20 @@ int plc_client_set_run_stop(PlcClient* client, uint8_t run) {
         return -1;
     }
     
-    // Send frame
-    if (tcp_send(&client->conn, frame, frameLen) != frameLen) {
+    if (transport_send(client, frame, frameLen) != frameLen) {
         free(frame);
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
     free(frame);
     
-    // Receive response
     uint8_t response[256];
     size_t received = 0;
-    if (tcp_receive(&client->conn, response, sizeof(response), &received) != 0) {
+    if (transport_receive(client, response, sizeof(response), &received) != 0) {
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
     
-    // Parse response
     uint8_t stationId, command, error;
     uint8_t* data = NULL;
     size_t dataLen = 0;
@@ -1023,7 +1012,7 @@ int plc_client_set_run_stop(PlcClient* client, uint8_t run) {
 }
 
 int plc_client_control_discrete(PlcClient* client, uint8_t deviceType, 
-                                 uint16_t address, DiscreteControlAction action) {
+                                 uint16_t address, uint8_t action) {
     if (!client) return -1;
     
     EnterCriticalSection(&client->mutex);
@@ -1033,12 +1022,11 @@ int plc_client_control_discrete(PlcClient* client, uint8_t deviceType,
         return -1;
     }
     
-    // Build payload: CTRL(1) + TYPE(1) + ADDR(2)
     uint8_t payload[4];
-    payload[0] = (uint8_t)action;      // Control action (0x01-0x04)
-    payload[1] = deviceType;            // Device type (X,Y,M,S,T,C)
-    payload[2] = (address >> 8) & 0xFF; // Address high byte
-    payload[3] = address & 0xFF;        // Address low byte
+    payload[0] = action;
+    payload[1] = deviceType;
+    payload[2] = (address >> 8) & 0xFF;
+    payload[3] = address & 0xFF;
     
     uint8_t* frame = NULL;
     int frameLen = fatek_build_query(client->params.stationId, 
@@ -1049,23 +1037,20 @@ int plc_client_control_discrete(PlcClient* client, uint8_t deviceType,
         return -1;
     }
     
-    // Send frame
-    if (tcp_send(&client->conn, frame, frameLen) != frameLen) {
+    if (transport_send(client, frame, frameLen) != frameLen) {
         free(frame);
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
     free(frame);
     
-    // Receive response
     uint8_t response[256];
     size_t received = 0;
-    if (tcp_receive(&client->conn, response, sizeof(response), &received) != 0) {
+    if (transport_receive(client, response, sizeof(response), &received) != 0) {
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
     
-    // Parse response
     uint8_t stationId, command, error;
     uint8_t* data = NULL;
     size_t dataLen = 0;
@@ -1089,122 +1074,11 @@ int plc_client_control_discrete(PlcClient* client, uint8_t deviceType,
     return 0;
 }
 
-// ====================Type Conversion=====================================
-// Helper: Convert 2 registers (4 bytes) to float
-static float bytes_to_float(uint8_t* bytes) {
-    uint32_t temp = (bytes[0] << 24) | (bytes[1] << 16) | 
-                    (bytes[2] << 8) | bytes[3];
-    float result;
-    memcpy(&result, &temp, sizeof(float));
-    return result;
-}
-
-// Helper: Convert float to 4 bytes
-static void float_to_bytes(float value, uint8_t* bytes) {
-    uint32_t temp;
-    memcpy(&temp, &value, sizeof(float));
-    bytes[0] = (temp >> 24) & 0xFF;
-    bytes[1] = (temp >> 16) & 0xFF;
-    bytes[2] = (temp >> 8) & 0xFF;
-    bytes[3] = temp & 0xFF;
-}
-
-int plc_client_read_typed(PlcClient* client, const char* address,
-                          DataType type, void* outValue) {
-    if (!client || !address || !outValue) return -1;
-    
-    EnterCriticalSection(&client->mutex);
-    
-    // First, read raw 16-bit value(s)
-    ParsedAddress parsed;
-    if (parse_plc_address(address, &parsed) != 0) {
-        LeaveCriticalSection(&client->mutex);
-        return -1;
-    }
-    
-    if (type == DATA_TYPE_AUTO) {
-        // Auto-detect based on device type
-        if (parsed.isBitDevice) {
-            type = DATA_TYPE_BIT;
-        } else {
-            type = DATA_TYPE_WORD;  // Default for registers
-        }
-    }
-    
-    int result = -1;
-    
-    if (type == DATA_TYPE_BIT) {
-        // Bit device read
-        uint8_t bitValue;
-        result = plc_client_read_discrete_single(client, (uint8_t)parsed.deviceType,
-                                                   parsed.address, &bitValue);
-        if (result == 0) {
-            *(uint8_t*)outValue = bitValue;
-        }
-        LeaveCriticalSection(&client->mutex);
-        return result;
-    }
-    
-    // Register read for all other types
-    if (type == DATA_TYPE_WORD || type == DATA_TYPE_INT) {
-        uint16_t value;
-        result = plc_client_read_register(client, parsed.address, &value);
-        if (result == 0) {
-            if (type == DATA_TYPE_WORD) {
-                *(uint16_t*)outValue = value;
-            } else { // DATA_TYPE_INT - signed
-                *(int16_t*)outValue = (int16_t)value;
-            }
-        }
-        LeaveCriticalSection(&client->mutex);
-        return result;
-    }
-    
-    // 32-bit types: read 2 consecutive registers
-    if (type == DATA_TYPE_DWORD || type == DATA_TYPE_DINT || type == DATA_TYPE_FLOAT) {
-        uint16_t highReg, lowReg;
-        result = plc_client_read_register(client, parsed.address, &highReg);
-        if (result != 0) {
-            LeaveCriticalSection(&client->mutex);
-            return result;
-        }
-        result = plc_client_read_register(client, parsed.address + 1, &lowReg);
-        if (result != 0) {
-            LeaveCriticalSection(&client->mutex);
-            return result;
-        }
-        
-        uint8_t bytes[4];
-        bytes[0] = (highReg >> 8) & 0xFF;
-        bytes[1] = highReg & 0xFF;
-        bytes[2] = (lowReg >> 8) & 0xFF;
-        bytes[3] = lowReg & 0xFF;
-        
-        if (type == DATA_TYPE_DWORD) {
-            uint32_t res = (bytes[0] << 24) | (bytes[1] << 16) |
-                           (bytes[2] << 8) | bytes[3];
-            *(uint32_t*)outValue = res;
-        } else if (type == DATA_TYPE_DINT) {
-            uint32_t temp = (bytes[0] << 24) | (bytes[1] << 16) |
-                            (bytes[2] << 8) | bytes[3];
-            *(int32_t*)outValue = (int32_t)temp;
-        } else { // DATA_TYPE_FLOAT
-            *(float*)outValue = bytes_to_float(bytes);
-        }
-        LeaveCriticalSection(&client->mutex);
-        return 0;
-    }
-    
-    LeaveCriticalSection(&client->mutex);
-    return -1; // Unsupported type
-}
-
-// ==================== Read Enable Status Implementation (CMD 43H) ====================
+// Enable Status and Loopback
 int plc_client_read_enable_status(PlcClient* client, uint8_t deviceType,
                                    uint16_t startAddress, uint16_t count,
                                    uint8_t* enabled) {
-    if (!client || !enabled) return -1;
-    if (count == 0 || count > 256) return -1;
+    if (!client || !enabled || count == 0 || count > 256) return -1;
     
     EnterCriticalSection(&client->mutex);
     
@@ -1213,7 +1087,6 @@ int plc_client_read_enable_status(PlcClient* client, uint8_t deviceType,
         return -1;
     }
     
-    // Build payload: NUM(1) + TYPE(1) + ADDR(2)
     uint8_t payload[4];
     payload[0] = (uint8_t)count;
     payload[1] = deviceType;
@@ -1229,11 +1102,7 @@ int plc_client_read_enable_status(PlcClient* client, uint8_t deviceType,
         return -1;
     }
     
-    printf("DEBUG: Enable Status frame (%d bytes): ", frameLen);
-    for (int i = 0; i < frameLen; i++) printf("%02X ", frame[i]);
-    printf("\n");
-    
-    if (tcp_send(&client->conn, frame, frameLen) != frameLen) {
+    if (transport_send(client, frame, frameLen) != frameLen) {
         free(frame);
         LeaveCriticalSection(&client->mutex);
         return -1;
@@ -1242,26 +1111,7 @@ int plc_client_read_enable_status(PlcClient* client, uint8_t deviceType,
     
     uint8_t response[1024];
     size_t received = 0;
-    if (tcp_receive(&client->conn, response, sizeof(response), &received) != 0) {
-        printf("DEBUG: No response received (timeout)\n");
-        LeaveCriticalSection(&client->mutex);
-        return -1;
-    }
-    
-    printf("DEBUG: Enable Status response (%d bytes): ", (int)received);
-    for (int i = 0; i < received; i++) printf("%02X ", response[i]);
-    printf("\n");
-    
-    // Check if we got any response
-    if (received < 9) {
-        printf("DEBUG: Response too short (%d bytes)\n", (int)received);
-        LeaveCriticalSection(&client->mutex);
-        return -1;
-    }
-    
-    // Check header
-    if (response[0] != 0x52) {
-        printf("DEBUG: Invalid response header: 0x%02X (expected 0x52)\n", response[0]);
+    if (transport_receive(client, response, sizeof(response), &received) != 0) {
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
@@ -1272,39 +1122,30 @@ int plc_client_read_enable_status(PlcClient* client, uint8_t deviceType,
     
     if (fatek_parse_response(response, received, &stationId, &command, 
                               &error, &data, &dataLen) != 0) {
-        printf("DEBUG: Failed to parse response\n");
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
     
-    printf("DEBUG: Parsed - Station: %02X, Command: %02X, Error: %02X, DataLen: %d\n", 
-           stationId, command, error, (int)dataLen);
-    
     if (error != ERR_NO_ERROR) {
         client->lastError = error;
         strcpy(client->errorString, fatek_error_string(error));
-        printf("DEBUG: PLC Error: %s (0x%02X)\n", client->errorString, error);
         if (data) free(data);
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
     
-    // 0x00 = ENABLE, 0x01 = DISABLE
     for (int i = 0; i < count && i < (int)dataLen; i++) {
         enabled[i] = (data[i] == 0x00) ? 1 : 0;
-        printf("DEBUG: enabled[%d] = %d (raw=0x%02X)\n", i, enabled[i], data[i]);
     }
     
     if (data) free(data);
     LeaveCriticalSection(&client->mutex);
     return 0;
 }
-// ==================== Loopback Test Implementation (CMD 4EH) ====================
 
 int plc_client_loopback_test(PlcClient* client, const uint8_t* testData,
                               size_t dataLen, uint8_t* response, size_t* responseLen) {
-    if (!client || !testData || !response || !responseLen) return -1;
-    if (dataLen == 0 || dataLen > 256) return -1;
+    if (!client || !testData || !response || !responseLen || dataLen == 0 || dataLen > 256) return -1;
     
     EnterCriticalSection(&client->mutex);
     
@@ -1331,9 +1172,7 @@ int plc_client_loopback_test(PlcClient* client, const uint8_t* testData,
         return -1;
     }
     
-    debug_print_frame("DEBUG: Loopback frame", frame, frameLen);
-    
-    if (tcp_send(&client->conn, frame, frameLen) != frameLen) {
+    if (transport_send(client, frame, frameLen) != frameLen) {
         free(frame);
         LeaveCriticalSection(&client->mutex);
         return -1;
@@ -1342,23 +1181,21 @@ int plc_client_loopback_test(PlcClient* client, const uint8_t* testData,
     
     uint8_t recvBuffer[512];
     size_t received = 0;
-    if (tcp_receive(&client->conn, recvBuffer, sizeof(recvBuffer), &received) != 0) {
+    if (transport_receive(client, recvBuffer, sizeof(recvBuffer), &received) != 0) {
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
     
-    debug_print_frame("DEBUG: Loopback response", recvBuffer, received);
     if (received >= 6) {
-        // Verify response header
         if (recvBuffer[0] != FATEK_RESPONSE_HEADER || recvBuffer[1] != FATEK_PROTOCOL_ID) {
             LeaveCriticalSection(&client->mutex);
             return -1;
         }
         
-        uint16_t respPayloadLen = (recvBuffer[2] << 8) | recvBuffer[3];    
-        size_t dataOffset = 6;  
+        uint16_t respPayloadLen = (recvBuffer[2] << 8) | recvBuffer[3];
+        size_t dataOffset = 6;
         
-        if (received > dataOffset && respPayloadLen > 0) {
+        if (received > dataOffset && respPayloadLen >= 2) {
             size_t expectedDataLen = respPayloadLen - 2;
             size_t copyLen = (expectedDataLen < dataLen) ? expectedDataLen : dataLen;
             
@@ -1378,6 +1215,7 @@ int plc_client_loopback_test(PlcClient* client, const uint8_t* testData,
     return -1;
 }
 
+// String address operations
 int plc_client_read_string(PlcClient* client, const char* address, uint32_t* value) {
     if (!client || !address || !value) return -1;
     
@@ -1388,7 +1226,6 @@ int plc_client_read_string(PlcClient* client, const char* address, uint32_t* val
         return -1;
     }
     
-    // Parse the address
     ParsedAddress parsed;
     if (parse_plc_address(address, &parsed) != 0 || !parsed.isValid) {
         client->lastError = -1;
@@ -1399,7 +1236,6 @@ int plc_client_read_string(PlcClient* client, const char* address, uint32_t* val
     
     int result = -1;
     
-    // Route to appropriate read function
     if (parsed.isBitDevice) {
         uint8_t bitValue;
         result = plc_client_read_discrete_single(client, (uint8_t)parsed.deviceType,
@@ -1409,7 +1245,6 @@ int plc_client_read_string(PlcClient* client, const char* address, uint32_t* val
         }
     } else {
         uint16_t regValue;
-        // For 16-bit registers
         result = plc_client_read_register(client, parsed.address, &regValue);
         if (result == 0) {
             *value = regValue;
@@ -1430,7 +1265,6 @@ int plc_client_write_string(PlcClient* client, const char* address, uint32_t val
         return -1;
     }
     
-    // Parse the address
     ParsedAddress parsed;
     if (parse_plc_address(address, &parsed) != 0 || !parsed.isValid) {
         client->lastError = -1;
@@ -1441,7 +1275,6 @@ int plc_client_write_string(PlcClient* client, const char* address, uint32_t val
     
     int result = -1;
     
-    // Route to appropriate write function
     if (parsed.isBitDevice) {
         if (value > 1) {
             client->lastError = -1;
@@ -1467,17 +1300,11 @@ int plc_client_write_string(PlcClient* client, const char* address, uint32_t val
 
 int plc_client_read_multiple_string(PlcClient* client, const char** addresses,
                                      int count, uint32_t* values) {
-    if (!client || !addresses || !values || count <= 0) return -1;
-    if (count > 64) return -1;  // Limit batch size
+    if (!client || !addresses || !values || count <= 0 || count > 64) return -1;
     
     EnterCriticalSection(&client->mutex);
     
-    // For now, implement as sequential reads
-    // In production, optimize with CMD 48H (Random Read)
     for (int i = 0; i < count; i++) {
-        // Need to release mutex for each call to avoid deadlock
-        // But we're already holding it, so the inner functions will re-enter
-        // This is fine because CRITICAL_SECTION allows re-entrancy from same thread
         if (plc_client_read_string(client, addresses[i], &values[i]) != 0) {
             LeaveCriticalSection(&client->mutex);
             return -1;
@@ -1490,13 +1317,10 @@ int plc_client_read_multiple_string(PlcClient* client, const char** addresses,
 
 int plc_client_write_multiple_string(PlcClient* client, const char** addresses,
                                       const uint32_t* values, int count) {
-    if (!client || !addresses || !values || count <= 0) return -1;
-    if (count > 64) return -1;
+    if (!client || !addresses || !values || count <= 0 || count > 64) return -1;
     
     EnterCriticalSection(&client->mutex);
     
-    // For now, implement as sequential writes
-    // In production, optimize with CMD 49H (Random Write)
     for (int i = 0; i < count; i++) {
         if (plc_client_write_string(client, addresses[i], values[i]) != 0) {
             LeaveCriticalSection(&client->mutex);
@@ -1508,7 +1332,246 @@ int plc_client_write_multiple_string(PlcClient* client, const char** addresses,
     return 0;
 }
 
-// ==================== Connection and Error Callback Implementation ====================
+// ==================== Typed Read/Write Functions ====================
+
+// Helper to parse address string
+static int parse_plc_address_string(const char* address, uint8_t* deviceType, uint16_t* addr, int* isBit) {
+    if (!address) return -1;
+    
+    char first = address[0];
+    char second = (strlen(address) > 1) ? address[1] : 0;
+    
+    // Check for 32-bit registers (DD, DR, DF)
+    if (first == 'D' && (second == 'D' || second == 'R' || second == 'F')) {
+        *isBit = 0;
+        if (second == 'D') *deviceType = 0x4444;  // DD
+        else if (second == 'R') *deviceType = 0x4452;  // DR
+        else *deviceType = 0x4446;  // DF
+        *addr = (uint16_t)atoi(address + 2);
+        return 0;
+    }
+    
+    // Check for word registers (WX, WY, WM)
+    if (first == 'W' && (second == 'X' || second == 'Y' || second == 'M')) {
+        *isBit = 0;
+        if (second == 'X') *deviceType = 0x5758;  // WX
+        else if (second == 'Y') *deviceType = 0x5759;  // WY
+        else *deviceType = 0x574D;  // WM
+        *addr = (uint16_t)atoi(address + 2);
+        return 0;
+    }
+    
+    // Parse standard device types
+    switch (first) {
+        case 'X': *deviceType = 0x58; *isBit = 1; break;
+        case 'Y': *deviceType = 0x59; *isBit = 1; break;
+        case 'M': *deviceType = 0x4D; *isBit = 1; break;
+        case 'S': *deviceType = 0x53; *isBit = 1; break;
+        case 'T': *deviceType = 0x54; *isBit = 1; break;
+        case 'C': *deviceType = 0x43; *isBit = 1; break;
+        case 'D': *deviceType = 0x44; *isBit = 0; break;
+        case 'R': *deviceType = 0x52; *isBit = 0; break;
+        case 'F': *deviceType = 0x46; *isBit = 0; break;
+        default: return -1;
+    }
+    
+    *addr = (uint16_t)atoi(address + 1);
+    return 0;
+}
+
+// Helper to convert raw data to typed value
+static void raw_to_typed(const uint8_t* data, DataType type, void* outValue) {
+    switch (type) {
+        case DATA_TYPE_BIT:
+            *(uint8_t*)outValue = data[0];
+            break;
+        case DATA_TYPE_BYTE:
+            *(uint8_t*)outValue = data[0];
+            break;
+        case DATA_TYPE_WORD:
+            *(uint16_t*)outValue = (data[0] << 8) | data[1];
+            break;
+        case DATA_TYPE_INT:
+            *(int16_t*)outValue = (int16_t)((data[0] << 8) | data[1]);
+            break;
+        case DATA_TYPE_DWORD:
+            *(uint32_t*)outValue = ((uint32_t)data[0] << 24) | ((uint32_t)data[1] << 16) |
+                                    ((uint32_t)data[2] << 8) | data[3];
+            break;
+        case DATA_TYPE_DINT:
+            *(int32_t*)outValue = (int32_t)(((uint32_t)data[0] << 24) | ((uint32_t)data[1] << 16) |
+                                             ((uint32_t)data[2] << 8) | data[3]);
+            break;
+        case DATA_TYPE_FLOAT: {
+            uint32_t temp = ((uint32_t)data[0] << 24) | ((uint32_t)data[1] << 16) |
+                            ((uint32_t)data[2] << 8) | data[3];
+            memcpy(outValue, &temp, sizeof(float));
+            break;
+        }
+        default:
+            break;
+    }
+}
+
+// Helper to convert typed value to raw data
+static void typed_to_raw(const void* value, DataType type, uint8_t* outData) {
+    switch (type) {
+        case DATA_TYPE_BIT:
+        case DATA_TYPE_BYTE:
+            outData[0] = *(uint8_t*)value;
+            break;
+        case DATA_TYPE_WORD:
+        case DATA_TYPE_INT:
+            outData[0] = (*(uint16_t*)value >> 8) & 0xFF;
+            outData[1] = *(uint16_t*)value & 0xFF;
+            break;
+        case DATA_TYPE_DWORD:
+        case DATA_TYPE_DINT: {
+            uint32_t v = *(uint32_t*)value;
+            outData[0] = (v >> 24) & 0xFF;
+            outData[1] = (v >> 16) & 0xFF;
+            outData[2] = (v >> 8) & 0xFF;
+            outData[3] = v & 0xFF;
+            break;
+        }
+        case DATA_TYPE_FLOAT: {
+            float f = *(float*)value;
+            uint32_t temp;
+            memcpy(&temp, &f, sizeof(float));
+            outData[0] = (temp >> 24) & 0xFF;
+            outData[1] = (temp >> 16) & 0xFF;
+            outData[2] = (temp >> 8) & 0xFF;
+            outData[3] = temp & 0xFF;
+            break;
+        }
+        default:
+            break;
+    }
+}
+
+int plc_client_read_typed(PlcClient* client, const char* address, 
+                          DataType type, void* outValue) {
+    if (!client || !address || !outValue) return -1;
+    
+    EnterCriticalSection(&client->mutex);
+    
+    if (!plc_client_is_connected(client)) {
+        LeaveCriticalSection(&client->mutex);
+        return -1;
+    }
+    
+    uint8_t deviceType;
+    uint16_t addr;
+    int isBit;
+    
+    if (parse_plc_address_string(address, &deviceType, &addr, &isBit) != 0) {
+        LeaveCriticalSection(&client->mutex);
+        return -1;
+    }
+    
+    int result = -1;
+    
+    if (isBit) {
+        uint8_t bitValue;
+        result = plc_client_read_discrete_single(client, deviceType, addr, &bitValue);
+        if (result == 0) {
+            if (type == DATA_TYPE_BIT || type == DATA_TYPE_AUTO) {
+                *(uint8_t*)outValue = bitValue;
+            } else {
+                *(uint16_t*)outValue = bitValue;
+            }
+        }
+    } else {
+        // Check if 32-bit device
+        if (deviceType == 0x4444 || deviceType == 0x4452 || deviceType == 0x4446 ||
+            deviceType == 0x5758 || deviceType == 0x5759 || deviceType == 0x574D) {
+            // 32-bit read
+            uint16_t highReg, lowReg;
+            result = plc_client_read_register(client, addr, &highReg);
+            if (result == 0) {
+                result = plc_client_read_register(client, addr + 1, &lowReg);
+                if (result == 0) {
+                    uint8_t data[4];
+                    data[0] = (highReg >> 8) & 0xFF;
+                    data[1] = highReg & 0xFF;
+                    data[2] = (lowReg >> 8) & 0xFF;
+                    data[3] = lowReg & 0xFF;
+                    raw_to_typed(data, type, outValue);
+                }
+            }
+        } else {
+            // 16-bit read
+            uint16_t regValue;
+            result = plc_client_read_register(client, addr, &regValue);
+            if (result == 0) {
+                uint8_t data[2];
+                data[0] = (regValue >> 8) & 0xFF;
+                data[1] = regValue & 0xFF;
+                raw_to_typed(data, type, outValue);
+            }
+        }
+    }
+    
+    LeaveCriticalSection(&client->mutex);
+    return result;
+}
+
+int plc_client_write_typed(PlcClient* client, const char* address,
+                           DataType type, const void* value) {
+    if (!client || !address || !value) return -1;
+    
+    EnterCriticalSection(&client->mutex);
+    
+    if (!plc_client_is_connected(client)) {
+        LeaveCriticalSection(&client->mutex);
+        return -1;
+    }
+    
+    uint8_t deviceType;
+    uint16_t addr;
+    int isBit;
+    
+    if (parse_plc_address_string(address, &deviceType, &addr, &isBit) != 0) {
+        LeaveCriticalSection(&client->mutex);
+        return -1;
+    }
+    
+    int result = -1;
+    
+    if (isBit) {
+        uint8_t bitValue = (type == DATA_TYPE_BIT || type == DATA_TYPE_AUTO) ? 
+                           *(uint8_t*)value : (*(uint16_t*)value != 0);
+        result = plc_client_write_discrete_single(client, deviceType, addr, bitValue);
+    } else {
+        // Check if 32-bit device
+        if (deviceType == 0x4444 || deviceType == 0x4452 || deviceType == 0x4446 ||
+            deviceType == 0x5758 || deviceType == 0x5759 || deviceType == 0x574D) {
+            // 32-bit write
+            uint8_t data[4];
+            typed_to_raw(value, type, data);
+            
+            uint16_t highReg = (data[0] << 8) | data[1];
+            uint16_t lowReg = (data[2] << 8) | data[3];
+            
+            result = plc_client_write_register(client, addr, highReg);
+            if (result == 0) {
+                result = plc_client_write_register(client, addr + 1, lowReg);
+            }
+        } else {
+            // 16-bit write
+            uint8_t data[2];
+            typed_to_raw(value, type, data);
+            uint16_t regValue = (data[0] << 8) | data[1];
+            result = plc_client_write_register(client, addr, regValue);
+        }
+    }
+    
+    LeaveCriticalSection(&client->mutex);
+    return result;
+}
+
+// ==================== Callbacks and Configuration ====================
+
 void plc_client_set_connection_callback(PlcClient* client,
                                          ConnectionCallback callback,
                                          void* userData) {
@@ -1531,7 +1594,6 @@ void plc_client_set_error_callback(PlcClient* client,
     }
 }
 
-// =========================================================================
 int plc_client_get_last_error(PlcClient* client) {
     if (!client) return -1;
     EnterCriticalSection(&client->mutex);
@@ -1552,7 +1614,9 @@ void plc_client_set_timeout(PlcClient* client, int timeoutMs) {
     if (client) {
         EnterCriticalSection(&client->mutex);
         client->params.timeoutMs = timeoutMs;
-        client->conn.timeoutMs = timeoutMs;
+        if (!client->isSerial) {
+            client->conn.timeoutMs = timeoutMs;
+        }
         LeaveCriticalSection(&client->mutex);
     }
 }

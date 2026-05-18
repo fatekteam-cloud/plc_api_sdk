@@ -41,6 +41,32 @@ enum class DiscreteAction : uint8_t {
     Reset   = 0x04
 };
 
+// ==================== Extended Device Types (UperLogic Compatible) ====================
+
+enum class ExtendedDeviceType : uint32_t {
+    // Bit devices
+    X = 0x58, Y = 0x59, M = 0x4D, S = 0x53, T = 0x54, C = 0x43,
+    
+    // 16-bit registers
+    D = 0x44, R = 0x52, F = 0x46,
+    WX = 0x5758, WY = 0x5759, WM = 0x574D,
+    
+    // 32-bit registers
+    DD = 0x4444, DR = 0x4452, DF = 0x4446
+};
+
+// ==================== Data Types (UperLogic Compatible) ====================
+
+enum class DataType : uint8_t {
+    BIT = 0,        // BOOL - 1 bit
+    BYTE = 1,       // 8-bit unsigned
+    WORD = 2,       // UINT16 - 16-bit unsigned
+    INT = 3,        // INT16 - 16-bit signed
+    DWORD = 4,      // UINT32 - 32-bit unsigned
+    DINT = 5,       // INT32 - 32-bit signed
+    FLOAT = 6       // FLOAT - 32-bit float
+};
+
 // ==================== Exception Class ====================
 
 class PlcException : public std::runtime_error {
@@ -84,6 +110,45 @@ using DataChangeCallback = std::function<void(const std::string& address, uint32
 using ConnectionStatusCallback = std::function<void(bool connected, const std::string& message)>;
 using ErrorCallback = std::function<void(int errorCode, const std::string& message)>;
 using SubscriptionHandle = uint64_t;
+
+// ==================== Type-Safe Value Union ====================
+
+struct PlcValue {
+    enum class Type { BIT, WORD, INT, DWORD, DINT, FLOAT } type;
+    union {
+        bool bitVal;
+        uint16_t wordVal;
+        int16_t intVal;
+        uint32_t dwordVal;
+        int32_t dintVal;
+        float floatVal;
+    } value;
+    
+    // Constructors
+    PlcValue() : type(Type::BIT) { value.bitVal = false; }
+    PlcValue(bool v) : type(Type::BIT) { value.bitVal = v; }
+    PlcValue(uint16_t v) : type(Type::WORD) { value.wordVal = v; }
+    PlcValue(int16_t v) : type(Type::INT) { value.intVal = v; }
+    PlcValue(uint32_t v) : type(Type::DWORD) { value.dwordVal = v; }
+    PlcValue(int32_t v) : type(Type::DINT) { value.dintVal = v; }
+    PlcValue(float v) : type(Type::FLOAT) { value.floatVal = v; }
+    
+    // Getters
+    bool asBit() const { return value.bitVal; }
+    uint16_t asWord() const { return value.wordVal; }
+    int16_t asInt() const { return value.intVal; }
+    uint32_t asDWord() const { return value.dwordVal; }
+    int32_t asDInt() const { return value.dintVal; }
+    float asFloat() const { return value.floatVal; }
+    
+    // Type checking
+    bool isBit() const { return type == Type::BIT; }
+    bool isWord() const { return type == Type::WORD; }
+    bool isInt() const { return type == Type::INT; }
+    bool isDWord() const { return type == Type::DWORD; }
+    bool isDInt() const { return type == Type::DINT; }
+    bool isFloat() const { return type == Type::FLOAT; }
+};
 
 // ==================== Main Client Class ====================
 
@@ -138,16 +203,44 @@ public:
     void setConnectionCallback(ConnectionStatusCallback callback);
     void setErrorCallback(ErrorCallback callback);
 
-    // High-level string address operations
+    // ==================== High-level String Address Operations ====================
     uint32_t read(const std::string& address);
     void write(const std::string& address, uint32_t value);
     std::vector<uint32_t> readMultiple(const std::vector<std::string>& addresses);
     void writeMultiple(const std::vector<std::string>& addresses, 
                        const std::vector<uint32_t>& values);
     
+    // ==================== Type-Safe Operations (UperLogic Compatible) ====================
+    PlcValue readTyped(const std::string& address);
+    void writeTyped(const std::string& address, const PlcValue& value);
+    
+    // Typed read methods by device type and address
+    bool readBit(ExtendedDeviceType type, uint16_t address);
+    uint16_t readUInt16(ExtendedDeviceType type, uint16_t address);
+    int16_t readInt16(ExtendedDeviceType type, uint16_t address);
+    uint32_t readUInt32(ExtendedDeviceType type, uint16_t address);
+    int32_t readInt32(ExtendedDeviceType type, uint16_t address);
+    float readFloat(ExtendedDeviceType type, uint16_t address);
+    
+    // Typed write methods
+    void writeBit(ExtendedDeviceType type, uint16_t address, bool value);
+    void writeUInt16(ExtendedDeviceType type, uint16_t address, uint16_t value);
+    void writeInt16(ExtendedDeviceType type, uint16_t address, int16_t value);
+    void writeUInt32(ExtendedDeviceType type, uint16_t address, uint32_t value);
+    void writeInt32(ExtendedDeviceType type, uint16_t address, int32_t value);
+    void writeFloat(ExtendedDeviceType type, uint16_t address, float value);
+    
 private:
     struct Impl;
     std::unique_ptr<Impl> m_impl;
+    
+    // Helper to parse address string
+    struct ParsedAddress {
+        ExtendedDeviceType type;
+        uint16_t address;
+        bool is32Bit;
+    };
+    ParsedAddress parseAddress(const std::string& addr);
 };
 
 } // namespace MPlc

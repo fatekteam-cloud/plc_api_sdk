@@ -19,6 +19,7 @@
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Serial Communication Guide" href="SERIAL_COMMUNICATION.html" />
     <link rel="prev" title="M-PLC SDK Test Suite Documentation" href="TEST_DESCRIPTION.html" /> 
 </head>
 
@@ -45,7 +46,7 @@
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="mainpage.html">M-PLC Communication SDK</a></li>
 <li class="toctree-l1"><a class="reference internal" href="API_DESIGN.html">M-PLC Communication API - Design Specification</a></li>
-<li class="toctree-l1"><a class="reference internal" href="API_DESIGN.html#our-proposed-api-features">Our Proposed API Features</a></li>
+<li class="toctree-l1"><a class="reference internal" href="API_DESIGN.html#proposed-api-features">Proposed API Features</a></li>
 <li class="toctree-l1"><a class="reference internal" href="CLIENT_LIB_TEST.html">Client Library Test Documentation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="CPP_WRAPPER_TEST.html">C++ Wrapper Test Documentation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="MULTI_LANGUAGE_TEST.html">Multi-Language Bindings Test Documentation</a></li>
@@ -53,9 +54,14 @@
 <li class="toctree-l1 current"><a class="current reference internal" href="#">M-PLC Debug Tool - GUI Application</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#overview">Overview</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#features">Features</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#connection-management-tab">1. Connection Management Tab</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#register-operations-tab">2. Register Operations Tab</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#discrete-operations-tab">3. Discrete Operations Tab</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#connection-tab">1. Connection Tab</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#register-operations-tab">2. Register Operations Tab</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#bit-register-operations-d">16-bit Register Operations (D)</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#bit-register-operations-dd">32-bit Register Operations (DD)</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#float-operations-ieee-754">Float Operations (IEEE 754)</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#discrete-tab">3. Discrete Tab</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#random-access-tab-cmd-48h-49h">4. Random Access Tab (CMD 48H/49H)</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#random-read-cmd-48h">Random Read (CMD 48H)</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#supported-device-types"><strong>Supported Device Types:</strong></a></li>
@@ -69,17 +75,24 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#installation">Installation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#quick-start-guide">Quick Start Guide</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#step-1-connect-to-plc">Step 1: Connect to PLC</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#step-2-test-register-operations">Step 2: Test Register Operations</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#step-3-test-discrete-operations">Step 3: Test Discrete Operations</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#step-4-test-random-access">Step 4: Test Random Access</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#step-5-test-plc-control">Step 5: Test PLC Control</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#step-6-diagnostics">Step 6: Diagnostics</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#step-7-monitor-log">Step 7: Monitor Log</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#step-1-connect-to-plc">Step 1: Connect to PLC</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#ethernet-connection">Ethernet Connection:</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#serial-connection">Serial Connection:</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#step-2-test-16-bit-register-operations">Step 2: Test 16-bit Register Operations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#step-3-test-32-bit-register-operations">Step 3: Test 32-bit Register Operations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#step-4-test-float-operations">Step 4: Test Float Operations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#step-5-test-discrete-operations">Step 5: Test Discrete Operations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#step-6-test-random-access">Step 6: Test Random Access</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#step-7-test-plc-control">Step 7: Test PLC Control</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#step-8-diagnostics">Step 8: Diagnostics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#step-9-monitor-log">Step 9: Monitor Log</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#troubleshooting">Troubleshooting</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#connection-failed">Connection Failed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#serial-connection-issues">Serial Connection Issues</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#read-write-timeout">Read/Write Timeout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#random-access-errors">Random Access Errors</a></li>
 </ul>
@@ -90,6 +103,7 @@
 <li class="toctree-l2"><a class="reference internal" href="#support">Support</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="SERIAL_COMMUNICATION.html">Serial Communication Guide</a></li>
 </ul>
 
         </div>
@@ -120,20 +134,22 @@
 <h1>M-PLC Debug Tool - GUI Application<a class="headerlink" href="#m-plc-debug-tool-gui-application" title="Link to this heading"></a></h1>
 <section id="overview">
 <h2>Overview<a class="headerlink" href="#overview" title="Link to this heading"></a></h2>
-<p>The M-PLC Debug Tool is a Qt-based graphical application that provides a user-friendly interface for testing and debugging all SDK functionality with actual PLC hardware. It allows engineers and technicians to verify communication, test commands, and diagnose issues without writing code.</p>
+<p>The M-PLC Debug Tool is a Qt-based graphical application that provides a user-friendly interface for testing and debugging all SDK functionality with actual PLC hardware.</p>
 </section>
 <section id="features">
 <h2>Features<a class="headerlink" href="#features" title="Link to this heading"></a></h2>
-<section id="connection-management-tab">
-<h3>1. Connection Management Tab<a class="headerlink" href="#connection-management-tab" title="Link to this heading"></a></h3>
+<section id="connection-tab">
+<h3>1. Connection Tab<a class="headerlink" href="#connection-tab" title="Link to this heading"></a></h3>
 <ul class="simple">
-<li><p>Configure PLC connection parameters (IP, Port, Timeout, Station ID)</p></li>
-<li><p>Connect/Disconnect with visual status indication</p></li>
-<li><p>Automatic connection status monitoring</p></li>
+<li><p><strong>Ethernet Connection</strong>: Configure IP address and port</p></li>
+<li><p><strong>Serial/COM Connection</strong>: Configure COM port, baud rate, data bits, stop bits, parity</p></li>
+<li><p>Real-time connection status indicator</p></li>
 </ul>
 </section>
 <section id="register-operations-tab">
 <h3>2. Register Operations Tab<a class="headerlink" href="#register-operations-tab" title="Link to this heading"></a></h3>
+<section id="bit-register-operations-d">
+<h4>16-bit Register Operations (D)<a class="headerlink" href="#bit-register-operations-d" title="Link to this heading"></a></h4>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Operation</p></th>
@@ -152,7 +168,7 @@
 </tr>
 <tr class="row-even"><td><p>Batch Read</p></td>
 <td><p>Read multiple contiguous registers</p></td>
-<td><p>Data logging, monitoring</p></td>
+<td><p>Data logging</p></td>
 </tr>
 <tr class="row-odd"><td><p>Batch Write</p></td>
 <td><p>Write multiple contiguous registers</p></td>
@@ -161,8 +177,51 @@
 </tbody>
 </table>
 </section>
-<section id="discrete-operations-tab">
-<h3>3. Discrete Operations Tab<a class="headerlink" href="#discrete-operations-tab" title="Link to this heading"></a></h3>
+<section id="bit-register-operations-dd">
+<h4>32-bit Register Operations (DD)<a class="headerlink" href="#bit-register-operations-dd" title="Link to this heading"></a></h4>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Operation</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Use Case</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Read 32-bit</p></td>
+<td><p>Read 32-bit unsigned integer</p></td>
+<td><p>Large value reading</p></td>
+</tr>
+<tr class="row-odd"><td><p>Write 32-bit</p></td>
+<td><p>Write 32-bit unsigned integer</p></td>
+<td><p>Large value writing</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="float-operations-ieee-754">
+<h4>Float Operations (IEEE 754)<a class="headerlink" href="#float-operations-ieee-754" title="Link to this heading"></a></h4>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Operation</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Use Case</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Read Float</p></td>
+<td><p>Read 32-bit floating point</p></td>
+<td><p>Temperature, pressure readings</p></td>
+</tr>
+<tr class="row-odd"><td><p>Write Float</p></td>
+<td><p>Write 32-bit floating point</p></td>
+<td><p>Set analog values</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="discrete-tab">
+<h3>3. Discrete Tab<a class="headerlink" href="#discrete-tab" title="Link to this heading"></a></h3>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Operation</p></th>
@@ -375,17 +434,28 @@ Item<span class="w"> </span><span class="m">3</span>:<span class="w"> </span><sp
 <h2>Quick Start Guide<a class="headerlink" href="#quick-start-guide" title="Link to this heading"></a></h2>
 <section id="step-1-connect-to-plc">
 <h3>Step 1: Connect to PLC<a class="headerlink" href="#step-1-connect-to-plc" title="Link to this heading"></a></h3>
+<section id="ethernet-connection">
+<h4>Ethernet Connection:<a class="headerlink" href="#ethernet-connection" title="Link to this heading"></a></h4>
 <ol class="arabic simple">
-<li><p>Launch MPlcDebugTool.exe</p></li>
-<li><p>Go to <strong>Connection</strong> tab</p></li>
+<li><p>Select <strong>Ethernet</strong> radio button</p></li>
 <li><p>Enter PLC IP address (e.g., 192.168.2.4)</p></li>
 <li><p>Enter Port (e.g., 501)</p></li>
 <li><p>Click <strong>Connect</strong></p></li>
-<li><p>Status should change to “Connected” (green)</p></li>
 </ol>
 </section>
-<section id="step-2-test-register-operations">
-<h3>Step 2: Test Register Operations<a class="headerlink" href="#step-2-test-register-operations" title="Link to this heading"></a></h3>
+<section id="serial-connection">
+<h4>Serial Connection:<a class="headerlink" href="#serial-connection" title="Link to this heading"></a></h4>
+<ol class="arabic simple">
+<li><p>Select <strong>Serial/COM</strong> radio button</p></li>
+<li><p>Select COM port (e.g., COM3)</p></li>
+<li><p>Select Baud Rate (e.g., 9600)</p></li>
+<li><p>Configure Data Bits, Stop Bits, Parity</p></li>
+<li><p>Click <strong>Connect</strong></p></li>
+</ol>
+</section>
+</section>
+<section id="step-2-test-16-bit-register-operations">
+<h3>Step 2: Test 16-bit Register Operations<a class="headerlink" href="#step-2-test-16-bit-register-operations" title="Link to this heading"></a></h3>
 <ol class="arabic simple">
 <li><p>Go to <strong>Registers</strong> tab</p></li>
 <li><p>Select address D100</p></li>
@@ -394,8 +464,28 @@ Item<span class="w"> </span><span class="m">3</span>:<span class="w"> </span><sp
 <li><p>Use <strong>Batch Read</strong> to read multiple registers</p></li>
 </ol>
 </section>
-<section id="step-3-test-discrete-operations">
-<h3>Step 3: Test Discrete Operations<a class="headerlink" href="#step-3-test-discrete-operations" title="Link to this heading"></a></h3>
+<section id="step-3-test-32-bit-register-operations">
+<h3>Step 3: Test 32-bit Register Operations<a class="headerlink" href="#step-3-test-32-bit-register-operations" title="Link to this heading"></a></h3>
+<ol class="arabic simple">
+<li><p>Go to <strong>Registers</strong> tab</p></li>
+<li><p>Go to “32-bit Register (DD) Operations” section</p></li>
+<li><p>Select address DD100</p></li>
+<li><p>Click <strong>Read 32-bit</strong> to read value</p></li>
+<li><p>Enter new value and click <strong>Write 32-bit</strong></p></li>
+</ol>
+</section>
+<section id="step-4-test-float-operations">
+<h3>Step 4: Test Float Operations<a class="headerlink" href="#step-4-test-float-operations" title="Link to this heading"></a></h3>
+<ol class="arabic simple">
+<li><p>Go to <strong>Registers</strong> tab</p></li>
+<li><p>Go to “Float Operations” section</p></li>
+<li><p>Select address DD100</p></li>
+<li><p>Click <strong>Read Float</strong> to read value</p></li>
+<li><p>Enter new float value and click <strong>Write Float</strong></p></li>
+</ol>
+</section>
+<section id="step-5-test-discrete-operations">
+<h3>Step 5: Test Discrete Operations<a class="headerlink" href="#step-5-test-discrete-operations" title="Link to this heading"></a></h3>
 <ol class="arabic simple">
 <li><p>Go to <strong>Discrete</strong> tab</p></li>
 <li><p>Select Y10 and set value ON</p></li>
@@ -404,34 +494,34 @@ Item<span class="w"> </span><span class="m">3</span>:<span class="w"> </span><sp
 <li><p>Enter pattern (e.g., 10101010) and click <strong>Write Pattern</strong></p></li>
 </ol>
 </section>
-<section id="step-4-test-random-access">
-<h3>Step 4: Test Random Access<a class="headerlink" href="#step-4-test-random-access" title="Link to this heading"></a></h3>
+<section id="step-6-test-random-access">
+<h3>Step 6: Test Random Access<a class="headerlink" href="#step-6-test-random-access" title="Link to this heading"></a></h3>
 <ol class="arabic simple">
 <li><p>Go to <strong>Random</strong> tab</p></li>
 <li><p>Click <strong>Load Default Read</strong> to load test items</p></li>
-<li><p>Click <strong>Perform Random Read</strong> - reads D100, M50, D200, Y10</p></li>
+<li><p>Click <strong>Perform Random Read</strong> - reads multiple items</p></li>
 <li><p>Click <strong>Load Default Write</strong> to load write items</p></li>
-<li><p>Click <strong>Perform Random Write</strong> - writes D300=9999, M100=ON, Y20=OFF</p></li>
+<li><p>Click <strong>Perform Random Write</strong> - writes multiple items</p></li>
 </ol>
 </section>
-<section id="step-5-test-plc-control">
-<h3>Step 5: Test PLC Control<a class="headerlink" href="#step-5-test-plc-control" title="Link to this heading"></a></h3>
+<section id="step-7-test-plc-control">
+<h3>Step 7: Test PLC Control<a class="headerlink" href="#step-7-test-plc-control" title="Link to this heading"></a></h3>
 <ol class="arabic simple">
 <li><p>Go to <strong>Control</strong> tab</p></li>
 <li><p>Click <strong>Get System Status</strong> to view PLC state</p></li>
 <li><p>(Optional) Click <strong>RUN PLC</strong> or <strong>STOP PLC</strong> - <strong>Use with caution</strong></p></li>
 </ol>
 </section>
-<section id="step-6-diagnostics">
-<h3>Step 6: Diagnostics<a class="headerlink" href="#step-6-diagnostics" title="Link to this heading"></a></h3>
+<section id="step-8-diagnostics">
+<h3>Step 8: Diagnostics<a class="headerlink" href="#step-8-diagnostics" title="Link to this heading"></a></h3>
 <ol class="arabic simple">
 <li><p>Go to <strong>Diagnostics</strong> tab</p></li>
 <li><p>Enter test message, click <strong>Run Loopback Test</strong></p></li>
 <li><p>Verify received message matches sent message</p></li>
 </ol>
 </section>
-<section id="step-7-monitor-log">
-<h3>Step 7: Monitor Log<a class="headerlink" href="#step-7-monitor-log" title="Link to this heading"></a></h3>
+<section id="step-9-monitor-log">
+<h3>Step 9: Monitor Log<a class="headerlink" href="#step-9-monitor-log" title="Link to this heading"></a></h3>
 <ol class="arabic simple">
 <li><p>Go to <strong>Log</strong> tab</p></li>
 <li><p>All operations are logged with timestamps</p></li>
@@ -461,6 +551,30 @@ Item<span class="w"> </span><span class="m">3</span>:<span class="w"> </span><sp
 </tr>
 <tr class="row-odd"><td><p>Firewall blocking</p></td>
 <td><p>Allow port in Windows Firewall</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="serial-connection-issues">
+<h3>Serial Connection Issues<a class="headerlink" href="#serial-connection-issues" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Issue</p></th>
+<th class="head"><p>Solution</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>COM port not found</p></td>
+<td><p>Check Device Manager for correct port</p></td>
+</tr>
+<tr class="row-odd"><td><p>Connection timeout</p></td>
+<td><p>Verify baud rate matches PLC</p></td>
+</tr>
+<tr class="row-even"><td><p>Data errors</p></td>
+<td><p>Check parity, data bits, stop bits</p></td>
+</tr>
+<tr class="row-odd"><td><p>Port in use</p></td>
+<td><p>Close other applications using the COM port</p></td>
 </tr>
 </tbody>
 </table>
@@ -571,6 +685,7 @@ Item<span class="w"> </span><span class="m">3</span>:<span class="w"> </span><sp
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="TEST_DESCRIPTION.html" class="btn btn-neutral float-left" title="M-PLC SDK Test Suite Documentation" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="SERIAL_COMMUNICATION.html" class="btn btn-neutral float-right" title="Serial Communication Guide" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

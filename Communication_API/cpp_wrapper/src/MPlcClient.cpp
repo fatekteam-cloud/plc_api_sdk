@@ -439,5 +439,141 @@ void Client::writeMultiple(const std::vector<std::string>& addresses,
     m_impl->checkResult(result, "Write multiple");
 }
 
+// ==================== Type-Safe Implementation ====================
+
+Client::ParsedAddress Client::parseAddress(const std::string& addr) {
+    ParsedAddress result;
+    result.is32Bit = false;
+    
+    // Parse DD100, DR200, DF300 (32-bit)
+    if (addr.size() >= 3 && addr[0] == 'D' && (addr[1] == 'D' || addr[1] == 'R' || addr[1] == 'F')) {
+        if (addr[1] == 'D') result.type = ExtendedDeviceType::DD;
+        else if (addr[1] == 'R') result.type = ExtendedDeviceType::DR;
+        else result.type = ExtendedDeviceType::DF;
+        result.address = static_cast<uint16_t>(std::stoi(addr.substr(2)));
+        result.is32Bit = true;
+        return result;
+    }
+    // Parse WX100, WY200, WM300 (16-bit word)
+    if (addr.size() >= 3 && addr[0] == 'W') {
+        if (addr[1] == 'X') result.type = ExtendedDeviceType::WX;
+        else if (addr[1] == 'Y') result.type = ExtendedDeviceType::WY;
+        else result.type = ExtendedDeviceType::WM;
+        result.address = static_cast<uint16_t>(std::stoi(addr.substr(2)));
+        return result;
+    }
+    // Parse D100, R200, F300 (16-bit register)
+    if (addr[0] == 'D') result.type = ExtendedDeviceType::D;
+    else if (addr[0] == 'R') result.type = ExtendedDeviceType::R;
+    else if (addr[0] == 'F') result.type = ExtendedDeviceType::F;
+    // Parse X0, Y10, M100 (bit)
+    else if (addr[0] == 'X') result.type = ExtendedDeviceType::X;
+    else if (addr[0] == 'Y') result.type = ExtendedDeviceType::Y;
+    else if (addr[0] == 'M') result.type = ExtendedDeviceType::M;
+    else if (addr[0] == 'S') result.type = ExtendedDeviceType::S;
+    else if (addr[0] == 'T') result.type = ExtendedDeviceType::T;
+    else if (addr[0] == 'C') result.type = ExtendedDeviceType::C;
+    else {
+        throw PlcException("Unknown address format: " + addr);
+    }
+    result.address = static_cast<uint16_t>(std::stoi(addr.substr(1)));
+    return result;
+}
+
+PlcValue Client::readTyped(const std::string& address) {
+    auto parsed = parseAddress(address);
+    
+    // Check if it's a bit device
+    uint32_t typeVal = static_cast<uint32_t>(parsed.type);
+    if (typeVal == 0x58 || typeVal == 0x59 || typeVal == 0x4D ||
+        typeVal == 0x53 || typeVal == 0x54 || typeVal == 0x43) {
+        return PlcValue(readBit(parsed.type, parsed.address));
+    }
+    
+    // Check if it's a 32-bit device
+    if (parsed.is32Bit || typeVal == 0x4444 || typeVal == 0x4452 || typeVal == 0x4446) {
+        return PlcValue(readFloat(parsed.type, parsed.address));
+    }
+    
+    // Default to 16-bit unsigned
+    return PlcValue(readUInt16(parsed.type, parsed.address));
+}
+
+void Client::writeTyped(const std::string& address, const PlcValue& value) {
+    auto parsed = parseAddress(address);
+    
+    if (value.isBit()) {
+        writeBit(parsed.type, parsed.address, value.asBit());
+    } else if (value.isWord()) {
+        writeUInt16(parsed.type, parsed.address, value.asWord());
+    } else if (value.isInt()) {
+        writeInt16(parsed.type, parsed.address, value.asInt());
+    } else if (value.isDWord()) {
+        writeUInt32(parsed.type, parsed.address, value.asDWord());
+    } else if (value.isDInt()) {
+        writeInt32(parsed.type, parsed.address, value.asDInt());
+    } else if (value.isFloat()) {
+        writeFloat(parsed.type, parsed.address, value.asFloat());
+    }
+}
+
+bool Client::readBit(ExtendedDeviceType type, uint16_t address) {
+    return readDiscrete(static_cast<uint8_t>(type), address);
+}
+
+uint16_t Client::readUInt16(ExtendedDeviceType type, uint16_t address) {
+    return readRegister(address);
+}
+
+int16_t Client::readInt16(ExtendedDeviceType type, uint16_t address) {
+    return static_cast<int16_t>(readUInt16(type, address));
+}
+
+uint32_t Client::readUInt32(ExtendedDeviceType type, uint16_t address) {
+    uint16_t high = readUInt16(type, address);
+    uint16_t low = readUInt16(type, address + 1);
+    return (static_cast<uint32_t>(high) << 16) | low;
+}
+
+int32_t Client::readInt32(ExtendedDeviceType type, uint16_t address) {
+    return static_cast<int32_t>(readUInt32(type, address));
+}
+
+float Client::readFloat(ExtendedDeviceType type, uint16_t address) {
+    uint32_t intValue = readUInt32(type, address);
+    float result;
+    memcpy(&result, &intValue, sizeof(float));
+    return result;
+}
+
+void Client::writeBit(ExtendedDeviceType type, uint16_t address, bool value) {
+    writeDiscrete(static_cast<uint8_t>(type), address, value);
+}
+
+void Client::writeUInt16(ExtendedDeviceType type, uint16_t address, uint16_t value) {
+    writeRegister(address, value);
+}
+
+void Client::writeInt16(ExtendedDeviceType type, uint16_t address, int16_t value) {
+    writeUInt16(type, address, static_cast<uint16_t>(value));
+}
+
+void Client::writeUInt32(ExtendedDeviceType type, uint16_t address, uint32_t value) {
+    uint16_t high = static_cast<uint16_t>((value >> 16) & 0xFFFF);
+    uint16_t low = static_cast<uint16_t>(value & 0xFFFF);
+    writeUInt16(type, address, high);
+    writeUInt16(type, address + 1, low);
+}
+
+void Client::writeInt32(ExtendedDeviceType type, uint16_t address, int32_t value) {
+    writeUInt32(type, address, static_cast<uint32_t>(value));
+}
+
+void Client::writeFloat(ExtendedDeviceType type, uint16_t address, float value) {
+    uint32_t intValue;
+    memcpy(&intValue, &value, sizeof(float));
+    writeUInt32(type, address, intValue);
+}
+
 
 } // namespace MPlc

@@ -2,24 +2,39 @@
 
 ## Overview
 
-The M-PLC Debug Tool is a Qt-based graphical application that provides a user-friendly interface for testing and debugging all SDK functionality with actual PLC hardware. It allows engineers and technicians to verify communication, test commands, and diagnose issues without writing code.
+The M-PLC Debug Tool is a Qt-based graphical application that provides a user-friendly interface for testing and debugging all SDK functionality with actual PLC hardware.
 
 ## Features
 
-### 1. Connection Management Tab
-- Configure PLC connection parameters (IP, Port, Timeout, Station ID)
-- Connect/Disconnect with visual status indication
-- Automatic connection status monitoring
+### 1. Connection Tab
+- **Ethernet Connection**: Configure IP address and port
+- **Serial/COM Connection**: Configure COM port, baud rate, data bits, stop bits, parity
+- Real-time connection status indicator
 
 ### 2. Register Operations Tab
+
+#### 16-bit Register Operations (D)
 | Operation | Description | Use Case |
 |-----------|-------------|----------|
 | Read Single | Read one 16-bit register | Quick value check |
 | Write Single | Write one 16-bit register | Set a single value |
-| Batch Read | Read multiple contiguous registers | Data logging, monitoring |
+| Batch Read | Read multiple contiguous registers | Data logging |
 | Batch Write | Write multiple contiguous registers | Bulk configuration |
 
-### 3. Discrete Operations Tab
+#### 32-bit Register Operations (DD)
+| Operation | Description | Use Case |
+|-----------|-------------|----------|
+| Read 32-bit | Read 32-bit unsigned integer | Large value reading |
+| Write 32-bit | Write 32-bit unsigned integer | Large value writing |
+
+#### Float Operations (IEEE 754)
+| Operation | Description | Use Case |
+|-----------|-------------|----------|
+| Read Float | Read 32-bit floating point | Temperature, pressure readings |
+| Write Float | Write 32-bit floating point | Set analog values |
+
+
+### 3. Discrete Tab
 | Operation | Description | Use Case |
 |-----------|-------------|----------|
 | Read Single | Read one discrete point (X, Y, M) | Check input status |
@@ -126,45 +141,66 @@ C:\Program Files\MPlcSDK\tools\debug_tool\MPlcDebugTool.exe
 ## Quick Start Guide
 
 ### Step 1: Connect to PLC
-1. Launch MPlcDebugTool.exe
-2. Go to **Connection** tab
-3. Enter PLC IP address (e.g., 192.168.2.4)
-4. Enter Port (e.g., 501)
-5. Click **Connect**
-6. Status should change to "Connected" (green)
 
-### Step 2: Test Register Operations
+#### Ethernet Connection:
+1. Select **Ethernet** radio button
+2. Enter PLC IP address (e.g., 192.168.2.4)
+3. Enter Port (e.g., 501)
+4. Click **Connect**
+
+#### Serial Connection:
+1. Select **Serial/COM** radio button
+2. Select COM port (e.g., COM3)
+3. Select Baud Rate (e.g., 9600)
+4. Configure Data Bits, Stop Bits, Parity
+5. Click **Connect**
+
+### Step 2: Test 16-bit Register Operations
 1. Go to **Registers** tab
 2. Select address D100
 3. Click **Read** to read value
 4. Enter new value and click **Write** to write
 5. Use **Batch Read** to read multiple registers
 
-### Step 3: Test Discrete Operations
+### Step 3: Test 32-bit Register Operations
+1. Go to **Registers** tab
+2. Go to "32-bit Register (DD) Operations" section
+3. Select address DD100
+4. Click **Read 32-bit** to read value
+5. Enter new value and click **Write 32-bit**
+
+### Step 4: Test Float Operations
+1. Go to **Registers** tab
+2. Go to "Float Operations" section
+3. Select address DD100
+4. Click **Read Float** to read value
+5. Enter new float value and click **Write Float**
+
+### Step 5: Test Discrete Operations
 1. Go to **Discrete** tab
 2. Select Y10 and set value ON
 3. Click **Write** - PLC output should activate
 4. Click **Read Y0-Y7** to see all outputs
 5. Enter pattern (e.g., 10101010) and click **Write Pattern**
 
-### Step 4: Test Random Access
+### Step 6: Test Random Access
 1. Go to **Random** tab
 2. Click **Load Default Read** to load test items
-3. Click **Perform Random Read** - reads D100, M50, D200, Y10
+3. Click **Perform Random Read** - reads multiple items
 4. Click **Load Default Write** to load write items
-5. Click **Perform Random Write** - writes D300=9999, M100=ON, Y20=OFF
+5. Click **Perform Random Write** - writes multiple items
 
-### Step 5: Test PLC Control
+### Step 7: Test PLC Control
 1. Go to **Control** tab
 2. Click **Get System Status** to view PLC state
 3. (Optional) Click **RUN PLC** or **STOP PLC** - **Use with caution**
 
-### Step 6: Diagnostics
+### Step 8: Diagnostics
 1. Go to **Diagnostics** tab
 2. Enter test message, click **Run Loopback Test**
 3. Verify received message matches sent message
 
-### Step 7: Monitor Log
+### Step 9: Monitor Log
 1. Go to **Log** tab
 2. All operations are logged with timestamps
 3. Use **Save Log** to export for analysis
@@ -178,6 +214,15 @@ C:\Program Files\MPlcSDK\tools\debug_tool\MPlcDebugTool.exe
 | Wrong port | Check PLC communication port |
 | Cable disconnected | Check Ethernet connection |
 | Firewall blocking | Allow port in Windows Firewall |
+
+### Serial Connection Issues
+
+| Issue | Solution |
+|-------|----------|
+| COM port not found | Check Device Manager for correct port |
+| Connection timeout | Verify baud rate matches PLC |
+| Data errors | Check parity, data bits, stop bits |
+| Port in use | Close other applications using the COM port |
 
 ### Read/Write Timeout
 | Issue | Solution |

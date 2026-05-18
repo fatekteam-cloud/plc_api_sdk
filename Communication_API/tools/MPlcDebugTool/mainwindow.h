@@ -2,7 +2,23 @@
 #define MAINWINDOW_H
 
 #include <QMainWindow>
-#include <QDateTime>
+#include <QPlainTextEdit>
+#include <QLineEdit>
+#include <QPushButton>
+#include <QComboBox>
+#include <QSpinBox>
+#include <QLabel>
+#include <QTabWidget>
+#include <QTableWidget>
+#include <QTimer>
+#include <QMutex>
+#include <QGroupBox>
+#include <QVBoxLayout>
+#include <QHBoxLayout>
+#include <QGridLayout>
+#include <QRadioButton>
+#include <QButtonGroup>
+
 #include "plc_client.h"
 #include "fatek_protocol.h"
 
@@ -19,66 +35,76 @@ public:
     ~MainWindow();
 
 private slots:
-    // Connection
+    // ==================== Connection Tab ====================
+    void onConnectionTypeChanged(int id);
     void onConnect();
     void onDisconnect();
 
-    // Register
-    void onReadRegister();
-    void onWriteRegister();
-    void onBatchRead();
-    void onBatchWrite();
+    // ==================== Register Tab ====================
+    void onReadRegister16();
+    void onWriteRegister16();
+    void onBatchRead16();
+    void onBatchWrite16();
+    void onReadRegister32();
+    void onWriteRegister32();
+    void onReadFloat();
+    void onWriteFloat();
 
-    // Discrete
+    // ==================== Discrete Tab ====================
     void onReadDiscrete();
     void onWriteDiscrete();
     void onBatchReadDiscrete();
     void onBatchWriteDiscrete();
+    void onReadEnableStatus();
 
-    // Random Access Slots
-    void onReadAddItem();
-    void onReadRemoveItem();
-    void onReadClearItems();
-    void onRandomRead();
-    void onWriteAddItem();
-    void onWriteRemoveItem();
-    void onWriteClearItems();
-    void onRandomWrite();
-    void onLoadReadTemplate();
-    void onLoadWriteTemplate();
-    void onClearBoth();
-
-    // Control
+    // ==================== Control Tab ====================
     void onGetSystemStatus();
     void onSetRun();
     void onSetStop();
     void onControlDiscrete();
 
-    // Diagnostics
-    void onReadEnableStatus();
+    // ==================== Random Tab ====================
+    void onRandomRead();
+    void onRandomWrite();
+
+    // ==================== Diagnostics Tab ====================
     void onLoopbackTest();
 
-    // Log
+    // ==================== Log Tab ====================
     void onClearLog();
     void onSaveLog();
     void onAutoScrollChanged(bool checked);
 
+    // ==================== Helper Functions ====================
     void addLog(const QString& message, const QString& level = "INFO");
     void updateConnectionUI(bool connected);
     void updateLedDisplay(const uint8_t* values);
 
 private:
     Ui::MainWindow *ui;
+
+    // PLC Client
     PlcClient* m_client;
     bool m_connected;
-    ConnectionParams m_params;
+
+    // Connection parameters
+    ConnectionParams m_ethParams;
+    ExtendedConnectionParams m_serialParams;
+    int m_connectionType;  // 0=Ethernet, 1=Serial
+
+    // LED styles
     QString m_ledOnStyle;
     QString m_ledOffStyle;
 
-    void addDefaultReadItems();
-    void addReadItemRow(int itemNum, const QString& type, int address);
-    void addDefaultWriteItems();
-    void addWriteItemRow(int itemNum, const QString& type, int address, const QString& value);
+    // Setup functions
+    void setupUI();
+    void createConnectionTab();
+    void createRegisterTab();
+    void createDiscreteTab();
+    void createControlTab();
+    void createRandomTab();
+    void createDiagnosticsTab();
+    void createLogTab();
 };
 
 #endif // MAINWINDOW_H

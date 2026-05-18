@@ -37,6 +37,10 @@ Professional communication SDK for Fatek M-Series PLCs with multi-language suppo
 - ✅ **Interactive Testing** - No coding required
 - ✅ **Built-in Logging** with save capability
 
+### Serial Communication Support
+
+- The SDK now supports both Ethernet and Serial (RS-232/RS-485) communication.
+- (See Serial Communication Guide for details.)
 ---
 
 ## 🚀 Quick Start
@@ -481,8 +485,8 @@ dotnet build
 
 ---
 
-**Version:** 1.0.0  
-**Last Updated:** 2026-05-11  
+**Version:** 1.0.1
+**Last Updated:** 2026-05-18  
 **Status:** Ready
 
 

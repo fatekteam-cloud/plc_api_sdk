@@ -12,10 +12,8 @@ namespace MPlc
             Console.WriteLine("========================================");
             Console.WriteLine();
 
-            // Create client (automatically disposed)
             using (var client = new PlcClient())
             {
-                // Configure connection
                 var parameters = new ConnectionParams
                 {
                     ipAddress = "192.168.2.4",
@@ -29,60 +27,79 @@ namespace MPlc
 
                 try
                 {
-                    // Connect
                     client.Connect(parameters);
                     Console.WriteLine("✅ Connected to PLC!");
                     Console.WriteLine();
 
-                    // Read register
-                    Console.WriteLine("--- Register Operations ---");
+                    // ========== Basic Register Operations ==========
+                    Console.WriteLine("--- Basic Register Operations ---");
                     ushort value = client.ReadRegister(100);
                     Console.WriteLine($"D100 = {value}");
 
-                    // Write register
                     client.WriteRegister(200, 12345);
                     Console.WriteLine("D200 = 12345 written");
 
-                    // Read multiple registers
                     ushort[] values = client.ReadRegisters(100, 5);
                     Console.Write("D100-D104: ");
-                    foreach (var v in values)
-                        Console.Write($"{v} ");
+                    foreach (var v in values) Console.Write($"{v} ");
                     Console.WriteLine();
                     Console.WriteLine();
 
-                    // Discrete operations
-                    Console.WriteLine("--- Discrete Operations ---");
-                    bool m0 = client.ReadDiscrete(DeviceType.M, 0);
+                    // ========== Typed Operations ==========
+                    Console.WriteLine("--- Typed Operations ---");
+                    
+                    // Read 32-bit unsigned
+                    uint dd100 = client.ReadUInt32("DD100");
+                    Console.WriteLine($"DD100 = {dd100}");
+                    
+                    // Read float
+                    float dd200 = client.ReadFloat("DD200");
+                    Console.WriteLine($"DD200 = {dd200:F3}");
+                    
+                    // Read bit
+                    bool m0 = client.ReadBit("M0");
                     Console.WriteLine($"M0 = {(m0 ? "ON" : "OFF")}");
+                    
+                    // Write float
+                    client.WriteFloat("DD300", 123.456f);
+                    Console.WriteLine("DD300 = 123.456 written");
+                    
+                    // Write 32-bit unsigned
+                    client.WriteUInt32("DD400", 0x12345678);
+                    Console.WriteLine("DD400 = 0x12345678 written");
+                    Console.WriteLine();
+
+                    // ========== Discrete Operations ==========
+                    Console.WriteLine("--- Discrete Operations ---");
+                    bool y10 = client.ReadDiscrete(DeviceType.Y, 10);
+                    Console.WriteLine($"Y10 = {(y10 ? "ON" : "OFF")}");
 
                     client.WriteDiscrete(DeviceType.Y, 10, true);
                     Console.WriteLine("Y10 = ON");
                     Console.WriteLine();
 
-                    // Get system status
+                    // ========== System Status ==========
                     Console.WriteLine("--- PLC Status ---");
                     var status = client.GetSystemStatus();
                     Console.WriteLine(status);
                     Console.WriteLine();
 
-                    // Loopback test
+                    // ========== Loopback Test ==========
                     Console.WriteLine("--- Diagnostics ---");
                     byte[] testData = Encoding.ASCII.GetBytes("Hello M-PLC!");
                     byte[] response = client.LoopbackTest(testData);
                     string responseStr = Encoding.ASCII.GetString(response);
-                    Console.WriteLine($"Loopback test: Sent '{Encoding.ASCII.GetString(testData)}'");
+                    Console.WriteLine($"Loopback test: Sent 'Hello M-PLC!'");
                     Console.WriteLine($"              Received '{responseStr}'");
                     Console.WriteLine();
 
-                    // Disconnect
                     client.Disconnect();
                     Console.WriteLine("Disconnected from PLC");
                 }
                 catch (Exception ex)
                 {
                     Console.WriteLine($"❌ Error: {ex.Message}");
-                    Console.WriteLine("Note: This example requires an actual M-PLC connected at the specified IP address.");
+                    Console.WriteLine("Note: This example requires an actual M-PLC connected.");
                 }
             }
 

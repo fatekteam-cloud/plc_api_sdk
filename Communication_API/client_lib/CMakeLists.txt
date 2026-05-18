@@ -6,10 +6,12 @@ find_package(Threads REQUIRED)
 set(SOURCES 
     src/plc_client.c 
     src/tcp_transport.c
+    src/serial_transport.c
 )
 set(HEADERS 
     include/plc_client.h 
     src/tcp_transport.h
+    src/serial_transport.h
 )
 
 # Create both static and shared libraries
