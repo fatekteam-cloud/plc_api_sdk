@@ -18,7 +18,7 @@ namespace MPlc
     }
 
     /// <summary>
-    /// Extended Device Types (UperLogic compatible)
+    /// Extended Device Types (UperLogic Compatible) - FULLY UPDATED
     /// </summary>
     public enum ExtendedDeviceType : uint
     {
@@ -37,11 +37,24 @@ namespace MPlc
         WX = 0x5758,
         WY = 0x5759,
         WM = 0x574D,
+        WS = 0x5753,      // Word Step - ADDED
+        WT = 0x5754,      // Word Timer - ADDED
+        WC = 0x5743,      // Word Counter - ADDED
         
         // 32-bit registers
         DD = 0x4444,
         DR = 0x4452,
-        DF = 0x4446
+        DF = 0x4446,
+        
+        // Extended 32-bit registers
+        DWX = 0x445758,   // Double Word Input - ADDED
+        DWY = 0x445759,   // Double Word Output - ADDED
+        DWM = 0x44574D,   // Double Word Internal - ADDED
+        DWS = 0x445753,   // Double Word Step - ADDED
+        DWT = 0x445754,   // Double Word Timer - ADDED
+        DWC = 0x445743,   // Double Word Counter - ADDED
+        DRT = 0x445254,   // Double Retentive Timer - ADDED
+        DRC = 0x445243    // Double Retentive Counter - ADDED
     }
 
     /// <summary>
@@ -162,6 +175,63 @@ namespace MPlc
     }
 
     /// <summary>
+    /// Helper class for building address strings
+    /// </summary>
+    public static class AddressHelper
+    {
+        public static string BuildAddress(ExtendedDeviceType type, ushort address)
+        {
+            string prefix = type switch
+            {
+                ExtendedDeviceType.X => "X",
+                ExtendedDeviceType.Y => "Y",
+                ExtendedDeviceType.M => "M",
+                ExtendedDeviceType.S => "S",
+                ExtendedDeviceType.T => "T",
+                ExtendedDeviceType.C => "C",
+                ExtendedDeviceType.D => "D",
+                ExtendedDeviceType.R => "R",
+                ExtendedDeviceType.F => "F",
+                ExtendedDeviceType.WX => "WX",
+                ExtendedDeviceType.WY => "WY",
+                ExtendedDeviceType.WM => "WM",
+                ExtendedDeviceType.WS => "WS",
+                ExtendedDeviceType.WT => "WT",
+                ExtendedDeviceType.WC => "WC",
+                ExtendedDeviceType.DD => "DD",
+                ExtendedDeviceType.DR => "DR",
+                ExtendedDeviceType.DF => "DF",
+                ExtendedDeviceType.DWX => "DWX",
+                ExtendedDeviceType.DWY => "DWY",
+                ExtendedDeviceType.DWM => "DWM",
+                ExtendedDeviceType.DWS => "DWS",
+                ExtendedDeviceType.DWT => "DWT",
+                ExtendedDeviceType.DWC => "DWC",
+                ExtendedDeviceType.DRT => "DRT",
+                ExtendedDeviceType.DRC => "DRC",
+                _ => "D"
+            };
+            return $"{prefix}{address}";
+        }
+        
+        public static bool Is32BitDevice(ExtendedDeviceType type)
+        {
+            uint val = (uint)type;
+            return val == 0x4444 || val == 0x4452 || val == 0x4446 ||
+                   val == 0x445758 || val == 0x445759 || val == 0x44574D ||
+                   val == 0x445753 || val == 0x445754 || val == 0x445743 ||
+                   val == 0x445254 || val == 0x445243;
+        }
+        
+        public static bool IsBitDevice(ExtendedDeviceType type)
+        {
+            uint val = (uint)type;
+            return val == 0x58 || val == 0x59 || val == 0x4D || 
+                   val == 0x53 || val == 0x54 || val == 0x43;
+        }
+    }
+
+    /// <summary>
     /// Main PLC Client for C#
     /// </summary>
     public class PlcClient : IDisposable
@@ -183,7 +253,7 @@ namespace MPlc
         [DllImport(ClientDll, CallingConvention = CallingConvention.Cdecl)]
         private static extern int plc_client_connect(IntPtr client, ref ConnectionParams parameters);
 
-        // Extended connect (for COM port)
+        // Extended connect (for COM port and USB)
         [DllImport(ClientDll, CallingConvention = CallingConvention.Cdecl)]
         private static extern int plc_client_connect_ex(IntPtr client, ref ExtendedConnectionParams parameters);
 
@@ -235,13 +305,20 @@ namespace MPlc
         [DllImport(ClientDll, CallingConvention = CallingConvention.Cdecl)]
         private static extern void plc_client_set_retry_count(IntPtr client, int retryCount);
 
-        // Typed read/write
+        // Typed read/write (string address based)
         [DllImport(ClientDll, CallingConvention = CallingConvention.Cdecl)]
         private static extern int plc_client_read_string(IntPtr client, string address, out uint value);
 
         [DllImport(ClientDll, CallingConvention = CallingConvention.Cdecl)]
         private static extern int plc_client_write_string(IntPtr client, string address, uint value);
 
+        [DllImport(ClientDll, CallingConvention = CallingConvention.Cdecl)]
+        private static extern int plc_client_read_multiple_string(IntPtr client, string[] addresses, int count, uint[] values);
+
+        [DllImport(ClientDll, CallingConvention = CallingConvention.Cdecl)]
+        private static extern int plc_client_write_multiple_string(IntPtr client, string[] addresses, uint[] values, int count);
+
+        // Typed read/write with DataType
         [DllImport(ClientDll, CallingConvention = CallingConvention.Cdecl)]
         private static extern int plc_client_read_typed(IntPtr client, string address, int type, out float value);
 
@@ -271,6 +348,40 @@ namespace MPlc
 
         [DllImport(ClientDll, CallingConvention = CallingConvention.Cdecl)]
         private static extern int plc_client_write_typed(IntPtr client, string address, int type, byte value);
+
+        // Random access operations
+        [DllImport(ClientDll, CallingConvention = CallingConvention.Cdecl)]
+        private static extern int plc_client_random_read(IntPtr client, RandomReadItem[] items, ushort count, RandomReadResult[] results);
+
+        [DllImport(ClientDll, CallingConvention = CallingConvention.Cdecl)]
+        private static extern int plc_client_random_write(IntPtr client, RandomWriteItem[] items, ushort count);
+
+        // ==================== Random Access Structures ====================
+
+        [StructLayout(LayoutKind.Sequential)]
+        public struct RandomReadItem
+        {
+            public byte deviceType;
+            public ushort address;
+            public byte isBit;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        public struct RandomWriteItem
+        {
+            public byte deviceType;
+            public ushort address;
+            public byte isBit;
+            public uint value;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        public struct RandomReadResult
+        {
+            public byte success;
+            public byte errorCode;
+            public uint value;
+        }
 
         // ==================== Constructor / Destructor ====================
 
@@ -318,7 +429,7 @@ namespace MPlc
         }
 
         /// <summary>
-        /// Connect to PLC with extended parameters (Ethernet or Serial)
+        /// Connect to PLC with extended parameters (Ethernet, Serial, or USB)
         /// </summary>
         public void ConnectEx(ExtendedConnectionParams parameters)
         {
@@ -337,7 +448,7 @@ namespace MPlc
             return plc_client_is_connected(_handle) != 0;
         }
 
-        // ==================== Register Operations ====================
+        // ==================== Register Operations (16-bit) ====================
 
         public ushort ReadRegister(ushort address)
         {
@@ -369,6 +480,183 @@ namespace MPlc
             int result = plc_client_write_registers(_handle, startAddress, (ushort)values.Length, values);
             if (result != 0)
                 throw new Exception($"Write registers failed: {GetLastError()}");
+        }
+
+        // ==================== Word Device Operations (16-bit) ====================
+
+        /// <summary>
+        /// Read 16-bit Word Device (WX, WY, WM, WS, WT, WC)
+        /// </summary>
+        public ushort ReadWordDevice(ExtendedDeviceType type, ushort address)
+        {
+            string addrStr = AddressHelper.BuildAddress(type, address);
+            uint value;
+            int result = plc_client_read_string(_handle, addrStr, out value);
+            if (result != 0)
+                throw new Exception($"Read {addrStr} failed: {GetLastError()}");
+            return (ushort)value;
+        }
+
+        /// <summary>
+        /// Write 16-bit Word Device (WY, WM, WS)
+        /// </summary>
+        public void WriteWordDevice(ExtendedDeviceType type, ushort address, ushort value)
+        {
+            string addrStr = AddressHelper.BuildAddress(type, address);
+            int result = plc_client_write_string(_handle, addrStr, value);
+            if (result != 0)
+                throw new Exception($"Write {addrStr} failed: {GetLastError()}");
+        }
+
+        // ==================== 32-bit Register Operations ====================
+
+        /// <summary>
+        /// Read 32-bit value from DD, DR, DF, DWX, DWY, DWM, DWS, DWT, DWC, DRT, DRC
+        /// </summary>
+        public uint ReadUInt32(ExtendedDeviceType type, ushort address)
+        {
+            string addrStr = AddressHelper.BuildAddress(type, address);
+            uint value;
+            int result = plc_client_read_typed(_handle, addrStr, (int)DataType.DWORD, out value);
+            if (result != 0)
+                throw new Exception($"Read UInt32 from {addrStr} failed: {GetLastError()}");
+            return value;
+        }
+
+        /// <summary>
+        /// Write 32-bit value to DD, DR, DF, DWX, DWY, DWM, DWS, DWT, DWC, DRT, DRC
+        /// </summary>
+        public void WriteUInt32(ExtendedDeviceType type, ushort address, uint value)
+        {
+            string addrStr = AddressHelper.BuildAddress(type, address);
+            int result = plc_client_write_typed(_handle, addrStr, (int)DataType.DWORD, value);
+            if (result != 0)
+                throw new Exception($"Write UInt32 to {addrStr} failed: {GetLastError()}");
+        }
+
+        /// <summary>
+        /// Read signed 32-bit value
+        /// </summary>
+        public int ReadInt32(ExtendedDeviceType type, ushort address)
+        {
+            string addrStr = AddressHelper.BuildAddress(type, address);
+            int value;
+            int result = plc_client_read_typed(_handle, addrStr, (int)DataType.DINT, out value);
+            if (result != 0)
+                throw new Exception($"Read Int32 from {addrStr} failed: {GetLastError()}");
+            return value;
+        }
+
+        /// <summary>
+        /// Write signed 32-bit value
+        /// </summary>
+        public void WriteInt32(ExtendedDeviceType type, ushort address, int value)
+        {
+            string addrStr = AddressHelper.BuildAddress(type, address);
+            int result = plc_client_write_typed(_handle, addrStr, (int)DataType.DINT, value);
+            if (result != 0)
+                throw new Exception($"Write Int32 to {addrStr} failed: {GetLastError()}");
+        }
+
+        // ==================== Float Operations (IEEE 754) ====================
+
+        /// <summary>
+        /// Read float value from 32-bit register (DD, DR, DF, DWX, DWY, DWM, DWS, DWT, DWC, DRT, DRC)
+        /// </summary>
+        public float ReadFloat(ExtendedDeviceType type, ushort address)
+        {
+            string addrStr = AddressHelper.BuildAddress(type, address);
+            float value;
+            int result = plc_client_read_typed(_handle, addrStr, (int)DataType.FLOAT, out value);
+            if (result != 0)
+                throw new Exception($"Read float from {addrStr} failed: {GetLastError()}");
+            return value;
+        }
+
+        /// <summary>
+        /// Write float value to 32-bit register (IEEE 754 format)
+        /// </summary>
+        public void WriteFloat(ExtendedDeviceType type, ushort address, float value)
+        {
+            string addrStr = AddressHelper.BuildAddress(type, address);
+            int result = plc_client_write_typed(_handle, addrStr, (int)DataType.FLOAT, value);
+            if (result != 0)
+                throw new Exception($"Write float to {addrStr} failed: {GetLastError()}");
+        }
+
+        // ==================== Convenience Methods ====================
+
+        public uint Read(string address) => ReadUInt32(address);
+        public void Write(string address, uint value) => WriteUInt32(address, value);
+
+        /// <summary>
+        /// Read using string address (auto-detects type)
+        /// </summary>
+        public uint ReadUInt32(string address)
+        {
+            uint value;
+            int result = plc_client_read_string(_handle, address, out value);
+            if (result != 0)
+                throw new Exception($"Read {address} failed: {GetLastError()}");
+            return value;
+        }
+
+        /// <summary>
+        /// Write using string address
+        /// </summary>
+        public void WriteUInt32(string address, uint value)
+        {
+            int result = plc_client_write_string(_handle, address, value);
+            if (result != 0)
+                throw new Exception($"Write {address} failed: {GetLastError()}");
+        }
+
+        public float ReadFloat(string address)
+        {
+            float value;
+            int result = plc_client_read_typed(_handle, address, (int)DataType.FLOAT, out value);
+            if (result != 0)
+                throw new Exception($"Read float from {address} failed: {GetLastError()}");
+            return value;
+        }
+
+        public void WriteFloat(string address, float value)
+        {
+            int result = plc_client_write_typed(_handle, address, (int)DataType.FLOAT, value);
+            if (result != 0)
+                throw new Exception($"Write float to {address} failed: {GetLastError()}");
+        }
+
+        public ushort ReadUInt16(string address)
+        {
+            ushort value;
+            int result = plc_client_read_typed(_handle, address, (int)DataType.WORD, out value);
+            if (result != 0)
+                throw new Exception($"Read UInt16 from {address} failed: {GetLastError()}");
+            return value;
+        }
+
+        public void WriteUInt16(string address, ushort value)
+        {
+            int result = plc_client_write_typed(_handle, address, (int)DataType.WORD, value);
+            if (result != 0)
+                throw new Exception($"Write UInt16 to {address} failed: {GetLastError()}");
+        }
+
+        public bool ReadBit(string address)
+        {
+            byte value;
+            int result = plc_client_read_typed(_handle, address, (int)DataType.BIT, out value);
+            if (result != 0)
+                throw new Exception($"Read bit from {address} failed: {GetLastError()}");
+            return value != 0;
+        }
+
+        public void WriteBit(string address, bool value)
+        {
+            int result = plc_client_write_typed(_handle, address, (int)DataType.BIT, (byte)(value ? 1 : 0));
+            if (result != 0)
+                throw new Exception($"Write bit to {address} failed: {GetLastError()}");
         }
 
         // ==================== Discrete Operations ====================
@@ -427,6 +715,24 @@ namespace MPlc
                 throw new Exception($"Control discrete failed: {GetLastError()}");
         }
 
+        // ==================== Random Access ====================
+
+        public RandomReadResult[] RandomRead(RandomReadItem[] items)
+        {
+            var results = new RandomReadResult[items.Length];
+            int result = plc_client_random_read(_handle, items, (ushort)items.Length, results);
+            if (result != 0)
+                throw new Exception($"Random read failed: {GetLastError()}");
+            return results;
+        }
+
+        public void RandomWrite(RandomWriteItem[] items)
+        {
+            int result = plc_client_random_write(_handle, items, (ushort)items.Length);
+            if (result != 0)
+                throw new Exception($"Random write failed: {GetLastError()}");
+        }
+
         // ==================== Diagnostics ====================
 
         public byte[] LoopbackTest(byte[] testData)
@@ -441,125 +747,25 @@ namespace MPlc
             return response;
         }
 
-        // ==================== String Address Operations ====================
+        // ==================== Multiple Operations ====================
 
-        public uint ReadString(string address)
+        public uint[] ReadMultiple(string[] addresses)
         {
-            uint value;
-            int result = plc_client_read_string(_handle, address, out value);
+            uint[] values = new uint[addresses.Length];
+            int result = plc_client_read_multiple_string(_handle, addresses, addresses.Length, values);
             if (result != 0)
-                throw new Exception($"Read {address} failed: {GetLastError()}");
-            return value;
+                throw new Exception($"Read multiple failed: {GetLastError()}");
+            return values;
         }
 
-        public void WriteString(string address, uint value)
+        public void WriteMultiple(string[] addresses, uint[] values)
         {
-            int result = plc_client_write_string(_handle, address, value);
+            if (addresses.Length != values.Length)
+                throw new ArgumentException("Addresses and values count mismatch");
+            int result = plc_client_write_multiple_string(_handle, addresses, values, addresses.Length);
             if (result != 0)
-                throw new Exception($"Write {address} failed: {GetLastError()}");
+                throw new Exception($"Write multiple failed: {GetLastError()}");
         }
-
-        // ==================== Typed Read/Write Operations (UperLogic Compatible) ====================
-
-        public float ReadFloat(string address)
-        {
-            float value;
-            int result = plc_client_read_typed(_handle, address, (int)DataType.FLOAT, out value);
-            if (result != 0)
-                throw new Exception($"Read float from {address} failed: {GetLastError()}");
-            return value;
-        }
-
-        public uint ReadUInt32(string address)
-        {
-            uint value;
-            int result = plc_client_read_typed(_handle, address, (int)DataType.DWORD, out value);
-            if (result != 0)
-                throw new Exception($"Read UInt32 from {address} failed: {GetLastError()}");
-            return value;
-        }
-
-        public int ReadInt32(string address)
-        {
-            int value;
-            int result = plc_client_read_typed(_handle, address, (int)DataType.DINT, out value);
-            if (result != 0)
-                throw new Exception($"Read Int32 from {address} failed: {GetLastError()}");
-            return value;
-        }
-
-        public ushort ReadUInt16(string address)
-        {
-            ushort value;
-            int result = plc_client_read_typed(_handle, address, (int)DataType.WORD, out value);
-            if (result != 0)
-                throw new Exception($"Read UInt16 from {address} failed: {GetLastError()}");
-            return value;
-        }
-
-        public short ReadInt16(string address)
-        {
-            int value;
-            int result = plc_client_read_typed(_handle, address, (int)DataType.INT, out value);
-            if (result != 0)
-                throw new Exception($"Read Int16 from {address} failed: {GetLastError()}");
-            return (short)value;
-        }
-
-        public bool ReadBit(string address)
-        {
-            byte value;
-            int result = plc_client_read_typed(_handle, address, (int)DataType.BIT, out value);
-            if (result != 0)
-                throw new Exception($"Read bit from {address} failed: {GetLastError()}");
-            return value != 0;
-        }
-
-        public void WriteFloat(string address, float value)
-        {
-            int result = plc_client_write_typed(_handle, address, (int)DataType.FLOAT, value);
-            if (result != 0)
-                throw new Exception($"Write float to {address} failed: {GetLastError()}");
-        }
-
-        public void WriteUInt32(string address, uint value)
-        {
-            int result = plc_client_write_typed(_handle, address, (int)DataType.DWORD, value);
-            if (result != 0)
-                throw new Exception($"Write UInt32 to {address} failed: {GetLastError()}");
-        }
-
-        public void WriteInt32(string address, int value)
-        {
-            int result = plc_client_write_typed(_handle, address, (int)DataType.DINT, value);
-            if (result != 0)
-                throw new Exception($"Write Int32 to {address} failed: {GetLastError()}");
-        }
-
-        public void WriteUInt16(string address, ushort value)
-        {
-            int result = plc_client_write_typed(_handle, address, (int)DataType.WORD, value);
-            if (result != 0)
-                throw new Exception($"Write UInt16 to {address} failed: {GetLastError()}");
-        }
-
-        public void WriteInt16(string address, short value)
-        {
-            int result = plc_client_write_typed(_handle, address, (int)DataType.INT, (int)value);
-            if (result != 0)
-                throw new Exception($"Write Int16 to {address} failed: {GetLastError()}");
-        }
-
-        public void WriteBit(string address, bool value)
-        {
-            int result = plc_client_write_typed(_handle, address, (int)DataType.BIT, (byte)(value ? 1 : 0));
-            if (result != 0)
-                throw new Exception($"Write bit to {address} failed: {GetLastError()}");
-        }
-
-        // Convenience methods
-        public uint Read(string address) => ReadUInt32(address);
-        public void Write(string address, uint value) => WriteUInt32(address, value);
 
         // ==================== Configuration ====================
 

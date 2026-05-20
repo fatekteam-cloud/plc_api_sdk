@@ -1,8 +1,10 @@
 #include <stdio.h>
+#include <string.h>
+#include <windows.h>
 #include "plc_client.h"
 
 int main() {
-    printf("=== M-PLC Random Mixed Access Example ===\n\n");
+    printf("=== M-PLC Random Mixed Access Example ===\n");
     
     PlcClient* client = plc_client_create();
     if (!client) {
@@ -10,79 +12,127 @@ int main() {
         return 1;
     }
     
-    ConnectionParams params;
-    params.ipAddress = "192.168.2.4";  // Change to your PLC IP
-    params.port = 501;
-    params.timeoutMs = 3000;
-    params.retryCount = 3;
-    params.stationId = 1;
+    printf("\nConnection Options:\n");
+    printf("  1. Ethernet\n");
+    printf("  2. Serial\n");
+    printf("  3. USB\n");
+    printf("Choose (1-3): ");
     
-    printf("Connecting to %s:%d...\n", params.ipAddress, params.port);
+    int choice;
+    scanf("%d", &choice);
+    getchar();
     
-    if (plc_client_connect(client, &params) != 0) {
+    int result = -1;
+    
+    if (choice == 1) {
+        ConnectionParams params;
+        params.ipAddress = "192.168.2.4";
+        params.port = 501;
+        params.timeoutMs = 3000;
+        params.retryCount = 3;
+        params.stationId = 1;
+        
+        printf("\nConnecting via Ethernet to %s:%d...\n", params.ipAddress, params.port);
+        result = plc_client_connect(client, &params);
+    }
+    else if (choice == 2 || choice == 3) {
+        ExtendedConnectionParams params;
+        params.type = (choice == 2) ? CONNECTION_SERIAL : CONNECTION_USB;
+        params.timeoutMs = 3000;
+        params.retryCount = 3;
+        params.stationId = 1;
+        
+        printf("Enter COM port (e.g., COM3): ");
+        char portName[16];
+        fgets(portName, sizeof(portName), stdin);
+        portName[strcspn(portName, "\n")] = 0;
+        strcpy(params.connection.serial.portName, portName);
+        
+        printf("Enter baud rate [9600]: ");
+        char baudStr[10];
+        fgets(baudStr, sizeof(baudStr), stdin);
+        params.connection.serial.baudRate = (strlen(baudStr) <= 1) ? 9600 : atoi(baudStr);
+        
+        params.connection.serial.dataBits = 8;
+        params.connection.serial.stopBits = 1;
+        params.connection.serial.parity = 'N';
+        
+        const char* connType = (choice == 2) ? "Serial" : "USB";
+        printf("\nConnecting via %s to %s at %d baud...\n", 
+               connType, params.connection.serial.portName, params.connection.serial.baudRate);
+        result = plc_client_connect_ex(client, &params);
+    }
+    else {
+        printf("Invalid choice!\n");
+        plc_client_destroy(client);
+        return 1;
+    }
+    
+    if (result != 0) {
         printf("Connection failed: %s\n", plc_client_get_last_error_string(client));
-        printf("\nNote: This example requires an actual M-PLC.\n");
         plc_client_destroy(client);
         return 1;
     }
     
     printf("Connected!\n\n");
     
-    // Example 1: Random Read - Read different types in ONE request
-    printf("Example 1: Random Read (4 different items)\n");
-    printf("-------------------------------------------\n");
+    // Example 1: Random Read
+    printf("--- Random Read (Mixed Types) ---\n");
     
-    RandomReadItem readItems[4];
-    readItems[0] = (RandomReadItem){0x44, 100, 0};  // D100 (16-bit register)
-    readItems[1] = (RandomReadItem){0x4D, 50, 1};   // M50 (bit)
-    readItems[2] = (RandomReadItem){0x4444, 200, 0}; // DD200 (32-bit register)
-    readItems[3] = (RandomReadItem){0x59, 10, 1};   // Y10 (bit)
+    RandomReadItem readItems[5];
+    readItems[0] = (RandomReadItem){0x44, 100, 0};      // D100 (16-bit)
+    readItems[1] = (RandomReadItem){0x4D, 50, 1};       // M50 (bit)
+    readItems[2] = (RandomReadItem){0x4444, 200, 0};    // DD200 (32-bit)
+    readItems[3] = (RandomReadItem){0x59, 10, 1};       // Y10 (bit)
+    readItems[4] = (RandomReadItem){0x5753, 100, 0};    // WS100 (16-bit word)
     
-    RandomReadResult readResults[4];
+    RandomReadResult readResults[5];
     
-    if (plc_client_random_read(client, readItems, 4, readResults) == 0) {
-        for (int i = 0; i < 4; i++) {
-            if (readResults[i].success) {
-                printf("  Item %d: value = %u (0x%04X)\n", i, readResults[i].value, readResults[i].value);
-            } else {
-                printf("  Item %d: read failed, error=0x%02X\n", i, readResults[i].errorCode);
-            }
-        }
+    if (plc_client_random_read(client, readItems, 5, readResults) == 0) {
+        printf("  D100 = %u\n", readResults[0].value);
+        printf("  M50 = %u (%s)\n", readResults[1].value, readResults[1].value ? "ON" : "OFF");
+        printf("  DD200 = %u (0x%08X)\n", readResults[2].value, readResults[2].value);
+        printf("  Y10 = %u (%s)\n", readResults[3].value, readResults[3].value ? "ON" : "OFF");
+        printf("  WS100 = %u\n", readResults[4].value);
     } else {
         printf("Random read failed: %s\n", plc_client_get_last_error_string(client));
     }
     
-    // Example 2: Random Write - Write different types in ONE request
-    printf("\nExample 2: Random Write (3 different items)\n");
-    printf("--------------------------------------------\n");
+    // Example 2: Random Write
+    printf("\n--- Random Write (Mixed Types) ---\n");
     
-    RandomWriteItem writeItems[3];
-    writeItems[0] = (RandomWriteItem){0x44, 300, 0, 12345};  // D300 = 12345
-    writeItems[1] = (RandomWriteItem){0x4D, 100, 1, 1};       // M100 = ON
-    writeItems[2] = (RandomWriteItem){0x59, 20, 1, 0};        // Y20 = OFF
+    RandomWriteItem writeItems[4];
+    writeItems[0] = (RandomWriteItem){0x44, 300, 0, 12345};      // D300 = 12345
+    writeItems[1] = (RandomWriteItem){0x4D, 100, 1, 1};          // M100 = ON
+    writeItems[2] = (RandomWriteItem){0x59, 20, 1, 0};           // Y20 = OFF
+    writeItems[3] = (RandomWriteItem){0x4444, 400, 0, 0x12345678}; // DD400 = 0x12345678
     
-    if (plc_client_random_write(client, writeItems, 3) == 0) {
+    if (plc_client_random_write(client, writeItems, 4) == 0) {
         printf("  D300 = 12345\n");
         printf("  M100 = ON\n");
         printf("  Y20 = OFF\n");
-        printf("  All written successfully in ONE request!\n");
+        printf("  DD400 = 0x12345678\n");
+        printf("  All written in ONE request!\n");
     } else {
         printf("Random write failed: %s\n", plc_client_get_last_error_string(client));
     }
     
+    Sleep(100);
+    
     // Example 3: Verify by reading back
-    printf("\nExample 3: Verify writes\n");
-    printf("------------------------\n");
+    printf("\n--- Verify Writes ---\n");
     
-    RandomReadItem verifyItems[3];
-    verifyItems[0] = (RandomReadItem){0x44, 300, 0};   // D300
-    verifyItems[1] = (RandomReadItem){0x4D, 100, 1};   // M100
-    verifyItems[2] = (RandomReadItem){0x59, 20, 1};    // Y20
+    RandomReadItem verifyItems[4];
+    verifyItems[0] = (RandomReadItem){0x44, 300, 0};
+    verifyItems[1] = (RandomReadItem){0x4D, 100, 1};
+    verifyItems[2] = (RandomReadItem){0x59, 20, 1};
+    verifyItems[3] = (RandomReadItem){0x4444, 400, 0};
     
-    if (plc_client_random_read(client, verifyItems, 3, readResults) == 0) {
+    if (plc_client_random_read(client, verifyItems, 4, readResults) == 0) {
         printf("  D300 = %u\n", readResults[0].value);
         printf("  M100 = %s\n", readResults[1].value ? "ON" : "OFF");
         printf("  Y20 = %s\n", readResults[2].value ? "ON" : "OFF");
+        printf("  DD400 = 0x%08X\n", readResults[3].value);
     }
     
     plc_client_disconnect(client);

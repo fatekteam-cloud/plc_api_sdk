@@ -25,15 +25,30 @@ static const DeviceMapping deviceTable[] = {
     {"R",  DEVICE_TYPE_R,  false, 0, 4095},
     {"F",  DEVICE_TYPE_F,  false, 0, 4095},
     
+    // 16-bit Word devices (UperLogic compatible)
+    {"WX", DEVICE_TYPE_WX, false, 0, 255},
+    {"WY", DEVICE_TYPE_WY, false, 0, 255},
+    {"WM", DEVICE_TYPE_WM, false, 0, 4095},
+    {"WS", DEVICE_TYPE_WS, false, 0, 1023},   // Word Step - ADDED
+    {"WT", DEVICE_TYPE_WT, false, 0, 255},    // Word Timer - ADDED
+    {"WC", DEVICE_TYPE_WC, false, 0, 255},    // Word Counter - ADDED
+    
     // 32-bit double word devices
     {"DD", DEVICE_TYPE_DD, false, 0, 4095},
     {"DR", DEVICE_TYPE_DR, false, 0, 4095},
     {"DF", DEVICE_TYPE_DF, false, 0, 4095},
     
-    // Word devices
-    {"WX", DEVICE_TYPE_WX, false, 0, 255},
-    {"WY", DEVICE_TYPE_WY, false, 0, 255},
-    {"WM", DEVICE_TYPE_WM, false, 0, 4095},
+    // 32-bit double word devices for Word types (UperLogic compatible)
+    {"DWX", DEVICE_TYPE_DWX, false, 0, 255},   // Double Word Input - ADDED
+    {"DWY", DEVICE_TYPE_DWY, false, 0, 255},   // Double Word Output - ADDED
+    {"DWM", DEVICE_TYPE_DWM, false, 0, 4095},  // Double Word Internal - ADDED
+    {"DWS", DEVICE_TYPE_DWS, false, 0, 1023},  // Double Word Step - ADDED
+    {"DWT", DEVICE_TYPE_DWT, false, 0, 255},   // Double Word Timer - ADDED
+    {"DWC", DEVICE_TYPE_DWC, false, 0, 255},   // Double Word Counter - ADDED
+    
+    // 32-bit double word timer/counter registers
+    {"DRT", DEVICE_TYPE_DRT, false, 0, 255},   // Double Retentive Timer - ADDED
+    {"DRC", DEVICE_TYPE_DRC, false, 0, 255},   // Double Retentive Counter - ADDED
     
     {NULL, 0, false, 0, 0}
 };
@@ -45,49 +60,53 @@ int parse_plc_address(const char* addressStr, ParsedAddress* result) {
     memset(result, 0, sizeof(ParsedAddress));
     result->isValid = false;
     
-    // Find matching device type
-    for (const DeviceMapping* dev = deviceTable; dev->prefix != NULL; dev++) {
-        size_t prefixLen = strlen(dev->prefix);
-        
-        // Check if address starts with this prefix
-        if (strncmp(addressStr, dev->prefix, prefixLen) == 0) {
-            // Extract numeric part
-            const char* numStr = addressStr + prefixLen;
+    // Find matching device type - try longer prefixes first (3 chars, then 2, then 1)
+    // This ensures "DWX" is matched before "D" and "WX"
+    for (int prefixLen = 3; prefixLen >= 1; prefixLen--) {
+        for (const DeviceMapping* dev = deviceTable; dev->prefix != NULL; dev++) {
+            size_t devPrefixLen = strlen(dev->prefix);
+            if (devPrefixLen != (size_t)prefixLen) continue;
             
-            // Validate numeric part exists
-            if (!isdigit(numStr[0])) {
-                snprintf(result->errorMsg, sizeof(result->errorMsg),
-                         "Missing address number after '%s'", dev->prefix);
-                return -1;
+            // Check if address starts with this prefix
+            if (strncmp(addressStr, dev->prefix, prefixLen) == 0) {
+                // Extract numeric part
+                const char* numStr = addressStr + prefixLen;
+                
+                // Validate numeric part exists
+                if (!isdigit(numStr[0])) {
+                    snprintf(result->errorMsg, sizeof(result->errorMsg),
+                             "Missing address number after '%s'", dev->prefix);
+                    return -1;
+                }
+                
+                // Convert to number
+                char* endptr;
+                long addr = strtol(numStr, &endptr, 10);
+                
+                // Check if entire string was consumed
+                if (*endptr != '\0') {
+                    snprintf(result->errorMsg, sizeof(result->errorMsg),
+                             "Invalid characters after address: '%s'", endptr);
+                    return -1;
+                }
+                
+                // Check address range
+                if (addr < dev->minAddr || addr > dev->maxAddr) {
+                    snprintf(result->errorMsg, sizeof(result->errorMsg),
+                             "Address %ld out of range for %s (0-%d)",
+                             addr, dev->prefix, dev->maxAddr);
+                    return -1;
+                }
+                
+                // Fill result
+                result->deviceType = dev->type;
+                result->address = (uint16_t)addr;
+                result->isBitDevice = dev->isBit;
+                result->isValid = true;
+                result->errorMsg[0] = '\0';
+                
+                return 0;
             }
-            
-            // Convert to number
-            char* endptr;
-            long addr = strtol(numStr, &endptr, 10);
-            
-            // Check if entire string was consumed
-            if (*endptr != '\0') {
-                snprintf(result->errorMsg, sizeof(result->errorMsg),
-                         "Invalid characters after address: '%s'", endptr);
-                return -1;
-            }
-            
-            // Check address range
-            if (addr < dev->minAddr || addr > dev->maxAddr) {
-                snprintf(result->errorMsg, sizeof(result->errorMsg),
-                         "Address %ld out of range for %s (0-%d)",
-                         addr, dev->prefix, dev->maxAddr);
-                return -1;
-            }
-            
-            // Fill result
-            result->deviceType = dev->type;
-            result->address = (uint16_t)addr;
-            result->isBitDevice = dev->isBit;
-            result->isValid = true;
-            result->errorMsg[0] = '\0';
-            
-            return 0;
         }
     }
     
@@ -119,6 +138,17 @@ const char* get_device_type_name(uint16_t deviceType) {
         case DEVICE_TYPE_WX: return "WX";
         case DEVICE_TYPE_WY: return "WY";
         case DEVICE_TYPE_WM: return "WM";
+        case DEVICE_TYPE_WS: return "WS";
+        case DEVICE_TYPE_WT: return "WT";
+        case DEVICE_TYPE_WC: return "WC";
+        case DEVICE_TYPE_DWX: return "DWX";
+        case DEVICE_TYPE_DWY: return "DWY";
+        case DEVICE_TYPE_DWM: return "DWM";
+        case DEVICE_TYPE_DWS: return "DWS";
+        case DEVICE_TYPE_DWT: return "DWT";
+        case DEVICE_TYPE_DWC: return "DWC";
+        case DEVICE_TYPE_DRT: return "DRT";
+        case DEVICE_TYPE_DRC: return "DRC";
         default: return "Unknown";
     }
 }

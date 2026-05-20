@@ -18,6 +18,9 @@
 #include <QGridLayout>
 #include <QRadioButton>
 #include <QButtonGroup>
+#include <QCheckBox>
+#include <QSerialPortInfo>
+#include <QSerialPort>
 
 #include "plc_client.h"
 #include "fatek_protocol.h"
@@ -39,14 +42,29 @@ private slots:
     void onConnectionTypeChanged(int id);
     void onConnect();
     void onDisconnect();
+    void onRefreshSerialPorts();
+    void onRefreshUsbDevices();
 
     // ==================== Register Tab ====================
+    // 16-bit
     void onReadRegister16();
     void onWriteRegister16();
     void onBatchRead16();
     void onBatchWrite16();
+
+    // 16-bit Word Devices (WX/WY/WM/WS/WT/WC)
+    void onReadWord16();
+    void onWriteWord16();
+
+    // 32-bit (DD/DR/DF)
     void onReadRegister32();
     void onWriteRegister32();
+
+    // Extended 32-bit (DWX/DWY/DWM/DWS/DWT/DWC/DRT/DRC)
+    void onReadRegister32Ext();
+    void onWriteRegister32Ext();
+
+    // Float Operations
     void onReadFloat();
     void onWriteFloat();
 
@@ -79,6 +97,9 @@ private slots:
     void addLog(const QString& message, const QString& level = "INFO");
     void updateConnectionUI(bool connected);
     void updateLedDisplay(const uint8_t* values);
+    void updateRegResultsTable(const QString& address, const QString& type, const QString& value, bool success);
+    void populateComPorts();
+    void enumerateUsbDevices();
 
 private:
     Ui::MainWindow *ui;
@@ -90,21 +111,19 @@ private:
     // Connection parameters
     ConnectionParams m_ethParams;
     ExtendedConnectionParams m_serialParams;
-    int m_connectionType;  // 0=Ethernet, 1=Serial
+    ExtendedConnectionParams m_usbParams;
+    int m_connectionType;  // 0=Ethernet, 1=Serial, 2=USB
 
     // LED styles
     QString m_ledOnStyle;
     QString m_ledOffStyle;
 
+    // Results table headers
+    QStringList m_resultsHeaders;
+
     // Setup functions
     void setupUI();
-    void createConnectionTab();
-    void createRegisterTab();
-    void createDiscreteTab();
-    void createControlTab();
-    void createRandomTab();
-    void createDiagnosticsTab();
-    void createLogTab();
+    void setupSignals();
 };
 
 #endif // MAINWINDOW_H

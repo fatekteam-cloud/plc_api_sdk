@@ -3,11 +3,12 @@
 #include <string.h>
 #include <windows.h>
 #include "plc_client.h"
+#include "address_parser.h"
 
 // Global client handle
 PlcClient* g_client = NULL;
 int g_connected = 0;
-int g_connection_type = 0; // 0=Ethernet, 1=Serial
+int g_connection_type = 0; // 0=Ethernet, 1=Serial, 2=USB
 
 // ==================== Utility Functions ====================
 
@@ -25,19 +26,20 @@ void print_header(const char* title) {
 void print_status() {
     if (g_connected && plc_client_is_connected(g_client)) {
         if (g_connection_type == 0) {
-            printf("\nSTATUS: Connected to PLC via Ethernet\n");
+            printf("\n[STATUS] Connected to PLC via Ethernet\n");
+        } else if (g_connection_type == 1) {
+            printf("\n[STATUS] Connected to PLC via Serial\n");
         } else {
-            printf("\nSTATUS: Connected to PLC via Serial\n");
+            printf("\n[STATUS] Connected to PLC via USB\n");
         }
     } else {
-        printf("\nSTATUS: Not connected\n");
+        printf("\n[STATUS] Not connected\n");
     }
 }
 
 void wait_for_enter() {
     printf("\nPress Enter to continue...");
     getchar();
-    getchar(); // Clear buffer
 }
 
 // ==================== Connection Management ====================
@@ -74,10 +76,10 @@ int connect_to_plc_ethernet() {
     if (plc_client_connect(g_client, &params) == 0) {
         g_connected = 1;
         g_connection_type = 0;
-        printf("Connected successfully via Ethernet!\n");
+        printf("✓ Connected successfully via Ethernet!\n");
         return 1;
     } else {
-        printf("Connection failed: %s\n", plc_client_get_last_error_string(g_client));
+        printf("✗ Connection failed: %s\n", plc_client_get_last_error_string(g_client));
         return 0;
     }
 }
@@ -149,10 +151,54 @@ int connect_to_plc_serial() {
     if (plc_client_connect_ex(g_client, &params) == 0) {
         g_connected = 1;
         g_connection_type = 1;
-        printf("Connected successfully via Serial!\n");
+        printf("✓ Connected successfully via Serial!\n");
         return 1;
     } else {
-        printf("Connection failed: %s\n", plc_client_get_last_error_string(g_client));
+        printf("✗ Connection failed: %s\n", plc_client_get_last_error_string(g_client));
+        return 0;
+    }
+}
+
+int connect_to_plc_usb() {
+    printf("\n--- USB Connection ---\n");
+    
+    char portName[16];
+    int baudRate;
+    
+    printf("Enter USB COM port [COM3]: ");
+    fgets(portName, sizeof(portName), stdin);
+    portName[strcspn(portName, "\n")] = 0;
+    if (strlen(portName) == 0) strcpy(portName, "COM3");
+    
+    printf("Enter baud rate (9600, 19200, 38400, 57600, 115200) [9600]: ");
+    char baudStr[10];
+    fgets(baudStr, sizeof(baudStr), stdin);
+    if (strlen(baudStr) <= 1) {
+        baudRate = 9600;
+    } else {
+        baudRate = atoi(baudStr);
+    }
+    
+    ExtendedConnectionParams params;
+    params.type = CONNECTION_USB;
+    params.timeoutMs = 3000;
+    params.retryCount = 3;
+    params.stationId = 1;
+    strcpy(params.connection.serial.portName, portName);
+    params.connection.serial.baudRate = baudRate;
+    params.connection.serial.dataBits = 8;
+    params.connection.serial.stopBits = 1;
+    params.connection.serial.parity = 'N';
+    
+    printf("\nConnecting to USB on %s at %d baud...\n", portName, baudRate);
+    
+    if (plc_client_connect_ex(g_client, &params) == 0) {
+        g_connected = 1;
+        g_connection_type = 2;
+        printf("✓ Connected successfully via USB!\n");
+        return 1;
+    } else {
+        printf("✗ Connection failed: %s\n", plc_client_get_last_error_string(g_client));
         return 0;
     }
 }
@@ -172,7 +218,8 @@ int connect_to_plc() {
     printf("\nConnection Type:\n");
     printf("  1. Ethernet (TCP/IP)\n");
     printf("  2. Serial (COM port)\n");
-    printf("Choose (1-2): ");
+    printf("  3. USB (USB-to-Serial)\n");
+    printf("Choose (1-3): ");
     
     int choice;
     scanf("%d", &choice);
@@ -183,6 +230,8 @@ int connect_to_plc() {
         result = connect_to_plc_ethernet();
     } else if (choice == 2) {
         result = connect_to_plc_serial();
+    } else if (choice == 3) {
+        result = connect_to_plc_usb();
     } else {
         printf("Invalid choice!\n");
         plc_client_destroy(g_client);
@@ -218,7 +267,7 @@ void test_read_register_16() {
         return;
     }
     
-    print_header("READ 16-BIT REGISTER (D)");
+    print_header("READ 16-BIT REGISTER");
     
     uint16_t address;
     printf("\nEnter D address (0-9999): ");
@@ -241,7 +290,7 @@ void test_write_register_16() {
         return;
     }
     
-    print_header("WRITE 16-BIT REGISTER (D)");
+    print_header("WRITE 16-BIT REGISTER");
     
     uint16_t address, value;
     printf("\nEnter D address (0-9999): ");
@@ -253,7 +302,6 @@ void test_write_register_16() {
     if (plc_client_write_register(g_client, address, value) == 0) {
         printf("\nD%d = %hu written\n", address, value);
         
-        // Verify
         uint16_t readBack;
         Sleep(100);
         if (plc_client_read_register(g_client, address, &readBack) == 0) {
@@ -261,222 +309,6 @@ void test_write_register_16() {
                 printf("Verification: Read back %hu - MATCH!\n", readBack);
             } else {
                 printf("Verification: Wrote %hu, Read %hu - MISMATCH!\n", value, readBack);
-            }
-        }
-    } else {
-        printf(" Write failed: %s\n", plc_client_get_last_error_string(g_client));
-    }
-    
-    wait_for_enter();
-}
-
-void test_batch_read_16() {
-    if (!g_connected) {
-        printf("Not connected to PLC\n");
-        return;
-    }
-    
-    print_header("BATCH READ 16-BIT REGISTERS");
-    
-    uint16_t start, count;
-    printf("\nEnter start address: ");
-    scanf("%hu", &start);
-    printf("Enter number of registers (1-64): ");
-    scanf("%hu", &count);
-    getchar();
-    
-    if (count > 64) count = 64;
-    
-    uint16_t* values = (uint16_t*)malloc(count * sizeof(uint16_t));
-    if (plc_client_read_registers(g_client, start, count, values) == 0) {
-        printf("\n Read %d registers from D%d:\n", count, start);
-        printf("  ");
-        for (int i = 0; i < count; i++) {
-            printf("D%d=%d ", start + i, values[i]);
-            if ((i + 1) % 5 == 0) printf("\n  ");
-        }
-        printf("\n");
-    } else {
-        printf("Batch read failed: %s\n", plc_client_get_last_error_string(g_client));
-    }
-    
-    free(values);
-    wait_for_enter();
-}
-
-void test_batch_write_16() {
-    if (!g_connected) {
-        printf(" Not connected to PLC\n");
-        return;
-    }
-    
-    print_header("BATCH WRITE 16-BIT REGISTERS");
-    
-    uint16_t start, count;
-    printf("\nEnter start address: ");
-    scanf("%hu", &start);
-    printf("Enter number of registers (1-64): ");
-    scanf("%hu", &count);
-    getchar();
-    
-    if (count > 64) count = 64;
-    
-    uint16_t* values = (uint16_t*)malloc(count * sizeof(uint16_t));
-    printf("\nEnter %d values:\n", count);
-    for (int i = 0; i < count; i++) {
-        printf("  D%d: ", start + i);
-        scanf("%hu", &values[i]);
-    }
-    getchar();
-    
-    if (plc_client_write_registers(g_client, start, count, values) == 0) {
-        printf("\nBatch write successful\n");
-        
-        Sleep(100);
-        uint16_t* readBack = (uint16_t*)malloc(count * sizeof(uint16_t));
-        if (plc_client_read_registers(g_client, start, count, readBack) == 0) {
-            int allMatch = 1;
-            for (int i = 0; i < count; i++) {
-                if (readBack[i] != values[i]) allMatch = 0;
-            }
-            if (allMatch) {
-                printf("Verification PASSED! All values match.\n");
-            } else {
-                printf("Verification FAILED! Values don't match.\n");
-            }
-            free(readBack);
-        }
-    } else {
-        printf("Batch write failed: %s\n", plc_client_get_last_error_string(g_client));
-    }
-    
-    free(values);
-    wait_for_enter();
-}
-
-// ==================== 32-bit Register Operations ====================
-
-void test_read_register_32() {
-    if (!g_connected) {
-        printf("Not connected to PLC\n");
-        return;
-    }
-    
-    print_header("READ 32-BIT REGISTER (DD)");
-    
-    uint16_t address;
-    printf("\nEnter DD address (0-9999): ");
-    scanf("%hu", &address);
-    getchar();
-    
-    uint32_t value;
-    char addrStr[20];
-    sprintf(addrStr, "DD%d", address);
-    
-    if (plc_client_read_typed(g_client, addrStr, DATA_TYPE_DWORD, &value) == 0) {
-        printf("\n%s = %u (0x%08X)\n", addrStr, value, value);
-    } else {
-        printf("Read failed: %s\n", plc_client_get_last_error_string(g_client));
-    }
-    
-    wait_for_enter();
-}
-
-void test_write_register_32() {
-    if (!g_connected) {
-        printf("Not connected to PLC\n");
-        return;
-    }
-    
-    print_header("WRITE 32-BIT REGISTER (DD)");
-    
-    uint16_t address;
-    uint32_t value;
-    printf("\nEnter DD address (0-9999): ");
-    scanf("%hu", &address);
-    printf("Enter value (0-4294967295): ");
-    scanf("%u", &value);
-    getchar();
-    
-    char addrStr[20];
-    sprintf(addrStr, "DD%d", address);
-    
-    if (plc_client_write_typed(g_client, addrStr, DATA_TYPE_DWORD, &value) == 0) {
-        printf("\n%s = %u written\n", addrStr, value);
-        
-        uint32_t readBack;
-        Sleep(100);
-        if (plc_client_read_typed(g_client, addrStr, DATA_TYPE_DWORD, &readBack) == 0) {
-            if (readBack == value) {
-                printf(" Verification: Read back %u - MATCH!\n", readBack);
-            } else {
-                printf("Verification: Wrote %u, Read %u - MISMATCH!\n", value, readBack);
-            }
-        }
-    } else {
-        printf("Write failed: %s\n", plc_client_get_last_error_string(g_client));
-    }
-    
-    wait_for_enter();
-}
-
-// ==================== Float Operations ====================
-
-void test_read_float() {
-    if (!g_connected) {
-        printf(" Not connected to PLC\n");
-        return;
-    }
-    
-    print_header("READ FLOAT (DD address as IEEE 754)");
-    
-    uint16_t address;
-    printf("\nEnter DD address (0-9999): ");
-    scanf("%hu", &address);
-    getchar();
-    
-    float value;
-    char addrStr[20];
-    sprintf(addrStr, "DD%d", address);
-    
-    if (plc_client_read_typed(g_client, addrStr, DATA_TYPE_FLOAT, &value) == 0) {
-        printf("\n %s = %.6f\n", addrStr, value);
-    } else {
-        printf("Read failed: %s\n", plc_client_get_last_error_string(g_client));
-    }
-    
-    wait_for_enter();
-}
-
-void test_write_float() {
-    if (!g_connected) {
-        printf("Not connected to PLC\n");
-        return;
-    }
-    
-    print_header("WRITE FLOAT (DD address as IEEE 754)");
-    
-    uint16_t address;
-    float value;
-    printf("\nEnter DD address (0-9999): ");
-    scanf("%hu", &address);
-    printf("Enter float value: ");
-    scanf("%f", &value);
-    getchar();
-    
-    char addrStr[20];
-    sprintf(addrStr, "DD%d", address);
-    
-    if (plc_client_write_typed(g_client, addrStr, DATA_TYPE_FLOAT, &value) == 0) {
-        printf("\n%s = %.6f written\n", addrStr, value);
-        
-        float readBack;
-        Sleep(100);
-        if (plc_client_read_typed(g_client, addrStr, DATA_TYPE_FLOAT, &readBack) == 0) {
-            if (readBack == value) {
-                printf("Verification: Read back %.6f - MATCH!\n", readBack);
-            } else {
-                printf("Verification: Wrote %.6f, Read %.6f - MISMATCH!\n", value, readBack);
             }
         }
     } else {
@@ -642,14 +474,12 @@ void test_batch_discrete() {
                 }
             }
         } else {
-            printf(" Write failed: %s\n", plc_client_get_last_error_string(g_client));
+            printf("Write failed: %s\n", plc_client_get_last_error_string(g_client));
         }
     }
     
     wait_for_enter();
 }
-
-// ==================== Enable/Disable Status ====================
 
 void test_enable_status() {
     if (!g_connected) {
@@ -707,7 +537,7 @@ void test_enable_status() {
             break;
         case 4:
             if (plc_client_write_discrete_single(g_client, 0x59, 0, 0) == 0) {
-                printf("\n Y0 = OFF\n");
+                printf("\nY0 = OFF\n");
             } else {
                 printf("Failed: %s\n", plc_client_get_last_error_string(g_client));
             }
@@ -783,11 +613,11 @@ void test_run_stop() {
         if (plc_client_set_run_stop(g_client, 0) == 0) {
             printf("\nPLC STOPPED\n");
         } else {
-            printf(" Failed: %s\n", plc_client_get_last_error_string(g_client));
+            printf("Failed: %s\n", plc_client_get_last_error_string(g_client));
         }
     } else if (choice == 2) {
         if (plc_client_set_run_stop(g_client, 1) == 0) {
-            printf("\n PLC RUNNING\n");
+            printf("\nPLC RUNNING\n");
         } else {
             printf("Failed: %s\n", plc_client_get_last_error_string(g_client));
         }
@@ -798,7 +628,7 @@ void test_run_stop() {
 
 void test_single_discrete_control() {
     if (!g_connected) {
-        printf(" Not connected to PLC\n");
+        printf("Not connected to PLC\n");
         return;
     }
     
@@ -831,7 +661,7 @@ void test_single_discrete_control() {
     if (plc_client_control_discrete(g_client, 0x59, address, action) == 0) {
         printf("\nCommand sent to Y%d\n", address);
     } else {
-        printf(" Failed: %s\n", plc_client_get_last_error_string(g_client));
+        printf("Failed: %s\n", plc_client_get_last_error_string(g_client));
     }
     
     wait_for_enter();
@@ -1051,67 +881,300 @@ void print_main_menu() {
     printf("|                    M-PLC SDK - COMPLETE INTERACTIVE TEST                   |\n");
     printf("|============================================================================|\n");
     printf("|                                                                            |\n");
-    printf("|  |---------------------------------------------------------------------|   |\n");
-    printf("|  |                         CONNECTION                                  |   |\n");
-    printf("|  |---------------------------------------------------------------------|   |\n");
-    printf("|  |  1. Connect to PLC (Ethernet/Serial)                                |   |\n");
-    printf("|  |  2. Disconnect from PLC                                             |   |\n");
-    printf("|  |---------------------------------------------------------------------|   |\n");
+    printf("|  |-----------------------------------|-----------------------------------| |\n");
+    printf("|  |         CONNECTION                |         16-BIT REGISTERS          | |\n");
+    printf("|  |-----------------------------------|-----------------------------------| |\n");
+    printf("|  |  1. Connect to PLC                |  3. Read 16-bit Register          | |\n");
+    printf("|  |  2. Disconnect from PLC           |  4. Write 16-bit Register         | |\n");
+    printf("|  |                                   |                                   | |\n");
+    printf("|  |-----------------------------------|-----------------------------------| |\n");
+    printf("|  |        32-BIT REGISTERS           |            FLOAT OPERATIONS       | |\n");
+    printf("|  |-----------------------------------|-----------------------------------| |\n");
+    printf("|  |  5. Read 32-bit (DD)              |  7. Read Float (IEEE 754)         | |\n");
+    printf("|  |  6. Write 32-bit (DD)             |  8. Write Float (IEEE 754)        | |\n");
+    printf("|  |                                   |                                   | |\n");
+    printf("|  |-----------------------------------|-----------------------------------| |\n");
+    printf("|  |        DISCRETE OPS               |           PLC CONTROL             | |\n");
+    printf("|  |-----------------------------------|-----------------------------------| |\n");
+    printf("|  |  9. Read Discrete                 | 13. Get System Status             | |\n");
+    printf("|  | 10. Write Discrete                | 14. RUN/STOP Control (CAUTION)    | |\n");
+    printf("|  | 11. Batch Discrete (Y0-Y7)        | 15. Single Discrete Control       | |\n");
+    printf("|  | 12. Enable/Disable Status         |                                   | |\n");
+    printf("|  |-----------------------------------|-----------------------------------| |\n");
+    printf("|  |       RANDOM ACCESS               |           DIAGNOSTICS             | |\n");
+    printf("|  |-----------------------------------|-----------------------------------| |\n");
+    printf("|  | 16. Random Mixed Read             | 18. Loopback Test                 | |\n");
+    printf("|  | 17. Random Mixed Write            | 19. Comprehensive Test Suite      | |\n");
+    printf("|  |-----------------------------------|-----------------------------------| |\n");
     printf("|                                                                            |\n");
-    printf("|  |---------------------------------------------------------------------|   |\n");
-    printf("|  |                      16-BIT REGISTER OPERATIONS                     |   |\n");
-    printf("|  |---------------------------------------------------------------------|   |\n");
-    printf("|  |  3. Read 16-bit Register (D)                                        |   |\n");
-    printf("|  |  4. Write 16-bit Register (D)                                       |   |\n");
-    printf("|  |  5. Batch Read 16-bit Registers                                     |   |\n");
-    printf("|  |  6. Batch Write 16-bit Registers                                    |   |\n");
-    printf("|  |---------------------------------------------------------------------|   |\n");
-    printf("|                                                                            |\n");
-    printf("|  |---------------------------------------------------------------------|   |\n");
-    printf("|  |                      32-BIT REGISTER OPERATIONS                     |   |\n");
-    printf("|  |---------------------------------------------------------------------|   |\n");
-    printf("|  |  7. Read 32-bit Register (DD)                                       |   |\n");
-    printf("|  |  8. Write 32-bit Register (DD)                                      |   |\n");
-    printf("|  |  9. Read Float (DD as IEEE 754)                                     |   |\n");
-    printf("|  | 10. Write Float (DD as IEEE 754)                                    |   |\n");
-    printf("|  |---------------------------------------------------------------------|   |\n");
-    printf("|                                                                            |\n");
-    printf("|  |---------------------------------------------------------------------|   |\n");
-    printf("|  |                     DISCRETE OPERATIONS                             |   |\n");
-    printf("|  |---------------------------------------------------------------------|   |\n");
-    printf("|  | 11. Read Discrete (Single Point)                                    |   |\n");
-    printf("|  | 12. Write Discrete (Single Point)                                   |   |\n");
-    printf("|  | 13. Batch Discrete (Y0-Y7)                                          |   |\n");
-    printf("|  | 14. Enable/Disable Status (Y0-Y7)                                   |   |\n");
-    printf("|  |---------------------------------------------------------------------|   |\n");
-    printf("|                                                                            |\n");
-    printf("|  |---------------------------------------------------------------------|   |\n");
-    printf("|  |                         PLC CONTROL                                 |   |\n");
-    printf("|  |---------------------------------------------------------------------|   |\n");
-    printf("|  | 15. Get System Status                                               |   |\n");
-    printf("|  | 16. RUN/STOP Control (CAUTION)                                      |   |\n");
-    printf("|  | 17. Single Discrete Control (SET/RESET/ENABLE/DISABLE)              |   |\n");
-    printf("|  |---------------------------------------------------------------------|   |\n");
-    printf("|                                                                            |\n");
-    printf("|  |---------------------------------------------------------------------|   |\n");
-    printf("|  |                      RANDOM MIXED ACCESS                            |   |\n");
-    printf("|  |---------------------------------------------------------------------|   |\n");
-    printf("|  | 18. Random Mixed Read (CMD 48H)                                     |   |\n");
-    printf("|  | 19. Random Mixed Write (CMD 49H)                                    |   |\n");
-    printf("|  |---------------------------------------------------------------------|   |\n");
-    printf("|                                                                            |\n");
-    printf("|  |---------------------------------------------------------------------|   |\n");
-    printf("|  |                         DIAGNOSTICS                                 |   |\n");
-    printf("|  |---------------------------------------------------------------------|   |\n");
-    printf("|  | 20. Loopback Test (CMD 4EH)                                         |   |\n");
-    printf("|  |---------------------------------------------------------------------|   |\n");
-    printf("|                                                                            |\n");
-    printf("|   0. Exit                                                                  |\n");
+    printf("|                                   0. Exit                                 |\n");
     printf("|                                                                            |\n");
     printf("|============================================================================|\n");
     print_status();
     printf("\nEnter choice: ");
 }
+
+// ==================== Comprehensive Test Suite ====================
+
+void run_comprehensive_test() {
+    if (!g_connected) {
+        printf("Not connected to PLC\n");
+        return;
+    }
+    
+    print_header("COMPREHENSIVE TEST SUITE");
+    
+    printf("\nThis test will verify all device types and operations.\n");
+    printf("Make sure you have write access to test addresses.\n");
+    printf("Test will use addresses: D100, DD100, Y0, M100, etc.\n");
+    printf("\nContinue? (y/n): ");
+    
+    char confirm;
+    scanf("%c", &confirm);
+    getchar();
+    
+    if (confirm != 'y' && confirm != 'Y') return;
+    
+    int passed = 0;
+    int failed = 0;
+    
+    printf("\n========================================\n");
+    printf("Starting Comprehensive Tests...\n");
+    printf("========================================\n\n");
+    
+    // Test 1: 16-bit Register D100
+    printf("Test 1: Write/Read D100\n");
+    uint16_t test16 = 12345;
+    if (plc_client_write_register(g_client, 100, test16) == 0) {
+        Sleep(100);
+        uint16_t read16;
+        if (plc_client_read_register(g_client, 100, &read16) == 0) {
+            if (read16 == test16) {
+                printf("  ✓ PASSED (D100 = %d)\n", read16);
+                passed++;
+            } else {
+                printf("  ✗ FAILED (Wrote %d, Read %d)\n", test16, read16);
+                failed++;
+            }
+        } else {
+            printf("  ✗ FAILED (Read error)\n");
+            failed++;
+        }
+    } else {
+        printf("  ✗ FAILED (Write error)\n");
+        failed++;
+    }
+    
+    // Test 2: 32-bit Register DD100
+    printf("\nTest 2: Write/Read DD100\n");
+    uint32_t test32 = 0x12345678;
+    char addr32[20] = "DD100";
+    if (plc_client_write_typed(g_client, addr32, DATA_TYPE_DWORD, &test32) == 0) {
+        Sleep(100);
+        uint32_t read32;
+        if (plc_client_read_typed(g_client, addr32, DATA_TYPE_DWORD, &read32) == 0) {
+            if (read32 == test32) {
+                printf("  ✓ PASSED (DD100 = 0x%08X)\n", read32);
+                passed++;
+            } else {
+                printf("  ✗ FAILED (Wrote 0x%08X, Read 0x%08X)\n", test32, read32);
+                failed++;
+            }
+        } else {
+            printf("  ✗ FAILED (Read error)\n");
+            failed++;
+        }
+    } else {
+        printf("  ✗ FAILED (Write error)\n");
+        failed++;
+    }
+    
+    // Test 3: Float on DD100
+    printf("\nTest 3: Write/Read Float on DD100\n");
+    float testFloat = 123.456f;
+    if (plc_client_write_typed(g_client, addr32, DATA_TYPE_FLOAT, &testFloat) == 0) {
+        Sleep(100);
+        float readFloat;
+        if (plc_client_read_typed(g_client, addr32, DATA_TYPE_FLOAT, &readFloat) == 0) {
+            float diff = readFloat - testFloat;
+            if (diff < 0) diff = -diff;
+            if (diff < 0.0001) {
+                printf("  ✓ PASSED (Float = %.6f)\n", readFloat);
+                passed++;
+            } else {
+                printf("  ✗ FAILED (Wrote %.6f, Read %.6f)\n", testFloat, readFloat);
+                failed++;
+            }
+        } else {
+            printf("  ✗ FAILED (Read error)\n");
+            failed++;
+        }
+    } else {
+        printf("  ✗ FAILED (Write error)\n");
+        failed++;
+    }
+    
+    // Test 4: Discrete Y0
+    printf("\nTest 4: Write/Read Y0\n");
+    uint8_t testBit = 1;
+    if (plc_client_write_discrete_single(g_client, 0x59, 0, testBit) == 0) {
+        Sleep(100);
+        uint8_t readBit;
+        if (plc_client_read_discrete_single(g_client, 0x59, 0, &readBit) == 0) {
+            if (readBit == testBit) {
+                printf("  ✓ PASSED (Y0 = %d)\n", readBit);
+                passed++;
+            } else {
+                printf("  ✗ FAILED (Wrote %d, Read %d)\n", testBit, readBit);
+                failed++;
+            }
+        } else {
+            printf("  ✗ FAILED (Read error)\n");
+            failed++;
+        }
+    } else {
+        printf("  ✗ FAILED (Write error)\n");
+        failed++;
+    }
+    
+    printf("\n========================================\n");
+    printf("Test Results: %d PASSED, %d FAILED\n", passed, failed);
+    printf("========================================\n");
+    
+    wait_for_enter();
+}
+
+void test_read_register_32() {
+    if (!g_connected) {
+        printf("Not connected to PLC\n");
+        return;
+    }
+    
+    print_header("READ 32-BIT REGISTER (DD)");
+    
+    uint16_t address;
+    printf("\nEnter DD address (0-9999): ");
+    scanf("%hu", &address);
+    getchar();
+    
+    uint32_t value;
+    char addrStr[20];
+    sprintf(addrStr, "DD%d", address);
+    
+    if (plc_client_read_typed(g_client, addrStr, DATA_TYPE_DWORD, &value) == 0) {
+        printf("\n%s = %u (0x%08X)\n", addrStr, value, value);
+    } else {
+        printf("Read failed: %s\n", plc_client_get_last_error_string(g_client));
+    }
+    
+    wait_for_enter();
+}
+
+void test_write_register_32() {
+    if (!g_connected) {
+        printf("Not connected to PLC\n");
+        return;
+    }
+    
+    print_header("WRITE 32-BIT REGISTER (DD)");
+    
+    uint16_t address;
+    uint32_t value;
+    printf("\nEnter DD address (0-9999): ");
+    scanf("%hu", &address);
+    printf("Enter value (0-4294967295): ");
+    scanf("%u", &value);
+    getchar();
+    
+    char addrStr[20];
+    sprintf(addrStr, "DD%d", address);
+    
+    if (plc_client_write_typed(g_client, addrStr, DATA_TYPE_DWORD, &value) == 0) {
+        printf("\n%s = %u written\n", addrStr, value);
+        
+        uint32_t readBack;
+        Sleep(100);
+        if (plc_client_read_typed(g_client, addrStr, DATA_TYPE_DWORD, &readBack) == 0) {
+            if (readBack == value) {
+                printf("Verification: Read back %u - MATCH!\n", readBack);
+            } else {
+                printf("Verification: Wrote %u, Read %u - MISMATCH!\n", value, readBack);
+            }
+        }
+    } else {
+        printf("Write failed: %s\n", plc_client_get_last_error_string(g_client));
+    }
+    
+    wait_for_enter();
+}
+
+// ==================== Float Operations ====================
+
+void test_read_float() {
+    if (!g_connected) {
+        printf("Not connected to PLC\n");
+        return;
+    }
+    
+    print_header("READ FLOAT (DD address as IEEE 754)");
+    
+    uint16_t address;
+    printf("\nEnter DD address (0-9999): ");
+    scanf("%hu", &address);
+    getchar();
+    
+    float value;
+    char addrStr[20];
+    sprintf(addrStr, "DD%d", address);
+    
+    if (plc_client_read_typed(g_client, addrStr, DATA_TYPE_FLOAT, &value) == 0) {
+        printf("\n%s = %.6f\n", addrStr, value);
+    } else {
+        printf("Read failed: %s\n", plc_client_get_last_error_string(g_client));
+    }
+    
+    wait_for_enter();
+}
+
+void test_write_float() {
+    if (!g_connected) {
+        printf("Not connected to PLC\n");
+        return;
+    }
+    
+    print_header("WRITE FLOAT (DD address as IEEE 754)");
+    
+    uint16_t address;
+    float value;
+    printf("\nEnter DD address (0-9999): ");
+    scanf("%hu", &address);
+    printf("Enter float value: ");
+    scanf("%f", &value);
+    getchar();
+    
+    char addrStr[20];
+    sprintf(addrStr, "DD%d", address);
+    
+    if (plc_client_write_typed(g_client, addrStr, DATA_TYPE_FLOAT, &value) == 0) {
+        printf("\n%s = %.6f written\n", addrStr, value);
+        
+        float readBack;
+        Sleep(100);
+        if (plc_client_read_typed(g_client, addrStr, DATA_TYPE_FLOAT, &readBack) == 0) {
+            if (readBack == value) {
+                printf("Verification: Read back %.6f - MATCH!\n", readBack);
+            } else {
+                printf("Verification: Wrote %.6f, Read %.6f - MISMATCH!\n", value, readBack);
+            }
+        }
+    } else {
+        printf("Write failed: %s\n", plc_client_get_last_error_string(g_client));
+    }
+    
+    wait_for_enter();
+}
+
+// ==================== Main ====================
 
 int main() {
     int choice;
@@ -1126,22 +1189,21 @@ int main() {
             case 2: disconnect_from_plc(); break;
             case 3: test_read_register_16(); break;
             case 4: test_write_register_16(); break;
-            case 5: test_batch_read_16(); break;
-            case 6: test_batch_write_16(); break;
-            case 7: test_read_register_32(); break;
-            case 8: test_write_register_32(); break;
-            case 9: test_read_float(); break;
-            case 10: test_write_float(); break;
-            case 11: test_read_discrete(); break;
-            case 12: test_write_discrete(); break;
-            case 13: test_batch_discrete(); break;
-            case 14: test_enable_status(); break;
-            case 15: test_system_status(); break;
-            case 16: test_run_stop(); break;
-            case 17: test_single_discrete_control(); break;
-            case 18: test_random_read(); break;
-            case 19: test_random_write(); break;
-            case 20: test_loopback(); break;
+            case 5: test_read_register_32(); break;
+            case 6: test_write_register_32(); break;
+            case 7: test_read_float(); break;
+            case 8: test_write_float(); break;
+            case 9: test_read_discrete(); break;
+            case 10: test_write_discrete(); break;
+            case 11: test_batch_discrete(); break;
+            case 12: test_enable_status(); break;
+            case 13: test_system_status(); break;
+            case 14: test_run_stop(); break;
+            case 15: test_single_discrete_control(); break;
+            case 16: test_random_read(); break;
+            case 17: test_random_write(); break;
+            case 18: test_loopback(); break;
+            case 19: run_comprehensive_test(); break;
             case 0: 
                 printf("\nExiting...\n");
                 if (g_connected) {

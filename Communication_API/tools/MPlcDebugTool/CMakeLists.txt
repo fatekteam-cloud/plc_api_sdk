@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(MPlcDebugTool VERSION 1.0.1)
+project(MPlcDebugTool VERSION 1.0.2)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -10,12 +10,12 @@ set(CMAKE_AUTORCC ON)
 # Version info
 set(PRODUCT_VERSION_MAJOR 1)
 set(PRODUCT_VERSION_MINOR 0)
-set(PRODUCT_VERSION_PATCH 1)
+set(PRODUCT_VERSION_PATCH 2)
 set(PRODUCT_VERSION_BUILD 0)
 set(PRODUCT_VERSION_STRING "${PRODUCT_VERSION_MAJOR}.${PRODUCT_VERSION_MINOR}.${PRODUCT_VERSION_PATCH}.${PRODUCT_VERSION_BUILD}")
 
 # Find Qt6
-find_package(Qt6 REQUIRED COMPONENTS Widgets Network Core)
+find_package(Qt6 REQUIRED COMPONENTS Widgets Network Core SerialPort)
 
 # Path to SDK build directory
 set(SDK_BUILD_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../build")
@@ -60,6 +60,7 @@ target_link_libraries(MPlcDebugTool
     Qt6::Core
     Qt6::Widgets
     Qt6::Network
+    Qt6::SerialPort
 )
 
 # Platform-specific libraries - USE PRIVATE KEYWORD

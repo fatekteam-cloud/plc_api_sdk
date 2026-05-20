@@ -1,6 +1,7 @@
 #include "MPlcClient.hpp"
 #include "plc_client.h"
 #include <cstring>
+#include <algorithm>
 
 namespace MPlc {
 
@@ -22,7 +23,7 @@ std::string SystemStatus::toString() const {
 // ==================== Client Implementation ====================
 struct Client::Impl {
     PlcClient* client = nullptr;
-    ConnectionParams params;
+    ExtendedConnectionParams params;
     
     // Subscription management
     struct Subscription {
@@ -129,14 +130,37 @@ Client& Client::operator=(Client&& other) noexcept = default;
 // ==================== Connection ====================
 
 void Client::connect(const ConnectionParams& params) {
-    ::ConnectionParams cParams;
-    cParams.ipAddress = const_cast<char*>(params.ipAddress.c_str());
-    cParams.port = params.port;
+    ExtendedConnectionParams extParams;
+    extParams.type = ConnectionType::ETHERNET;
+    extParams.ipAddress = params.ipAddress;
+    extParams.port = params.port;
+    extParams.timeoutMs = params.timeoutMs;
+    extParams.retryCount = params.retryCount;
+    extParams.stationId = params.stationId;
+    
+    connectEx(extParams);
+}
+
+void Client::connectEx(const ExtendedConnectionParams& params) {
+    ::ExtendedConnectionParams cParams;
+    cParams.type = static_cast<::ConnectionType>(params.type);
     cParams.timeoutMs = params.timeoutMs;
     cParams.retryCount = params.retryCount;
     cParams.stationId = params.stationId;
     
-    int result = plc_client_connect(m_impl->client, &cParams);
+    if (params.type == ConnectionType::ETHERNET) {
+        cParams.connection.ethernet.ipAddress = const_cast<char*>(params.ipAddress.c_str());
+        cParams.connection.ethernet.port = params.port;
+    } else {
+        strncpy(cParams.connection.serial.portName, params.serial.portName.c_str(), 15);
+        cParams.connection.serial.portName[15] = '\0';
+        cParams.connection.serial.baudRate = params.serial.baudRate;
+        cParams.connection.serial.dataBits = params.serial.dataBits;
+        cParams.connection.serial.stopBits = params.serial.stopBits;
+        cParams.connection.serial.parity = params.serial.parity;
+    }
+    
+    int result = plc_client_connect_ex(m_impl->client, &cParams);
     if (result != 0) {
         std::string error = plc_client_get_last_error_string(m_impl->client);
         if (m_impl->errorCallback) {
@@ -147,7 +171,10 @@ void Client::connect(const ConnectionParams& params) {
     m_impl->params = params;
     
     if (m_impl->connectionCallback) {
-        m_impl->connectionCallback(true, "Connected to " + params.ipAddress);
+        std::string msg = (params.type == ConnectionType::ETHERNET) ? 
+                          "Connected to " + params.ipAddress : 
+                          "Connected to " + params.serial.portName;
+        m_impl->connectionCallback(true, msg);
     }
 }
 
@@ -189,6 +216,18 @@ void Client::writeRegisters(uint16_t startAddress, const std::vector<uint16_t>& 
                                              static_cast<uint16_t>(values.size()), 
                                              values.data());
     m_impl->checkResult(result, "Write registers");
+}
+
+// ==================== Word Device Operations (16-bit) ====================
+
+uint16_t Client::readWordDevice(ExtendedDeviceType type, uint16_t address) {
+    std::string addrStr = deviceTypeToString(type) + std::to_string(address);
+    return static_cast<uint16_t>(read(addrStr));
+}
+
+void Client::writeWordDevice(ExtendedDeviceType type, uint16_t address, uint16_t value) {
+    std::string addrStr = deviceTypeToString(type) + std::to_string(address);
+    write(addrStr, value);
 }
 
 // ==================== Discrete Operations ====================
@@ -252,6 +291,7 @@ std::vector<bool> Client::readEnableStatus(uint8_t deviceType, uint16_t startAdd
     }
     return results;
 }
+
 // ==================== Diagnostics ====================
 
 std::vector<uint8_t> Client::loopbackTest(const std::vector<uint8_t>& data) {
@@ -392,6 +432,8 @@ void Client::setErrorCallback(std::function<void(int errorCode, const std::strin
     m_impl->errorCallback = callback;
 }
 
+// ==================== String Address Operations ====================
+
 uint32_t Client::read(const std::string& address) {
     m_impl->checkConnected();
     uint32_t value;
@@ -439,43 +481,127 @@ void Client::writeMultiple(const std::vector<std::string>& addresses,
     m_impl->checkResult(result, "Write multiple");
 }
 
-// ==================== Type-Safe Implementation ====================
+// ==================== Convenience String Address Methods ====================
+
+float Client::readFloat(const std::string& address) {
+    m_impl->checkConnected();
+    float value;
+    int result = plc_client_read_typed(m_impl->client, address.c_str(), DATA_TYPE_FLOAT, &value);
+    m_impl->checkResult(result, "Read float from " + address);
+    return value;
+}
+
+void Client::writeFloat(const std::string& address, float value) {
+    m_impl->checkConnected();
+    int result = plc_client_write_typed(m_impl->client, address.c_str(), DATA_TYPE_FLOAT, &value);
+    m_impl->checkResult(result, "Write float to " + address);
+}
+
+uint32_t Client::readUInt32(const std::string& address) {
+    return read(address);
+}
+
+void Client::writeUInt32(const std::string& address, uint32_t value) {
+    write(address, value);
+}
+
+uint16_t Client::readUInt16(const std::string& address) {
+    return static_cast<uint16_t>(read(address));
+}
+
+void Client::writeUInt16(const std::string& address, uint16_t value) {
+    write(address, value);
+}
+
+bool Client::readBit(const std::string& address) {
+    m_impl->checkConnected();
+    uint8_t value;
+    int result = plc_client_read_typed(m_impl->client, address.c_str(), DATA_TYPE_BIT, &value);
+    m_impl->checkResult(result, "Read bit from " + address);
+    return value != 0;
+}
+
+void Client::writeBit(const std::string& address, bool value) {
+    m_impl->checkConnected();
+    uint8_t val = value ? 1 : 0;
+    int result = plc_client_write_typed(m_impl->client, address.c_str(), DATA_TYPE_BIT, &val);
+    m_impl->checkResult(result, "Write bit to " + address);
+}
+
+// ==================== Type-Safe Implementation (COMPLETE parseAddress) ====================
 
 Client::ParsedAddress Client::parseAddress(const std::string& addr) {
     ParsedAddress result;
     result.is32Bit = false;
     
-    // Parse DD100, DR200, DF300 (32-bit)
-    if (addr.size() >= 3 && addr[0] == 'D' && (addr[1] == 'D' || addr[1] == 'R' || addr[1] == 'F')) {
-        if (addr[1] == 'D') result.type = ExtendedDeviceType::DD;
-        else if (addr[1] == 'R') result.type = ExtendedDeviceType::DR;
-        else result.type = ExtendedDeviceType::DF;
-        result.address = static_cast<uint16_t>(std::stoi(addr.substr(2)));
-        result.is32Bit = true;
+    if (addr.empty()) {
+        throw PlcException("Empty address string");
+    }
+    
+    // ===== 3-character prefixes (highest priority) =====
+    if (addr.size() >= 3) {
+        std::string prefix3 = addr.substr(0, 3);
+        
+        // DWX, DWY, DWM, DWS, DWT, DWC
+        if (prefix3 == "DWX") { result.type = ExtendedDeviceType::DWX; result.is32Bit = true; }
+        else if (prefix3 == "DWY") { result.type = ExtendedDeviceType::DWY; result.is32Bit = true; }
+        else if (prefix3 == "DWM") { result.type = ExtendedDeviceType::DWM; result.is32Bit = true; }
+        else if (prefix3 == "DWS") { result.type = ExtendedDeviceType::DWS; result.is32Bit = true; }
+        else if (prefix3 == "DWT") { result.type = ExtendedDeviceType::DWT; result.is32Bit = true; }
+        else if (prefix3 == "DWC") { result.type = ExtendedDeviceType::DWC; result.is32Bit = true; }
+        else if (prefix3 == "DRT") { result.type = ExtendedDeviceType::DRT; result.is32Bit = true; }
+        else if (prefix3 == "DRC") { result.type = ExtendedDeviceType::DRC; result.is32Bit = true; }
+        else {
+            goto two_char_prefix;
+        }
+        
+        result.address = static_cast<uint16_t>(std::stoi(addr.substr(3)));
         return result;
     }
-    // Parse WX100, WY200, WM300 (16-bit word)
-    if (addr.size() >= 3 && addr[0] == 'W') {
-        if (addr[1] == 'X') result.type = ExtendedDeviceType::WX;
-        else if (addr[1] == 'Y') result.type = ExtendedDeviceType::WY;
-        else result.type = ExtendedDeviceType::WM;
+    
+two_char_prefix:
+    // ===== 2-character prefixes =====
+    if (addr.size() >= 2) {
+        std::string prefix2 = addr.substr(0, 2);
+        
+        // 32-bit registers
+        if (prefix2 == "DD") { result.type = ExtendedDeviceType::DD; result.is32Bit = true; }
+        else if (prefix2 == "DR") { result.type = ExtendedDeviceType::DR; result.is32Bit = true; }
+        else if (prefix2 == "DF") { result.type = ExtendedDeviceType::DF; result.is32Bit = true; }
+        // 16-bit word devices
+        else if (prefix2 == "WS") { result.type = ExtendedDeviceType::WS; }
+        else if (prefix2 == "WT") { result.type = ExtendedDeviceType::WT; }
+        else if (prefix2 == "WC") { result.type = ExtendedDeviceType::WC; }
+        else if (prefix2 == "WX") { result.type = ExtendedDeviceType::WX; }
+        else if (prefix2 == "WY") { result.type = ExtendedDeviceType::WY; }
+        else if (prefix2 == "WM") { result.type = ExtendedDeviceType::WM; }
+        else {
+            goto one_char_prefix;
+        }
+        
         result.address = static_cast<uint16_t>(std::stoi(addr.substr(2)));
         return result;
     }
-    // Parse D100, R200, F300 (16-bit register)
-    if (addr[0] == 'D') result.type = ExtendedDeviceType::D;
-    else if (addr[0] == 'R') result.type = ExtendedDeviceType::R;
-    else if (addr[0] == 'F') result.type = ExtendedDeviceType::F;
-    // Parse X0, Y10, M100 (bit)
-    else if (addr[0] == 'X') result.type = ExtendedDeviceType::X;
-    else if (addr[0] == 'Y') result.type = ExtendedDeviceType::Y;
-    else if (addr[0] == 'M') result.type = ExtendedDeviceType::M;
-    else if (addr[0] == 'S') result.type = ExtendedDeviceType::S;
-    else if (addr[0] == 'T') result.type = ExtendedDeviceType::T;
-    else if (addr[0] == 'C') result.type = ExtendedDeviceType::C;
-    else {
-        throw PlcException("Unknown address format: " + addr);
+    
+one_char_prefix:
+    // ===== 1-character prefixes =====
+    char first = addr[0];
+    switch (first) {
+        // 16-bit registers
+        case 'D': result.type = ExtendedDeviceType::D; break;
+        case 'R': result.type = ExtendedDeviceType::R; break;
+        case 'F': result.type = ExtendedDeviceType::F; break;
+        // Bit devices
+        case 'X': result.type = ExtendedDeviceType::X; break;
+        case 'Y': result.type = ExtendedDeviceType::Y; break;
+        case 'M': result.type = ExtendedDeviceType::M; break;
+        case 'S': result.type = ExtendedDeviceType::S; break;
+        case 'T': result.type = ExtendedDeviceType::T; break;
+        case 'C': result.type = ExtendedDeviceType::C; break;
+        default:
+            throw PlcException("Unknown address format: " + addr);
     }
+    
     result.address = static_cast<uint16_t>(std::stoi(addr.substr(1)));
     return result;
 }
@@ -484,14 +610,12 @@ PlcValue Client::readTyped(const std::string& address) {
     auto parsed = parseAddress(address);
     
     // Check if it's a bit device
-    uint32_t typeVal = static_cast<uint32_t>(parsed.type);
-    if (typeVal == 0x58 || typeVal == 0x59 || typeVal == 0x4D ||
-        typeVal == 0x53 || typeVal == 0x54 || typeVal == 0x43) {
+    if (isBitDevice(parsed.type)) {
         return PlcValue(readBit(parsed.type, parsed.address));
     }
     
     // Check if it's a 32-bit device
-    if (parsed.is32Bit || typeVal == 0x4444 || typeVal == 0x4452 || typeVal == 0x4446) {
+    if (parsed.is32Bit || is32BitDevice(parsed.type)) {
         return PlcValue(readFloat(parsed.type, parsed.address));
     }
     
@@ -517,11 +641,19 @@ void Client::writeTyped(const std::string& address, const PlcValue& value) {
     }
 }
 
+// ==================== Typed Read/Write by Device Type ====================
+
 bool Client::readBit(ExtendedDeviceType type, uint16_t address) {
     return readDiscrete(static_cast<uint8_t>(type), address);
 }
 
 uint16_t Client::readUInt16(ExtendedDeviceType type, uint16_t address) {
+    // For 16-bit word devices, use direct read
+    if (type == ExtendedDeviceType::WX || type == ExtendedDeviceType::WY ||
+        type == ExtendedDeviceType::WM || type == ExtendedDeviceType::WS ||
+        type == ExtendedDeviceType::WT || type == ExtendedDeviceType::WC) {
+        return readWordDevice(type, address);
+    }
     return readRegister(address);
 }
 
@@ -530,6 +662,7 @@ int16_t Client::readInt16(ExtendedDeviceType type, uint16_t address) {
 }
 
 uint32_t Client::readUInt32(ExtendedDeviceType type, uint16_t address) {
+    // For 32-bit devices, read two consecutive registers
     uint16_t high = readUInt16(type, address);
     uint16_t low = readUInt16(type, address + 1);
     return (static_cast<uint32_t>(high) << 16) | low;
@@ -551,7 +684,12 @@ void Client::writeBit(ExtendedDeviceType type, uint16_t address, bool value) {
 }
 
 void Client::writeUInt16(ExtendedDeviceType type, uint16_t address, uint16_t value) {
-    writeRegister(address, value);
+    if (type == ExtendedDeviceType::WY || type == ExtendedDeviceType::WM ||
+        type == ExtendedDeviceType::WS) {
+        writeWordDevice(type, address, value);
+    } else {
+        writeRegister(address, value);
+    }
 }
 
 void Client::writeInt16(ExtendedDeviceType type, uint16_t address, int16_t value) {
@@ -574,6 +712,5 @@ void Client::writeFloat(ExtendedDeviceType type, uint16_t address, float value) 
     memcpy(&intValue, &value, sizeof(float));
     writeUInt32(type, address, intValue);
 }
-
 
 } // namespace MPlc

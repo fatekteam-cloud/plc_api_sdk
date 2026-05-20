@@ -660,16 +660,38 @@ int plc_client_write_discrete_batch(PlcClient* client, uint8_t deviceType,
 }
 
 // Random Mixed Access
-static int get_device_data_size(uint8_t deviceType, uint8_t isBit) {
+static int get_device_data_size(uint16_t deviceType, uint8_t isBit) {
     if (isBit) return 1;
+    
+    // 32-bit devices (4 bytes)
     switch (deviceType) {
-        case 0x44: case 0x52: case 0x46:
-        case 0x57: case 0x5759: case 0x574D:
-            return 2;
-        case 0x4444: case 0x4452: case 0x4446:
+        case 0x4444:   // DD
+        case 0x4452:   // DR
+        case 0x4446:   // DF
+        case 0x445758: // DWX
+        case 0x445759: // DWY
+        case 0x44574D: // DWM
+        case 0x445753: // DWS
+        case 0x445754: // DWT
+        case 0x445743: // DWC
+        case 0x445254: // DRT
+        case 0x445243: // DRC
             return 4;
-        default:
+        
+        // 16-bit devices (2 bytes)
+        case 0x44:   // D
+        case 0x52:   // R
+        case 0x46:   // F
+        case 0x5758: // WX
+        case 0x5759: // WY
+        case 0x574D: // WM
+        case 0x5753: // WS
+        case 0x5754: // WT
+        case 0x5743: // WC
             return 2;
+        
+        default:
+            return 2;  // Default to 16-bit
     }
 }
 
@@ -1334,34 +1356,111 @@ int plc_client_write_multiple_string(PlcClient* client, const char** addresses,
 
 // ==================== Typed Read/Write Functions ====================
 
-// Helper to parse address string
-static int parse_plc_address_string(const char* address, uint8_t* deviceType, uint16_t* addr, int* isBit) {
+// Helper to parse address string (UPDATED with all device types - FIXED TYPES)
+static int parse_plc_address_string(const char* address, uint16_t* deviceType, uint16_t* addr, int* isBit) {
     if (!address) return -1;
     
-    char first = address[0];
-    char second = (strlen(address) > 1) ? address[1] : 0;
+    size_t len = strlen(address);
+    if (len < 2) return -1;
     
-    // Check for 32-bit registers (DD, DR, DF)
+    char first = address[0];
+    char second = (len > 1) ? address[1] : 0;
+    char third = (len > 2) ? address[2] : 0;
+    
+    // ==================== 3-character prefixes (highest priority) ====================
+    
+    // Check for DWX, DWY, DWM, DWS, DWT, DWC (32-bit double word)
+    if (first == 'D' && second == 'W') {
+        *isBit = 0;
+        if (third == 'X') {
+            *deviceType = 0x445758;  // DEVICE_TYPE_DWX
+            *addr = (uint16_t)atoi(address + 3);
+            return 0;
+        } else if (third == 'Y') {
+            *deviceType = 0x445759;  // DEVICE_TYPE_DWY
+            *addr = (uint16_t)atoi(address + 3);
+            return 0;
+        } else if (third == 'M') {
+            *deviceType = 0x44574D;  // DEVICE_TYPE_DWM
+            *addr = (uint16_t)atoi(address + 3);
+            return 0;
+        } else if (third == 'S') {
+            *deviceType = 0x445753;  // DEVICE_TYPE_DWS
+            *addr = (uint16_t)atoi(address + 3);
+            return 0;
+        } else if (third == 'T') {
+            *deviceType = 0x445754;  // DEVICE_TYPE_DWT
+            *addr = (uint16_t)atoi(address + 3);
+            return 0;
+        } else if (third == 'C') {
+            *deviceType = 0x445743;  // DEVICE_TYPE_DWC
+            *addr = (uint16_t)atoi(address + 3);
+            return 0;
+        }
+        return -1;
+    }
+    
+    // Check for DRT, DRC (double retentive timer/counter)
+    if (first == 'D' && second == 'R') {
+        *isBit = 0;
+        if (third == 'T') {
+            *deviceType = 0x445254;  // DEVICE_TYPE_DRT
+            *addr = (uint16_t)atoi(address + 3);
+            return 0;
+        } else if (third == 'C') {
+            *deviceType = 0x445243;  // DEVICE_TYPE_DRC
+            *addr = (uint16_t)atoi(address + 3);
+            return 0;
+        }
+        // DR itself (32-bit) is handled below (2-character case)
+    }
+    
+    // ==================== 2-character prefixes ====================
+    
+    // Check for DD, DR, DF (32-bit registers)
     if (first == 'D' && (second == 'D' || second == 'R' || second == 'F')) {
         *isBit = 0;
-        if (second == 'D') *deviceType = 0x4444;  // DD
-        else if (second == 'R') *deviceType = 0x4452;  // DR
-        else *deviceType = 0x4446;  // DF
+        if (second == 'D') *deviceType = 0x4444;  // DEVICE_TYPE_DD
+        else if (second == 'R') *deviceType = 0x4452;  // DEVICE_TYPE_DR
+        else *deviceType = 0x4446;  // DEVICE_TYPE_DF
         *addr = (uint16_t)atoi(address + 2);
         return 0;
     }
     
-    // Check for word registers (WX, WY, WM)
-    if (first == 'W' && (second == 'X' || second == 'Y' || second == 'M')) {
+    // Check for WS, WT, WC (16-bit word devices)
+    if (first == 'W') {
         *isBit = 0;
-        if (second == 'X') *deviceType = 0x5758;  // WX
-        else if (second == 'Y') *deviceType = 0x5759;  // WY
-        else *deviceType = 0x574D;  // WM
-        *addr = (uint16_t)atoi(address + 2);
-        return 0;
+        if (second == 'S') {
+            *deviceType = 0x5753;  // DEVICE_TYPE_WS
+            *addr = (uint16_t)atoi(address + 2);
+            return 0;
+        } else if (second == 'T') {
+            *deviceType = 0x5754;  // DEVICE_TYPE_WT
+            *addr = (uint16_t)atoi(address + 2);
+            return 0;
+        } else if (second == 'C') {
+            *deviceType = 0x5743;  // DEVICE_TYPE_WC
+            *addr = (uint16_t)atoi(address + 2);
+            return 0;
+        } else if (second == 'X') {
+            *deviceType = 0x5758;  // DEVICE_TYPE_WX
+            *addr = (uint16_t)atoi(address + 2);
+            return 0;
+        } else if (second == 'Y') {
+            *deviceType = 0x5759;  // DEVICE_TYPE_WY
+            *addr = (uint16_t)atoi(address + 2);
+            return 0;
+        } else if (second == 'M') {
+            *deviceType = 0x574D;  // DEVICE_TYPE_WM
+            *addr = (uint16_t)atoi(address + 2);
+            return 0;
+        }
+        return -1;
     }
     
-    // Parse standard device types
+    // ==================== 1-character prefixes ====================
+    
+    // Bit devices
     switch (first) {
         case 'X': *deviceType = 0x58; *isBit = 1; break;
         case 'Y': *deviceType = 0x59; *isBit = 1; break;
@@ -1369,6 +1468,7 @@ static int parse_plc_address_string(const char* address, uint8_t* deviceType, ui
         case 'S': *deviceType = 0x53; *isBit = 1; break;
         case 'T': *deviceType = 0x54; *isBit = 1; break;
         case 'C': *deviceType = 0x43; *isBit = 1; break;
+        // 16-bit registers
         case 'D': *deviceType = 0x44; *isBit = 0; break;
         case 'R': *deviceType = 0x52; *isBit = 0; break;
         case 'F': *deviceType = 0x46; *isBit = 0; break;
@@ -1460,7 +1560,7 @@ int plc_client_read_typed(PlcClient* client, const char* address,
         return -1;
     }
     
-    uint8_t deviceType;
+    uint16_t deviceType;
     uint16_t addr;
     int isBit;
     
@@ -1527,7 +1627,7 @@ int plc_client_write_typed(PlcClient* client, const char* address,
         return -1;
     }
     
-    uint8_t deviceType;
+    uint16_t deviceType;
     uint16_t addr;
     int isBit;
     

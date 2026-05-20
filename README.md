@@ -1,7 +1,7 @@
 # M-PLC Communication SDK
 
 [![Tests](https://img.shields.io/badge/tests-8%2F8-brightgreen)]()
-[![Version](https://img.shields.io/badge/version-1.0.0-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.2-blue)]()
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-lightgrey)]()
 [![C++](https://img.shields.io/badge/C%2B%2B-17-blue)]()
 [![Qt](https://img.shields.io/badge/Qt-6.8.3-brightgreen)]()

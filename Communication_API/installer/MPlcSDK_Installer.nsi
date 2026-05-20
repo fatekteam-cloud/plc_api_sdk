@@ -16,12 +16,12 @@ SetCompressor /SOLID lzma
 
 ;--------------------------------
 ; Version Information
-VIProductVersion "1.0.1.0"
+VIProductVersion "1.0.2.0"
 VIAddVersionKey "ProductName" "M-PLC Communication SDK"
 VIAddVersionKey "CompanyName" "Fatek Automation"
 VIAddVersionKey "FileDescription" "M-PLC SDK Installer"
-VIAddVersionKey "FileVersion" "1.0.1.0"
-VIAddVersionKey "ProductVersion" "1.0.1.0"
+VIAddVersionKey "FileVersion" "1.0.2.0"
+VIAddVersionKey "ProductVersion" "1.0.2.0"
 VIAddVersionKey "LegalCopyright" "Copyright (c) 2026 Fatek Automation"
 
 ;--------------------------------
@@ -220,6 +220,7 @@ Section "Core SDK (Required)" SecCore
     File "${QT_PATH}\Qt6Widgets.dll"
     File "${QT_PATH}\Qt6Gui.dll"
     File "${QT_PATH}\Qt6Network.dll"
+    File "${QT_PATH}\Qt6SerialPort.dll"
     
     ; Optional: Copy Qt platform plugin (required for GUI)
     SetOutPath "$INSTDIR\tools\platforms"
