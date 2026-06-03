@@ -30,6 +30,8 @@ extern "C" {
 #define DEVICE_TYPE_WS  0x5753   // Word Step
 #define DEVICE_TYPE_WT  0x5754   // Word Timer
 #define DEVICE_TYPE_WC  0x5743   // Word Counter
+#define DEVICE_TYPE_RT  0x5254   // Retentive Timer 
+#define DEVICE_TYPE_RC  0x5243   // Retentive Counter 
 
 // 32-bit Double Word devices
 #define DEVICE_TYPE_DD  0x4444
@@ -49,7 +51,7 @@ extern "C" {
 #define DEVICE_TYPE_DRC 0x445243  // Double Retentive Counter
 
 typedef struct {
-    uint16_t deviceType;
+    uint32_t deviceType;
     uint16_t address;
     bool isBitDevice;
     bool isValid;
@@ -58,7 +60,7 @@ typedef struct {
 
 int parse_plc_address(const char* addressStr, ParsedAddress* result);
 bool is_valid_plc_address(const char* addressStr);
-const char* get_device_type_name(uint16_t deviceType);
+const char* get_device_type_name(uint32_t deviceType);
 
 #ifdef __cplusplus
 }

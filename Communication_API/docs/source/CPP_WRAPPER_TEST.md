@@ -1,4 +1,5 @@
-# C++ Wrapper Test Documentation
+# 3. C++ Wrapper Test Documentation
+[![Version](https://img.shields.io/badge/version-1.0.3-blue)]()
 
 ## Purpose
 
@@ -13,6 +14,8 @@ Validate the modern C++ wrapper functionality including RAII pattern, exception 
 | Type Safety | Strong typing (bool, vectors, not raw pointers) |
 | Lambdas | Callback functions for real-time monitoring |
 | Subscriptions | Background polling threads with callbacks |
+| USB/Serial | Extended connection parameters support |
+| Typed Operations | 32-bit registers, float IEEE 754, RT/RC devices |
 
 ## Test Code
 
@@ -31,25 +34,32 @@ Validate the modern C++ wrapper functionality including RAII pattern, exception 
             MPlc::Client client;
             std::cout << "✅ Client created (RAII active)" << std::endl;
             
-            // Test 2: Connection parameters
-            MPlc::ConnectionParams params;
-            params.ipAddress = "192.168.1.100";
-            params.port = 500;
+            // Test 2: Connection parameters (Ethernet, Serial, USB)
+            MPlc::ExtendedConnectionParams params;
+            params.type = MPlc::ConnectionType::ETHERNET;
+            params.ipAddress = "192.168.2.4";
+            params.port = 501;
             params.timeoutMs = 3000;
             params.retryCount = 3;
             params.stationId = 1;
+            
+            // For USB/Serial connection:
+            // params.type = MPlc::ConnectionType::USB;
+            // params.serial.portName = "COM3";
+            // params.serial.baudRate = 9600;
+            
             std::cout << "✅ Connection parameters configured" << std::endl;
             
             // Test 3: Connection (will fail - no PLC)
             std::cout << "\nAttempting connection..." << std::endl;
-            client.connect(params);
+            client.connectEx(params);
             std::cout << "✅ Connected!" << std::endl;
             
-            // Test 4: Type-safe register read
+            // Test 4: Type-safe register read (16-bit)
             uint16_t value = client.readRegister(100);
             std::cout << "✅ Read register: D100 = " << value << std::endl;
             
-            // Test 5: Type-safe register write
+            // Test 5: Type-safe register write (16-bit)
             client.writeRegister(200, 12345);
             std::cout << "✅ Write register: D200 = 12345" << std::endl;
             
@@ -59,19 +69,40 @@ Validate the modern C++ wrapper functionality including RAII pattern, exception 
             for (auto v : values) std::cout << v << " ";
             std::cout << std::endl;
             
-            // Test 7: Type-safe discrete operations
+            // Test 7: 32-bit register operations (atomic NUM=2)
+            uint32_t ddValue = client.readUInt32(MPlc::ExtendedDeviceType::DD, 100);
+            std::cout << "✅ Read 32-bit: DD100 = " << ddValue << std::endl;
+            
+            client.writeUInt32(MPlc::ExtendedDeviceType::DD, 200, 0x12345678);
+            std::cout << "✅ Write 32-bit: DD200 = 0x12345678" << std::endl;
+            
+            // Test 8: Float operations (IEEE 754)
+            float floatVal = client.readFloat(MPlc::ExtendedDeviceType::DD, 300);
+            std::cout << "✅ Read float: DD300 = " << floatVal << std::endl;
+            
+            client.writeFloat(MPlc::ExtendedDeviceType::DD, 400, 123.456f);
+            std::cout << "✅ Write float: DD400 = 123.456" << std::endl;
+            
+            // Test 9: Word device operations (WS, WT, WC, RT, RC)
+            uint16_t wsValue = client.readWordDevice(MPlc::ExtendedDeviceType::WS, 100);
+            std::cout << "✅ Read word device: WS100 = " << wsValue << std::endl;
+            
+            uint16_t rtValue = client.readWordDevice(MPlc::ExtendedDeviceType::RT, 50);
+            std::cout << "✅ Read RT50 = " << rtValue << std::endl;
+            
+            // Test 10: Type-safe discrete operations
             bool m0 = client.readDiscrete(0x4D, 0);
             std::cout << "✅ Read discrete: M0 = " << (m0 ? "ON" : "OFF") << std::endl;
             
             client.writeDiscrete(0x59, 10, true);
             std::cout << "✅ Write discrete: Y10 = ON" << std::endl;
             
-            // Test 8: System status
+            // Test 11: System status
             auto status = client.getSystemStatus();
             std::cout << "\n✅ System Status:" << std::endl;
             std::cout << status.toString() << std::endl;
             
-            // Test 9: Lambda callback subscription
+            // Test 12: Lambda callback subscription
             std::cout << "Testing lambda callback subscription..." << std::endl;
             auto handle = client.subscribeRegister(100, 
                 [](const std::string& addr, uint32_t val) {
@@ -82,16 +113,16 @@ Validate the modern C++ wrapper functionality including RAII pattern, exception 
             // Let subscription run for 5 seconds
             std::this_thread::sleep_for(std::chrono::seconds(5));
             
-            // Test 10: Unsubscribe
+            // Test 13: Unsubscribe
             client.unsubscribe(handle);
             std::cout << "✅ Unsubscribed from D100" << std::endl;
             
-            // Test 11: Loopback test
+            // Test 14: Loopback test
             std::vector<uint8_t> testData = {'H','e','l','l','o'};
             auto response = client.loopbackTest(testData);
             std::cout << "✅ Loopback test completed" << std::endl;
             
-            // Test 12: Disconnect
+            // Test 15: Disconnect
             client.disconnect();
             std::cout << "✅ Disconnected" << std::endl;
             
@@ -126,12 +157,27 @@ Validate the modern C++ wrapper functionality including RAII pattern, exception 
 ```
 
 ## Features Validated
-|  Feature	            |Validation Method	                             |    Status  |
-|-----------------------|------------------------------------------------|------------|
-|  RAII	                |Client destructor auto-cleanup	                 |      ✅    |
-|  Exception Handling	|Try-catch blocks	                             |      ✅    | 
-|  Type Safety	        |bool, std::vector<uint16_t> not raw pointers	 |      ✅    |
-|  Lambda Callbacks	    |subscribeRegister with lambda	                 |      ✅    |
-|  Subscriptions	    |Background polling threads	                     |      ✅    |
-|  System Status	    |getSystemStatus() returns struct	             |      ✅    |
-|  Loopback Test	    |Echo verification	                             |      ✅    |
+|  Feature	                |Validation Method	                             |    Status  |
+|---------------------------|------------------------------------------------|------------|
+|  RAII	                    |Client destructor auto-cleanup	                 |      ✅    |
+|  Exception Handling	    |Try-catch blocks	                             |      ✅    | 
+|  Type Safety	            |bool, std::vector<uint16_t> not raw pointers	 |      ✅    |
+|  Lambda Callbacks	        |subscribeRegister with lambda	                 |      ✅    |
+|  Subscriptions	        |Background polling threads	                     |      ✅    |
+|  System Status	        |getSystemStatus() returns struct	             |      ✅    |
+|  Loopback Test	        |Echo verification	                             |      ✅    |
+|  USB/Serial Connection	|connectEx() with ExtendedConnectionParams       |  	✅    |
+|  32-bit Register Operations| readUInt32/writeUInt32 with atomic NUM=2	     |      ✅    |  
+|  Float IEEE 754	        |readFloat/writeFloat on DD/DR/DF	             |      ✅    | 
+|  Word Devices (WS,WT,WC)	|readWordDevice/writeWordDevice	                 |      ✅    | 
+|  RT/RC Devices	        |ExtendedDeviceType::RT and ::RC	             |      ✅    | 
+|  Batch 32-bit Operations	|readRegisters32/writeRegisters32	             |      ✅    | 
+
+## Supported Device Types (28 total)
+|Category	          |  Device Types|
+|---------------------|---------------|
+|Bit Devices	      | X, Y, M, S, T, C|
+|16-bit Registers	  | D, R, F|
+|16-bit Word Devices  |	WX, WY, WM, WS, WT, WC, RT, RC|
+|32-bit Registers	  | DD, DR, DF|
+|Extended 32-bit	  | DWX, DWY, DWM, DWS, DWT, DWC, DRT, DRC|

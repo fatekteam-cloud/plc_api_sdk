@@ -26,7 +26,7 @@
    </size>
   </property>
   <property name="windowTitle">
-   <string>M-PLC Debug Tool - 1.0.2</string>
+   <string>M-PLC Debug Tool - 1.0.3</string>
   </property>
   <property name="styleSheet">
    <string notr="true">QGroupBox {
@@ -73,7 +73,7 @@ QPlainTextEdit {
     <item>
      <widget class="QTabWidget" name="tabWidget">
       <property name="currentIndex">
-       <number>0</number>
+       <number>1</number>
       </property>
       <widget class="QWidget" name="Connection">
        <attribute name="title">
@@ -993,32 +993,57 @@ QPlainTextEdit {
              </property>
              <item>
               <property name="text">
-               <string>WX</string>
+               <string>DD</string>
               </property>
              </item>
              <item>
               <property name="text">
-               <string>WY</string>
+               <string>DR</string>
               </property>
              </item>
              <item>
               <property name="text">
-               <string>WM</string>
+               <string>DF</string>
               </property>
              </item>
              <item>
               <property name="text">
-               <string>WS</string>
+               <string>DWX</string>
               </property>
              </item>
              <item>
               <property name="text">
-               <string>WT</string>
+               <string>DWY</string>
               </property>
              </item>
              <item>
               <property name="text">
-               <string>WC</string>
+               <string>DWM</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string>DWS</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string>DWT</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string>DWC</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string>DRT</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string>DRC</string>
               </property>
              </item>
             </widget>
@@ -1159,6 +1184,16 @@ QPlainTextEdit {
              <item>
               <property name="text">
                <string>WC</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string>RT</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string>RC</string>
               </property>
              </item>
             </widget>

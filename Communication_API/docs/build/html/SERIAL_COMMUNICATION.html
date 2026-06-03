@@ -6,20 +6,21 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Serial Communication Guide &mdash; M-PLC SDK Documentation</title>
+  <title>7. Serial Communication Guide &mdash; M-PLC SDK Documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
 
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=8d563738"></script>
+      <script src="_static/documentation_options.js?v=baaebd52"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="prev" title="M-PLC Debug Tool - GUI Application" href="DEBUG_TOOL.html" /> 
+    <link rel="next" title="8. USB Communication Implementation" href="USB_COMMUNICATION.html" />
+    <link rel="prev" title="6. M-PLC Debug Tool - GUI Application" href="DEBUG_TOOL.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -44,14 +45,14 @@
               <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="mainpage.html">M-PLC Communication SDK</a></li>
-<li class="toctree-l1"><a class="reference internal" href="API_DESIGN.html">M-PLC Communication API - Design Specification</a></li>
-<li class="toctree-l1"><a class="reference internal" href="API_DESIGN.html#proposed-api-features">Proposed API Features</a></li>
-<li class="toctree-l1"><a class="reference internal" href="CLIENT_LIB_TEST.html">Client Library Test Documentation</a></li>
-<li class="toctree-l1"><a class="reference internal" href="CPP_WRAPPER_TEST.html">C++ Wrapper Test Documentation</a></li>
-<li class="toctree-l1"><a class="reference internal" href="MULTI_LANGUAGE_TEST.html">Multi-Language Bindings Test Documentation</a></li>
-<li class="toctree-l1"><a class="reference internal" href="TEST_DESCRIPTION.html">M-PLC SDK Test Suite Documentation</a></li>
-<li class="toctree-l1"><a class="reference internal" href="DEBUG_TOOL.html">M-PLC Debug Tool - GUI Application</a></li>
-<li class="toctree-l1 current"><a class="current reference internal" href="#">Serial Communication Guide</a><ul>
+<li class="toctree-l1"><a class="reference internal" href="API_DESIGN.html">1. M-PLC Communication API - Design Specification</a></li>
+<li class="toctree-l1"><a class="reference internal" href="API_DESIGN.html#proposed-api-features">1.1 Proposed API Features</a></li>
+<li class="toctree-l1"><a class="reference internal" href="CLIENT_LIB_TEST.html">2. Client Library Test Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="CPP_WRAPPER_TEST.html">3. C++ Wrapper Test Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="MULTI_LANGUAGE_TEST.html">4. Multi-Language Bindings Test Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="TEST_DESCRIPTION.html">5. M-PLC SDK Test Suite Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="DEBUG_TOOL.html">6. M-PLC Debug Tool - GUI Application</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">7. Serial Communication Guide</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#overview">Overview</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#supported-serial-parameters">Supported Serial Parameters</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#hardware-setup">Hardware Setup</a><ul>
@@ -75,6 +76,7 @@
 <li class="toctree-l2"><a class="reference internal" href="#troubleshooting">Troubleshooting</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="USB_COMMUNICATION.html">8. USB Communication Implementation</a></li>
 </ul>
 
         </div>
@@ -91,7 +93,7 @@
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
       <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
-      <li class="breadcrumb-item active">Serial Communication Guide</li>
+      <li class="breadcrumb-item active">7. Serial Communication Guide</li>
       <li class="wy-breadcrumbs-aside">
             <a href="_sources/SERIAL_COMMUNICATION.md.txt" rel="nofollow"> View page source</a>
       </li>
@@ -102,7 +104,8 @@
            <div itemprop="articleBody">
              
   <section id="serial-communication-guide">
-<h1>Serial Communication Guide<a class="headerlink" href="#serial-communication-guide" title="Link to this heading"></a></h1>
+<h1>7. Serial Communication Guide<a class="headerlink" href="#serial-communication-guide" title="Link to this heading"></a></h1>
+<p><a class="reference internal" href="#"><span class="xref myst"><img alt="Version" src="https://img.shields.io/badge/version-1.0.3-blue" /></span></a></p>
 <section id="overview">
 <h2>Overview<a class="headerlink" href="#overview" title="Link to this heading"></a></h2>
 <p>The M-PLC SDK supports serial (RS-232/RS-485) communication in addition to Ethernet. This guide explains how to configure and use serial communication with M-PLC devices.</p>
@@ -402,7 +405,8 @@ GND<span class="w"> </span>-------------------<span class="w"> </span>GND
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="DEBUG_TOOL.html" class="btn btn-neutral float-left" title="M-PLC Debug Tool - GUI Application" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="DEBUG_TOOL.html" class="btn btn-neutral float-left" title="6. M-PLC Debug Tool - GUI Application" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="USB_COMMUNICATION.html" class="btn btn-neutral float-right" title="8. USB Communication Implementation" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

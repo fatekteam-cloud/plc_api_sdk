@@ -43,7 +43,7 @@ typedef struct {
     uint8_t stationId;
 } ExtendedConnectionParams;
 
-// ==================== Legacy Connection Parameters (Keep for backward compatibility) ====================
+// ==================== Legacy Connection Parameters ====================
 typedef struct {
     char* ipAddress;
     int port;
@@ -60,23 +60,48 @@ int plc_client_connect_ex(PlcClient* client, const ExtendedConnectionParams* par
 void plc_client_disconnect(PlcClient* client);
 int plc_client_is_connected(PlcClient* client);
 
-// ==================== Single Point Operations ====================
+// ==================== Legacy Register Operations (D register only - backward compatible) ====================
 int plc_client_read_register(PlcClient* client, uint16_t address, uint16_t* value);
 int plc_client_write_register(PlcClient* client, uint16_t address, uint16_t value);
-
-// Single point discrete (1 point only)
-int plc_client_read_discrete_single(PlcClient* client, uint8_t deviceType,
-                                     uint16_t address, uint8_t* value);
-int plc_client_write_discrete_single(PlcClient* client, uint8_t deviceType,
-                                      uint16_t address, uint8_t value);
-
-// ==================== Batch Register Operations ====================
 int plc_client_read_registers(PlcClient* client, uint16_t startAddress,
                                uint16_t count, uint16_t* values);
 int plc_client_write_registers(PlcClient* client, uint16_t startAddress,
                                 uint16_t count, const uint16_t* values);
 
-// ==================== Batch Discrete Operations ====================
+// ==================== Extended Register Operations (supports all device types) ====================
+// For 16-bit registers (D, R, F, WX, WY, WM, WS, WT, WC, RT, RC)
+int plc_client_read_register_ex(PlcClient* client, uint32_t deviceType,
+                                 uint16_t address, uint16_t* value);
+int plc_client_write_register_ex(PlcClient* client, uint32_t deviceType,
+                                  uint16_t address, uint16_t value);
+
+// For 32-bit registers (DD, DR, DF, DWX, DWY, DWM, DWS, DWT, DWC, DRT, DRC)
+int plc_client_read_register_32(PlcClient* client, uint32_t deviceType,
+                                 uint16_t address, uint32_t* value);
+int plc_client_write_register_32(PlcClient* client, uint32_t deviceType,
+                                  uint16_t address, uint32_t value);
+
+// Batch operations for 16-bit registers
+int plc_client_read_registers_ex(PlcClient* client, uint32_t deviceType,
+                                   uint16_t startAddress, uint16_t count,
+                                   uint16_t* values);
+int plc_client_write_registers_ex(PlcClient* client, uint32_t deviceType,
+                                    uint16_t startAddress, uint16_t count,
+                                    const uint16_t* values);
+
+// Batch operations for 32-bit registers
+int plc_client_read_registers_32(PlcClient* client, uint32_t deviceType,
+                                   uint16_t startAddress, uint16_t count,
+                                   uint32_t* values);
+int plc_client_write_registers_32(PlcClient* client, uint32_t deviceType,
+                                    uint16_t startAddress, uint16_t count,
+                                    const uint32_t* values);
+
+// ==================== Discrete Operations ====================
+int plc_client_read_discrete_single(PlcClient* client, uint8_t deviceType,
+                                     uint16_t address, uint8_t* value);
+int plc_client_write_discrete_single(PlcClient* client, uint8_t deviceType,
+                                      uint16_t address, uint8_t value);
 int plc_client_read_discrete_batch(PlcClient* client, uint8_t deviceType,
                                      uint16_t startAddress, uint16_t count,
                                      uint8_t* values);
@@ -85,14 +110,15 @@ int plc_client_write_discrete_batch(PlcClient* client, uint8_t deviceType,
                                       const uint8_t* values);
 
 // ==================== Random Mixed Access ====================
+// FIXED: deviceType is now uint32_t to support 2-byte and 3-byte types
 typedef struct {
-    uint8_t deviceType;
+    uint32_t deviceType;    // Changed from uint8_t to uint32_t
     uint16_t address;
     uint8_t isBit;
 } RandomReadItem;
 
 typedef struct {
-    uint8_t deviceType;
+    uint32_t deviceType;    // Changed from uint8_t to uint32_t
     uint16_t address;
     uint8_t isBit;
     uint32_t value;

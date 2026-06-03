@@ -84,11 +84,12 @@ enum class ExtendedDeviceType : uint32_t {
     // 16-bit registers
     D = 0x44, R = 0x52, F = 0x46,
     WX = 0x5758, WY = 0x5759, WM = 0x574D,
-    WS = 0x5753, WT = 0x5754, WC = 0x5743,   
+    WS = 0x5753, WT = 0x5754, WC = 0x5743,
+    RT = 0x5254, RC = 0x5243,
     
     // 32-bit registers
     DD = 0x4444, DR = 0x4452, DF = 0x4446,
-    DWX = 0x445758, DWY = 0x445759, DWM = 0x44574D,  
+    DWX = 0x445758, DWY = 0x445759, DWM = 0x44574D,
     DWS = 0x445753, DWT = 0x445754, DWC = 0x445743,
     DRT = 0x445254, DRC = 0x445243
 };
@@ -125,6 +126,8 @@ inline std::string deviceTypeToString(ExtendedDeviceType type) {
         case ExtendedDeviceType::WS: return "WS";
         case ExtendedDeviceType::WT: return "WT";
         case ExtendedDeviceType::WC: return "WC";
+        case ExtendedDeviceType::RT: return "RT";
+        case ExtendedDeviceType::RC: return "RC";
         case ExtendedDeviceType::DD: return "DD";
         case ExtendedDeviceType::DR: return "DR";
         case ExtendedDeviceType::DF: return "DF";
@@ -266,6 +269,16 @@ public:
     uint16_t readWordDevice(ExtendedDeviceType type, uint16_t address);
     void writeWordDevice(ExtendedDeviceType type, uint16_t address, uint16_t value);
     
+    // ==================== Batch 32-bit operations ====================
+    std::vector<uint32_t> readRegisters32(ExtendedDeviceType type, uint16_t startAddress, uint16_t count);
+    void writeRegisters32(ExtendedDeviceType type, uint16_t startAddress, const std::vector<uint32_t>& values);
+
+    // ==================== Batch Operations for any device type ====================
+    void readRegistersEx(uint32_t deviceType, uint16_t startAddress, uint16_t count, std::vector<uint16_t>& values);
+    void writeRegistersEx(uint32_t deviceType, uint16_t startAddress, uint16_t count, const uint16_t* values);
+    void readRegisters32(uint32_t deviceType, uint16_t startAddress, uint16_t count, std::vector<uint32_t>& values);
+    void writeRegisters32(uint32_t deviceType, uint16_t startAddress, uint16_t count, const uint32_t* values);
+    
     // ==================== Discrete Operations ====================
     bool readDiscrete(uint8_t deviceType, uint16_t address);
     void writeDiscrete(uint8_t deviceType, uint16_t address, bool value);
@@ -286,6 +299,7 @@ public:
     
     // ==================== Subscription with Callbacks ====================
     SubscriptionHandle subscribeRegister(uint16_t address, DataChangeCallback callback, int intervalMs = 1000);
+    SubscriptionHandle subscribeRegisterEx(uint32_t deviceType, uint16_t address, DataChangeCallback callback, int intervalMs = 1000);
     SubscriptionHandle subscribeDiscrete(uint8_t deviceType, uint16_t address, DataChangeCallback callback, int intervalMs = 1000);
     void unsubscribe(SubscriptionHandle handle);
     void unsubscribeAll();
@@ -333,6 +347,7 @@ public:
 private:
     struct Impl;
     std::unique_ptr<Impl> m_impl;
+    uint32_t read_nolock(const std::string& address);
     
     // Helper to parse address string (COMPLETE with all device types)
     struct ParsedAddress {

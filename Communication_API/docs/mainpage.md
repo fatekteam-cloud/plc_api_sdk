@@ -1,5 +1,5 @@
 # M-PLC Communication SDK
-
+[![Version](https://img.shields.io/badge/version-1.0.3-blue)]()
 ## Overview
 
 The **M-PLC Communication SDK** is a professional-grade software development kit for communicating with Fatek M-Series PLCs. It provides a complete solution for industrial automation applications.

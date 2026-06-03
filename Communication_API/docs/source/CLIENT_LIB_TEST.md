@@ -1,4 +1,5 @@
-# Client Library Test Documentation
+# 2. Client Library Test Documentation
+[![Version](https://img.shields.io/badge/version-1.0.3-blue)]()
 
 ## Purpose
 
@@ -48,13 +49,15 @@ Validate the C client library functionality including connection management, reg
 ## Test 4: Random Mixed Access (test_random)
 ```c
     // Random read items: D100, M50, DD200, Y10
-    RandomReadItem items[4] = {
-        {0x44, 100, 0},   // D100
-        {0x4D, 50, 1},    // M50
-        {0x4444, 200, 0}, // DD200
-        {0x59, 10, 1}     // Y10
+     RandomReadItem items[6] = {
+        {0x44, 100, 0},      // D100 (16-bit)
+        {0x4D, 50, 1},       // M50 (bit)
+        {0x4444, 200, 0},    // DD200 (32-bit)
+        {0x59, 10, 1},       // Y10 (bit)
+        {0x5753, 100, 0},    // WS100 (16-bit word)
+        {0x5254, 50, 0}      // RT50 (retentive timer)
     };
-    plc_client_random_read(client, items, 4, results);
+    plc_client_random_read(client, items, 6, results);
 ```
 ## Test 5: PLC Control (test_control)
 ```c
@@ -88,74 +91,118 @@ Validate the C client library functionality including connection management, reg
 
 ### Test Cases
 
-| Input Address | Device Code | Address | Type |
-|---------------|-------------|---------|------|
-| "D100" | 0x44 | 100 | 16-bit |
-| "M0" | 0x4D | 0 | Bit |
-| "X10" | 0x58 | 10 | Bit |
-| "Y20" | 0x59 | 20 | Bit |
-| "DD100" | 0x4444 | 100 | 32-bit |
-| "R500" | 0x52 | 500 | 16-bit |
-| "S5" | 0x53 | 5 | Bit |
-| "T255" | 0x54 | 255 | Bit |
-| "C100" | 0x43 | 100 | Bit |
-| "WX0" | 0x5758 | 0 | 16-bit |
-| "WY10" | 0x5759 | 10 | 16-bit |
-| "WM100" | 0x574D | 100 | 16-bit |
-| "DF500" | 0x4446 | 500 | 32-bit |
+| Input Address | Device Code | Address | Type      |
+|---------------|-------------|---------|-----------|
+|"D100"	        |   0x44	  |  100	|   16-bit  |  
+|"M0"	        |   0x4D	  |   0	    |   Bit     |   
+|"X10"	        |   0x58	  |  10	    |   Bit     |
+|"Y20"	        |   0x59	  |  20	    |   Bit     |
+|"DD100"        |   0x4444	  |  100	|   32-bit  |
+|"R500"	        |   0x52	  |  500	|   16-bit  |
+|"S5"	        |   0x53	  |  5	    |    Bit    |
+|"T255"	        |   0x54	  |  255	|    Bit    |
+|"C100"	        |   0x43	  |  100	|    Bit    |
+|"WX0"	        |   0x5758	  |  0	    |   16-bit  |
+|"WY10"	        |   0x5759	  |  10	    |   16-bit  |
+|"WM100"        |   0x574D	  |  100	|   16-bit  |
+|"WS50"	        |   0x5753	  |  50	    |   16-bit  |
+|"WT25"	        |   0x5754	  |  25	    |   16-bit  |
+|"WC75"	        |   0x5743	  |  75	    |   16-bit  |
+|"RT10"	        |   0x5254	  |  10	    |   16-bit  |
+|"RC20"	        |   0x5243	  |  20	    |   16-bit  |
+|"DF500"        |   0x4446	  |  500	|   32-bit  |
+|"DR300"        |   0x4452	  |  300	|   32-bit  |
+|"DWX100"       |   0x445758  |  100	|   32-bit  |
+|"DWY200"       |   0x445759  |  200	|   32-bit  |
+|"DWM300"       |   0x44574D  |  300	|   32-bit  |
+|"DWS400"       |   0x445753  |  400	|   32-bit  |
+|"DWT500"       |   0x445754  |  500	|   32-bit  |
+|"DWC600"       |   0x445743  |  600	|   32-bit  |
+|"DRT100"       |   0x445254  |  100	|   32-bit  |
+|"DRC200"       |   0x445243  |  200	|   32-bit  |
 
 ### Test Code
 ```c
-    typedef struct {
+        typedef struct {
         const char* input;
-        uint16_t expectedDeviceCode;
+        uint32_t expectedDeviceCode;
         uint16_t expectedAddress;
         int expectedIs32Bit;
     } AddressTestCase;
 
     AddressTestCase tests[] = {
-        {"D100",   0x44,   100, 0},
-        {"M0",     0x4D,   0,   0},
-        {"X10",    0x58,   10,  0},
-        {"Y20",    0x59,   20,  0},
-        {"DD100",  0x4444, 100, 1},
-        {"R500",   0x52,   500, 0},
-        {"S5",     0x53,   5,   0},
-        {"T255",   0x54,   255, 0},
-        {"C100",   0x43,   100, 0},
-        {"WX0",    0x5758, 0,   0},
-        {"WY10",   0x5759, 10,  0},
-        {"WM100",  0x574D, 100, 0},
-        {"DF500",  0x4446, 500, 1},
+        {"D100",   0x44,       100, 0},
+        {"M0",     0x4D,       0,   0},
+        {"X10",    0x58,       10,  0},
+        {"Y20",    0x59,       20,  0},
+        {"DD100",  0x4444,     100, 1},
+        {"R500",   0x52,       500, 0},
+        {"S5",     0x53,       5,   0},
+        {"T255",   0x54,       255, 0},
+        {"C100",   0x43,       100, 0},
+        {"WX0",    0x5758,     0,   0},
+        {"WY10",   0x5759,     10,  0},
+        {"WM100",  0x574D,     100, 0},
+        {"WS50",   0x5753,     50,  0},
+        {"WT25",   0x5754,     25,  0},
+        {"WC75",   0x5743,     75,  0},
+        {"RT10",   0x5254,     10,  0},
+        {"RC20",   0x5243,     20,  0},
+        {"DF500",  0x4446,     500, 1},
+        {"DR300",  0x4452,     300, 1},
+        {"DWX100", 0x445758,   100, 1},
+        {"DWY200", 0x445759,   200, 1},
+        {"DWM300", 0x44574D,   300, 1},
+        {"DWS400", 0x445753,   400, 1},
+        {"DWT500", 0x445754,   500, 1},
+        {"DWC600", 0x445743,   600, 1},
+        {"DRT100", 0x445254,   100, 1},
+        {"DRC200", 0x445243,   200, 1},
     };
 ```
 
 ### Actual Output
 ```sh
-    === Address Parser Test ===
+        === Address Parser Test ===
 
-    Testing address parsing for all Fatek device types:
+    Testing address parsing for all 28 Fatek device types:
 
-    Input: "D100"   → Device=0x44, Addr=100,   32-bit=No  ✅
-    Input: "M0"     → Device=0x4D, Addr=0,     32-bit=No  ✅
-    Input: "X10"    → Device=0x58, Addr=10,    32-bit=No  ✅
-    Input: "Y20"    → Device=0x59, Addr=20,    32-bit=No  ✅
-    Input: "DD100"  → Device=0x4444, Addr=100, 32-bit=Yes ✅
-    Input: "R500"   → Device=0x52, Addr=500,   32-bit=No  ✅
-    Input: "S5"     → Device=0x53, Addr=5,     32-bit=No  ✅
-    Input: "T255"   → Device=0x54, Addr=255,   32-bit=No  ✅
-    Input: "C100"   → Device=0x43, Addr=100,   32-bit=No  ✅
-    Input: "WX0"    → Device=0x5758, Addr=0,   32-bit=No  ✅
-    Input: "WY10"   → Device=0x5759, Addr=10,  32-bit=No  ✅
-    Input: "WM100"  → Device=0x574D, Addr=100, 32-bit=No  ✅
-    Input: "DF500"  → Device=0x4446, Addr=500, 32-bit=Yes ✅
+    Input: "D100"    → Device=0x44, Addr=100,   32-bit=No  ✅
+    Input: "M0"      → Device=0x4D, Addr=0,     32-bit=No  ✅
+    Input: "X10"     → Device=0x58, Addr=10,    32-bit=No  ✅
+    Input: "Y20"     → Device=0x59, Addr=20,    32-bit=No  ✅
+    Input: "DD100"   → Device=0x4444, Addr=100, 32-bit=Yes ✅
+    Input: "R500"    → Device=0x52, Addr=500,   32-bit=No  ✅
+    Input: "S5"      → Device=0x53, Addr=5,     32-bit=No  ✅
+    Input: "T255"    → Device=0x54, Addr=255,   32-bit=No  ✅
+    Input: "C100"    → Device=0x43, Addr=100,   32-bit=No  ✅
+    Input: "WX0"     → Device=0x5758, Addr=0,   32-bit=No  ✅
+    Input: "WY10"    → Device=0x5759, Addr=10,  32-bit=No  ✅
+    Input: "WM100"   → Device=0x574D, Addr=100, 32-bit=No  ✅
+    Input: "WS50"    → Device=0x5753, Addr=50,  32-bit=No  ✅
+    Input: "WT25"    → Device=0x5754, Addr=25,  32-bit=No  ✅
+    Input: "WC75"    → Device=0x5743, Addr=75,  32-bit=No  ✅
+    Input: "RT10"    → Device=0x5254, Addr=10,  32-bit=No  ✅
+    Input: "RC20"    → Device=0x5243, Addr=20,  32-bit=No  ✅
+    Input: "DF500"   → Device=0x4446, Addr=500, 32-bit=Yes ✅
+    Input: "DR300"   → Device=0x4452, Addr=300, 32-bit=Yes ✅
+    Input: "DWX100"  → Device=0x445758, Addr=100, 32-bit=Yes ✅
+    Input: "DWY200"  → Device=0x445759, Addr=200, 32-bit=Yes ✅
+    Input: "DWM300"  → Device=0x44574D, Addr=300, 32-bit=Yes ✅
+    Input: "DWS400"  → Device=0x445753, Addr=400, 32-bit=Yes ✅
+    Input: "DWT500"  → Device=0x445754, Addr=500, 32-bit=Yes ✅
+    Input: "DWC600"  → Device=0x445743, Addr=600, 32-bit=Yes ✅
+    Input: "DRT100"  → Device=0x445254, Addr=100, 32-bit=Yes ✅
+    Input: "DRC200"  → Device=0x445243, Addr=200, 32-bit=Yes ✅
 
     ✅ Bit device parsing tests passed
-    ✅ Register device parsing tests passed
-    ✅ Double word device parsing tests passed
+    ✅ 16-bit register parsing tests passed
+    ✅ 16-bit word device parsing tests passed (WS,WT,WC,RT,RC)
+    ✅ 32-bit register parsing tests passed
+    ✅ Extended 32-bit device parsing tests passed
     ✅ Invalid address tests passed
 
-    ✅ All 13 address patterns parsed correctly!
+    ✅ All 27 address patterns parsed correctly!
 ```
 ---
 ## Test 8: Data Types Test (`test_data_types`)

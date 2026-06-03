@@ -1,4 +1,5 @@
-# M-PLC Communication API - Design Specification
+# 1. M-PLC Communication API - Design Specification
+[![Version](https://img.shields.io/badge/version-1.0.3-blue)]()
 
 ## 1. Project Objective
 Building a professional-grade communication SDK for Fatek M-Series PLCs that can be packaged as a complete solution (DLLs + Headers + Documentation + Examples).
@@ -44,10 +45,18 @@ Building a professional-grade communication SDK for Fatek M-Series PLCs that can
 
 | Function | Description | Example |
 |----------|-------------|---------|
-| `plc_client_read_register()` | Read 16-bit register | `plc_client_read_register(client, 100, &value);` |
-| `plc_client_write_register()` | Write 16-bit register | `plc_client_write_register(client, 200, 12345);` |
-| `plc_client_read_registers()` | Read multiple registers | `plc_client_read_registers(client, 100, 5, values);` |
-| `plc_client_write_registers()` | Write multiple registers | `plc_client_write_registers(client, 200, 3, values);` |
+| `plc_client_read_register()` | Read 16-bit register (D only) | `plc_client_read_register(client, 100, &value);` |
+| `plc_client_write_register()` | Write 16-bit register (D only) | `plc_client_write_register(client, 200, 12345);` |
+| `plc_client_read_register_ex()` | Read 16-bit from any device type | `plc_client_read_register_ex(client, 0x5753, 100, &value);` |
+| `plc_client_write_register_ex()` | Write 16-bit to any device type | `plc_client_write_register_ex(client, 0x5753, 200, 5678);` |
+| `plc_client_read_register_32()` | Read 32-bit atomic (NUM=2) | `plc_client_read_register_32(client, 0x4444, 100, &value);` |
+| `plc_client_write_register_32()` | Write 32-bit atomic (NUM=2) | `plc_client_write_register_32(client, 0x4444, 200, value);` |
+| `plc_client_read_registers()` | Read multiple D registers | `plc_client_read_registers(client, 100, 5, values);` |
+| `plc_client_write_registers()` | Write multiple D registers | `plc_client_write_registers(client, 200, 3, values);` |
+| `plc_client_read_registers_ex()` | Batch read any 16-bit device | `plc_client_read_registers_ex(client, 0x5753, 100, 5, values);` |
+| `plc_client_write_registers_ex()` | Batch write any 16-bit device | `plc_client_write_registers_ex(client, 0x5753, 200, 3, values);` |
+| `plc_client_read_registers_32()` | Batch read 32-bit registers | `plc_client_read_registers_32(client, 0x4444, 100, 4, values);` |
+| `plc_client_write_registers_32()` | Batch write 32-bit registers | `plc_client_write_registers_32(client, 0x4444, 200, 3, values);` |
 
 ### 4.3 Discrete Operations
 
@@ -96,8 +105,9 @@ Building a professional-grade communication SDK for Fatek M-Series PLCs that can
         Client();                              // RAII - auto cleanup
         ~Client();                             // Auto disconnect & destroy
         
-        // Connection
+        // Connection (supports Ethernet, Serial, USB)
         void connect(const ConnectionParams& params);
+        void connectEx(const ExtendedConnectionParams& params);
         void disconnect();
         bool isConnected() const;
         
@@ -106,6 +116,26 @@ Building a professional-grade communication SDK for Fatek M-Series PLCs that can
         void writeRegister(uint16_t address, uint16_t value);
         std::vector<uint16_t> readRegisters(uint16_t startAddress, uint16_t count);
         void writeRegisters(uint16_t startAddress, const std::vector<uint16_t>& values);
+        
+        // Extended Register Operations (all device types)
+        uint16_t readWordDevice(ExtendedDeviceType type, uint16_t address);
+        void writeWordDevice(ExtendedDeviceType type, uint16_t address, uint16_t value);
+        uint32_t readUInt32(ExtendedDeviceType type, uint16_t address);
+        void writeUInt32(ExtendedDeviceType type, uint16_t address, uint32_t value);
+        float readFloat(ExtendedDeviceType type, uint16_t address);
+        void writeFloat(ExtendedDeviceType type, uint16_t address, float value);
+        
+        // Batch 32-bit operations
+        std::vector<uint32_t> readRegisters32(ExtendedDeviceType type, uint16_t startAddress, uint16_t count);
+        void writeRegisters32(ExtendedDeviceType type, uint16_t startAddress, const std::vector<uint32_t>& values);
+        
+        // Typed operations with string addresses
+        uint32_t read(const std::string& address);
+        void write(const std::string& address, uint32_t value);
+        float readFloat(const std::string& address);
+        void writeFloat(const std::string& address, float value);
+        PlcValue readTyped(const std::string& address);
+        void writeTyped(const std::string& address, const PlcValue& value);
         
         // Discrete Operations
         bool readDiscrete(uint8_t deviceType, uint16_t address);
@@ -129,6 +159,10 @@ Building a professional-grade communication SDK for Fatek M-Series PLCs that can
         SubscriptionHandle subscribeRegister(uint16_t address, 
                                             DataChangeCallback callback, 
                                             int intervalMs = 1000);
+        SubscriptionHandle subscribeRegisterEx(uint32_t deviceType,
+                                              uint16_t address,
+                                              DataChangeCallback callback,
+                                              int intervalMs = 1000);
         SubscriptionHandle subscribeDiscrete(uint8_t deviceType, 
                                             uint16_t address, 
                                             DataChangeCallback callback, 
@@ -146,13 +180,29 @@ Building a professional-grade communication SDK for Fatek M-Series PLCs that can
 ## 6. Data Structures
 ### 6.1 Connection Parameters
 ```c
+    // Legacy Ethernet connection
     typedef struct {
-    char* ipAddress;      // PLC IP address (e.g., "192.168.1.100")
-    int port;             // Port number (500 for Fatek, 502 for Modbus)
+    char* ipAddress;      // PLC IP address (e.g., "192.168.2.4")
+    int port;             // Port number (501 for Fatek)
     int timeoutMs;        // Timeout in milliseconds (default 3000)
     int retryCount;       // Number of retries (default 3)
     uint8_t stationId;    // Station ID (1-254)
     } ConnectionParams;
+
+    // Extended connection (Ethernet, Serial, USB)
+    typedef struct {
+        ConnectionType type;          // 0=Ethernet, 1=Serial, 2=USB
+        union {
+            struct {
+                char* ipAddress;
+                int port;
+            } ethernet;
+            SerialParams serial;
+        } connection;
+        int timeoutMs;
+        int retryCount;
+        uint8_t stationId;
+    } ExtendedConnectionParams;
 ```
 
 ### 6.2 System Status (CMD 40H Response)
@@ -172,14 +222,34 @@ Building a professional-grade communication SDK for Fatek M-Series PLCs that can
 
 |Device  |	Code	|       Description	              |    Example Address      |
 |--------|----------|---------------------------------|-------------------------|
-|X	     |   0x58	|       Input	                  |     X0, X10, X255       |
-|Y	     |   0x59	|       Output	                  |     Y0, Y20, Y377       |
-|M	     |   0x4D	|       Internal Relay	          |     M0, M100, M999      |
-|S	     |   0x53	|       Step Relay	              |     S0, S10             |
-|T	     |   0x54	|       Timer Contact	          |     T0, T255            |
-|C	     |   0x43	|       Counter Contact           |     C0, C255            |
-|D	     |   0x44	|       Data Register (16-bit)	  |     D0, D100, D9999     |
-|DD	     |   0x4444	|       Double Word (32-bit)	  |     DD0, DD100          |
+|X	     |   0x58   |	Input Bit	                  |  X0, X10, X255|
+|Y	     |   0x59   |	Output Bit	                  |  Y0, Y20, Y377|
+|M	     |   0x4D   |	Internal Relay Bit	          |  M0, M100, M999|
+|S	     |   0x53   |	Step Relay Bit	              |  S0, S10, S1023|
+|T	     |   0x54   |	Timer Contact	              |  T0, T255|
+|C	     |   0x43   |	Counter Contact	              |  C0, C255|
+|D	     |   0x44   |	Data Register (16-bit)	      |  D0, D100, D9999|
+|R	     |   0x52   |	General Register (16-bit)	  |  R0, R100, R4095|
+|F	     |   0x46   |	File Register (16-bit)	      |  F0, F100, F4095|
+|WX      |	0x5758  |	Word Input (16-bit)	          |  WX0, WX100|
+|WY      |	0x5759  |	Word Output (16-bit)	      |  WY0, WY100|
+|WM      |	0x574D  |	Word Internal (16-bit)	      |  WM0, WM100|
+|WS      |	0x5753  |	Word Step (16-bit)	          |  WS0, WS100|
+|WT      |	0x5754  |	Word Timer (16-bit)	          |  WT0, WT255|
+|WC      |	0x5743  |	Word Counter (16-bit)	      |  WC0, WC255|
+|RT      |	0x5254  |	Retentive Timer (16-bit)	  |  RT0, RT255|
+|RC      |	0x5243  |	Retentive Counter (16-bit)	  |  RC0, RC255|
+|DD      |	0x4444  |	Double Word (32-bit)	      |  DD0, DD100|
+|DR      |	0x4452  |	Double Register (32-bit)	  |  DR0, DR100|
+|DF      |	0x4446  |	Double File (32-bit)	      |  DF0, DF100|
+|DWX	 |  0x445758|	Double Word Input (32-bit)	   |     DWX0, DWX100|
+|DWY	 |  0x445759|	Double Word Output (32-bit)	   |     DWY0, DWY100|
+|DWM	 |  0x44574D|	Double Word Internal (32-bit)	|    DWM0, DWM100|
+|DWS	 |  0x445753|	Double Word Step (32-bit)	    |    DWS0, DWS100|
+|DWT	 |  0x445754|	Double Word Timer (32-bit)	    |    DWT0, DWT255|
+|DWC	 |  0x445743|	Double Word Counter (32-bit)	|    DWC0, DWC255|
+|DRT	 |  0x445254|	Double Retentive Timer (32-bit)	|    DRT0, DRT255|
+|DRC	 |  0x445243|	Double Retentive Counter (32-bit)|	DRC0, DRC255|
 
 ### 6.4 Error Codes
 
@@ -230,7 +300,38 @@ Building a professional-grade communication SDK for Fatek M-Series PLCs that can
         return 0;
     }
 ```
-### Example 2: Batch Operations (C)
+### Example 2: USB Connection (C)
+```c
+    // USB connection
+    ExtendedConnectionParams usbParams;
+    usbParams.type = CONNECTION_USB;
+    usbParams.timeoutMs = 3000;
+    usbParams.retryCount = 3;
+    usbParams.stationId = 1;
+    strcpy(usbParams.connection.serial.portName, "COM3");
+    usbParams.connection.serial.baudRate = 9600;
+    usbParams.connection.serial.dataBits = 8;
+    usbParams.connection.serial.stopBits = 1;
+    usbParams.connection.serial.parity = 'N';
+    
+    if (plc_client_connect_ex(client, &usbParams) == 0) {
+        printf("USB Connected!\n");
+    }
+```
+### Example 3: Float Operations (C)
+```c
+    // Write float to DD100
+    float temp = 123.456f;
+    plc_client_write_typed(client, "DD100", DATA_TYPE_FLOAT, &temp);
+    
+    // Read float from DR200 (most common use case)
+    float pressure;
+    plc_client_read_typed(client, "DR200", DATA_TYPE_FLOAT, &pressure);
+    printf("Pressure = %.2f\n", pressure);
+
+```
+
+### Example 4: Batch Operations (C)
 ```c
     // Read 10 registers
     uint16_t values[10];
@@ -240,7 +341,18 @@ Building a professional-grade communication SDK for Fatek M-Series PLCs that can
     uint16_t writeValues[3] = {100, 200, 300};
     plc_client_write_registers(client, 200, 3, writeValues);
 ```
-### Example 3: Discrete Operations (C)
+### Example 5: Batch 32-bit Operations (C)
+```c
+    // Batch read 32-bit registers
+    uint32_t values32[4];
+    plc_client_read_registers_32(client, 0x4444, 100, 4, values32);
+    
+    // Batch write 32-bit registers
+    uint32_t write32[3] = {0x11111111, 0x22222222, 0x33333333};
+    plc_client_write_registers_32(client, 0x4444, 200, 3, write32);
+```
+
+### Example 6: Discrete Operations (C)
 ```c
     // Read input X0
     uint8_t x0;
@@ -253,7 +365,8 @@ Building a professional-grade communication SDK for Fatek M-Series PLCs that can
     uint8_t yStatus[8];
     plc_client_read_discrete_batch(client, 0x59, 0, 8, yStatus);
 ```
-### Example 4: C++ with Lambda Callbacks
+
+### Example 7: C++ with Lambda Callbacks
 ```cpp
     #include <iostream>
     #include "MPlcClient.hpp"
@@ -266,11 +379,18 @@ Building a professional-grade communication SDK for Fatek M-Series PLCs that can
             params.ipAddress = "192.168.1.100";
             client.connect(params);
             
-            // Subscribe with lambda
+            // Subscribe with lambda for D100
             auto handle = client.subscribeRegister(100, 
                 [](const std::string& addr, uint32_t value) {
                     std::cout << addr << " changed to: " << value << std::endl;
                 }, 500);
+            
+            // Read float from DR200
+            float pressure = client.readFloat("DR200");
+            std::cout << "Pressure = " << pressure << std::endl;
+            
+            // Write float to DD300
+            client.writeFloat("DD300", 123.456f);
             
             // Get PLC status
             auto status = client.getSystemStatus();
@@ -288,18 +408,31 @@ Building a professional-grade communication SDK for Fatek M-Series PLCs that can
 ```
 ### Example 5: Python
 ```python
-    import mplc
+        import mplc
     import time
 
     def on_change(address, value):
         print(f"{address} changed to {value}")
 
     client = mplc.Client()
-    params = mplc.ConnectionParams()
-    params.ip_address = "192.168.1.100"
-    client.connect(params)
+    
+    # USB connection
+    params = mplc.ExtendedConnectionParams()
+    params.type = mplc.ConnectionType.USB
+    params.serial.port_name = "COM3"
+    params.serial.baud_rate = 9600
+    client.connect_ex(params)
 
+    # Subscribe to changes
     handle = client.subscribe_register(100, on_change, 500)
+    
+    # Read float from DR200
+    pressure = client.read_float("DR200")
+    print(f"Pressure = {pressure}")
+    
+    # Write float to DD300
+    client.write_float("DD300", 123.456)
+    
     status = client.get_system_status()
     print(f"PLC Running: {status.is_running}")
 
@@ -309,15 +442,23 @@ Building a professional-grade communication SDK for Fatek M-Series PLCs that can
 ```
 ### Example 6: C#
 ```csharp
-    using MPlc;
+        using MPlc;
 
     var client = new PlcClient();
-    var params = new ConnectionParams();
-    params.ipAddress = "192.168.1.100";
-    client.Connect(params);
+    
+    // USB connection
+    var params = new ExtendedConnectionParams();
+    params.type = ConnectionType.USB;
+    params.serial.portName = "COM3";
+    params.serial.baudRate = 9600;
+    client.ConnectEx(params);
 
-    ushort value = client.ReadRegister(100);
-    Console.WriteLine($"D100 = {value}");
+    // Read float from DR200
+    float pressure = client.ReadFloat("DR200");
+    Console.WriteLine($"Pressure = {pressure}");
+
+    // Write float to DD300
+    client.WriteFloat("DD300", 123.456f);
 
     var status = client.GetSystemStatus();
     Console.WriteLine($"PLC Running: {status.IsRunning}");
@@ -346,12 +487,14 @@ Building a professional-grade communication SDK for Fatek M-Series PLCs that can
 |-------|-----------|--------|
 | 1 | Core C Library (packet_maker + client_lib) | ✅ Complete |
 | 2 | All 11 Fatek Protocol Commands (40H-4EH) | ✅ Complete |
-| 3 | Modern C++ Wrapper (RAII + Callbacks) | ✅ Complete |
-| 4 | Python Bindings (pybind11) | ✅ Complete |
-| 5 | C# Bindings (P/Invoke) | ✅ Complete |
-| 6 | Unit Tests (8/8 passing) | ✅ Complete |
-| 7 | Qt GUI Debug Tool | ✅ Complete |
-| 8 | Documentation (Sphinx) | ✅ Complete |
+| 3	| All 28 Device Types (including RT, RC)   | ✅ Complete |
+| 4 | Modern C++ Wrapper (RAII + Callbacks) | ✅ Complete |
+| 5 | Python Bindings (pybind11) | ✅ Complete |
+| 6 | C# Bindings (P/Invoke) | ✅ Complete |
+| 7 | Unit Tests (8/8 passing) | ✅ Complete |
+| 8 | Qt GUI Debug Tool | ✅ Complete |
+| 9 | USB Communication Support | ✅ Complete|
+| 10| Documentation (Sphinx) | ✅ Complete |
 
 ---
 ## 10. Typed Operations (UperLogic Compatible)
@@ -370,17 +513,14 @@ Building a professional-grade communication SDK for Fatek M-Series PLCs that can
 
 ### Extended Device Types
 
-| Device | Code | Description |
-|--------|------|-------------|
-| D | 0x44 | 16-bit Data Register |
-| DD | 0x4444 | 32-bit Double Word Register |
-| R | 0x52 | 16-bit General Register |
-| DR | 0x4452 | 32-bit Double Register |
-| F | 0x46 | 16-bit File Register |
-| DF | 0x4446 | 32-bit Double File |
-| WX | 0x5758 | 16-bit Word Input |
-| WY | 0x5759 | 16-bit Word Output |
-| WM | 0x574D | 16-bit Word Internal |
+|Category	        |Device Types                      	       |Count |
+|-------------------|------------------------------------------|------|
+|Bit Devices	    |        X, Y, M, S, T, C	               |   6  |
+|16-bit Registers	|        D, R, F	                       |   3  |
+|16-bit Word Devices| 	WX, WY, WM, WS, WT, WC, RT, RC	       |   8  |
+|32-bit Registers	|        DD, DR, DF	                       |   3  |
+|Extended 32-bit	| DWX, DWY, DWM, DWS, DWT, DWC, DRT, DRC   |   8  |
+|TOTAL		        |                                          |  28  |
 
 ### C API Typed Functions
 
@@ -444,7 +584,7 @@ The SDK includes a complete Qt-based GUI debug tool with 7 tabs:
 See `DEBUG_TOOL.md` for complete documentation.
 
 ---
-# Proposed API Features
+# 1.1 Proposed API Features
 
 ### 1. Modern C++ Design
     - RAII principles
@@ -467,6 +607,6 @@ See `DEBUG_TOOL.md` for complete documentation.
     - Logging integration
 
 ## 11. Version
-**Version:** 1.0.1
-**Last Updated:** 2026-05-18
+**Version:** 1.0.3
+**Last Updated:** 2026-06-03
 **Status:** Ready

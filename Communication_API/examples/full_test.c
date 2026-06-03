@@ -22,7 +22,7 @@ void test_32bit_device(PlcClient* client, const char* deviceName, uint16_t addre
         printf("WRITE FAILED\n");
         return;
     }
-    printf("✓\n");
+    printf("OK\n");
     
     Sleep(100);
     
@@ -38,9 +38,9 @@ void test_32bit_device(PlcClient* client, const char* deviceName, uint16_t addre
     
     // Verify
     if (testValue == readValue) {
-        printf("  ✅ VERIFICATION PASSED\n");
+        printf("  VERIFICATION PASSED\n");
     } else {
-        printf("  ❌ VERIFICATION FAILED (Wrote 0x%08X, Read 0x%08X)\n", testValue, readValue);
+        printf("  VERIFICATION FAILED (Wrote 0x%08X, Read 0x%08X)\n", testValue, readValue);
     }
 }
 
@@ -57,7 +57,7 @@ void test_16bit_word_device(PlcClient* client, const char* deviceName, uint16_t 
         printf("WRITE FAILED\n");
         return;
     }
-    printf("✓\n");
+    printf("OK\n");
     
     Sleep(100);
     
@@ -73,9 +73,9 @@ void test_16bit_word_device(PlcClient* client, const char* deviceName, uint16_t 
     
     // Verify
     if (testValue == readValue) {
-        printf("  ✅ VERIFICATION PASSED\n");
+        printf("  VERIFICATION PASSED\n");
     } else {
-        printf("  ❌ VERIFICATION FAILED (Wrote %d, Read %d)\n", testValue, readValue);
+        printf("  VERIFICATION FAILED (Wrote %d, Read %d)\n", testValue, readValue);
     }
 }
 
@@ -92,7 +92,7 @@ void test_float_device(PlcClient* client, const char* deviceName, uint16_t addre
         printf("WRITE FAILED\n");
         return;
     }
-    printf("✓\n");
+    printf("OK\n");
     
     Sleep(100);
     
@@ -110,9 +110,9 @@ void test_float_device(PlcClient* client, const char* deviceName, uint16_t addre
     float diff = readValue - testValue;
     if (diff < 0) diff = -diff;
     if (diff < 0.0001f) {
-        printf("  ✅ VERIFICATION PASSED\n");
+        printf("  VERIFICATION PASSED\n");
     } else {
-        printf("  ❌ VERIFICATION FAILED (Wrote %.6f, Read %.6f)\n", testValue, readValue);
+        printf("  VERIFICATION FAILED (Wrote %.6f, Read %.6f)\n", testValue, readValue);
     }
 }
 
@@ -120,12 +120,12 @@ int main() {
     printf("\n");
     printf("|==========================================================|\n");
     printf("|         M-PLC SDK - Complete Hardware Test               |\n");
-    printf("|         Write → Read → Verify (All Device Types)         |\n");
+    printf("|         Write -> Read -> Verify (All Device Types)       |\n");
     printf("|==========================================================|\n");
     
     PlcClient* client = plc_client_create();
     if (!client) {
-        printf("❌ Failed to create client\n");
+        printf("Failed to create client\n");
         return 1;
     }
     
@@ -193,12 +193,12 @@ int main() {
     }
     
     if (result != 0) {
-        printf("❌ Connection failed: %s\n", plc_client_get_last_error_string(client));
+        printf("Connection failed: %s\n", plc_client_get_last_error_string(client));
         plc_client_destroy(client);
         return 1;
     }
     
-    printf("✅ Connected to PLC!\n");
+    printf("Connected to PLC!\n");
     
     int totalTests = 0;
     int passedTests = 0;
@@ -222,10 +222,10 @@ int main() {
         } else {
             printf("%d\n", readValue16);
             if (writeValue16 == readValue16) {
-                printf("✅ VERIFICATION PASSED! (Wrote %d, Read %d)\n", writeValue16, readValue16);
+                printf("VERIFICATION PASSED! (Wrote %d, Read %d)\n", writeValue16, readValue16);
                 passedTests++;
             } else {
-                printf("❌ VERIFICATION FAILED! (Wrote %d, Read %d)\n", writeValue16, readValue16);
+                printf("VERIFICATION FAILED! (Wrote %d, Read %d)\n", writeValue16, readValue16);
             }
         }
     }
@@ -248,44 +248,56 @@ int main() {
     test_16bit_word_device(client, "WC", 200, 1234);
     passedTests++;
     
-    // ==================== TEST 5: 32-bit Register (DD100) ====================
-    print_separator("TEST 5: 32-bit Register (DD100)");
+    // ==================== TEST 5: 16-bit Word Device (RT50) ====================
+    print_separator("TEST 5: 16-bit Word Device (RT50)");
+    totalTests++;
+    test_16bit_word_device(client, "RT", 50, 0x1111);
+    passedTests++;
+    
+    // ==================== TEST 6: 16-bit Word Device (RC100) ====================
+    print_separator("TEST 6: 16-bit Word Device (RC100)");
+    totalTests++;
+    test_16bit_word_device(client, "RC", 100, 0x2222);
+    passedTests++;
+    
+    // ==================== TEST 7: 32-bit Register (DD100) ====================
+    print_separator("TEST 7: 32-bit Register (DD100)");
     totalTests++;
     test_32bit_device(client, "DD", 100, 0x12345678);
     passedTests++;
     
-    // ==================== TEST 6: 32-bit Register (DR200) ====================
-    print_separator("TEST 6: 32-bit Register (DR200)");
+    // ==================== TEST 8: 32-bit Register (DR200) ====================
+    print_separator("TEST 8: 32-bit Register (DR200)");
     totalTests++;
     test_32bit_device(client, "DR", 200, 0xAABBCCDD);
     passedTests++;
     
-    // ==================== TEST 7: Float on DD300 ====================
-    print_separator("TEST 7: Float on DD300");
+    // ==================== TEST 9: Float on DD300 ====================
+    print_separator("TEST 9: Float on DD300");
     totalTests++;
     test_float_device(client, "DD", 300, 123.456f);
     passedTests++;
     
-    // ==================== TEST 8: Extended 32-bit Device (DWX100) ====================
-    print_separator("TEST 8: Extended 32-bit Device (DWX100)");
+    // ==================== TEST 10: Extended 32-bit Device (DWX100) ====================
+    print_separator("TEST 10: Extended 32-bit Device (DWX100)");
     totalTests++;
     test_32bit_device(client, "DWX", 100, 0xDEADBEEF);
     passedTests++;
     
-    // ==================== TEST 9: Extended 32-bit Device (DWM200) ====================
-    print_separator("TEST 9: Extended 32-bit Device (DWM200)");
+    // ==================== TEST 11: Extended 32-bit Device (DWM200) ====================
+    print_separator("TEST 11: Extended 32-bit Device (DWM200)");
     totalTests++;
     test_32bit_device(client, "DWM", 200, 0xCAFEBABE);
     passedTests++;
     
-    // ==================== TEST 10: Extended 32-bit Device (DRT50) ====================
-    print_separator("TEST 10: Extended 32-bit Device (DRT50)");
+    // ==================== TEST 12: Extended 32-bit Device (DRT50) ====================
+    print_separator("TEST 12: Extended 32-bit Device (DRT50)");
     totalTests++;
     test_32bit_device(client, "DRT", 50, 0x12345678);
     passedTests++;
     
-    // ==================== TEST 11: Batch Register Test ====================
-    print_separator("TEST 11: Batch Register Write/Verify (D200-D204)");
+    // ==================== TEST 13: Batch Register Test ====================
+    print_separator("TEST 13: Batch Register Write/Verify (D200-D204)");
     
     uint16_t writeRegs[5] = {111, 222, 333, 444, 555};
     uint16_t readRegs[5] = {0};
@@ -296,14 +308,14 @@ int main() {
     printf("\n");
     
     if (plc_client_write_registers(client, 200, 5, writeRegs) != 0) {
-        printf("❌ BATCH WRITE FAILED\n");
+        printf("BATCH WRITE FAILED\n");
     } else {
         printf("Batch write successful\n");
         Sleep(100);
         
         printf("Reading back... ");
         if (plc_client_read_registers(client, 200, 5, readRegs) != 0) {
-            printf("❌ BATCH READ FAILED\n");
+            printf("BATCH READ FAILED\n");
         } else {
             printf("Read: ");
             int allMatch = 1;
@@ -314,16 +326,16 @@ int main() {
             printf("\n");
             
             if (allMatch) {
-                printf("✅ VERIFICATION PASSED! All 5 values match\n");
+                printf("VERIFICATION PASSED! All 5 values match\n");
                 passedTests++;
             } else {
-                printf("❌ VERIFICATION FAILED! Values don't match\n");
+                printf("VERIFICATION FAILED! Values don't match\n");
             }
         }
     }
     
-    // ==================== TEST 12: Discrete Write/Verify ====================
-    print_separator("TEST 12: Discrete Write/Verify (Y0)");
+    // ==================== TEST 14: Discrete Write/Verify ====================
+    print_separator("TEST 14: Discrete Write/Verify (Y0)");
     
     uint8_t writeBit = 1;
     uint8_t readBit = 0;
@@ -341,16 +353,16 @@ int main() {
         } else {
             printf("%d\n", readBit);
             if (writeBit == readBit) {
-                printf("✅ VERIFICATION PASSED!\n");
+                printf("VERIFICATION PASSED!\n");
                 passedTests++;
             } else {
-                printf("❌ VERIFICATION FAILED!\n");
+                printf("VERIFICATION FAILED!\n");
             }
         }
     }
     
-    // ==================== TEST 13: Batch Discrete Test ====================
-    print_separator("TEST 13: Batch Discrete Write/Verify (Y0-Y7)");
+    // ==================== TEST 15: Batch Discrete Test ====================
+    print_separator("TEST 15: Batch Discrete Write/Verify (Y0-Y7)");
     
     uint8_t writeBits[8] = {1, 0, 1, 0, 1, 0, 1, 0};
     uint8_t readBits[8] = {0};
@@ -361,14 +373,14 @@ int main() {
     printf("\n");
     
     if (plc_client_write_discrete_batch(client, 0x59, 0, 8, writeBits) != 0) {
-        printf("❌ BATCH WRITE FAILED\n");
+        printf("BATCH WRITE FAILED\n");
     } else {
         printf("Batch write successful\n");
         Sleep(100);
         
         printf("Reading back... ");
         if (plc_client_read_discrete_batch(client, 0x59, 0, 8, readBits) != 0) {
-            printf("❌ BATCH READ FAILED\n");
+            printf("BATCH READ FAILED\n");
         } else {
             printf("Read: ");
             int allMatch = 1;
@@ -379,16 +391,16 @@ int main() {
             printf("\n");
             
             if (allMatch) {
-                printf("✅ VERIFICATION PASSED! All 8 bits match\n");
+                printf("VERIFICATION PASSED! All 8 bits match\n");
                 passedTests++;
             } else {
-                printf("❌ VERIFICATION FAILED! Bits don't match\n");
+                printf("VERIFICATION FAILED! Bits don't match\n");
             }
         }
     }
     
-    // ==================== TEST 14: System Status ====================
-    print_separator("TEST 14: System Status");
+    // ==================== TEST 16: System Status ====================
+    print_separator("TEST 16: System Status");
     
     PlcSystemStatus status;
     if (plc_client_get_system_status(client, &status) == 0) {
@@ -398,12 +410,12 @@ int main() {
         printf("  WDT: %s\n", status.watchdogTimeout ? "TIMEOUT" : "OK");
         passedTests++;
     } else {
-        printf("❌ Get status failed\n");
+        printf("Get status failed\n");
     }
     totalTests++;
     
-    // ==================== TEST 15: Loopback Test ====================
-    print_separator("TEST 15: Loopback Test");
+    // ==================== TEST 17: Loopback Test ====================
+    print_separator("TEST 17: Loopback Test");
     
     uint8_t testData[] = "Hello M-PLC SDK!";
     uint8_t responseData[256];
@@ -415,35 +427,35 @@ int main() {
         printf("Received: %.*s\n", (int)responseLen, responseData);
         if (responseLen == strlen((char*)testData) && 
             memcmp(testData, responseData, responseLen) == 0) {
-            printf("✅ LOOPBACK PASSED!\n");
+            printf("LOOPBACK PASSED!\n");
             passedTests++;
         } else {
-            printf("❌ LOOPBACK FAILED (Data mismatch)\n");
+            printf("LOOPBACK FAILED (Data mismatch)\n");
         }
     } else {
-        printf("❌ LOOPBACK FAILED\n");
+        printf("LOOPBACK FAILED\n");
     }
     
     // ==================== FINAL SUMMARY ====================
     print_separator("FINAL RESULTS");
     
     printf("\n");
-    printf("|─────────────────────────────────────────────────────────|\n");
+    printf("|---------------------------------------------------------|\n");
     printf("|  Test Results                                           |\n");
-    printf("|─────────────────────────────────────────────────────────|\n");
+    printf("|---------------------------------------------------------|\n");
     printf("|  Total Tests: %d                                         |\n", totalTests);
     printf("|  Passed:      %d                                         |\n", passedTests);
     printf("|  Failed:      %d                                         |\n", totalTests - passedTests);
     printf("|  Success Rate: %.1f%%                                    |\n", 
            (float)passedTests / totalTests * 100);
-    printf("|─────────────────────────────────────────────────────────|\n");
+    printf("|---------------------------------------------------------|\n");
     
     if (passedTests == totalTests) {
-        printf("\n🎉 ALL TESTS PASSED! SDK is working correctly with hardware!\n");
-        printf("   Supported device types: D, R, F, WX, WY, WM, WS, WT, WC,\n");
+        printf("\nALL TESTS PASSED! SDK is working correctly with hardware!\n");
+        printf("   Supported device types: D, R, F, WX, WY, WM, WS, WT, WC, RT, RC,\n");
         printf("   DD, DR, DF, DWX, DWY, DWM, DWS, DWT, DWC, DRT, DRC\n");
     } else {
-        printf("\n⚠️ SOME TESTS FAILED. Please check the output above.\n");
+        printf("\nSOME TESTS FAILED. Please check the output above.\n");
     }
     
     plc_client_disconnect(client);

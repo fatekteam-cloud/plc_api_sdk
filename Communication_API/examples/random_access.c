@@ -76,42 +76,52 @@ int main() {
     
     printf("Connected!\n\n");
     
-    // Example 1: Random Read
+    // Example 1: Random Read (expanded with more device types)
     printf("--- Random Read (Mixed Types) ---\n");
     
-    RandomReadItem readItems[5];
+    RandomReadItem readItems[8];
     readItems[0] = (RandomReadItem){0x44, 100, 0};      // D100 (16-bit)
     readItems[1] = (RandomReadItem){0x4D, 50, 1};       // M50 (bit)
     readItems[2] = (RandomReadItem){0x4444, 200, 0};    // DD200 (32-bit)
     readItems[3] = (RandomReadItem){0x59, 10, 1};       // Y10 (bit)
     readItems[4] = (RandomReadItem){0x5753, 100, 0};    // WS100 (16-bit word)
+    readItems[5] = (RandomReadItem){0x5254, 50, 0};     // RT50 (retentive timer)
+    readItems[6] = (RandomReadItem){0x44574D, 300, 0};  // DWM300 (32-bit double word internal)
+    readItems[7] = (RandomReadItem){0x445254, 10, 0};   // DRT10 (double retentive timer)
     
-    RandomReadResult readResults[5];
+    RandomReadResult readResults[8];
     
-    if (plc_client_random_read(client, readItems, 5, readResults) == 0) {
+    if (plc_client_random_read(client, readItems, 8, readResults) == 0) {
         printf("  D100 = %u\n", readResults[0].value);
         printf("  M50 = %u (%s)\n", readResults[1].value, readResults[1].value ? "ON" : "OFF");
         printf("  DD200 = %u (0x%08X)\n", readResults[2].value, readResults[2].value);
         printf("  Y10 = %u (%s)\n", readResults[3].value, readResults[3].value ? "ON" : "OFF");
         printf("  WS100 = %u\n", readResults[4].value);
+        printf("  RT50 = %u\n", readResults[5].value);
+        printf("  DWM300 = %u (0x%08X)\n", readResults[6].value, readResults[6].value);
+        printf("  DRT10 = %u (0x%08X)\n", readResults[7].value, readResults[7].value);
     } else {
         printf("Random read failed: %s\n", plc_client_get_last_error_string(client));
     }
     
-    // Example 2: Random Write
+    // Example 2: Random Write (expanded)
     printf("\n--- Random Write (Mixed Types) ---\n");
     
-    RandomWriteItem writeItems[4];
-    writeItems[0] = (RandomWriteItem){0x44, 300, 0, 12345};      // D300 = 12345
-    writeItems[1] = (RandomWriteItem){0x4D, 100, 1, 1};          // M100 = ON
-    writeItems[2] = (RandomWriteItem){0x59, 20, 1, 0};           // Y20 = OFF
-    writeItems[3] = (RandomWriteItem){0x4444, 400, 0, 0x12345678}; // DD400 = 0x12345678
+    RandomWriteItem writeItems[6];
+    writeItems[0] = (RandomWriteItem){0x44, 300, 0, 12345};           // D300 = 12345
+    writeItems[1] = (RandomWriteItem){0x4D, 100, 1, 1};               // M100 = ON
+    writeItems[2] = (RandomWriteItem){0x59, 20, 1, 0};                // Y20 = OFF
+    writeItems[3] = (RandomWriteItem){0x4444, 400, 0, 0x12345678};    // DD400 = 0x12345678
+    writeItems[4] = (RandomWriteItem){0x5753, 200, 0, 4321};          // WS200 = 4321
+    writeItems[5] = (RandomWriteItem){0x44574D, 500, 0, 0xABCD1234};  // DWM500 = 0xABCD1234
     
-    if (plc_client_random_write(client, writeItems, 4) == 0) {
+    if (plc_client_random_write(client, writeItems, 6) == 0) {
         printf("  D300 = 12345\n");
         printf("  M100 = ON\n");
         printf("  Y20 = OFF\n");
         printf("  DD400 = 0x12345678\n");
+        printf("  WS200 = 4321\n");
+        printf("  DWM500 = 0xABCD1234\n");
         printf("  All written in ONE request!\n");
     } else {
         printf("Random write failed: %s\n", plc_client_get_last_error_string(client));
@@ -122,17 +132,21 @@ int main() {
     // Example 3: Verify by reading back
     printf("\n--- Verify Writes ---\n");
     
-    RandomReadItem verifyItems[4];
+    RandomReadItem verifyItems[6];
     verifyItems[0] = (RandomReadItem){0x44, 300, 0};
     verifyItems[1] = (RandomReadItem){0x4D, 100, 1};
     verifyItems[2] = (RandomReadItem){0x59, 20, 1};
     verifyItems[3] = (RandomReadItem){0x4444, 400, 0};
+    verifyItems[4] = (RandomReadItem){0x5753, 200, 0};
+    verifyItems[5] = (RandomReadItem){0x44574D, 500, 0};
     
-    if (plc_client_random_read(client, verifyItems, 4, readResults) == 0) {
+    if (plc_client_random_read(client, verifyItems, 6, readResults) == 0) {
         printf("  D300 = %u\n", readResults[0].value);
         printf("  M100 = %s\n", readResults[1].value ? "ON" : "OFF");
         printf("  Y20 = %s\n", readResults[2].value ? "ON" : "OFF");
         printf("  DD400 = 0x%08X\n", readResults[3].value);
+        printf("  WS200 = %u\n", readResults[4].value);
+        printf("  DWM500 = 0x%08X\n", readResults[5].value);
     }
     
     plc_client_disconnect(client);

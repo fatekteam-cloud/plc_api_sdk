@@ -75,7 +75,8 @@ int main() {
     
     printf("Connected!\n\n");
     
-    // Read 16-bit register D100
+    // ========== 16-bit Register Read ==========
+    printf("--- 16-bit Register Read ---\n");
     uint16_t value16;
     if (plc_client_read_register(client, 100, &value16) == 0) {
         printf("D100 = %d (0x%04X)\n", value16, value16);
@@ -83,7 +84,17 @@ int main() {
         printf("Read D100 failed: %s\n", plc_client_get_last_error_string(client));
     }
     
-    // Read 32-bit register DD100
+    // ========== 16-bit Word Device Read ==========
+    printf("\n--- 16-bit Word Device Read ---\n");
+    uint16_t wsValue;
+    if (plc_client_read_typed(client, "WS100", DATA_TYPE_WORD, &wsValue) == 0) {
+        printf("WS100 = %d\n", wsValue);
+    } else {
+        printf("Read WS100 failed: %s\n", plc_client_get_last_error_string(client));
+    }
+    
+    // ========== 32-bit Register Read (Unsigned) ==========
+    printf("\n--- 32-bit Register Read (Unsigned) ---\n");
     uint32_t value32;
     if (plc_client_read_typed(client, "DD100", DATA_TYPE_DWORD, &value32) == 0) {
         printf("DD100 = %u (0x%08X)\n", value32, value32);
@@ -91,20 +102,40 @@ int main() {
         printf("Read DD100 failed: %s\n", plc_client_get_last_error_string(client));
     }
     
-    // Read float from DD200
-    float valueFloat;
-    if (plc_client_read_typed(client, "DD200", DATA_TYPE_FLOAT, &valueFloat) == 0) {
-        printf("DD200 = %.3f\n", valueFloat);
+    // ========== Float Read from DD (Most Common) ==========
+    printf("\n--- Float Read from DD (IEEE 754) ---\n");
+    float ddFloat;
+    if (plc_client_read_typed(client, "DD200", DATA_TYPE_FLOAT, &ddFloat) == 0) {
+        printf("DD200 as float = %.6f\n", ddFloat);
     } else {
         printf("Read DD200 failed: %s\n", plc_client_get_last_error_string(client));
     }
     
-    // Read word device WS100
-    uint16_t wsValue;
-    if (plc_client_read_typed(client, "WS100", DATA_TYPE_WORD, &wsValue) == 0) {
-        printf("WS100 = %d\n", wsValue);
+    // ========== Float Read from DR (Most Common Use Case) ==========
+    printf("\n--- Float Read from DR (Most Common) ---\n");
+    float drFloat;
+    if (plc_client_read_typed(client, "DR100", DATA_TYPE_FLOAT, &drFloat) == 0) {
+        printf("DR100 as float = %.6f\n", drFloat);
     } else {
-        printf("Read WS100 failed: %s\n", plc_client_get_last_error_string(client));
+        printf("Read DR100 failed: %s\n", plc_client_get_last_error_string(client));
+    }
+    
+    // ========== Float Read from DF ==========
+    printf("\n--- Float Read from DF ---\n");
+    float dfFloat;
+    if (plc_client_read_typed(client, "DF300", DATA_TYPE_FLOAT, &dfFloat) == 0) {
+        printf("DF300 as float = %.6f\n", dfFloat);
+    } else {
+        printf("Read DF300 failed: %s\n", plc_client_get_last_error_string(client));
+    }
+    
+    // ========== Extended 32-bit Device Read ==========
+    printf("\n--- Extended 32-bit Device Read ---\n");
+    uint32_t dwmValue;
+    if (plc_client_read_typed(client, "DWM200", DATA_TYPE_DWORD, &dwmValue) == 0) {
+        printf("DWM200 = %u (0x%08X)\n", dwmValue, dwmValue);
+    } else {
+        printf("Read DWM200 failed: %s\n", plc_client_get_last_error_string(client));
     }
     
     plc_client_disconnect(client);

@@ -5,7 +5,7 @@
 
 typedef struct {
     const char* prefix;
-    uint16_t type;
+    uint32_t type;
     bool isBit;
     int minAddr;
     int maxAddr;
@@ -29,9 +29,11 @@ static const DeviceMapping deviceTable[] = {
     {"WX", DEVICE_TYPE_WX, false, 0, 255},
     {"WY", DEVICE_TYPE_WY, false, 0, 255},
     {"WM", DEVICE_TYPE_WM, false, 0, 4095},
-    {"WS", DEVICE_TYPE_WS, false, 0, 1023},   // Word Step - ADDED
-    {"WT", DEVICE_TYPE_WT, false, 0, 255},    // Word Timer - ADDED
-    {"WC", DEVICE_TYPE_WC, false, 0, 255},    // Word Counter - ADDED
+    {"WS", DEVICE_TYPE_WS, false, 0, 1023},
+    {"WT", DEVICE_TYPE_WT, false, 0, 255},
+    {"WC", DEVICE_TYPE_WC, false, 0, 255},
+    {"RT", DEVICE_TYPE_RT, false, 0, 255},   // Retentive Timer - ADDED
+    {"RC", DEVICE_TYPE_RC, false, 0, 255},   // Retentive Counter - ADDED
     
     // 32-bit double word devices
     {"DD", DEVICE_TYPE_DD, false, 0, 4095},
@@ -39,16 +41,16 @@ static const DeviceMapping deviceTable[] = {
     {"DF", DEVICE_TYPE_DF, false, 0, 4095},
     
     // 32-bit double word devices for Word types (UperLogic compatible)
-    {"DWX", DEVICE_TYPE_DWX, false, 0, 255},   // Double Word Input - ADDED
-    {"DWY", DEVICE_TYPE_DWY, false, 0, 255},   // Double Word Output - ADDED
-    {"DWM", DEVICE_TYPE_DWM, false, 0, 4095},  // Double Word Internal - ADDED
-    {"DWS", DEVICE_TYPE_DWS, false, 0, 1023},  // Double Word Step - ADDED
-    {"DWT", DEVICE_TYPE_DWT, false, 0, 255},   // Double Word Timer - ADDED
-    {"DWC", DEVICE_TYPE_DWC, false, 0, 255},   // Double Word Counter - ADDED
+    {"DWX", DEVICE_TYPE_DWX, false, 0, 255},
+    {"DWY", DEVICE_TYPE_DWY, false, 0, 255},
+    {"DWM", DEVICE_TYPE_DWM, false, 0, 4095},
+    {"DWS", DEVICE_TYPE_DWS, false, 0, 1023},
+    {"DWT", DEVICE_TYPE_DWT, false, 0, 255},
+    {"DWC", DEVICE_TYPE_DWC, false, 0, 255},
     
     // 32-bit double word timer/counter registers
-    {"DRT", DEVICE_TYPE_DRT, false, 0, 255},   // Double Retentive Timer - ADDED
-    {"DRC", DEVICE_TYPE_DRC, false, 0, 255},   // Double Retentive Counter - ADDED
+    {"DRT", DEVICE_TYPE_DRT, false, 0, 255},
+    {"DRC", DEVICE_TYPE_DRC, false, 0, 255},
     
     {NULL, 0, false, 0, 0}
 };
@@ -61,36 +63,29 @@ int parse_plc_address(const char* addressStr, ParsedAddress* result) {
     result->isValid = false;
     
     // Find matching device type - try longer prefixes first (3 chars, then 2, then 1)
-    // This ensures "DWX" is matched before "D" and "WX"
     for (int prefixLen = 3; prefixLen >= 1; prefixLen--) {
         for (const DeviceMapping* dev = deviceTable; dev->prefix != NULL; dev++) {
             size_t devPrefixLen = strlen(dev->prefix);
             if (devPrefixLen != (size_t)prefixLen) continue;
             
-            // Check if address starts with this prefix
             if (strncmp(addressStr, dev->prefix, prefixLen) == 0) {
-                // Extract numeric part
                 const char* numStr = addressStr + prefixLen;
                 
-                // Validate numeric part exists
                 if (!isdigit(numStr[0])) {
                     snprintf(result->errorMsg, sizeof(result->errorMsg),
                              "Missing address number after '%s'", dev->prefix);
                     return -1;
                 }
                 
-                // Convert to number
                 char* endptr;
                 long addr = strtol(numStr, &endptr, 10);
                 
-                // Check if entire string was consumed
                 if (*endptr != '\0') {
                     snprintf(result->errorMsg, sizeof(result->errorMsg),
                              "Invalid characters after address: '%s'", endptr);
                     return -1;
                 }
                 
-                // Check address range
                 if (addr < dev->minAddr || addr > dev->maxAddr) {
                     snprintf(result->errorMsg, sizeof(result->errorMsg),
                              "Address %ld out of range for %s (0-%d)",
@@ -98,7 +93,6 @@ int parse_plc_address(const char* addressStr, ParsedAddress* result) {
                     return -1;
                 }
                 
-                // Fill result
                 result->deviceType = dev->type;
                 result->address = (uint16_t)addr;
                 result->isBitDevice = dev->isBit;
@@ -110,7 +104,6 @@ int parse_plc_address(const char* addressStr, ParsedAddress* result) {
         }
     }
     
-    // No match found
     snprintf(result->errorMsg, sizeof(result->errorMsg),
              "Unknown device type in '%s'", addressStr);
     return -1;
@@ -121,7 +114,7 @@ bool is_valid_plc_address(const char* addressStr) {
     return parse_plc_address(addressStr, &result) == 0 && result.isValid;
 }
 
-const char* get_device_type_name(uint16_t deviceType) {
+const char* get_device_type_name(uint32_t deviceType) {
     switch (deviceType) {
         case DEVICE_TYPE_X:  return "X";
         case DEVICE_TYPE_Y:  return "Y";
@@ -141,6 +134,8 @@ const char* get_device_type_name(uint16_t deviceType) {
         case DEVICE_TYPE_WS: return "WS";
         case DEVICE_TYPE_WT: return "WT";
         case DEVICE_TYPE_WC: return "WC";
+        case DEVICE_TYPE_RT: return "RT";
+        case DEVICE_TYPE_RC: return "RC";
         case DEVICE_TYPE_DWX: return "DWX";
         case DEVICE_TYPE_DWY: return "DWY";
         case DEVICE_TYPE_DWM: return "DWM";

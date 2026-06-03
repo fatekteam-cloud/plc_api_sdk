@@ -6,6 +6,13 @@ namespace MPlc
 {
     class Program
     {
+        static void PrintSeparator(string title)
+        {
+            Console.WriteLine("\n========================================");
+            Console.WriteLine($"  {title}");
+            Console.WriteLine("========================================");
+        }
+
         static void Main(string[] args)
         {
             Console.WriteLine("========================================");
@@ -73,145 +80,211 @@ namespace MPlc
                         return;
                     }
                     
-                    Console.WriteLine("✅ Connected to PLC!");
+                    Console.WriteLine("Connected to PLC!");
                     Console.WriteLine();
 
-                    // ========== Basic Register Operations (16-bit) ==========
-                    Console.WriteLine("--- Basic Register Operations (16-bit) ---");
-                    ushort value = client.ReadRegister(100);
-                    Console.WriteLine($"D100 = {value}");
+                    // ========== SECTION 1: 16-bit Register Operations ==========
+                    PrintSeparator("16-bit Register Operations");
+                    
+                    ushort d100 = client.ReadRegister(100);
+                    Console.WriteLine($"  D100 = {d100}");
 
                     client.WriteRegister(200, 12345);
-                    Console.WriteLine("D200 = 12345 written");
+                    Console.WriteLine("  D200 = 12345 written");
 
-                    ushort[] values = client.ReadRegisters(100, 5);
-                    Console.Write("D100-D104: ");
-                    foreach (var v in values) Console.Write($"{v} ");
-                    Console.WriteLine();
+                    ushort[] batch16 = client.ReadRegisters(100, 5);
+                    Console.Write("  D100-D104: ");
+                    foreach (var v in batch16) Console.Write($"{v} ");
                     Console.WriteLine();
 
-                    // ========== Word Device Operations (16-bit Word) ==========
-                    Console.WriteLine("--- Word Device Operations (WS/WT/WC) ---");
+                    // ========== SECTION 2: 16-bit Word Device Operations ==========
+                    PrintSeparator("16-bit Word Device Operations (WS/WT/WC/RT/RC)");
                     
                     // Read WS100 (Word Step)
-                    ushort wsValue = client.ReadWordDevice(ExtendedDeviceType.WS, 100);
-                    Console.WriteLine($"WS100 = {wsValue}");
+                    ushort ws100 = client.ReadWordDevice(ExtendedDeviceType.WS, 100);
+                    Console.WriteLine($"  WS100 = {ws100}");
                     
                     // Write WS200
                     client.WriteWordDevice(ExtendedDeviceType.WS, 200, 5678);
-                    Console.WriteLine("WS200 = 5678 written");
+                    Console.WriteLine("  WS200 = 5678 written");
                     
                     // Read WT50 (Word Timer)
-                    ushort wtValue = client.ReadWordDevice(ExtendedDeviceType.WT, 50);
-                    Console.WriteLine($"WT50 = {wtValue}");
-                    Console.WriteLine();
+                    ushort wt50 = client.ReadWordDevice(ExtendedDeviceType.WT, 50);
+                    Console.WriteLine($"  WT50 = {wt50}");
+                    
+                    // Read RT50 (Retentive Timer)
+                    ushort rt50 = client.ReadWordDevice(ExtendedDeviceType.RT, 50);
+                    Console.WriteLine($"  RT50 = {rt50}");
+                    
+                    // Write RT100
+                    client.WriteWordDevice(ExtendedDeviceType.RT, 100, 4321);
+                    Console.WriteLine("  RT100 = 4321 written");
+                    
+                    // Read RC50 (Retentive Counter)
+                    ushort rc50 = client.ReadWordDevice(ExtendedDeviceType.RC, 50);
+                    Console.WriteLine($"  RC50 = {rc50}");
 
-                    // ========== Typed Operations ==========
-                    Console.WriteLine("--- Typed Operations ---");
+                    // ========== SECTION 3: 32-bit Unsigned Operations ==========
+                    PrintSeparator("32-bit Unsigned Operations (DD/DR/DF)");
+                    
+                    uint dd100 = client.ReadUInt32(ExtendedDeviceType.DD, 100);
+                    Console.WriteLine($"  DD100 = {dd100} (0x{dd100:X8})");
+                    
+                    uint dr200 = client.ReadUInt32(ExtendedDeviceType.DR, 200);
+                    Console.WriteLine($"  DR200 = {dr200} (0x{dr200:X8})");
+                    
+                    client.WriteUInt32(ExtendedDeviceType.DD, 300, 0x12345678);
+                    Console.WriteLine("  DD300 = 0x12345678 written");
 
-                    // Read 32-bit unsigned
-                    uint dd100 = client.ReadUInt32("DD100");
-                    Console.WriteLine($"DD100 = {dd100}");
+                    // ========== SECTION 4: Float Operations (IMPORTANT - MOST COMMON) ==========
+                    PrintSeparator("Float Operations (IEEE 754)");
+                    
+                    // Read DD100 as float
+                    float dd100Float = client.ReadFloat(ExtendedDeviceType.DD, 100);
+                    Console.WriteLine($"  DD100 as float = {dd100Float:F6}");
+                    
+                    // Write float to DD200
+                    client.WriteFloat(ExtendedDeviceType.DD, 200, 123.456f);
+                    Console.WriteLine("  DD200 = 123.456 written as float");
+                    
+                    // Verify by reading back
+                    float dd200Verify = client.ReadFloat(ExtendedDeviceType.DD, 200);
+                    Console.WriteLine($"  DD200 read back = {dd200Verify:F6}");
+                    
+                    // Read DR300 as float (Double Register interpreted as float)
+                    float dr300Float = client.ReadFloat(ExtendedDeviceType.DR, 300);
+                    Console.WriteLine($"  DR300 as float = {dr300Float:F6}");
+                    
+                    // Write float to DR400
+                    client.WriteFloat(ExtendedDeviceType.DR, 400, 789.012f);
+                    Console.WriteLine("  DR400 = 789.012 written as float");
+                    
+                    // Write float to DF500
+                    client.WriteFloat(ExtendedDeviceType.DF, 500, -987.654f);
+                    Console.WriteLine("  DF500 = -987.654 written as float");
 
-                    // Read float
-                    float dd200 = client.ReadFloat("DD200");
-                    Console.WriteLine($"DD200 = {dd200:F3}");
+                    // ========== SECTION 5: DR as Float (MOST COMMON USE CASE) ==========
+                    PrintSeparator("DR as Float (Most Common Use Case)");
+                    
+                    // Read DR100 as float using string address (simplest)
+                    float dr100Float = client.ReadFloat("DR100");
+                    Console.WriteLine($"  DR100 as float = {dr100Float:F6}");
+                    
+                    // Write float to DR200 using string address
+                    client.WriteFloat("DR200", 3.14159f);
+                    Console.WriteLine("  DR200 = 3.14159 written as float");
+                    
+                    // Verify
+                    float dr200Float = client.ReadFloat("DR200");
+                    Console.WriteLine($"  DR200 read back = {dr200Float:F6}");
+                    
+                    // Write float to DF300
+                    client.WriteFloat("DF300", 2.71828f);
+                    Console.WriteLine("  DF300 = 2.71828 written as float");
 
-                    // Read bit - FIXED: Use string address
-                    bool m0 = client.ReadBit("M0");
-                    Console.WriteLine($"M0 = {(m0 ? "ON" : "OFF")}");
+                    // ========== SECTION 6: Type Conversion Examples ==========
+                    PrintSeparator("Type Conversion Examples");
+                    
+                    // Write hex value (0x40490FDB = 3.14159) to DD600, then read as float
+                    client.WriteUInt32("DD600", 0x40490FDB);
+                    float piValue = client.ReadFloat("DD600");
+                    Console.WriteLine($"  DD600 as float (from hex 0x40490FDB) = {piValue:F6}");
+                    
+                    // Write float to DR700, then read raw hex
+                    client.WriteFloat("DR700", 123.456f);
+                    uint rawHex = client.ReadUInt32("DR700");
+                    Console.WriteLine($"  DR700 raw hex = 0x{rawHex:X8}");
 
-                    // Write float
-                    client.WriteFloat("DD300", 123.456f);
-                    Console.WriteLine("DD300 = 123.456 written");
+                    // ========== SECTION 7: String Address Operations ==========
+                    PrintSeparator("String Address Operations");
+                    
+                    ushort d100Str = client.ReadUInt16("D100");
+                    Console.WriteLine($"  D100 (string) = {d100Str}");
+                    
+                    ushort ws100Str = client.ReadUInt16("WS100");
+                    Console.WriteLine($"  WS100 (string) = {ws100Str}");
+                    
+                    ushort rt50Str = client.ReadUInt16("RT50");
+                    Console.WriteLine($"  RT50 (string) = {rt50Str}");
+                    
+                    uint dd100Str = client.ReadUInt32("DD100");
+                    Console.WriteLine($"  DD100 (string) = {dd100Str}");
 
-                    // Write 32-bit unsigned
-                    client.WriteUInt32("DD400", 0x12345678);
-                    Console.WriteLine("DD400 = 0x12345678 written");
-                    Console.WriteLine();
-
-                    // ========== Extended 32-bit Device Operations ==========
-                    Console.WriteLine("--- Extended 32-bit Device Operations (DWX/DWY/DWM/DWS/DWT/DWC/DRT/DRC) ---");
+                    // ========== SECTION 8: Extended 32-bit Device Operations ==========
+                    PrintSeparator("Extended 32-bit Device Operations");
                     
                     // Read DWX100 (Double Word Input)
-                    uint dwxValue = client.ReadUInt32(ExtendedDeviceType.DWX, 100);
-                    Console.WriteLine($"DWX100 = {dwxValue}");
+                    uint dwx100 = client.ReadUInt32(ExtendedDeviceType.DWX, 100);
+                    Console.WriteLine($"  DWX100 = {dwx100}");
                     
                     // Write DWM200 (Double Word Internal)
                     client.WriteUInt32(ExtendedDeviceType.DWM, 200, 0xABCD1234);
-                    Console.WriteLine("DWM200 = 0xABCD1234 written");
+                    Console.WriteLine("  DWM200 = 0xABCD1234 written");
                     
-                    // Read DRT100 (Double Retentive Timer)
-                    uint drtValue = client.ReadUInt32(ExtendedDeviceType.DRT, 100);
-                    Console.WriteLine($"DRT100 = {drtValue}");
+                    // Read DRT100 as float
+                    float drt100Float = client.ReadFloat(ExtendedDeviceType.DRT, 100);
+                    Console.WriteLine($"  DRT100 as float = {drt100Float:F6}");
                     
-                    // Write float to DWS300
-                    client.WriteFloat(ExtendedDeviceType.DWS, 300, 789.012f);
-                    Console.WriteLine("DWS300 = 789.012 written");
-                    Console.WriteLine();
+                    // Write DRC200 (Double Retentive Counter)
+                    client.WriteUInt32(ExtendedDeviceType.DRC, 200, 0x55556666);
+                    Console.WriteLine("  DRC200 = 0x55556666 written");
 
-                    // ========== String Address Typed Operations ==========
-                    Console.WriteLine("--- String Address Typed Operations ---");
+                    // ========== SECTION 9: Batch Operations ==========
+                    PrintSeparator("Batch Operations");
                     
-                    bool bitValue = client.ReadBit("M100");
-                    Console.WriteLine($"M100 = {(bitValue ? "ON" : "OFF")}");
-                    
-                    client.WriteFloat("DD600", 987.654f);
-                    Console.WriteLine("DD600 = 987.654 written");
-                    
-                    client.WriteUInt16("WS300", 4321);
-                    Console.WriteLine("WS300 = 4321 written");
-                    
-                    client.WriteUInt32("DWX400", 0xDEADBEEF);
-                    Console.WriteLine("DWX400 = 0xDEADBEEF written");
-                    Console.WriteLine();
-
-                    // ========== Batch Operations ==========
-                    Console.WriteLine("--- Batch Operations ---");
-                    
-                    string[] addresses = { "D100", "D200", "WS100", "DD300" };
+                    string[] addresses = { "D100", "D200", "WS100", "DD100", "DR200", "RT50", "RC50" };
                     uint[] batchValues = client.ReadMultiple(addresses);
+                    Console.WriteLine("  Batch read results:");
                     for (int i = 0; i < addresses.Length; i++)
                     {
-                        Console.WriteLine($"{addresses[i]} = {batchValues[i]}");
+                        Console.WriteLine($"    {addresses[i]} = {batchValues[i]}");
                     }
-                    Console.WriteLine();
 
-                    // ========== Discrete Operations ==========
-                    Console.WriteLine("--- Discrete Operations ---");
+                    // ========== SECTION 10: Discrete Operations ==========
+                    PrintSeparator("Discrete Operations");
+                    
                     bool y10 = client.ReadDiscrete(DeviceType.Y, 10);
-                    Console.WriteLine($"Y10 = {(y10 ? "ON" : "OFF")}");
+                    Console.WriteLine($"  Y10 = {(y10 ? "ON" : "OFF")}");
 
                     client.WriteDiscrete(DeviceType.Y, 10, true);
-                    Console.WriteLine("Y10 = ON set");
-                    Console.WriteLine();
+                    Console.WriteLine("  Y10 = ON set");
+                    
+                    bool m100 = client.ReadDiscrete(DeviceType.M, 100);
+                    Console.WriteLine($"  M100 = {(m100 ? "ON" : "OFF")}");
 
-                    // ========== System Status ==========
-                    Console.WriteLine("--- PLC Status ---");
+                    // ========== SECTION 11: System Status ==========
+                    PrintSeparator("PLC System Status");
+                    
                     var status = client.GetSystemStatus();
                     Console.WriteLine(status);
-                    Console.WriteLine();
 
-                    // ========== Loopback Test ==========
-                    Console.WriteLine("--- Diagnostics ---");
+                    // ========== SECTION 12: Loopback Test ==========
+                    PrintSeparator("Loopback Test");
+                    
                     byte[] testData = Encoding.ASCII.GetBytes("Hello M-PLC!");
                     byte[] response = client.LoopbackTest(testData);
                     string responseStr = Encoding.ASCII.GetString(response);
-                    Console.WriteLine($"Loopback test: Sent 'Hello M-PLC!'");
-                    Console.WriteLine($"              Received '{responseStr}'");
-                    Console.WriteLine();
+                    Console.WriteLine($"  Sent: 'Hello M-PLC!'");
+                    Console.WriteLine($"  Received: '{responseStr}'");
+                    if (responseStr == "Hello M-PLC!")
+                    {
+                        Console.WriteLine("  Loopback PASSED!");
+                    }
+                    else
+                    {
+                        Console.WriteLine("  Loopback FAILED!");
+                    }
 
                     client.Disconnect();
-                    Console.WriteLine("✅ Disconnected from PLC");
+                    Console.WriteLine("\nDisconnected from PLC");
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine($"❌ Error: {ex.Message}");
+                    Console.WriteLine($"Error: {ex.Message}");
                 }
             }
 
-            Console.WriteLine();
-            Console.WriteLine("✅ Done!");
+            Console.WriteLine("\nDone!");
             Console.WriteLine("Press any key to exit...");
             Console.ReadKey();
         }

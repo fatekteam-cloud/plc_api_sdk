@@ -3,8 +3,8 @@
 project = 'M-PLC Communication SDK'
 copyright = '2026, Fatek Automation'
 author = 'Fatek Automation'
-version = '1.0.0'
-release = '1.0.0'
+version = '1.0.3'
+release = '1.0.3'
 
 extensions = [
     'myst_parser',

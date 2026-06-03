@@ -1,4 +1,5 @@
-# Multi-Language Bindings Test Documentation
+# 4. Multi-Language Bindings Test Documentation
+[![Version](https://img.shields.io/badge/version-1.0.3-blue)]()
 
 ## Purpose
 

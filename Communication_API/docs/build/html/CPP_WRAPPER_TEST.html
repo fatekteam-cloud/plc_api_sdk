@@ -6,21 +6,21 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>C++ Wrapper Test Documentation &mdash; M-PLC SDK Documentation</title>
+  <title>3. C++ Wrapper Test Documentation &mdash; M-PLC SDK Documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
 
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=8d563738"></script>
+      <script src="_static/documentation_options.js?v=baaebd52"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="Multi-Language Bindings Test Documentation" href="MULTI_LANGUAGE_TEST.html" />
-    <link rel="prev" title="Client Library Test Documentation" href="CLIENT_LIB_TEST.html" /> 
+    <link rel="next" title="4. Multi-Language Bindings Test Documentation" href="MULTI_LANGUAGE_TEST.html" />
+    <link rel="prev" title="2. Client Library Test Documentation" href="CLIENT_LIB_TEST.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -45,11 +45,10 @@
               <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="mainpage.html">M-PLC Communication SDK</a></li>
-<li class="toctree-l1"><a class="reference internal" href="API_DESIGN.html">M-PLC Communication API - Design Specification</a></li>
-<li class="toctree-l1"><a class="reference internal" href="API_DESIGN.html#our-proposed-api-features">Our Proposed API Features</a></li>
-<li class="toctree-l1"><a class="reference internal" href="API_DESIGN.html#implementation-status-updated">9. Implementation Status (UPDATED)</a></li>
-<li class="toctree-l1"><a class="reference internal" href="CLIENT_LIB_TEST.html">Client Library Test Documentation</a></li>
-<li class="toctree-l1 current"><a class="current reference internal" href="#">C++ Wrapper Test Documentation</a><ul>
+<li class="toctree-l1"><a class="reference internal" href="API_DESIGN.html">1. M-PLC Communication API - Design Specification</a></li>
+<li class="toctree-l1"><a class="reference internal" href="API_DESIGN.html#proposed-api-features">1.1 Proposed API Features</a></li>
+<li class="toctree-l1"><a class="reference internal" href="CLIENT_LIB_TEST.html">2. Client Library Test Documentation</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">3. C++ Wrapper Test Documentation</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#purpose">Purpose</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#test-components">Test Components</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#test-code">Test Code</a><ul>
@@ -57,11 +56,14 @@
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#features-validated">Features Validated</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#supported-device-types-28-total">Supported Device Types (28 total)</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="MULTI_LANGUAGE_TEST.html">Multi-Language Bindings Test Documentation</a></li>
-<li class="toctree-l1"><a class="reference internal" href="TEST_DESCRIPTION.html">M-PLC SDK Test Suite Documentation</a></li>
-<li class="toctree-l1"><a class="reference internal" href="DEBUG_TOOL.html">M-PLC Debug Tool - GUI Application</a></li>
+<li class="toctree-l1"><a class="reference internal" href="MULTI_LANGUAGE_TEST.html">4. Multi-Language Bindings Test Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="TEST_DESCRIPTION.html">5. M-PLC SDK Test Suite Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="DEBUG_TOOL.html">6. M-PLC Debug Tool - GUI Application</a></li>
+<li class="toctree-l1"><a class="reference internal" href="SERIAL_COMMUNICATION.html">7. Serial Communication Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="USB_COMMUNICATION.html">8. USB Communication Implementation</a></li>
 </ul>
 
         </div>
@@ -78,7 +80,7 @@
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
       <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
-      <li class="breadcrumb-item active">C++ Wrapper Test Documentation</li>
+      <li class="breadcrumb-item active">3. C++ Wrapper Test Documentation</li>
       <li class="wy-breadcrumbs-aside">
             <a href="_sources/CPP_WRAPPER_TEST.md.txt" rel="nofollow"> View page source</a>
       </li>
@@ -89,7 +91,8 @@
            <div itemprop="articleBody">
              
   <section id="c-wrapper-test-documentation">
-<h1>C++ Wrapper Test Documentation<a class="headerlink" href="#c-wrapper-test-documentation" title="Link to this heading"></a></h1>
+<h1>3. C++ Wrapper Test Documentation<a class="headerlink" href="#c-wrapper-test-documentation" title="Link to this heading"></a></h1>
+<p><a class="reference internal" href="#"><span class="xref myst"><img alt="Version" src="https://img.shields.io/badge/version-1.0.3-blue" /></span></a></p>
 <section id="purpose">
 <h2>Purpose<a class="headerlink" href="#purpose" title="Link to this heading"></a></h2>
 <p>Validate the modern C++ wrapper functionality including RAII pattern, exception handling, type-safe interfaces, and lambda callbacks.</p>
@@ -118,6 +121,12 @@
 <tr class="row-even"><td><p>Subscriptions</p></td>
 <td><p>Background polling threads with callbacks</p></td>
 </tr>
+<tr class="row-odd"><td><p>USB/Serial</p></td>
+<td><p>Extended connection parameters support</p></td>
+</tr>
+<tr class="row-even"><td><p>Typed Operations</p></td>
+<td><p>32-bit registers, float IEEE 754, RT/RC devices</p></td>
+</tr>
 </tbody>
 </table>
 </section>
@@ -137,25 +146,32 @@
 <span class="w">            </span><span class="n">MPlc</span><span class="o">::</span><span class="n">Client</span><span class="w"> </span><span class="n">client</span><span class="p">;</span>
 <span class="w">            </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">&quot;✅ Client created (RAII active)&quot;</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
 <span class="w">            </span>
-<span class="w">            </span><span class="c1">// Test 2: Connection parameters</span>
-<span class="w">            </span><span class="n">MPlc</span><span class="o">::</span><span class="n">ConnectionParams</span><span class="w"> </span><span class="n">params</span><span class="p">;</span>
-<span class="w">            </span><span class="n">params</span><span class="p">.</span><span class="n">ipAddress</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;192.168.1.100&quot;</span><span class="p">;</span>
-<span class="w">            </span><span class="n">params</span><span class="p">.</span><span class="n">port</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">500</span><span class="p">;</span>
+<span class="w">            </span><span class="c1">// Test 2: Connection parameters (Ethernet, Serial, USB)</span>
+<span class="w">            </span><span class="n">MPlc</span><span class="o">::</span><span class="n">ExtendedConnectionParams</span><span class="w"> </span><span class="n">params</span><span class="p">;</span>
+<span class="w">            </span><span class="n">params</span><span class="p">.</span><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">MPlc</span><span class="o">::</span><span class="n">ConnectionType</span><span class="o">::</span><span class="n">ETHERNET</span><span class="p">;</span>
+<span class="w">            </span><span class="n">params</span><span class="p">.</span><span class="n">ipAddress</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;192.168.2.4&quot;</span><span class="p">;</span>
+<span class="w">            </span><span class="n">params</span><span class="p">.</span><span class="n">port</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">501</span><span class="p">;</span>
 <span class="w">            </span><span class="n">params</span><span class="p">.</span><span class="n">timeoutMs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3000</span><span class="p">;</span>
 <span class="w">            </span><span class="n">params</span><span class="p">.</span><span class="n">retryCount</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span>
 <span class="w">            </span><span class="n">params</span><span class="p">.</span><span class="n">stationId</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">            </span>
+<span class="w">            </span><span class="c1">// For USB/Serial connection:</span>
+<span class="w">            </span><span class="c1">// params.type = MPlc::ConnectionType::USB;</span>
+<span class="w">            </span><span class="c1">// params.serial.portName = &quot;COM3&quot;;</span>
+<span class="w">            </span><span class="c1">// params.serial.baudRate = 9600;</span>
+<span class="w">            </span>
 <span class="w">            </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">&quot;✅ Connection parameters configured&quot;</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
 <span class="w">            </span>
 <span class="w">            </span><span class="c1">// Test 3: Connection (will fail - no PLC)</span>
 <span class="w">            </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">&quot;</span><span class="se">\n</span><span class="s">Attempting connection...&quot;</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
-<span class="w">            </span><span class="n">client</span><span class="p">.</span><span class="n">connect</span><span class="p">(</span><span class="n">params</span><span class="p">);</span>
+<span class="w">            </span><span class="n">client</span><span class="p">.</span><span class="n">connectEx</span><span class="p">(</span><span class="n">params</span><span class="p">);</span>
 <span class="w">            </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">&quot;✅ Connected!&quot;</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
 <span class="w">            </span>
-<span class="w">            </span><span class="c1">// Test 4: Type-safe register read</span>
+<span class="w">            </span><span class="c1">// Test 4: Type-safe register read (16-bit)</span>
 <span class="w">            </span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">client</span><span class="p">.</span><span class="n">readRegister</span><span class="p">(</span><span class="mi">100</span><span class="p">);</span>
 <span class="w">            </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">&quot;✅ Read register: D100 = &quot;</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
 <span class="w">            </span>
-<span class="w">            </span><span class="c1">// Test 5: Type-safe register write</span>
+<span class="w">            </span><span class="c1">// Test 5: Type-safe register write (16-bit)</span>
 <span class="w">            </span><span class="n">client</span><span class="p">.</span><span class="n">writeRegister</span><span class="p">(</span><span class="mi">200</span><span class="p">,</span><span class="w"> </span><span class="mi">12345</span><span class="p">);</span>
 <span class="w">            </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">&quot;✅ Write register: D200 = 12345&quot;</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
 <span class="w">            </span>
@@ -165,19 +181,40 @@
 <span class="w">            </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="k">auto</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">values</span><span class="p">)</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">&quot; &quot;</span><span class="p">;</span>
 <span class="w">            </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
 <span class="w">            </span>
-<span class="w">            </span><span class="c1">// Test 7: Type-safe discrete operations</span>
+<span class="w">            </span><span class="c1">// Test 7: 32-bit register operations (atomic NUM=2)</span>
+<span class="w">            </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">ddValue</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">client</span><span class="p">.</span><span class="n">readUInt32</span><span class="p">(</span><span class="n">MPlc</span><span class="o">::</span><span class="n">ExtendedDeviceType</span><span class="o">::</span><span class="n">DD</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="p">);</span>
+<span class="w">            </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">&quot;✅ Read 32-bit: DD100 = &quot;</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">ddValue</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
+<span class="w">            </span>
+<span class="w">            </span><span class="n">client</span><span class="p">.</span><span class="n">writeUInt32</span><span class="p">(</span><span class="n">MPlc</span><span class="o">::</span><span class="n">ExtendedDeviceType</span><span class="o">::</span><span class="n">DD</span><span class="p">,</span><span class="w"> </span><span class="mi">200</span><span class="p">,</span><span class="w"> </span><span class="mh">0x12345678</span><span class="p">);</span>
+<span class="w">            </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">&quot;✅ Write 32-bit: DD200 = 0x12345678&quot;</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
+<span class="w">            </span>
+<span class="w">            </span><span class="c1">// Test 8: Float operations (IEEE 754)</span>
+<span class="w">            </span><span class="kt">float</span><span class="w"> </span><span class="n">floatVal</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">client</span><span class="p">.</span><span class="n">readFloat</span><span class="p">(</span><span class="n">MPlc</span><span class="o">::</span><span class="n">ExtendedDeviceType</span><span class="o">::</span><span class="n">DD</span><span class="p">,</span><span class="w"> </span><span class="mi">300</span><span class="p">);</span>
+<span class="w">            </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">&quot;✅ Read float: DD300 = &quot;</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">floatVal</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
+<span class="w">            </span>
+<span class="w">            </span><span class="n">client</span><span class="p">.</span><span class="n">writeFloat</span><span class="p">(</span><span class="n">MPlc</span><span class="o">::</span><span class="n">ExtendedDeviceType</span><span class="o">::</span><span class="n">DD</span><span class="p">,</span><span class="w"> </span><span class="mi">400</span><span class="p">,</span><span class="w"> </span><span class="mf">123.456f</span><span class="p">);</span>
+<span class="w">            </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">&quot;✅ Write float: DD400 = 123.456&quot;</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
+<span class="w">            </span>
+<span class="w">            </span><span class="c1">// Test 9: Word device operations (WS, WT, WC, RT, RC)</span>
+<span class="w">            </span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">wsValue</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">client</span><span class="p">.</span><span class="n">readWordDevice</span><span class="p">(</span><span class="n">MPlc</span><span class="o">::</span><span class="n">ExtendedDeviceType</span><span class="o">::</span><span class="n">WS</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="p">);</span>
+<span class="w">            </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">&quot;✅ Read word device: WS100 = &quot;</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">wsValue</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
+<span class="w">            </span>
+<span class="w">            </span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">rtValue</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">client</span><span class="p">.</span><span class="n">readWordDevice</span><span class="p">(</span><span class="n">MPlc</span><span class="o">::</span><span class="n">ExtendedDeviceType</span><span class="o">::</span><span class="n">RT</span><span class="p">,</span><span class="w"> </span><span class="mi">50</span><span class="p">);</span>
+<span class="w">            </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">&quot;✅ Read RT50 = &quot;</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">rtValue</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
+<span class="w">            </span>
+<span class="w">            </span><span class="c1">// Test 10: Type-safe discrete operations</span>
 <span class="w">            </span><span class="kt">bool</span><span class="w"> </span><span class="n">m0</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">client</span><span class="p">.</span><span class="n">readDiscrete</span><span class="p">(</span><span class="mh">0x4D</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
 <span class="w">            </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">&quot;✅ Read discrete: M0 = &quot;</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="p">(</span><span class="n">m0</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">&quot;ON&quot;</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s">&quot;OFF&quot;</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
 <span class="w">            </span>
 <span class="w">            </span><span class="n">client</span><span class="p">.</span><span class="n">writeDiscrete</span><span class="p">(</span><span class="mh">0x59</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="nb">true</span><span class="p">);</span>
 <span class="w">            </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">&quot;✅ Write discrete: Y10 = ON&quot;</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
 <span class="w">            </span>
-<span class="w">            </span><span class="c1">// Test 8: System status</span>
+<span class="w">            </span><span class="c1">// Test 11: System status</span>
 <span class="w">            </span><span class="k">auto</span><span class="w"> </span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">client</span><span class="p">.</span><span class="n">getSystemStatus</span><span class="p">();</span>
 <span class="w">            </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">&quot;</span><span class="se">\n</span><span class="s">✅ System Status:&quot;</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
 <span class="w">            </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">status</span><span class="p">.</span><span class="n">toString</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
 <span class="w">            </span>
-<span class="w">            </span><span class="c1">// Test 9: Lambda callback subscription</span>
+<span class="w">            </span><span class="c1">// Test 12: Lambda callback subscription</span>
 <span class="w">            </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">&quot;Testing lambda callback subscription...&quot;</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
 <span class="w">            </span><span class="k">auto</span><span class="w"> </span><span class="n">handle</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">client</span><span class="p">.</span><span class="n">subscribeRegister</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span><span class="w"> </span>
 <span class="w">                </span><span class="p">[](</span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&amp;</span><span class="w"> </span><span class="n">addr</span><span class="p">,</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">val</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
@@ -188,16 +225,16 @@
 <span class="w">            </span><span class="c1">// Let subscription run for 5 seconds</span>
 <span class="w">            </span><span class="n">std</span><span class="o">::</span><span class="n">this_thread</span><span class="o">::</span><span class="n">sleep_for</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">chrono</span><span class="o">::</span><span class="n">seconds</span><span class="p">(</span><span class="mi">5</span><span class="p">));</span>
 <span class="w">            </span>
-<span class="w">            </span><span class="c1">// Test 10: Unsubscribe</span>
+<span class="w">            </span><span class="c1">// Test 13: Unsubscribe</span>
 <span class="w">            </span><span class="n">client</span><span class="p">.</span><span class="n">unsubscribe</span><span class="p">(</span><span class="n">handle</span><span class="p">);</span>
 <span class="w">            </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">&quot;✅ Unsubscribed from D100&quot;</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
 <span class="w">            </span>
-<span class="w">            </span><span class="c1">// Test 11: Loopback test</span>
+<span class="w">            </span><span class="c1">// Test 14: Loopback test</span>
 <span class="w">            </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">uint8_t</span><span class="o">&gt;</span><span class="w"> </span><span class="n">testData</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="sc">&#39;H&#39;</span><span class="p">,</span><span class="sc">&#39;e&#39;</span><span class="p">,</span><span class="sc">&#39;l&#39;</span><span class="p">,</span><span class="sc">&#39;l&#39;</span><span class="p">,</span><span class="sc">&#39;o&#39;</span><span class="p">};</span>
 <span class="w">            </span><span class="k">auto</span><span class="w"> </span><span class="n">response</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">client</span><span class="p">.</span><span class="n">loopbackTest</span><span class="p">(</span><span class="n">testData</span><span class="p">);</span>
 <span class="w">            </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">&quot;✅ Loopback test completed&quot;</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
 <span class="w">            </span>
-<span class="w">            </span><span class="c1">// Test 12: Disconnect</span>
+<span class="w">            </span><span class="c1">// Test 15: Disconnect</span>
 <span class="w">            </span><span class="n">client</span><span class="p">.</span><span class="n">disconnect</span><span class="p">();</span>
 <span class="w">            </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">&quot;✅ Disconnected&quot;</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
 <span class="w">            </span>
@@ -271,6 +308,57 @@
 <td><p>Echo verification</p></td>
 <td><p>✅</p></td>
 </tr>
+<tr class="row-odd"><td><p>USB/Serial Connection</p></td>
+<td><p>connectEx() with ExtendedConnectionParams</p></td>
+<td><p>✅</p></td>
+</tr>
+<tr class="row-even"><td><p>32-bit Register Operations</p></td>
+<td><p>readUInt32/writeUInt32 with atomic NUM=2</p></td>
+<td><p>✅</p></td>
+</tr>
+<tr class="row-odd"><td><p>Float IEEE 754</p></td>
+<td><p>readFloat/writeFloat on DD/DR/DF</p></td>
+<td><p>✅</p></td>
+</tr>
+<tr class="row-even"><td><p>Word Devices (WS,WT,WC)</p></td>
+<td><p>readWordDevice/writeWordDevice</p></td>
+<td><p>✅</p></td>
+</tr>
+<tr class="row-odd"><td><p>RT/RC Devices</p></td>
+<td><p>ExtendedDeviceType::RT and ::RC</p></td>
+<td><p>✅</p></td>
+</tr>
+<tr class="row-even"><td><p>Batch 32-bit Operations</p></td>
+<td><p>readRegisters32/writeRegisters32</p></td>
+<td><p>✅</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="supported-device-types-28-total">
+<h2>Supported Device Types (28 total)<a class="headerlink" href="#supported-device-types-28-total" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Category</p></th>
+<th class="head"><p>Device Types</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Bit Devices</p></td>
+<td><p>X, Y, M, S, T, C</p></td>
+</tr>
+<tr class="row-odd"><td><p>16-bit Registers</p></td>
+<td><p>D, R, F</p></td>
+</tr>
+<tr class="row-even"><td><p>16-bit Word Devices</p></td>
+<td><p>WX, WY, WM, WS, WT, WC, RT, RC</p></td>
+</tr>
+<tr class="row-odd"><td><p>32-bit Registers</p></td>
+<td><p>DD, DR, DF</p></td>
+</tr>
+<tr class="row-even"><td><p>Extended 32-bit</p></td>
+<td><p>DWX, DWY, DWM, DWS, DWT, DWC, DRT, DRC</p></td>
+</tr>
 </tbody>
 </table>
 </section>
@@ -280,8 +368,8 @@
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="CLIENT_LIB_TEST.html" class="btn btn-neutral float-left" title="Client Library Test Documentation" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="MULTI_LANGUAGE_TEST.html" class="btn btn-neutral float-right" title="Multi-Language Bindings Test Documentation" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="CLIENT_LIB_TEST.html" class="btn btn-neutral float-left" title="2. Client Library Test Documentation" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="MULTI_LANGUAGE_TEST.html" class="btn btn-neutral float-right" title="4. Multi-Language Bindings Test Documentation" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

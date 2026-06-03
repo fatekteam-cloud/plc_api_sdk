@@ -6,21 +6,21 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Client Library Test Documentation &mdash; M-PLC SDK Documentation</title>
+  <title>2. Client Library Test Documentation &mdash; M-PLC SDK Documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
 
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=8d563738"></script>
+      <script src="_static/documentation_options.js?v=baaebd52"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="C++ Wrapper Test Documentation" href="CPP_WRAPPER_TEST.html" />
-    <link rel="prev" title="M-PLC Communication API - Design Specification" href="API_DESIGN.html" /> 
+    <link rel="next" title="3. C++ Wrapper Test Documentation" href="CPP_WRAPPER_TEST.html" />
+    <link rel="prev" title="1. M-PLC Communication API - Design Specification" href="API_DESIGN.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -45,10 +45,9 @@
               <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="mainpage.html">M-PLC Communication SDK</a></li>
-<li class="toctree-l1"><a class="reference internal" href="API_DESIGN.html">M-PLC Communication API - Design Specification</a></li>
-<li class="toctree-l1"><a class="reference internal" href="API_DESIGN.html#our-proposed-api-features">Our Proposed API Features</a></li>
-<li class="toctree-l1"><a class="reference internal" href="API_DESIGN.html#implementation-status-updated">9. Implementation Status (UPDATED)</a></li>
-<li class="toctree-l1 current"><a class="current reference internal" href="#">Client Library Test Documentation</a><ul>
+<li class="toctree-l1"><a class="reference internal" href="API_DESIGN.html">1. M-PLC Communication API - Design Specification</a></li>
+<li class="toctree-l1"><a class="reference internal" href="API_DESIGN.html#proposed-api-features">1.1 Proposed API Features</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">2. Client Library Test Documentation</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#purpose">Purpose</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#test-components">Test Components</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#test-1-crc-calculation-test-crc">Test 1: CRC Calculation (<code class="docutils literal notranslate"><span class="pre">test_crc</span></code>)</a></li>
@@ -75,10 +74,12 @@
 <li class="toctree-l2"><a class="reference internal" href="#expected-results">Expected Results</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="CPP_WRAPPER_TEST.html">C++ Wrapper Test Documentation</a></li>
-<li class="toctree-l1"><a class="reference internal" href="MULTI_LANGUAGE_TEST.html">Multi-Language Bindings Test Documentation</a></li>
-<li class="toctree-l1"><a class="reference internal" href="TEST_DESCRIPTION.html">M-PLC SDK Test Suite Documentation</a></li>
-<li class="toctree-l1"><a class="reference internal" href="DEBUG_TOOL.html">M-PLC Debug Tool - GUI Application</a></li>
+<li class="toctree-l1"><a class="reference internal" href="CPP_WRAPPER_TEST.html">3. C++ Wrapper Test Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="MULTI_LANGUAGE_TEST.html">4. Multi-Language Bindings Test Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="TEST_DESCRIPTION.html">5. M-PLC SDK Test Suite Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="DEBUG_TOOL.html">6. M-PLC Debug Tool - GUI Application</a></li>
+<li class="toctree-l1"><a class="reference internal" href="SERIAL_COMMUNICATION.html">7. Serial Communication Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="USB_COMMUNICATION.html">8. USB Communication Implementation</a></li>
 </ul>
 
         </div>
@@ -95,7 +96,7 @@
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
       <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
-      <li class="breadcrumb-item active">Client Library Test Documentation</li>
+      <li class="breadcrumb-item active">2. Client Library Test Documentation</li>
       <li class="wy-breadcrumbs-aside">
             <a href="_sources/CLIENT_LIB_TEST.md.txt" rel="nofollow"> View page source</a>
       </li>
@@ -106,7 +107,8 @@
            <div itemprop="articleBody">
              
   <section id="client-library-test-documentation">
-<h1>Client Library Test Documentation<a class="headerlink" href="#client-library-test-documentation" title="Link to this heading"></a></h1>
+<h1>2. Client Library Test Documentation<a class="headerlink" href="#client-library-test-documentation" title="Link to this heading"></a></h1>
+<p><a class="reference internal" href="#"><span class="xref myst"><img alt="Version" src="https://img.shields.io/badge/version-1.0.3-blue" /></span></a></p>
 <section id="purpose">
 <h2>Purpose<a class="headerlink" href="#purpose" title="Link to this heading"></a></h2>
 <p>Validate the C client library functionality including connection management, register operations, discrete operations, batch operations, random mixed access, and PLC control commands.</p>
@@ -189,13 +191,15 @@
 <section id="test-4-random-mixed-access-test-random">
 <h2>Test 4: Random Mixed Access (test_random)<a class="headerlink" href="#test-4-random-mixed-access-test-random" title="Link to this heading"></a></h2>
 <div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="w">    </span><span class="c1">// Random read items: D100, M50, DD200, Y10</span>
-<span class="w">    </span><span class="n">RandomReadItem</span><span class="w"> </span><span class="n">items</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
-<span class="w">        </span><span class="p">{</span><span class="mh">0x44</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">},</span><span class="w">   </span><span class="c1">// D100</span>
-<span class="w">        </span><span class="p">{</span><span class="mh">0x4D</span><span class="p">,</span><span class="w"> </span><span class="mi">50</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">},</span><span class="w">    </span><span class="c1">// M50</span>
-<span class="w">        </span><span class="p">{</span><span class="mh">0x4444</span><span class="p">,</span><span class="w"> </span><span class="mi">200</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">},</span><span class="w"> </span><span class="c1">// DD200</span>
-<span class="w">        </span><span class="p">{</span><span class="mh">0x59</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">}</span><span class="w">     </span><span class="c1">// Y10</span>
+<span class="w">     </span><span class="n">RandomReadItem</span><span class="w"> </span><span class="n">items</span><span class="p">[</span><span class="mi">6</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="p">{</span><span class="mh">0x44</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">},</span><span class="w">      </span><span class="c1">// D100 (16-bit)</span>
+<span class="w">        </span><span class="p">{</span><span class="mh">0x4D</span><span class="p">,</span><span class="w"> </span><span class="mi">50</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">},</span><span class="w">       </span><span class="c1">// M50 (bit)</span>
+<span class="w">        </span><span class="p">{</span><span class="mh">0x4444</span><span class="p">,</span><span class="w"> </span><span class="mi">200</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">},</span><span class="w">    </span><span class="c1">// DD200 (32-bit)</span>
+<span class="w">        </span><span class="p">{</span><span class="mh">0x59</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">},</span><span class="w">       </span><span class="c1">// Y10 (bit)</span>
+<span class="w">        </span><span class="p">{</span><span class="mh">0x5753</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">},</span><span class="w">    </span><span class="c1">// WS100 (16-bit word)</span>
+<span class="w">        </span><span class="p">{</span><span class="mh">0x5254</span><span class="p">,</span><span class="w"> </span><span class="mi">50</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">}</span><span class="w">      </span><span class="c1">// RT50 (retentive timer)</span>
 <span class="w">    </span><span class="p">};</span>
-<span class="w">    </span><span class="n">plc_client_random_read</span><span class="p">(</span><span class="n">client</span><span class="p">,</span><span class="w"> </span><span class="n">items</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="n">results</span><span class="p">);</span>
+<span class="w">    </span><span class="n">plc_client_random_read</span><span class="p">(</span><span class="n">client</span><span class="p">,</span><span class="w"> </span><span class="n">items</span><span class="p">,</span><span class="w"> </span><span class="mi">6</span><span class="p">,</span><span class="w"> </span><span class="n">results</span><span class="p">);</span>
 </pre></div>
 </div>
 </section>
@@ -305,9 +309,79 @@
 <td><p>100</p></td>
 <td><p>16-bit</p></td>
 </tr>
-<tr class="row-even"><td><p>“DF500”</p></td>
+<tr class="row-even"><td><p>“WS50”</p></td>
+<td><p>0x5753</p></td>
+<td><p>50</p></td>
+<td><p>16-bit</p></td>
+</tr>
+<tr class="row-odd"><td><p>“WT25”</p></td>
+<td><p>0x5754</p></td>
+<td><p>25</p></td>
+<td><p>16-bit</p></td>
+</tr>
+<tr class="row-even"><td><p>“WC75”</p></td>
+<td><p>0x5743</p></td>
+<td><p>75</p></td>
+<td><p>16-bit</p></td>
+</tr>
+<tr class="row-odd"><td><p>“RT10”</p></td>
+<td><p>0x5254</p></td>
+<td><p>10</p></td>
+<td><p>16-bit</p></td>
+</tr>
+<tr class="row-even"><td><p>“RC20”</p></td>
+<td><p>0x5243</p></td>
+<td><p>20</p></td>
+<td><p>16-bit</p></td>
+</tr>
+<tr class="row-odd"><td><p>“DF500”</p></td>
 <td><p>0x4446</p></td>
 <td><p>500</p></td>
+<td><p>32-bit</p></td>
+</tr>
+<tr class="row-even"><td><p>“DR300”</p></td>
+<td><p>0x4452</p></td>
+<td><p>300</p></td>
+<td><p>32-bit</p></td>
+</tr>
+<tr class="row-odd"><td><p>“DWX100”</p></td>
+<td><p>0x445758</p></td>
+<td><p>100</p></td>
+<td><p>32-bit</p></td>
+</tr>
+<tr class="row-even"><td><p>“DWY200”</p></td>
+<td><p>0x445759</p></td>
+<td><p>200</p></td>
+<td><p>32-bit</p></td>
+</tr>
+<tr class="row-odd"><td><p>“DWM300”</p></td>
+<td><p>0x44574D</p></td>
+<td><p>300</p></td>
+<td><p>32-bit</p></td>
+</tr>
+<tr class="row-even"><td><p>“DWS400”</p></td>
+<td><p>0x445753</p></td>
+<td><p>400</p></td>
+<td><p>32-bit</p></td>
+</tr>
+<tr class="row-odd"><td><p>“DWT500”</p></td>
+<td><p>0x445754</p></td>
+<td><p>500</p></td>
+<td><p>32-bit</p></td>
+</tr>
+<tr class="row-even"><td><p>“DWC600”</p></td>
+<td><p>0x445743</p></td>
+<td><p>600</p></td>
+<td><p>32-bit</p></td>
+</tr>
+<tr class="row-odd"><td><p>“DRT100”</p></td>
+<td><p>0x445254</p></td>
+<td><p>100</p></td>
+<td><p>32-bit</p></td>
+</tr>
+<tr class="row-even"><td><p>“DRC200”</p></td>
+<td><p>0x445243</p></td>
+<td><p>200</p></td>
 <td><p>32-bit</p></td>
 </tr>
 </tbody>
@@ -315,57 +389,87 @@
 </section>
 <section id="test-code">
 <h3>Test Code<a class="headerlink" href="#test-code" title="Link to this heading"></a></h3>
-<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="w">    </span><span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="w">        </span><span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span>
 <span class="w">        </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">input</span><span class="p">;</span>
-<span class="w">        </span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">expectedDeviceCode</span><span class="p">;</span>
+<span class="w">        </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">expectedDeviceCode</span><span class="p">;</span>
 <span class="w">        </span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">expectedAddress</span><span class="p">;</span>
 <span class="w">        </span><span class="kt">int</span><span class="w"> </span><span class="n">expectedIs32Bit</span><span class="p">;</span>
 <span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="n">AddressTestCase</span><span class="p">;</span>
 
 <span class="w">    </span><span class="n">AddressTestCase</span><span class="w"> </span><span class="n">tests</span><span class="p">[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
-<span class="w">        </span><span class="p">{</span><span class="s">&quot;D100&quot;</span><span class="p">,</span><span class="w">   </span><span class="mh">0x44</span><span class="p">,</span><span class="w">   </span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">},</span>
-<span class="w">        </span><span class="p">{</span><span class="s">&quot;M0&quot;</span><span class="p">,</span><span class="w">     </span><span class="mh">0x4D</span><span class="p">,</span><span class="w">   </span><span class="mi">0</span><span class="p">,</span><span class="w">   </span><span class="mi">0</span><span class="p">},</span>
-<span class="w">        </span><span class="p">{</span><span class="s">&quot;X10&quot;</span><span class="p">,</span><span class="w">    </span><span class="mh">0x58</span><span class="p">,</span><span class="w">   </span><span class="mi">10</span><span class="p">,</span><span class="w">  </span><span class="mi">0</span><span class="p">},</span>
-<span class="w">        </span><span class="p">{</span><span class="s">&quot;Y20&quot;</span><span class="p">,</span><span class="w">    </span><span class="mh">0x59</span><span class="p">,</span><span class="w">   </span><span class="mi">20</span><span class="p">,</span><span class="w">  </span><span class="mi">0</span><span class="p">},</span>
-<span class="w">        </span><span class="p">{</span><span class="s">&quot;DD100&quot;</span><span class="p">,</span><span class="w">  </span><span class="mh">0x4444</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">},</span>
-<span class="w">        </span><span class="p">{</span><span class="s">&quot;R500&quot;</span><span class="p">,</span><span class="w">   </span><span class="mh">0x52</span><span class="p">,</span><span class="w">   </span><span class="mi">500</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">},</span>
-<span class="w">        </span><span class="p">{</span><span class="s">&quot;S5&quot;</span><span class="p">,</span><span class="w">     </span><span class="mh">0x53</span><span class="p">,</span><span class="w">   </span><span class="mi">5</span><span class="p">,</span><span class="w">   </span><span class="mi">0</span><span class="p">},</span>
-<span class="w">        </span><span class="p">{</span><span class="s">&quot;T255&quot;</span><span class="p">,</span><span class="w">   </span><span class="mh">0x54</span><span class="p">,</span><span class="w">   </span><span class="mi">255</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">},</span>
-<span class="w">        </span><span class="p">{</span><span class="s">&quot;C100&quot;</span><span class="p">,</span><span class="w">   </span><span class="mh">0x43</span><span class="p">,</span><span class="w">   </span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">},</span>
-<span class="w">        </span><span class="p">{</span><span class="s">&quot;WX0&quot;</span><span class="p">,</span><span class="w">    </span><span class="mh">0x5758</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w">   </span><span class="mi">0</span><span class="p">},</span>
-<span class="w">        </span><span class="p">{</span><span class="s">&quot;WY10&quot;</span><span class="p">,</span><span class="w">   </span><span class="mh">0x5759</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w">  </span><span class="mi">0</span><span class="p">},</span>
-<span class="w">        </span><span class="p">{</span><span class="s">&quot;WM100&quot;</span><span class="p">,</span><span class="w">  </span><span class="mh">0x574D</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">},</span>
-<span class="w">        </span><span class="p">{</span><span class="s">&quot;DF500&quot;</span><span class="p">,</span><span class="w">  </span><span class="mh">0x4446</span><span class="p">,</span><span class="w"> </span><span class="mi">500</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">},</span>
+<span class="w">        </span><span class="p">{</span><span class="s">&quot;D100&quot;</span><span class="p">,</span><span class="w">   </span><span class="mh">0x44</span><span class="p">,</span><span class="w">       </span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">},</span>
+<span class="w">        </span><span class="p">{</span><span class="s">&quot;M0&quot;</span><span class="p">,</span><span class="w">     </span><span class="mh">0x4D</span><span class="p">,</span><span class="w">       </span><span class="mi">0</span><span class="p">,</span><span class="w">   </span><span class="mi">0</span><span class="p">},</span>
+<span class="w">        </span><span class="p">{</span><span class="s">&quot;X10&quot;</span><span class="p">,</span><span class="w">    </span><span class="mh">0x58</span><span class="p">,</span><span class="w">       </span><span class="mi">10</span><span class="p">,</span><span class="w">  </span><span class="mi">0</span><span class="p">},</span>
+<span class="w">        </span><span class="p">{</span><span class="s">&quot;Y20&quot;</span><span class="p">,</span><span class="w">    </span><span class="mh">0x59</span><span class="p">,</span><span class="w">       </span><span class="mi">20</span><span class="p">,</span><span class="w">  </span><span class="mi">0</span><span class="p">},</span>
+<span class="w">        </span><span class="p">{</span><span class="s">&quot;DD100&quot;</span><span class="p">,</span><span class="w">  </span><span class="mh">0x4444</span><span class="p">,</span><span class="w">     </span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">},</span>
+<span class="w">        </span><span class="p">{</span><span class="s">&quot;R500&quot;</span><span class="p">,</span><span class="w">   </span><span class="mh">0x52</span><span class="p">,</span><span class="w">       </span><span class="mi">500</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">},</span>
+<span class="w">        </span><span class="p">{</span><span class="s">&quot;S5&quot;</span><span class="p">,</span><span class="w">     </span><span class="mh">0x53</span><span class="p">,</span><span class="w">       </span><span class="mi">5</span><span class="p">,</span><span class="w">   </span><span class="mi">0</span><span class="p">},</span>
+<span class="w">        </span><span class="p">{</span><span class="s">&quot;T255&quot;</span><span class="p">,</span><span class="w">   </span><span class="mh">0x54</span><span class="p">,</span><span class="w">       </span><span class="mi">255</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">},</span>
+<span class="w">        </span><span class="p">{</span><span class="s">&quot;C100&quot;</span><span class="p">,</span><span class="w">   </span><span class="mh">0x43</span><span class="p">,</span><span class="w">       </span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">},</span>
+<span class="w">        </span><span class="p">{</span><span class="s">&quot;WX0&quot;</span><span class="p">,</span><span class="w">    </span><span class="mh">0x5758</span><span class="p">,</span><span class="w">     </span><span class="mi">0</span><span class="p">,</span><span class="w">   </span><span class="mi">0</span><span class="p">},</span>
+<span class="w">        </span><span class="p">{</span><span class="s">&quot;WY10&quot;</span><span class="p">,</span><span class="w">   </span><span class="mh">0x5759</span><span class="p">,</span><span class="w">     </span><span class="mi">10</span><span class="p">,</span><span class="w">  </span><span class="mi">0</span><span class="p">},</span>
+<span class="w">        </span><span class="p">{</span><span class="s">&quot;WM100&quot;</span><span class="p">,</span><span class="w">  </span><span class="mh">0x574D</span><span class="p">,</span><span class="w">     </span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">},</span>
+<span class="w">        </span><span class="p">{</span><span class="s">&quot;WS50&quot;</span><span class="p">,</span><span class="w">   </span><span class="mh">0x5753</span><span class="p">,</span><span class="w">     </span><span class="mi">50</span><span class="p">,</span><span class="w">  </span><span class="mi">0</span><span class="p">},</span>
+<span class="w">        </span><span class="p">{</span><span class="s">&quot;WT25&quot;</span><span class="p">,</span><span class="w">   </span><span class="mh">0x5754</span><span class="p">,</span><span class="w">     </span><span class="mi">25</span><span class="p">,</span><span class="w">  </span><span class="mi">0</span><span class="p">},</span>
+<span class="w">        </span><span class="p">{</span><span class="s">&quot;WC75&quot;</span><span class="p">,</span><span class="w">   </span><span class="mh">0x5743</span><span class="p">,</span><span class="w">     </span><span class="mi">75</span><span class="p">,</span><span class="w">  </span><span class="mi">0</span><span class="p">},</span>
+<span class="w">        </span><span class="p">{</span><span class="s">&quot;RT10&quot;</span><span class="p">,</span><span class="w">   </span><span class="mh">0x5254</span><span class="p">,</span><span class="w">     </span><span class="mi">10</span><span class="p">,</span><span class="w">  </span><span class="mi">0</span><span class="p">},</span>
+<span class="w">        </span><span class="p">{</span><span class="s">&quot;RC20&quot;</span><span class="p">,</span><span class="w">   </span><span class="mh">0x5243</span><span class="p">,</span><span class="w">     </span><span class="mi">20</span><span class="p">,</span><span class="w">  </span><span class="mi">0</span><span class="p">},</span>
+<span class="w">        </span><span class="p">{</span><span class="s">&quot;DF500&quot;</span><span class="p">,</span><span class="w">  </span><span class="mh">0x4446</span><span class="p">,</span><span class="w">     </span><span class="mi">500</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">},</span>
+<span class="w">        </span><span class="p">{</span><span class="s">&quot;DR300&quot;</span><span class="p">,</span><span class="w">  </span><span class="mh">0x4452</span><span class="p">,</span><span class="w">     </span><span class="mi">300</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">},</span>
+<span class="w">        </span><span class="p">{</span><span class="s">&quot;DWX100&quot;</span><span class="p">,</span><span class="w"> </span><span class="mh">0x445758</span><span class="p">,</span><span class="w">   </span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">},</span>
+<span class="w">        </span><span class="p">{</span><span class="s">&quot;DWY200&quot;</span><span class="p">,</span><span class="w"> </span><span class="mh">0x445759</span><span class="p">,</span><span class="w">   </span><span class="mi">200</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">},</span>
+<span class="w">        </span><span class="p">{</span><span class="s">&quot;DWM300&quot;</span><span class="p">,</span><span class="w"> </span><span class="mh">0x44574D</span><span class="p">,</span><span class="w">   </span><span class="mi">300</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">},</span>
+<span class="w">        </span><span class="p">{</span><span class="s">&quot;DWS400&quot;</span><span class="p">,</span><span class="w"> </span><span class="mh">0x445753</span><span class="p">,</span><span class="w">   </span><span class="mi">400</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">},</span>
+<span class="w">        </span><span class="p">{</span><span class="s">&quot;DWT500&quot;</span><span class="p">,</span><span class="w"> </span><span class="mh">0x445754</span><span class="p">,</span><span class="w">   </span><span class="mi">500</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">},</span>
+<span class="w">        </span><span class="p">{</span><span class="s">&quot;DWC600&quot;</span><span class="p">,</span><span class="w"> </span><span class="mh">0x445743</span><span class="p">,</span><span class="w">   </span><span class="mi">600</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">},</span>
+<span class="w">        </span><span class="p">{</span><span class="s">&quot;DRT100&quot;</span><span class="p">,</span><span class="w"> </span><span class="mh">0x445254</span><span class="p">,</span><span class="w">   </span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">},</span>
+<span class="w">        </span><span class="p">{</span><span class="s">&quot;DRC200&quot;</span><span class="p">,</span><span class="w"> </span><span class="mh">0x445243</span><span class="p">,</span><span class="w">   </span><span class="mi">200</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">},</span>
 <span class="w">    </span><span class="p">};</span>
 </pre></div>
 </div>
 </section>
 <section id="actual-output">
 <h3>Actual Output<a class="headerlink" href="#actual-output" title="Link to this heading"></a></h3>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="w">    </span><span class="o">===</span><span class="w"> </span>Address<span class="w"> </span>Parser<span class="w"> </span><span class="nv">Test</span><span class="w"> </span><span class="o">===</span>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="w">        </span><span class="o">===</span><span class="w"> </span>Address<span class="w"> </span>Parser<span class="w"> </span><span class="nv">Test</span><span class="w"> </span><span class="o">===</span>
 
-<span class="w">    </span>Testing<span class="w"> </span>address<span class="w"> </span>parsing<span class="w"> </span><span class="k">for</span><span class="w"> </span>all<span class="w"> </span>Fatek<span class="w"> </span>device<span class="w"> </span>types:
+<span class="w">    </span>Testing<span class="w"> </span>address<span class="w"> </span>parsing<span class="w"> </span><span class="k">for</span><span class="w"> </span>all<span class="w"> </span><span class="m">28</span><span class="w"> </span>Fatek<span class="w"> </span>device<span class="w"> </span>types:
 
-<span class="w">    </span>Input:<span class="w"> </span><span class="s2">&quot;D100&quot;</span><span class="w">   </span>→<span class="w"> </span><span class="nv">Device</span><span class="o">=</span>0x44,<span class="w"> </span><span class="nv">Addr</span><span class="o">=</span><span class="m">100</span>,<span class="w">   </span><span class="m">32</span>-bit<span class="o">=</span>No<span class="w">  </span>✅
-<span class="w">    </span>Input:<span class="w"> </span><span class="s2">&quot;M0&quot;</span><span class="w">     </span>→<span class="w"> </span><span class="nv">Device</span><span class="o">=</span>0x4D,<span class="w"> </span><span class="nv">Addr</span><span class="o">=</span><span class="m">0</span>,<span class="w">     </span><span class="m">32</span>-bit<span class="o">=</span>No<span class="w">  </span>✅
-<span class="w">    </span>Input:<span class="w"> </span><span class="s2">&quot;X10&quot;</span><span class="w">    </span>→<span class="w"> </span><span class="nv">Device</span><span class="o">=</span>0x58,<span class="w"> </span><span class="nv">Addr</span><span class="o">=</span><span class="m">10</span>,<span class="w">    </span><span class="m">32</span>-bit<span class="o">=</span>No<span class="w">  </span>✅
-<span class="w">    </span>Input:<span class="w"> </span><span class="s2">&quot;Y20&quot;</span><span class="w">    </span>→<span class="w"> </span><span class="nv">Device</span><span class="o">=</span>0x59,<span class="w"> </span><span class="nv">Addr</span><span class="o">=</span><span class="m">20</span>,<span class="w">    </span><span class="m">32</span>-bit<span class="o">=</span>No<span class="w">  </span>✅
-<span class="w">    </span>Input:<span class="w"> </span><span class="s2">&quot;DD100&quot;</span><span class="w">  </span>→<span class="w"> </span><span class="nv">Device</span><span class="o">=</span>0x4444,<span class="w"> </span><span class="nv">Addr</span><span class="o">=</span><span class="m">100</span>,<span class="w"> </span><span class="m">32</span>-bit<span class="o">=</span>Yes<span class="w"> </span>✅
-<span class="w">    </span>Input:<span class="w"> </span><span class="s2">&quot;R500&quot;</span><span class="w">   </span>→<span class="w"> </span><span class="nv">Device</span><span class="o">=</span>0x52,<span class="w"> </span><span class="nv">Addr</span><span class="o">=</span><span class="m">500</span>,<span class="w">   </span><span class="m">32</span>-bit<span class="o">=</span>No<span class="w">  </span>✅
-<span class="w">    </span>Input:<span class="w"> </span><span class="s2">&quot;S5&quot;</span><span class="w">     </span>→<span class="w"> </span><span class="nv">Device</span><span class="o">=</span>0x53,<span class="w"> </span><span class="nv">Addr</span><span class="o">=</span><span class="m">5</span>,<span class="w">     </span><span class="m">32</span>-bit<span class="o">=</span>No<span class="w">  </span>✅
-<span class="w">    </span>Input:<span class="w"> </span><span class="s2">&quot;T255&quot;</span><span class="w">   </span>→<span class="w"> </span><span class="nv">Device</span><span class="o">=</span>0x54,<span class="w"> </span><span class="nv">Addr</span><span class="o">=</span><span class="m">255</span>,<span class="w">   </span><span class="m">32</span>-bit<span class="o">=</span>No<span class="w">  </span>✅
-<span class="w">    </span>Input:<span class="w"> </span><span class="s2">&quot;C100&quot;</span><span class="w">   </span>→<span class="w"> </span><span class="nv">Device</span><span class="o">=</span>0x43,<span class="w"> </span><span class="nv">Addr</span><span class="o">=</span><span class="m">100</span>,<span class="w">   </span><span class="m">32</span>-bit<span class="o">=</span>No<span class="w">  </span>✅
-<span class="w">    </span>Input:<span class="w"> </span><span class="s2">&quot;WX0&quot;</span><span class="w">    </span>→<span class="w"> </span><span class="nv">Device</span><span class="o">=</span>0x5758,<span class="w"> </span><span class="nv">Addr</span><span class="o">=</span><span class="m">0</span>,<span class="w">   </span><span class="m">32</span>-bit<span class="o">=</span>No<span class="w">  </span>✅
-<span class="w">    </span>Input:<span class="w"> </span><span class="s2">&quot;WY10&quot;</span><span class="w">   </span>→<span class="w"> </span><span class="nv">Device</span><span class="o">=</span>0x5759,<span class="w"> </span><span class="nv">Addr</span><span class="o">=</span><span class="m">10</span>,<span class="w">  </span><span class="m">32</span>-bit<span class="o">=</span>No<span class="w">  </span>✅
-<span class="w">    </span>Input:<span class="w"> </span><span class="s2">&quot;WM100&quot;</span><span class="w">  </span>→<span class="w"> </span><span class="nv">Device</span><span class="o">=</span>0x574D,<span class="w"> </span><span class="nv">Addr</span><span class="o">=</span><span class="m">100</span>,<span class="w"> </span><span class="m">32</span>-bit<span class="o">=</span>No<span class="w">  </span>✅
-<span class="w">    </span>Input:<span class="w"> </span><span class="s2">&quot;DF500&quot;</span><span class="w">  </span>→<span class="w"> </span><span class="nv">Device</span><span class="o">=</span>0x4446,<span class="w"> </span><span class="nv">Addr</span><span class="o">=</span><span class="m">500</span>,<span class="w"> </span><span class="m">32</span>-bit<span class="o">=</span>Yes<span class="w"> </span>✅
+<span class="w">    </span>Input:<span class="w"> </span><span class="s2">&quot;D100&quot;</span><span class="w">    </span>→<span class="w"> </span><span class="nv">Device</span><span class="o">=</span>0x44,<span class="w"> </span><span class="nv">Addr</span><span class="o">=</span><span class="m">100</span>,<span class="w">   </span><span class="m">32</span>-bit<span class="o">=</span>No<span class="w">  </span>✅
+<span class="w">    </span>Input:<span class="w"> </span><span class="s2">&quot;M0&quot;</span><span class="w">      </span>→<span class="w"> </span><span class="nv">Device</span><span class="o">=</span>0x4D,<span class="w"> </span><span class="nv">Addr</span><span class="o">=</span><span class="m">0</span>,<span class="w">     </span><span class="m">32</span>-bit<span class="o">=</span>No<span class="w">  </span>✅
+<span class="w">    </span>Input:<span class="w"> </span><span class="s2">&quot;X10&quot;</span><span class="w">     </span>→<span class="w"> </span><span class="nv">Device</span><span class="o">=</span>0x58,<span class="w"> </span><span class="nv">Addr</span><span class="o">=</span><span class="m">10</span>,<span class="w">    </span><span class="m">32</span>-bit<span class="o">=</span>No<span class="w">  </span>✅
+<span class="w">    </span>Input:<span class="w"> </span><span class="s2">&quot;Y20&quot;</span><span class="w">     </span>→<span class="w"> </span><span class="nv">Device</span><span class="o">=</span>0x59,<span class="w"> </span><span class="nv">Addr</span><span class="o">=</span><span class="m">20</span>,<span class="w">    </span><span class="m">32</span>-bit<span class="o">=</span>No<span class="w">  </span>✅
+<span class="w">    </span>Input:<span class="w"> </span><span class="s2">&quot;DD100&quot;</span><span class="w">   </span>→<span class="w"> </span><span class="nv">Device</span><span class="o">=</span>0x4444,<span class="w"> </span><span class="nv">Addr</span><span class="o">=</span><span class="m">100</span>,<span class="w"> </span><span class="m">32</span>-bit<span class="o">=</span>Yes<span class="w"> </span>✅
+<span class="w">    </span>Input:<span class="w"> </span><span class="s2">&quot;R500&quot;</span><span class="w">    </span>→<span class="w"> </span><span class="nv">Device</span><span class="o">=</span>0x52,<span class="w"> </span><span class="nv">Addr</span><span class="o">=</span><span class="m">500</span>,<span class="w">   </span><span class="m">32</span>-bit<span class="o">=</span>No<span class="w">  </span>✅
+<span class="w">    </span>Input:<span class="w"> </span><span class="s2">&quot;S5&quot;</span><span class="w">      </span>→<span class="w"> </span><span class="nv">Device</span><span class="o">=</span>0x53,<span class="w"> </span><span class="nv">Addr</span><span class="o">=</span><span class="m">5</span>,<span class="w">     </span><span class="m">32</span>-bit<span class="o">=</span>No<span class="w">  </span>✅
+<span class="w">    </span>Input:<span class="w"> </span><span class="s2">&quot;T255&quot;</span><span class="w">    </span>→<span class="w"> </span><span class="nv">Device</span><span class="o">=</span>0x54,<span class="w"> </span><span class="nv">Addr</span><span class="o">=</span><span class="m">255</span>,<span class="w">   </span><span class="m">32</span>-bit<span class="o">=</span>No<span class="w">  </span>✅
+<span class="w">    </span>Input:<span class="w"> </span><span class="s2">&quot;C100&quot;</span><span class="w">    </span>→<span class="w"> </span><span class="nv">Device</span><span class="o">=</span>0x43,<span class="w"> </span><span class="nv">Addr</span><span class="o">=</span><span class="m">100</span>,<span class="w">   </span><span class="m">32</span>-bit<span class="o">=</span>No<span class="w">  </span>✅
+<span class="w">    </span>Input:<span class="w"> </span><span class="s2">&quot;WX0&quot;</span><span class="w">     </span>→<span class="w"> </span><span class="nv">Device</span><span class="o">=</span>0x5758,<span class="w"> </span><span class="nv">Addr</span><span class="o">=</span><span class="m">0</span>,<span class="w">   </span><span class="m">32</span>-bit<span class="o">=</span>No<span class="w">  </span>✅
+<span class="w">    </span>Input:<span class="w"> </span><span class="s2">&quot;WY10&quot;</span><span class="w">    </span>→<span class="w"> </span><span class="nv">Device</span><span class="o">=</span>0x5759,<span class="w"> </span><span class="nv">Addr</span><span class="o">=</span><span class="m">10</span>,<span class="w">  </span><span class="m">32</span>-bit<span class="o">=</span>No<span class="w">  </span>✅
+<span class="w">    </span>Input:<span class="w"> </span><span class="s2">&quot;WM100&quot;</span><span class="w">   </span>→<span class="w"> </span><span class="nv">Device</span><span class="o">=</span>0x574D,<span class="w"> </span><span class="nv">Addr</span><span class="o">=</span><span class="m">100</span>,<span class="w"> </span><span class="m">32</span>-bit<span class="o">=</span>No<span class="w">  </span>✅
+<span class="w">    </span>Input:<span class="w"> </span><span class="s2">&quot;WS50&quot;</span><span class="w">    </span>→<span class="w"> </span><span class="nv">Device</span><span class="o">=</span>0x5753,<span class="w"> </span><span class="nv">Addr</span><span class="o">=</span><span class="m">50</span>,<span class="w">  </span><span class="m">32</span>-bit<span class="o">=</span>No<span class="w">  </span>✅
+<span class="w">    </span>Input:<span class="w"> </span><span class="s2">&quot;WT25&quot;</span><span class="w">    </span>→<span class="w"> </span><span class="nv">Device</span><span class="o">=</span>0x5754,<span class="w"> </span><span class="nv">Addr</span><span class="o">=</span><span class="m">25</span>,<span class="w">  </span><span class="m">32</span>-bit<span class="o">=</span>No<span class="w">  </span>✅
+<span class="w">    </span>Input:<span class="w"> </span><span class="s2">&quot;WC75&quot;</span><span class="w">    </span>→<span class="w"> </span><span class="nv">Device</span><span class="o">=</span>0x5743,<span class="w"> </span><span class="nv">Addr</span><span class="o">=</span><span class="m">75</span>,<span class="w">  </span><span class="m">32</span>-bit<span class="o">=</span>No<span class="w">  </span>✅
+<span class="w">    </span>Input:<span class="w"> </span><span class="s2">&quot;RT10&quot;</span><span class="w">    </span>→<span class="w"> </span><span class="nv">Device</span><span class="o">=</span>0x5254,<span class="w"> </span><span class="nv">Addr</span><span class="o">=</span><span class="m">10</span>,<span class="w">  </span><span class="m">32</span>-bit<span class="o">=</span>No<span class="w">  </span>✅
+<span class="w">    </span>Input:<span class="w"> </span><span class="s2">&quot;RC20&quot;</span><span class="w">    </span>→<span class="w"> </span><span class="nv">Device</span><span class="o">=</span>0x5243,<span class="w"> </span><span class="nv">Addr</span><span class="o">=</span><span class="m">20</span>,<span class="w">  </span><span class="m">32</span>-bit<span class="o">=</span>No<span class="w">  </span>✅
+<span class="w">    </span>Input:<span class="w"> </span><span class="s2">&quot;DF500&quot;</span><span class="w">   </span>→<span class="w"> </span><span class="nv">Device</span><span class="o">=</span>0x4446,<span class="w"> </span><span class="nv">Addr</span><span class="o">=</span><span class="m">500</span>,<span class="w"> </span><span class="m">32</span>-bit<span class="o">=</span>Yes<span class="w"> </span>✅
+<span class="w">    </span>Input:<span class="w"> </span><span class="s2">&quot;DR300&quot;</span><span class="w">   </span>→<span class="w"> </span><span class="nv">Device</span><span class="o">=</span>0x4452,<span class="w"> </span><span class="nv">Addr</span><span class="o">=</span><span class="m">300</span>,<span class="w"> </span><span class="m">32</span>-bit<span class="o">=</span>Yes<span class="w"> </span>✅
+<span class="w">    </span>Input:<span class="w"> </span><span class="s2">&quot;DWX100&quot;</span><span class="w">  </span>→<span class="w"> </span><span class="nv">Device</span><span class="o">=</span>0x445758,<span class="w"> </span><span class="nv">Addr</span><span class="o">=</span><span class="m">100</span>,<span class="w"> </span><span class="m">32</span>-bit<span class="o">=</span>Yes<span class="w"> </span>✅
+<span class="w">    </span>Input:<span class="w"> </span><span class="s2">&quot;DWY200&quot;</span><span class="w">  </span>→<span class="w"> </span><span class="nv">Device</span><span class="o">=</span>0x445759,<span class="w"> </span><span class="nv">Addr</span><span class="o">=</span><span class="m">200</span>,<span class="w"> </span><span class="m">32</span>-bit<span class="o">=</span>Yes<span class="w"> </span>✅
+<span class="w">    </span>Input:<span class="w"> </span><span class="s2">&quot;DWM300&quot;</span><span class="w">  </span>→<span class="w"> </span><span class="nv">Device</span><span class="o">=</span>0x44574D,<span class="w"> </span><span class="nv">Addr</span><span class="o">=</span><span class="m">300</span>,<span class="w"> </span><span class="m">32</span>-bit<span class="o">=</span>Yes<span class="w"> </span>✅
+<span class="w">    </span>Input:<span class="w"> </span><span class="s2">&quot;DWS400&quot;</span><span class="w">  </span>→<span class="w"> </span><span class="nv">Device</span><span class="o">=</span>0x445753,<span class="w"> </span><span class="nv">Addr</span><span class="o">=</span><span class="m">400</span>,<span class="w"> </span><span class="m">32</span>-bit<span class="o">=</span>Yes<span class="w"> </span>✅
+<span class="w">    </span>Input:<span class="w"> </span><span class="s2">&quot;DWT500&quot;</span><span class="w">  </span>→<span class="w"> </span><span class="nv">Device</span><span class="o">=</span>0x445754,<span class="w"> </span><span class="nv">Addr</span><span class="o">=</span><span class="m">500</span>,<span class="w"> </span><span class="m">32</span>-bit<span class="o">=</span>Yes<span class="w"> </span>✅
+<span class="w">    </span>Input:<span class="w"> </span><span class="s2">&quot;DWC600&quot;</span><span class="w">  </span>→<span class="w"> </span><span class="nv">Device</span><span class="o">=</span>0x445743,<span class="w"> </span><span class="nv">Addr</span><span class="o">=</span><span class="m">600</span>,<span class="w"> </span><span class="m">32</span>-bit<span class="o">=</span>Yes<span class="w"> </span>✅
+<span class="w">    </span>Input:<span class="w"> </span><span class="s2">&quot;DRT100&quot;</span><span class="w">  </span>→<span class="w"> </span><span class="nv">Device</span><span class="o">=</span>0x445254,<span class="w"> </span><span class="nv">Addr</span><span class="o">=</span><span class="m">100</span>,<span class="w"> </span><span class="m">32</span>-bit<span class="o">=</span>Yes<span class="w"> </span>✅
+<span class="w">    </span>Input:<span class="w"> </span><span class="s2">&quot;DRC200&quot;</span><span class="w">  </span>→<span class="w"> </span><span class="nv">Device</span><span class="o">=</span>0x445243,<span class="w"> </span><span class="nv">Addr</span><span class="o">=</span><span class="m">200</span>,<span class="w"> </span><span class="m">32</span>-bit<span class="o">=</span>Yes<span class="w"> </span>✅
 
 <span class="w">    </span>✅<span class="w"> </span>Bit<span class="w"> </span>device<span class="w"> </span>parsing<span class="w"> </span>tests<span class="w"> </span>passed
-<span class="w">    </span>✅<span class="w"> </span>Register<span class="w"> </span>device<span class="w"> </span>parsing<span class="w"> </span>tests<span class="w"> </span>passed
-<span class="w">    </span>✅<span class="w"> </span>Double<span class="w"> </span>word<span class="w"> </span>device<span class="w"> </span>parsing<span class="w"> </span>tests<span class="w"> </span>passed
+<span class="w">    </span>✅<span class="w"> </span><span class="m">16</span>-bit<span class="w"> </span>register<span class="w"> </span>parsing<span class="w"> </span>tests<span class="w"> </span>passed
+<span class="w">    </span>✅<span class="w"> </span><span class="m">16</span>-bit<span class="w"> </span>word<span class="w"> </span>device<span class="w"> </span>parsing<span class="w"> </span>tests<span class="w"> </span>passed<span class="w"> </span><span class="o">(</span>WS,WT,WC,RT,RC<span class="o">)</span>
+<span class="w">    </span>✅<span class="w"> </span><span class="m">32</span>-bit<span class="w"> </span>register<span class="w"> </span>parsing<span class="w"> </span>tests<span class="w"> </span>passed
+<span class="w">    </span>✅<span class="w"> </span>Extended<span class="w"> </span><span class="m">32</span>-bit<span class="w"> </span>device<span class="w"> </span>parsing<span class="w"> </span>tests<span class="w"> </span>passed
 <span class="w">    </span>✅<span class="w"> </span>Invalid<span class="w"> </span>address<span class="w"> </span>tests<span class="w"> </span>passed
 
-<span class="w">    </span>✅<span class="w"> </span>All<span class="w"> </span><span class="m">13</span><span class="w"> </span>address<span class="w"> </span>patterns<span class="w"> </span>parsed<span class="w"> </span>correctly!
+<span class="w">    </span>✅<span class="w"> </span>All<span class="w"> </span><span class="m">27</span><span class="w"> </span>address<span class="w"> </span>patterns<span class="w"> </span>parsed<span class="w"> </span>correctly!
 </pre></div>
 </div>
 </section>
@@ -502,8 +606,8 @@
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="API_DESIGN.html" class="btn btn-neutral float-left" title="M-PLC Communication API - Design Specification" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="CPP_WRAPPER_TEST.html" class="btn btn-neutral float-right" title="C++ Wrapper Test Documentation" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="API_DESIGN.html" class="btn btn-neutral float-left" title="1. M-PLC Communication API - Design Specification" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="CPP_WRAPPER_TEST.html" class="btn btn-neutral float-right" title="3. C++ Wrapper Test Documentation" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

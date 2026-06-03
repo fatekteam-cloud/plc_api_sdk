@@ -75,14 +75,25 @@ int main() {
     
     printf("Connected!\n\n");
     
-    // Write 16-bit value to D200
+    // ========== 16-bit Register Write ==========
+    printf("--- 16-bit Register Write ---\n");
     if (plc_client_write_register(client, 200, 12345) == 0) {
         printf("D200 = 12345 written\n");
     } else {
         printf("Write D200 failed: %s\n", plc_client_get_last_error_string(client));
     }
     
-    // Write 32-bit value to DD300
+    // ========== 16-bit Word Device Write ==========
+    printf("\n--- 16-bit Word Device Write ---\n");
+    uint16_t wsValue = 5678;
+    if (plc_client_write_typed(client, "WS200", DATA_TYPE_WORD, &wsValue) == 0) {
+        printf("WS200 = %d written\n", wsValue);
+    } else {
+        printf("Write WS200 failed: %s\n", plc_client_get_last_error_string(client));
+    }
+    
+    // ========== 32-bit Unsigned Write ==========
+    printf("\n--- 32-bit Unsigned Write ---\n");
     uint32_t value32 = 0x12345678;
     if (plc_client_write_typed(client, "DD300", DATA_TYPE_DWORD, &value32) == 0) {
         printf("DD300 = 0x%08X written\n", value32);
@@ -90,20 +101,40 @@ int main() {
         printf("Write DD300 failed: %s\n", plc_client_get_last_error_string(client));
     }
     
-    // Write float to DD400
-    float valueFloat = 123.456f;
-    if (plc_client_write_typed(client, "DD400", DATA_TYPE_FLOAT, &valueFloat) == 0) {
-        printf("DD400 = %.3f written\n", valueFloat);
+    // ========== Float Write to DD (Most Common) ==========
+    printf("\n--- Float Write to DD (IEEE 754) ---\n");
+    float ddFloat = 123.456f;
+    if (plc_client_write_typed(client, "DD400", DATA_TYPE_FLOAT, &ddFloat) == 0) {
+        printf("DD400 = %.3f written as float\n", ddFloat);
     } else {
         printf("Write DD400 failed: %s\n", plc_client_get_last_error_string(client));
     }
     
-    // Write to word device WS200
-    uint16_t wsValue = 5678;
-    if (plc_client_write_typed(client, "WS200", DATA_TYPE_WORD, &wsValue) == 0) {
-        printf("WS200 = %d written\n", wsValue);
+    // ========== Float Write to DR (Most Common Use Case) ==========
+    printf("\n--- Float Write to DR (Most Common) ---\n");
+    float drFloat = 3.14159f;
+    if (plc_client_write_typed(client, "DR500", DATA_TYPE_FLOAT, &drFloat) == 0) {
+        printf("DR500 = %.5f written as float\n", drFloat);
     } else {
-        printf("Write WS200 failed: %s\n", plc_client_get_last_error_string(client));
+        printf("Write DR500 failed: %s\n", plc_client_get_last_error_string(client));
+    }
+    
+    // ========== Float Write to DF ==========
+    printf("\n--- Float Write to DF ---\n");
+    float dfFloat = -987.654f;
+    if (plc_client_write_typed(client, "DF600", DATA_TYPE_FLOAT, &dfFloat) == 0) {
+        printf("DF600 = %.3f written as float\n", dfFloat);
+    } else {
+        printf("Write DF600 failed: %s\n", plc_client_get_last_error_string(client));
+    }
+    
+    // ========== Extended 32-bit Device Write ==========
+    printf("\n--- Extended 32-bit Device Write ---\n");
+    uint32_t dwmValue = 0xABCD1234;
+    if (plc_client_write_typed(client, "DWM700", DATA_TYPE_DWORD, &dwmValue) == 0) {
+        printf("DWM700 = 0x%08X written\n", dwmValue);
+    } else {
+        printf("Write DWM700 failed: %s\n", plc_client_get_last_error_string(client));
     }
     
     plc_client_disconnect(client);

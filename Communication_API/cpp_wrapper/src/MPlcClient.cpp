@@ -25,15 +25,15 @@ struct Client::Impl {
     PlcClient* client = nullptr;
     ExtendedConnectionParams params;
     
-    // Subscription management
+    // Subscription management - FIXED: deviceType is now uint32_t
     struct Subscription {
         SubscriptionHandle handle;
         std::string name;
         DataChangeCallback callback;
         int intervalMs;
         uint32_t lastValue;
-        bool isRegister;  // true=register, false=discrete
-        uint8_t deviceType;
+        bool isRegister;
+        uint32_t deviceType;    // FIXED: changed from uint8_t to uint32_t
         uint16_t address;
         std::atomic<bool> active;
         std::unique_ptr<std::thread> thread;
@@ -72,6 +72,7 @@ struct Client::Impl {
         }
     }
     
+    // FIXED: runSubscription now uses read_register_ex
     void runSubscription(Subscription* sub) {
         while (sub->active && !stopAll) {
             std::this_thread::sleep_for(std::chrono::milliseconds(sub->intervalMs));
@@ -85,11 +86,12 @@ struct Client::Impl {
             
             if (sub->isRegister) {
                 uint16_t val;
-                result = plc_client_read_register(client, sub->address, &val);
+                // FIXED: use read_register_ex with device type
+                result = plc_client_read_register_ex(client, sub->deviceType, sub->address, &val);
                 currentValue = val;
             } else {
                 uint8_t val;
-                result = plc_client_read_discrete_single(client, sub->deviceType, sub->address, &val);
+                result = plc_client_read_discrete_single(client, static_cast<uint8_t>(sub->deviceType), sub->address, &val);
                 currentValue = val;
             }
             
@@ -186,7 +188,7 @@ bool Client::isConnected() const noexcept {
     return plc_client_is_connected(m_impl->client) != 0;
 }
 
-// ==================== Register Operations ====================
+// ==================== Legacy Register Operations (D only) ====================
 
 uint16_t Client::readRegister(uint16_t address) {
     m_impl->checkConnected();
@@ -221,13 +223,19 @@ void Client::writeRegisters(uint16_t startAddress, const std::vector<uint16_t>& 
 // ==================== Word Device Operations (16-bit) ====================
 
 uint16_t Client::readWordDevice(ExtendedDeviceType type, uint16_t address) {
-    std::string addrStr = deviceTypeToString(type) + std::to_string(address);
-    return static_cast<uint16_t>(read(addrStr));
+    m_impl->checkConnected();
+    uint16_t value;
+    uint32_t deviceTypeVal = static_cast<uint32_t>(type);
+    int result = plc_client_read_register_ex(m_impl->client, deviceTypeVal, address, &value);
+    m_impl->checkResult(result, "Read word device");
+    return value;
 }
 
 void Client::writeWordDevice(ExtendedDeviceType type, uint16_t address, uint16_t value) {
-    std::string addrStr = deviceTypeToString(type) + std::to_string(address);
-    write(addrStr, value);
+    m_impl->checkConnected();
+    uint32_t deviceTypeVal = static_cast<uint32_t>(type);
+    int result = plc_client_write_register_ex(m_impl->client, deviceTypeVal, address, value);
+    m_impl->checkResult(result, "Write word device");
 }
 
 // ==================== Discrete Operations ====================
@@ -323,25 +331,46 @@ void Client::setRetryCount(int retryCount) {
 
 // ==================== Subscription Implementation ====================
 
+// FIXED: subscribeRegister for D register only (backward compatibility)
 SubscriptionHandle Client::subscribeRegister(uint16_t address, DataChangeCallback callback, int intervalMs) {
+    return subscribeRegisterEx(0x44, address, callback, intervalMs);
+}
+
+// FIXED: new subscribeRegisterEx with device type parameter
+SubscriptionHandle Client::subscribeRegisterEx(uint32_t deviceType, uint16_t address, DataChangeCallback callback, int intervalMs) {
     m_impl->checkConnected();
     
     auto sub = std::make_unique<Impl::Subscription>();
     SubscriptionHandle handle = m_impl->nextHandle++;
     
+    // Get device type name for logging
+    std::string deviceName;
+    if (deviceType == 0x44) deviceName = "D";
+    else if (deviceType == 0x52) deviceName = "R";
+    else if (deviceType == 0x46) deviceName = "F";
+    else if (deviceType == 0x5758) deviceName = "WX";
+    else if (deviceType == 0x5759) deviceName = "WY";
+    else if (deviceType == 0x574D) deviceName = "WM";
+    else if (deviceType == 0x5753) deviceName = "WS";
+    else if (deviceType == 0x5754) deviceName = "WT";
+    else if (deviceType == 0x5743) deviceName = "WC";
+    else if (deviceType == 0x5254) deviceName = "RT";
+    else if (deviceType == 0x5243) deviceName = "RC";
+    else deviceName = "REG";
+    
     sub->handle = handle;
-    sub->name = "D" + std::to_string(address);
+    sub->name = deviceName + std::to_string(address);
     sub->callback = callback;
     sub->intervalMs = intervalMs;
     sub->lastValue = 0;
     sub->isRegister = true;
-    sub->deviceType = 0;
+    sub->deviceType = deviceType;  // FIXED: store the actual device type
     sub->address = address;
     sub->active = true;
     
-    // Read initial value
+    // Read initial value using the correct function
     uint16_t initialValue;
-    if (plc_client_read_register(m_impl->client, address, &initialValue) == 0) {
+    if (plc_client_read_register_ex(m_impl->client, deviceType, address, &initialValue) == 0) {
         sub->lastValue = initialValue;
     }
     
@@ -380,7 +409,7 @@ SubscriptionHandle Client::subscribeDiscrete(uint8_t deviceType, uint16_t addres
     sub->intervalMs = intervalMs;
     sub->lastValue = 0;
     sub->isRegister = false;
-    sub->deviceType = deviceType;
+    sub->deviceType = static_cast<uint32_t>(deviceType);
     sub->address = address;
     sub->active = true;
     
@@ -528,7 +557,7 @@ void Client::writeBit(const std::string& address, bool value) {
     m_impl->checkResult(result, "Write bit to " + address);
 }
 
-// ==================== Type-Safe Implementation (COMPLETE parseAddress) ====================
+// ==================== Type-Safe Implementation ====================
 
 Client::ParsedAddress Client::parseAddress(const std::string& addr) {
     ParsedAddress result;
@@ -568,10 +597,12 @@ two_char_prefix:
         if (prefix2 == "DD") { result.type = ExtendedDeviceType::DD; result.is32Bit = true; }
         else if (prefix2 == "DR") { result.type = ExtendedDeviceType::DR; result.is32Bit = true; }
         else if (prefix2 == "DF") { result.type = ExtendedDeviceType::DF; result.is32Bit = true; }
-        // 16-bit word devices
+        // 16-bit word devices - FIXED: added RT and RC
         else if (prefix2 == "WS") { result.type = ExtendedDeviceType::WS; }
         else if (prefix2 == "WT") { result.type = ExtendedDeviceType::WT; }
         else if (prefix2 == "WC") { result.type = ExtendedDeviceType::WC; }
+        else if (prefix2 == "RT") { result.type = ExtendedDeviceType::RT; }  // ADDED
+        else if (prefix2 == "RC") { result.type = ExtendedDeviceType::RC; }  // ADDED
         else if (prefix2 == "WX") { result.type = ExtendedDeviceType::WX; }
         else if (prefix2 == "WY") { result.type = ExtendedDeviceType::WY; }
         else if (prefix2 == "WM") { result.type = ExtendedDeviceType::WM; }
@@ -606,20 +637,88 @@ one_char_prefix:
     return result;
 }
 
+// ==================== Typed Read/Write by Device Type ====================
+
+bool Client::readBit(ExtendedDeviceType type, uint16_t address) {
+    return readDiscrete(static_cast<uint8_t>(type), address);
+}
+
+uint16_t Client::readUInt16(ExtendedDeviceType type, uint16_t address) {
+    m_impl->checkConnected();
+    uint16_t value;
+    uint32_t deviceTypeVal = static_cast<uint32_t>(type);
+    int result = plc_client_read_register_ex(m_impl->client, deviceTypeVal, address, &value);
+    m_impl->checkResult(result, "Read UInt16");
+    return value;
+}
+
+int16_t Client::readInt16(ExtendedDeviceType type, uint16_t address) {
+    return static_cast<int16_t>(readUInt16(type, address));
+}
+
+uint32_t Client::readUInt32(ExtendedDeviceType type, uint16_t address) {
+    m_impl->checkConnected();
+    uint32_t value;
+    uint32_t deviceTypeVal = static_cast<uint32_t>(type);
+    int result = plc_client_read_register_32(m_impl->client, deviceTypeVal, address, &value);
+    m_impl->checkResult(result, "Read UInt32");
+    return value;
+}
+
+int32_t Client::readInt32(ExtendedDeviceType type, uint16_t address) {
+    return static_cast<int32_t>(readUInt32(type, address));
+}
+
+float Client::readFloat(ExtendedDeviceType type, uint16_t address) {
+    uint32_t intValue = readUInt32(type, address);
+    float result;
+    memcpy(&result, &intValue, sizeof(float));
+    return result;
+}
+
+void Client::writeBit(ExtendedDeviceType type, uint16_t address, bool value) {
+    writeDiscrete(static_cast<uint8_t>(type), address, value);
+}
+
+void Client::writeUInt16(ExtendedDeviceType type, uint16_t address, uint16_t value) {
+    m_impl->checkConnected();
+    uint32_t deviceTypeVal = static_cast<uint32_t>(type);
+    int result = plc_client_write_register_ex(m_impl->client, deviceTypeVal, address, value);
+    m_impl->checkResult(result, "Write UInt16");
+}
+
+void Client::writeInt16(ExtendedDeviceType type, uint16_t address, int16_t value) {
+    writeUInt16(type, address, static_cast<uint16_t>(value));
+}
+
+void Client::writeUInt32(ExtendedDeviceType type, uint16_t address, uint32_t value) {
+    m_impl->checkConnected();
+    uint32_t deviceTypeVal = static_cast<uint32_t>(type);
+    int result = plc_client_write_register_32(m_impl->client, deviceTypeVal, address, value);
+    m_impl->checkResult(result, "Write UInt32");
+}
+
+void Client::writeInt32(ExtendedDeviceType type, uint16_t address, int32_t value) {
+    writeUInt32(type, address, static_cast<uint32_t>(value));
+}
+
+void Client::writeFloat(ExtendedDeviceType type, uint16_t address, float value) {
+    uint32_t intValue;
+    memcpy(&intValue, &value, sizeof(float));
+    writeUInt32(type, address, intValue);
+}
+
 PlcValue Client::readTyped(const std::string& address) {
     auto parsed = parseAddress(address);
     
-    // Check if it's a bit device
     if (isBitDevice(parsed.type)) {
         return PlcValue(readBit(parsed.type, parsed.address));
     }
     
-    // Check if it's a 32-bit device
     if (parsed.is32Bit || is32BitDevice(parsed.type)) {
         return PlcValue(readFloat(parsed.type, parsed.address));
     }
     
-    // Default to 16-bit unsigned
     return PlcValue(readUInt16(parsed.type, parsed.address));
 }
 
@@ -639,78 +738,6 @@ void Client::writeTyped(const std::string& address, const PlcValue& value) {
     } else if (value.isFloat()) {
         writeFloat(parsed.type, parsed.address, value.asFloat());
     }
-}
-
-// ==================== Typed Read/Write by Device Type ====================
-
-bool Client::readBit(ExtendedDeviceType type, uint16_t address) {
-    return readDiscrete(static_cast<uint8_t>(type), address);
-}
-
-uint16_t Client::readUInt16(ExtendedDeviceType type, uint16_t address) {
-    // For 16-bit word devices, use direct read
-    if (type == ExtendedDeviceType::WX || type == ExtendedDeviceType::WY ||
-        type == ExtendedDeviceType::WM || type == ExtendedDeviceType::WS ||
-        type == ExtendedDeviceType::WT || type == ExtendedDeviceType::WC) {
-        return readWordDevice(type, address);
-    }
-    return readRegister(address);
-}
-
-int16_t Client::readInt16(ExtendedDeviceType type, uint16_t address) {
-    return static_cast<int16_t>(readUInt16(type, address));
-}
-
-uint32_t Client::readUInt32(ExtendedDeviceType type, uint16_t address) {
-    // For 32-bit devices, read two consecutive registers
-    uint16_t high = readUInt16(type, address);
-    uint16_t low = readUInt16(type, address + 1);
-    return (static_cast<uint32_t>(high) << 16) | low;
-}
-
-int32_t Client::readInt32(ExtendedDeviceType type, uint16_t address) {
-    return static_cast<int32_t>(readUInt32(type, address));
-}
-
-float Client::readFloat(ExtendedDeviceType type, uint16_t address) {
-    uint32_t intValue = readUInt32(type, address);
-    float result;
-    memcpy(&result, &intValue, sizeof(float));
-    return result;
-}
-
-void Client::writeBit(ExtendedDeviceType type, uint16_t address, bool value) {
-    writeDiscrete(static_cast<uint8_t>(type), address, value);
-}
-
-void Client::writeUInt16(ExtendedDeviceType type, uint16_t address, uint16_t value) {
-    if (type == ExtendedDeviceType::WY || type == ExtendedDeviceType::WM ||
-        type == ExtendedDeviceType::WS) {
-        writeWordDevice(type, address, value);
-    } else {
-        writeRegister(address, value);
-    }
-}
-
-void Client::writeInt16(ExtendedDeviceType type, uint16_t address, int16_t value) {
-    writeUInt16(type, address, static_cast<uint16_t>(value));
-}
-
-void Client::writeUInt32(ExtendedDeviceType type, uint16_t address, uint32_t value) {
-    uint16_t high = static_cast<uint16_t>((value >> 16) & 0xFFFF);
-    uint16_t low = static_cast<uint16_t>(value & 0xFFFF);
-    writeUInt16(type, address, high);
-    writeUInt16(type, address + 1, low);
-}
-
-void Client::writeInt32(ExtendedDeviceType type, uint16_t address, int32_t value) {
-    writeUInt32(type, address, static_cast<uint32_t>(value));
-}
-
-void Client::writeFloat(ExtendedDeviceType type, uint16_t address, float value) {
-    uint32_t intValue;
-    memcpy(&intValue, &value, sizeof(float));
-    writeUInt32(type, address, intValue);
 }
 
 } // namespace MPlc

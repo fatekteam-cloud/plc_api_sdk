@@ -6,20 +6,20 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>M-PLC Communication API - Design Specification &mdash; M-PLC SDK Documentation</title>
+  <title>1. M-PLC Communication API - Design Specification &mdash; M-PLC SDK Documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
 
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=8d563738"></script>
+      <script src="_static/documentation_options.js?v=baaebd52"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="Client Library Test Documentation" href="CLIENT_LIB_TEST.html" />
+    <link rel="next" title="2. Client Library Test Documentation" href="CLIENT_LIB_TEST.html" />
     <link rel="prev" title="M-PLC Communication SDK" href="mainpage.html" /> 
 </head>
 
@@ -45,7 +45,7 @@
               <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="mainpage.html">M-PLC Communication SDK</a></li>
-<li class="toctree-l1 current"><a class="current reference internal" href="#">M-PLC Communication API - Design Specification</a><ul>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">1. M-PLC Communication API - Design Specification</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#project-objective">1. Project Objective</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#core-design-principles">2. Core Design Principles</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#api-layers">3. API Layers</a></li>
@@ -68,9 +68,12 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#complete-usage-examples">7. Complete Usage Examples</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#example-1-basic-read-write-c">Example 1: Basic Read/Write (C)</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#example-2-batch-operations-c">Example 2: Batch Operations (C)</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#example-3-discrete-operations-c">Example 3: Discrete Operations (C)</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#example-4-c-with-lambda-callbacks">Example 4: C++ with Lambda Callbacks</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#example-2-usb-connection-c">Example 2: USB Connection (C)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#example-3-float-operations-c">Example 3: Float Operations (C)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#example-4-batch-operations-c">Example 4: Batch Operations (C)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#example-5-batch-32-bit-operations-c">Example 5: Batch 32-bit Operations (C)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#example-6-discrete-operations-c">Example 6: Discrete Operations (C)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#example-7-c-with-lambda-callbacks">Example 7: C++ with Lambda Callbacks</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#example-5-python">Example 5: Python</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#example-6-c">Example 6: C#</a></li>
 </ul>
@@ -94,7 +97,7 @@
 <li class="toctree-l2"><a class="reference internal" href="#debug-tool">11. Debug Tool</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="#proposed-api-features">Proposed API Features</a><ul>
+<li class="toctree-l1"><a class="reference internal" href="#proposed-api-features">1.1 Proposed API Features</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#modern-c-design">1. Modern C++ Design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#thread-safety">2. Thread Safety</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#performance-optimizations">3.Performance Optimizations</a></li>
@@ -102,12 +105,13 @@
 <li class="toctree-l2"><a class="reference internal" href="#version">11. Version</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="CLIENT_LIB_TEST.html">Client Library Test Documentation</a></li>
-<li class="toctree-l1"><a class="reference internal" href="CPP_WRAPPER_TEST.html">C++ Wrapper Test Documentation</a></li>
-<li class="toctree-l1"><a class="reference internal" href="MULTI_LANGUAGE_TEST.html">Multi-Language Bindings Test Documentation</a></li>
-<li class="toctree-l1"><a class="reference internal" href="TEST_DESCRIPTION.html">M-PLC SDK Test Suite Documentation</a></li>
-<li class="toctree-l1"><a class="reference internal" href="DEBUG_TOOL.html">M-PLC Debug Tool - GUI Application</a></li>
-<li class="toctree-l1"><a class="reference internal" href="SERIAL_COMMUNICATION.html">Serial Communication Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="CLIENT_LIB_TEST.html">2. Client Library Test Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="CPP_WRAPPER_TEST.html">3. C++ Wrapper Test Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="MULTI_LANGUAGE_TEST.html">4. Multi-Language Bindings Test Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="TEST_DESCRIPTION.html">5. M-PLC SDK Test Suite Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="DEBUG_TOOL.html">6. M-PLC Debug Tool - GUI Application</a></li>
+<li class="toctree-l1"><a class="reference internal" href="SERIAL_COMMUNICATION.html">7. Serial Communication Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="USB_COMMUNICATION.html">8. USB Communication Implementation</a></li>
 </ul>
 
         </div>
@@ -124,7 +128,7 @@
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
       <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
-      <li class="breadcrumb-item active">M-PLC Communication API - Design Specification</li>
+      <li class="breadcrumb-item active">1. M-PLC Communication API - Design Specification</li>
       <li class="wy-breadcrumbs-aside">
             <a href="_sources/API_DESIGN.md.txt" rel="nofollow"> View page source</a>
       </li>
@@ -135,7 +139,8 @@
            <div itemprop="articleBody">
              
   <section id="m-plc-communication-api-design-specification">
-<h1>M-PLC Communication API - Design Specification<a class="headerlink" href="#m-plc-communication-api-design-specification" title="Link to this heading"></a></h1>
+<h1>1. M-PLC Communication API - Design Specification<a class="headerlink" href="#m-plc-communication-api-design-specification" title="Link to this heading"></a></h1>
+<p><a class="reference internal" href="#"><span class="xref myst"><img alt="Version" src="https://img.shields.io/badge/version-1.0.3-blue" /></span></a></p>
 <section id="project-objective">
 <h2>1. Project Objective<a class="headerlink" href="#project-objective" title="Link to this heading"></a></h2>
 <p>Building a professional-grade communication SDK for Fatek M-Series PLCs that can be packaged as a complete solution (DLLs + Headers + Documentation + Examples).</p>
@@ -216,20 +221,52 @@
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">plc_client_read_register()</span></code></p></td>
-<td><p>Read 16-bit register</p></td>
+<td><p>Read 16-bit register (D only)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">plc_client_read_register(client,</span> <span class="pre">100,</span> <span class="pre">&amp;value);</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">plc_client_write_register()</span></code></p></td>
-<td><p>Write 16-bit register</p></td>
+<td><p>Write 16-bit register (D only)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">plc_client_write_register(client,</span> <span class="pre">200,</span> <span class="pre">12345);</span></code></p></td>
 </tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">plc_client_read_register_ex()</span></code></p></td>
+<td><p>Read 16-bit from any device type</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">plc_client_read_register_ex(client,</span> <span class="pre">0x5753,</span> <span class="pre">100,</span> <span class="pre">&amp;value);</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">plc_client_write_register_ex()</span></code></p></td>
+<td><p>Write 16-bit to any device type</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">plc_client_write_register_ex(client,</span> <span class="pre">0x5753,</span> <span class="pre">200,</span> <span class="pre">5678);</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">plc_client_read_register_32()</span></code></p></td>
+<td><p>Read 32-bit atomic (NUM=2)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">plc_client_read_register_32(client,</span> <span class="pre">0x4444,</span> <span class="pre">100,</span> <span class="pre">&amp;value);</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">plc_client_write_register_32()</span></code></p></td>
+<td><p>Write 32-bit atomic (NUM=2)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">plc_client_write_register_32(client,</span> <span class="pre">0x4444,</span> <span class="pre">200,</span> <span class="pre">value);</span></code></p></td>
+</tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">plc_client_read_registers()</span></code></p></td>
-<td><p>Read multiple registers</p></td>
+<td><p>Read multiple D registers</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">plc_client_read_registers(client,</span> <span class="pre">100,</span> <span class="pre">5,</span> <span class="pre">values);</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">plc_client_write_registers()</span></code></p></td>
-<td><p>Write multiple registers</p></td>
+<td><p>Write multiple D registers</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">plc_client_write_registers(client,</span> <span class="pre">200,</span> <span class="pre">3,</span> <span class="pre">values);</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">plc_client_read_registers_ex()</span></code></p></td>
+<td><p>Batch read any 16-bit device</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">plc_client_read_registers_ex(client,</span> <span class="pre">0x5753,</span> <span class="pre">100,</span> <span class="pre">5,</span> <span class="pre">values);</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">plc_client_write_registers_ex()</span></code></p></td>
+<td><p>Batch write any 16-bit device</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">plc_client_write_registers_ex(client,</span> <span class="pre">0x5753,</span> <span class="pre">200,</span> <span class="pre">3,</span> <span class="pre">values);</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">plc_client_read_registers_32()</span></code></p></td>
+<td><p>Batch read 32-bit registers</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">plc_client_read_registers_32(client,</span> <span class="pre">0x4444,</span> <span class="pre">100,</span> <span class="pre">4,</span> <span class="pre">values);</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">plc_client_write_registers_32()</span></code></p></td>
+<td><p>Batch write 32-bit registers</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">plc_client_write_registers_32(client,</span> <span class="pre">0x4444,</span> <span class="pre">200,</span> <span class="pre">3,</span> <span class="pre">values);</span></code></p></td>
 </tr>
 </tbody>
 </table>
@@ -357,8 +394,9 @@
 <span class="w">        </span><span class="n">Client</span><span class="p">();</span><span class="w">                              </span><span class="c1">// RAII - auto cleanup</span>
 <span class="w">        </span><span class="o">~</span><span class="n">Client</span><span class="p">();</span><span class="w">                             </span><span class="c1">// Auto disconnect &amp; destroy</span>
 <span class="w">        </span>
-<span class="w">        </span><span class="c1">// Connection</span>
+<span class="w">        </span><span class="c1">// Connection (supports Ethernet, Serial, USB)</span>
 <span class="w">        </span><span class="kt">void</span><span class="w"> </span><span class="nf">connect</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">ConnectionParams</span><span class="o">&amp;</span><span class="w"> </span><span class="n">params</span><span class="p">);</span>
+<span class="w">        </span><span class="kt">void</span><span class="w"> </span><span class="nf">connectEx</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">ExtendedConnectionParams</span><span class="o">&amp;</span><span class="w"> </span><span class="n">params</span><span class="p">);</span>
 <span class="w">        </span><span class="kt">void</span><span class="w"> </span><span class="nf">disconnect</span><span class="p">();</span>
 <span class="w">        </span><span class="kt">bool</span><span class="w"> </span><span class="nf">isConnected</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="p">;</span>
 <span class="w">        </span>
@@ -367,6 +405,26 @@
 <span class="w">        </span><span class="kt">void</span><span class="w"> </span><span class="nf">writeRegister</span><span class="p">(</span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">address</span><span class="p">,</span><span class="w"> </span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">value</span><span class="p">);</span>
 <span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">uint16_t</span><span class="o">&gt;</span><span class="w"> </span><span class="n">readRegisters</span><span class="p">(</span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">startAddress</span><span class="p">,</span><span class="w"> </span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">count</span><span class="p">);</span>
 <span class="w">        </span><span class="kt">void</span><span class="w"> </span><span class="nf">writeRegisters</span><span class="p">(</span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">startAddress</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">uint16_t</span><span class="o">&gt;&amp;</span><span class="w"> </span><span class="n">values</span><span class="p">);</span>
+<span class="w">        </span>
+<span class="w">        </span><span class="c1">// Extended Register Operations (all device types)</span>
+<span class="w">        </span><span class="kt">uint16_t</span><span class="w"> </span><span class="nf">readWordDevice</span><span class="p">(</span><span class="n">ExtendedDeviceType</span><span class="w"> </span><span class="n">type</span><span class="p">,</span><span class="w"> </span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">address</span><span class="p">);</span>
+<span class="w">        </span><span class="kt">void</span><span class="w"> </span><span class="nf">writeWordDevice</span><span class="p">(</span><span class="n">ExtendedDeviceType</span><span class="w"> </span><span class="n">type</span><span class="p">,</span><span class="w"> </span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">address</span><span class="p">,</span><span class="w"> </span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">value</span><span class="p">);</span>
+<span class="w">        </span><span class="kt">uint32_t</span><span class="w"> </span><span class="nf">readUInt32</span><span class="p">(</span><span class="n">ExtendedDeviceType</span><span class="w"> </span><span class="n">type</span><span class="p">,</span><span class="w"> </span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">address</span><span class="p">);</span>
+<span class="w">        </span><span class="kt">void</span><span class="w"> </span><span class="nf">writeUInt32</span><span class="p">(</span><span class="n">ExtendedDeviceType</span><span class="w"> </span><span class="n">type</span><span class="p">,</span><span class="w"> </span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">address</span><span class="p">,</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">value</span><span class="p">);</span>
+<span class="w">        </span><span class="kt">float</span><span class="w"> </span><span class="nf">readFloat</span><span class="p">(</span><span class="n">ExtendedDeviceType</span><span class="w"> </span><span class="n">type</span><span class="p">,</span><span class="w"> </span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">address</span><span class="p">);</span>
+<span class="w">        </span><span class="kt">void</span><span class="w"> </span><span class="nf">writeFloat</span><span class="p">(</span><span class="n">ExtendedDeviceType</span><span class="w"> </span><span class="n">type</span><span class="p">,</span><span class="w"> </span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">address</span><span class="p">,</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="n">value</span><span class="p">);</span>
+<span class="w">        </span>
+<span class="w">        </span><span class="c1">// Batch 32-bit operations</span>
+<span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">uint32_t</span><span class="o">&gt;</span><span class="w"> </span><span class="n">readRegisters32</span><span class="p">(</span><span class="n">ExtendedDeviceType</span><span class="w"> </span><span class="n">type</span><span class="p">,</span><span class="w"> </span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">startAddress</span><span class="p">,</span><span class="w"> </span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">count</span><span class="p">);</span>
+<span class="w">        </span><span class="kt">void</span><span class="w"> </span><span class="nf">writeRegisters32</span><span class="p">(</span><span class="n">ExtendedDeviceType</span><span class="w"> </span><span class="n">type</span><span class="p">,</span><span class="w"> </span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">startAddress</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">uint32_t</span><span class="o">&gt;&amp;</span><span class="w"> </span><span class="n">values</span><span class="p">);</span>
+<span class="w">        </span>
+<span class="w">        </span><span class="c1">// Typed operations with string addresses</span>
+<span class="w">        </span><span class="kt">uint32_t</span><span class="w"> </span><span class="nf">read</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&amp;</span><span class="w"> </span><span class="n">address</span><span class="p">);</span>
+<span class="w">        </span><span class="kt">void</span><span class="w"> </span><span class="nf">write</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&amp;</span><span class="w"> </span><span class="n">address</span><span class="p">,</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">value</span><span class="p">);</span>
+<span class="w">        </span><span class="kt">float</span><span class="w"> </span><span class="nf">readFloat</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&amp;</span><span class="w"> </span><span class="n">address</span><span class="p">);</span>
+<span class="w">        </span><span class="kt">void</span><span class="w"> </span><span class="nf">writeFloat</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&amp;</span><span class="w"> </span><span class="n">address</span><span class="p">,</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="n">value</span><span class="p">);</span>
+<span class="w">        </span><span class="n">PlcValue</span><span class="w"> </span><span class="nf">readTyped</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&amp;</span><span class="w"> </span><span class="n">address</span><span class="p">);</span>
+<span class="w">        </span><span class="kt">void</span><span class="w"> </span><span class="nf">writeTyped</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&amp;</span><span class="w"> </span><span class="n">address</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">PlcValue</span><span class="o">&amp;</span><span class="w"> </span><span class="n">value</span><span class="p">);</span>
 <span class="w">        </span>
 <span class="w">        </span><span class="c1">// Discrete Operations</span>
 <span class="w">        </span><span class="kt">bool</span><span class="w"> </span><span class="nf">readDiscrete</span><span class="p">(</span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">deviceType</span><span class="p">,</span><span class="w"> </span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">address</span><span class="p">);</span>
@@ -390,6 +448,10 @@
 <span class="w">        </span><span class="n">SubscriptionHandle</span><span class="w"> </span><span class="nf">subscribeRegister</span><span class="p">(</span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">address</span><span class="p">,</span><span class="w"> </span>
 <span class="w">                                            </span><span class="n">DataChangeCallback</span><span class="w"> </span><span class="n">callback</span><span class="p">,</span><span class="w"> </span>
 <span class="w">                                            </span><span class="kt">int</span><span class="w"> </span><span class="n">intervalMs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1000</span><span class="p">);</span>
+<span class="w">        </span><span class="n">SubscriptionHandle</span><span class="w"> </span><span class="nf">subscribeRegisterEx</span><span class="p">(</span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">deviceType</span><span class="p">,</span>
+<span class="w">                                              </span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">address</span><span class="p">,</span>
+<span class="w">                                              </span><span class="n">DataChangeCallback</span><span class="w"> </span><span class="n">callback</span><span class="p">,</span>
+<span class="w">                                              </span><span class="kt">int</span><span class="w"> </span><span class="n">intervalMs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1000</span><span class="p">);</span>
 <span class="w">        </span><span class="n">SubscriptionHandle</span><span class="w"> </span><span class="nf">subscribeDiscrete</span><span class="p">(</span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">deviceType</span><span class="p">,</span><span class="w"> </span>
 <span class="w">                                            </span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">address</span><span class="p">,</span><span class="w"> </span>
 <span class="w">                                            </span><span class="n">DataChangeCallback</span><span class="w"> </span><span class="n">callback</span><span class="p">,</span><span class="w"> </span>
@@ -410,13 +472,29 @@
 <h2>6. Data Structures<a class="headerlink" href="#data-structures" title="Link to this heading"></a></h2>
 <section id="connection-parameters">
 <h3>6.1 Connection Parameters<a class="headerlink" href="#connection-parameters" title="Link to this heading"></a></h3>
-<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="w">    </span><span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">ipAddress</span><span class="p">;</span><span class="w">      </span><span class="c1">// PLC IP address (e.g., &quot;192.168.1.100&quot;)</span>
-<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">port</span><span class="p">;</span><span class="w">             </span><span class="c1">// Port number (500 for Fatek, 502 for Modbus)</span>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="w">    </span><span class="c1">// Legacy Ethernet connection</span>
+<span class="w">    </span><span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">ipAddress</span><span class="p">;</span><span class="w">      </span><span class="c1">// PLC IP address (e.g., &quot;192.168.2.4&quot;)</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">port</span><span class="p">;</span><span class="w">             </span><span class="c1">// Port number (501 for Fatek)</span>
 <span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">timeoutMs</span><span class="p">;</span><span class="w">        </span><span class="c1">// Timeout in milliseconds (default 3000)</span>
 <span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">retryCount</span><span class="p">;</span><span class="w">       </span><span class="c1">// Number of retries (default 3)</span>
 <span class="w">    </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">stationId</span><span class="p">;</span><span class="w">    </span><span class="c1">// Station ID (1-254)</span>
 <span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="n">ConnectionParams</span><span class="p">;</span>
+
+<span class="w">    </span><span class="c1">// Extended connection (Ethernet, Serial, USB)</span>
+<span class="w">    </span><span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">ConnectionType</span><span class="w"> </span><span class="n">type</span><span class="p">;</span><span class="w">          </span><span class="c1">// 0=Ethernet, 1=Serial, 2=USB</span>
+<span class="w">        </span><span class="k">union</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">ipAddress</span><span class="p">;</span>
+<span class="w">                </span><span class="kt">int</span><span class="w"> </span><span class="n">port</span><span class="p">;</span>
+<span class="w">            </span><span class="p">}</span><span class="w"> </span><span class="n">ethernet</span><span class="p">;</span>
+<span class="w">            </span><span class="n">SerialParams</span><span class="w"> </span><span class="n">serial</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="n">connection</span><span class="p">;</span>
+<span class="w">        </span><span class="kt">int</span><span class="w"> </span><span class="n">timeoutMs</span><span class="p">;</span>
+<span class="w">        </span><span class="kt">int</span><span class="w"> </span><span class="n">retryCount</span><span class="p">;</span>
+<span class="w">        </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">stationId</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="n">ExtendedConnectionParams</span><span class="p">;</span>
 </pre></div>
 </div>
 </section>
@@ -447,23 +525,23 @@
 <tbody>
 <tr class="row-even"><td><p>X</p></td>
 <td><p>0x58</p></td>
-<td><p>Input</p></td>
+<td><p>Input Bit</p></td>
 <td><p>X0, X10, X255</p></td>
 </tr>
 <tr class="row-odd"><td><p>Y</p></td>
 <td><p>0x59</p></td>
-<td><p>Output</p></td>
+<td><p>Output Bit</p></td>
 <td><p>Y0, Y20, Y377</p></td>
 </tr>
 <tr class="row-even"><td><p>M</p></td>
 <td><p>0x4D</p></td>
-<td><p>Internal Relay</p></td>
+<td><p>Internal Relay Bit</p></td>
 <td><p>M0, M100, M999</p></td>
 </tr>
 <tr class="row-odd"><td><p>S</p></td>
 <td><p>0x53</p></td>
-<td><p>Step Relay</p></td>
-<td><p>S0, S10</p></td>
+<td><p>Step Relay Bit</p></td>
+<td><p>S0, S10, S1023</p></td>
 </tr>
 <tr class="row-even"><td><p>T</p></td>
 <td><p>0x54</p></td>
@@ -480,10 +558,110 @@
 <td><p>Data Register (16-bit)</p></td>
 <td><p>D0, D100, D9999</p></td>
 </tr>
+<tr class="row-odd"><td><p>R</p></td>
+<td><p>0x52</p></td>
+<td><p>General Register (16-bit)</p></td>
+<td><p>R0, R100, R4095</p></td>
+</tr>
+<tr class="row-even"><td><p>F</p></td>
+<td><p>0x46</p></td>
+<td><p>File Register (16-bit)</p></td>
+<td><p>F0, F100, F4095</p></td>
+</tr>
+<tr class="row-odd"><td><p>WX</p></td>
+<td><p>0x5758</p></td>
+<td><p>Word Input (16-bit)</p></td>
+<td><p>WX0, WX100</p></td>
+</tr>
+<tr class="row-even"><td><p>WY</p></td>
+<td><p>0x5759</p></td>
+<td><p>Word Output (16-bit)</p></td>
+<td><p>WY0, WY100</p></td>
+</tr>
+<tr class="row-odd"><td><p>WM</p></td>
+<td><p>0x574D</p></td>
+<td><p>Word Internal (16-bit)</p></td>
+<td><p>WM0, WM100</p></td>
+</tr>
+<tr class="row-even"><td><p>WS</p></td>
+<td><p>0x5753</p></td>
+<td><p>Word Step (16-bit)</p></td>
+<td><p>WS0, WS100</p></td>
+</tr>
+<tr class="row-odd"><td><p>WT</p></td>
+<td><p>0x5754</p></td>
+<td><p>Word Timer (16-bit)</p></td>
+<td><p>WT0, WT255</p></td>
+</tr>
+<tr class="row-even"><td><p>WC</p></td>
+<td><p>0x5743</p></td>
+<td><p>Word Counter (16-bit)</p></td>
+<td><p>WC0, WC255</p></td>
+</tr>
+<tr class="row-odd"><td><p>RT</p></td>
+<td><p>0x5254</p></td>
+<td><p>Retentive Timer (16-bit)</p></td>
+<td><p>RT0, RT255</p></td>
+</tr>
+<tr class="row-even"><td><p>RC</p></td>
+<td><p>0x5243</p></td>
+<td><p>Retentive Counter (16-bit)</p></td>
+<td><p>RC0, RC255</p></td>
+</tr>
 <tr class="row-odd"><td><p>DD</p></td>
 <td><p>0x4444</p></td>
 <td><p>Double Word (32-bit)</p></td>
 <td><p>DD0, DD100</p></td>
+</tr>
+<tr class="row-even"><td><p>DR</p></td>
+<td><p>0x4452</p></td>
+<td><p>Double Register (32-bit)</p></td>
+<td><p>DR0, DR100</p></td>
+</tr>
+<tr class="row-odd"><td><p>DF</p></td>
+<td><p>0x4446</p></td>
+<td><p>Double File (32-bit)</p></td>
+<td><p>DF0, DF100</p></td>
+</tr>
+<tr class="row-even"><td><p>DWX</p></td>
+<td><p>0x445758</p></td>
+<td><p>Double Word Input (32-bit)</p></td>
+<td><p>DWX0, DWX100</p></td>
+</tr>
+<tr class="row-odd"><td><p>DWY</p></td>
+<td><p>0x445759</p></td>
+<td><p>Double Word Output (32-bit)</p></td>
+<td><p>DWY0, DWY100</p></td>
+</tr>
+<tr class="row-even"><td><p>DWM</p></td>
+<td><p>0x44574D</p></td>
+<td><p>Double Word Internal (32-bit)</p></td>
+<td><p>DWM0, DWM100</p></td>
+</tr>
+<tr class="row-odd"><td><p>DWS</p></td>
+<td><p>0x445753</p></td>
+<td><p>Double Word Step (32-bit)</p></td>
+<td><p>DWS0, DWS100</p></td>
+</tr>
+<tr class="row-even"><td><p>DWT</p></td>
+<td><p>0x445754</p></td>
+<td><p>Double Word Timer (32-bit)</p></td>
+<td><p>DWT0, DWT255</p></td>
+</tr>
+<tr class="row-odd"><td><p>DWC</p></td>
+<td><p>0x445743</p></td>
+<td><p>Double Word Counter (32-bit)</p></td>
+<td><p>DWC0, DWC255</p></td>
+</tr>
+<tr class="row-even"><td><p>DRT</p></td>
+<td><p>0x445254</p></td>
+<td><p>Double Retentive Timer (32-bit)</p></td>
+<td><p>DRT0, DRT255</p></td>
+</tr>
+<tr class="row-odd"><td><p>DRC</p></td>
+<td><p>0x445243</p></td>
+<td><p>Double Retentive Counter (32-bit)</p></td>
+<td><p>DRC0, DRC255</p></td>
 </tr>
 </tbody>
 </table>
@@ -573,8 +751,42 @@
 </pre></div>
 </div>
 </section>
-<section id="example-2-batch-operations-c">
-<h3>Example 2: Batch Operations (C)<a class="headerlink" href="#example-2-batch-operations-c" title="Link to this heading"></a></h3>
+<section id="example-2-usb-connection-c">
+<h3>Example 2: USB Connection (C)<a class="headerlink" href="#example-2-usb-connection-c" title="Link to this heading"></a></h3>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="w">    </span><span class="c1">// USB connection</span>
+<span class="w">    </span><span class="n">ExtendedConnectionParams</span><span class="w"> </span><span class="n">usbParams</span><span class="p">;</span>
+<span class="w">    </span><span class="n">usbParams</span><span class="p">.</span><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">CONNECTION_USB</span><span class="p">;</span>
+<span class="w">    </span><span class="n">usbParams</span><span class="p">.</span><span class="n">timeoutMs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3000</span><span class="p">;</span>
+<span class="w">    </span><span class="n">usbParams</span><span class="p">.</span><span class="n">retryCount</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span>
+<span class="w">    </span><span class="n">usbParams</span><span class="p">.</span><span class="n">stationId</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="n">strcpy</span><span class="p">(</span><span class="n">usbParams</span><span class="p">.</span><span class="n">connection</span><span class="p">.</span><span class="n">serial</span><span class="p">.</span><span class="n">portName</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;COM3&quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="n">usbParams</span><span class="p">.</span><span class="n">connection</span><span class="p">.</span><span class="n">serial</span><span class="p">.</span><span class="n">baudRate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">9600</span><span class="p">;</span>
+<span class="w">    </span><span class="n">usbParams</span><span class="p">.</span><span class="n">connection</span><span class="p">.</span><span class="n">serial</span><span class="p">.</span><span class="n">dataBits</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">8</span><span class="p">;</span>
+<span class="w">    </span><span class="n">usbParams</span><span class="p">.</span><span class="n">connection</span><span class="p">.</span><span class="n">serial</span><span class="p">.</span><span class="n">stopBits</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="n">usbParams</span><span class="p">.</span><span class="n">connection</span><span class="p">.</span><span class="n">serial</span><span class="p">.</span><span class="n">parity</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sc">&#39;N&#39;</span><span class="p">;</span>
+<span class="w">    </span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">plc_client_connect_ex</span><span class="p">(</span><span class="n">client</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">usbParams</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;USB Connected!</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+</pre></div>
+</div>
+</section>
+<section id="example-3-float-operations-c">
+<h3>Example 3: Float Operations (C)<a class="headerlink" href="#example-3-float-operations-c" title="Link to this heading"></a></h3>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="w">    </span><span class="c1">// Write float to DD100</span>
+<span class="w">    </span><span class="kt">float</span><span class="w"> </span><span class="n">temp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">123.456f</span><span class="p">;</span>
+<span class="w">    </span><span class="n">plc_client_write_typed</span><span class="p">(</span><span class="n">client</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;DD100&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">DATA_TYPE_FLOAT</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">temp</span><span class="p">);</span>
+<span class="w">    </span>
+<span class="w">    </span><span class="c1">// Read float from DR200 (most common use case)</span>
+<span class="w">    </span><span class="kt">float</span><span class="w"> </span><span class="n">pressure</span><span class="p">;</span>
+<span class="w">    </span><span class="n">plc_client_read_typed</span><span class="p">(</span><span class="n">client</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;DR200&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">DATA_TYPE_FLOAT</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">pressure</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;Pressure = %.2f</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">pressure</span><span class="p">);</span>
+
+</pre></div>
+</div>
+</section>
+<section id="example-4-batch-operations-c">
+<h3>Example 4: Batch Operations (C)<a class="headerlink" href="#example-4-batch-operations-c" title="Link to this heading"></a></h3>
 <div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="w">    </span><span class="c1">// Read 10 registers</span>
 <span class="w">    </span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">values</span><span class="p">[</span><span class="mi">10</span><span class="p">];</span>
 <span class="w">    </span><span class="n">plc_client_read_registers</span><span class="p">(</span><span class="n">client</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="n">values</span><span class="p">);</span>
@@ -585,8 +797,20 @@
 </pre></div>
 </div>
 </section>
-<section id="example-3-discrete-operations-c">
-<h3>Example 3: Discrete Operations (C)<a class="headerlink" href="#example-3-discrete-operations-c" title="Link to this heading"></a></h3>
+<section id="example-5-batch-32-bit-operations-c">
+<h3>Example 5: Batch 32-bit Operations (C)<a class="headerlink" href="#example-5-batch-32-bit-operations-c" title="Link to this heading"></a></h3>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="w">    </span><span class="c1">// Batch read 32-bit registers</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">values32</span><span class="p">[</span><span class="mi">4</span><span class="p">];</span>
+<span class="w">    </span><span class="n">plc_client_read_registers_32</span><span class="p">(</span><span class="n">client</span><span class="p">,</span><span class="w"> </span><span class="mh">0x4444</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="n">values32</span><span class="p">);</span>
+<span class="w">    </span>
+<span class="w">    </span><span class="c1">// Batch write 32-bit registers</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">write32</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mh">0x11111111</span><span class="p">,</span><span class="w"> </span><span class="mh">0x22222222</span><span class="p">,</span><span class="w"> </span><span class="mh">0x33333333</span><span class="p">};</span>
+<span class="w">    </span><span class="n">plc_client_write_registers_32</span><span class="p">(</span><span class="n">client</span><span class="p">,</span><span class="w"> </span><span class="mh">0x4444</span><span class="p">,</span><span class="w"> </span><span class="mi">200</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="n">write32</span><span class="p">);</span>
+</pre></div>
+</div>
+</section>
+<section id="example-6-discrete-operations-c">
+<h3>Example 6: Discrete Operations (C)<a class="headerlink" href="#example-6-discrete-operations-c" title="Link to this heading"></a></h3>
 <div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="w">    </span><span class="c1">// Read input X0</span>
 <span class="w">    </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">x0</span><span class="p">;</span>
 <span class="w">    </span><span class="n">plc_client_read_discrete_single</span><span class="p">(</span><span class="n">client</span><span class="p">,</span><span class="w"> </span><span class="mh">0x58</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">x0</span><span class="p">);</span>
@@ -600,8 +824,8 @@
 </pre></div>
 </div>
 </section>
-<section id="example-4-c-with-lambda-callbacks">
-<h3>Example 4: C++ with Lambda Callbacks<a class="headerlink" href="#example-4-c-with-lambda-callbacks" title="Link to this heading"></a></h3>
+<section id="example-7-c-with-lambda-callbacks">
+<h3>Example 7: C++ with Lambda Callbacks<a class="headerlink" href="#example-7-c-with-lambda-callbacks" title="Link to this heading"></a></h3>
 <div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="w">    </span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;iostream&gt;</span>
 <span class="w">    </span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&quot;MPlcClient.hpp&quot;</span>
 
@@ -613,11 +837,18 @@
 <span class="w">            </span><span class="n">params</span><span class="p">.</span><span class="n">ipAddress</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;192.168.1.100&quot;</span><span class="p">;</span>
 <span class="w">            </span><span class="n">client</span><span class="p">.</span><span class="n">connect</span><span class="p">(</span><span class="n">params</span><span class="p">);</span>
 <span class="w">            </span>
-<span class="w">            </span><span class="c1">// Subscribe with lambda</span>
+<span class="w">            </span><span class="c1">// Subscribe with lambda for D100</span>
 <span class="w">            </span><span class="k">auto</span><span class="w"> </span><span class="n">handle</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">client</span><span class="p">.</span><span class="n">subscribeRegister</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span><span class="w"> </span>
 <span class="w">                </span><span class="p">[](</span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&amp;</span><span class="w"> </span><span class="n">addr</span><span class="p">,</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">value</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <span class="w">                    </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">addr</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">&quot; changed to: &quot;</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
 <span class="w">                </span><span class="p">},</span><span class="w"> </span><span class="mi">500</span><span class="p">);</span>
+<span class="w">            </span>
+<span class="w">            </span><span class="c1">// Read float from DR200</span>
+<span class="w">            </span><span class="kt">float</span><span class="w"> </span><span class="n">pressure</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">client</span><span class="p">.</span><span class="n">readFloat</span><span class="p">(</span><span class="s">&quot;DR200&quot;</span><span class="p">);</span>
+<span class="w">            </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">&quot;Pressure = &quot;</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">pressure</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
+<span class="w">            </span>
+<span class="w">            </span><span class="c1">// Write float to DD300</span>
+<span class="w">            </span><span class="n">client</span><span class="p">.</span><span class="n">writeFloat</span><span class="p">(</span><span class="s">&quot;DD300&quot;</span><span class="p">,</span><span class="w"> </span><span class="mf">123.456f</span><span class="p">);</span>
 <span class="w">            </span>
 <span class="w">            </span><span class="c1">// Get PLC status</span>
 <span class="w">            </span><span class="k">auto</span><span class="w"> </span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">client</span><span class="p">.</span><span class="n">getSystemStatus</span><span class="p">();</span>
@@ -637,18 +868,31 @@
 </section>
 <section id="example-5-python">
 <h3>Example 5: Python<a class="headerlink" href="#example-5-python" title="Link to this heading"></a></h3>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>    <span class="kn">import</span><span class="w"> </span><span class="nn">mplc</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>        <span class="kn">import</span><span class="w"> </span><span class="nn">mplc</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">on_change</span><span class="p">(</span><span class="n">address</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
         <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">address</span><span class="si">}</span><span class="s2"> changed to </span><span class="si">{</span><span class="n">value</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
 
     <span class="n">client</span> <span class="o">=</span> <span class="n">mplc</span><span class="o">.</span><span class="n">Client</span><span class="p">()</span>
-    <span class="n">params</span> <span class="o">=</span> <span class="n">mplc</span><span class="o">.</span><span class="n">ConnectionParams</span><span class="p">()</span>
-    <span class="n">params</span><span class="o">.</span><span class="n">ip_address</span> <span class="o">=</span> <span class="s2">&quot;192.168.1.100&quot;</span>
-    <span class="n">client</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">params</span><span class="p">)</span>
+    
+    <span class="c1"># USB connection</span>
+    <span class="n">params</span> <span class="o">=</span> <span class="n">mplc</span><span class="o">.</span><span class="n">ExtendedConnectionParams</span><span class="p">()</span>
+    <span class="n">params</span><span class="o">.</span><span class="n">type</span> <span class="o">=</span> <span class="n">mplc</span><span class="o">.</span><span class="n">ConnectionType</span><span class="o">.</span><span class="n">USB</span>
+    <span class="n">params</span><span class="o">.</span><span class="n">serial</span><span class="o">.</span><span class="n">port_name</span> <span class="o">=</span> <span class="s2">&quot;COM3&quot;</span>
+    <span class="n">params</span><span class="o">.</span><span class="n">serial</span><span class="o">.</span><span class="n">baud_rate</span> <span class="o">=</span> <span class="mi">9600</span>
+    <span class="n">client</span><span class="o">.</span><span class="n">connect_ex</span><span class="p">(</span><span class="n">params</span><span class="p">)</span>
 
+    <span class="c1"># Subscribe to changes</span>
     <span class="n">handle</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">subscribe_register</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="n">on_change</span><span class="p">,</span> <span class="mi">500</span><span class="p">)</span>
+    
+    <span class="c1"># Read float from DR200</span>
+    <span class="n">pressure</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">read_float</span><span class="p">(</span><span class="s2">&quot;DR200&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Pressure = </span><span class="si">{</span><span class="n">pressure</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    
+    <span class="c1"># Write float to DD300</span>
+    <span class="n">client</span><span class="o">.</span><span class="n">write_float</span><span class="p">(</span><span class="s2">&quot;DD300&quot;</span><span class="p">,</span> <span class="mf">123.456</span><span class="p">)</span>
+    
     <span class="n">status</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">get_system_status</span><span class="p">()</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;PLC Running: </span><span class="si">{</span><span class="n">status</span><span class="o">.</span><span class="n">is_running</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
 
@@ -660,15 +904,23 @@
 </section>
 <section id="example-6-c">
 <h3>Example 6: C#<a class="headerlink" href="#example-6-c" title="Link to this heading"></a></h3>
-<div class="highlight-csharp notranslate"><div class="highlight"><pre><span></span><span class="w">    </span><span class="k">using</span><span class="w"> </span><span class="nn">MPlc</span><span class="p">;</span>
+<div class="highlight-csharp notranslate"><div class="highlight"><pre><span></span><span class="w">        </span><span class="k">using</span><span class="w"> </span><span class="nn">MPlc</span><span class="p">;</span>
 
 <span class="w">    </span><span class="kt">var</span><span class="w"> </span><span class="n">client</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">PlcClient</span><span class="p">();</span>
-<span class="w">    </span><span class="kt">var</span><span class="w"> </span><span class="k">params</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ConnectionParams</span><span class="p">();</span>
-<span class="w">    </span><span class="k">params</span><span class="p">.</span><span class="n">ipAddress</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;192.168.1.100&quot;</span><span class="p">;</span>
-<span class="w">    </span><span class="n">client</span><span class="p">.</span><span class="n">Connect</span><span class="p">(</span><span class="k">params</span><span class="p">);</span>
+<span class="w">    </span>
+<span class="w">    </span><span class="c1">// USB connection</span>
+<span class="w">    </span><span class="kt">var</span><span class="w"> </span><span class="k">params</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ExtendedConnectionParams</span><span class="p">();</span>
+<span class="w">    </span><span class="k">params</span><span class="p">.</span><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ConnectionType</span><span class="p">.</span><span class="n">USB</span><span class="p">;</span>
+<span class="w">    </span><span class="k">params</span><span class="p">.</span><span class="n">serial</span><span class="p">.</span><span class="n">portName</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;COM3&quot;</span><span class="p">;</span>
+<span class="w">    </span><span class="k">params</span><span class="p">.</span><span class="n">serial</span><span class="p">.</span><span class="n">baudRate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">9600</span><span class="p">;</span>
+<span class="w">    </span><span class="n">client</span><span class="p">.</span><span class="n">ConnectEx</span><span class="p">(</span><span class="k">params</span><span class="p">);</span>
 
-<span class="w">    </span><span class="kt">ushort</span><span class="w"> </span><span class="k">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">client</span><span class="p">.</span><span class="n">ReadRegister</span><span class="p">(</span><span class="mi">100</span><span class="p">);</span>
-<span class="w">    </span><span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">$&quot;D100 = {value}&quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="c1">// Read float from DR200</span>
+<span class="w">    </span><span class="kt">float</span><span class="w"> </span><span class="n">pressure</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">client</span><span class="p">.</span><span class="n">ReadFloat</span><span class="p">(</span><span class="s">&quot;DR200&quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">$&quot;Pressure = {pressure}&quot;</span><span class="p">);</span>
+
+<span class="w">    </span><span class="c1">// Write float to DD300</span>
+<span class="w">    </span><span class="n">client</span><span class="p">.</span><span class="n">WriteFloat</span><span class="p">(</span><span class="s">&quot;DD300&quot;</span><span class="p">,</span><span class="w"> </span><span class="mf">123.456f</span><span class="p">);</span>
 
 <span class="w">    </span><span class="kt">var</span><span class="w"> </span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">client</span><span class="p">.</span><span class="n">GetSystemStatus</span><span class="p">();</span>
 <span class="w">    </span><span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">$&quot;PLC Running: {status.IsRunning}&quot;</span><span class="p">);</span>
@@ -725,26 +977,34 @@
 <td><p>✅ Complete</p></td>
 </tr>
 <tr class="row-even"><td><p>3</p></td>
-<td><p>Modern C++ Wrapper (RAII + Callbacks)</p></td>
+<td><p>All 28 Device Types (including RT, RC)</p></td>
 <td><p>✅ Complete</p></td>
 </tr>
 <tr class="row-odd"><td><p>4</p></td>
-<td><p>Python Bindings (pybind11)</p></td>
+<td><p>Modern C++ Wrapper (RAII + Callbacks)</p></td>
 <td><p>✅ Complete</p></td>
 </tr>
 <tr class="row-even"><td><p>5</p></td>
-<td><p>C# Bindings (P/Invoke)</p></td>
+<td><p>Python Bindings (pybind11)</p></td>
 <td><p>✅ Complete</p></td>
 </tr>
 <tr class="row-odd"><td><p>6</p></td>
-<td><p>Unit Tests (8/8 passing)</p></td>
+<td><p>C# Bindings (P/Invoke)</p></td>
 <td><p>✅ Complete</p></td>
 </tr>
 <tr class="row-even"><td><p>7</p></td>
-<td><p>Qt GUI Debug Tool</p></td>
+<td><p>Unit Tests (8/8 passing)</p></td>
 <td><p>✅ Complete</p></td>
 </tr>
 <tr class="row-odd"><td><p>8</p></td>
+<td><p>Qt GUI Debug Tool</p></td>
+<td><p>✅ Complete</p></td>
+</tr>
+<tr class="row-even"><td><p>9</p></td>
+<td><p>USB Communication Support</p></td>
+<td><p>✅ Complete</p></td>
+</tr>
+<tr class="row-odd"><td><p>10</p></td>
 <td><p>Documentation (Sphinx)</p></td>
 <td><p>✅ Complete</p></td>
 </tr>
@@ -815,47 +1075,35 @@
 <h3>Extended Device Types<a class="headerlink" href="#extended-device-types" title="Link to this heading"></a></h3>
 <table class="docutils align-default">
 <thead>
-<tr class="row-odd"><th class="head"><p>Device</p></th>
-<th class="head"><p>Code</p></th>
-<th class="head"><p>Description</p></th>
+<tr class="row-odd"><th class="head"><p>Category</p></th>
+<th class="head"><p>Device Types</p></th>
+<th class="head"><p>Count</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>D</p></td>
-<td><p>0x44</p></td>
-<td><p>16-bit Data Register</p></td>
+<tr class="row-even"><td><p>Bit Devices</p></td>
+<td><p>X, Y, M, S, T, C</p></td>
+<td><p>6</p></td>
 </tr>
-<tr class="row-odd"><td><p>DD</p></td>
-<td><p>0x4444</p></td>
-<td><p>32-bit Double Word Register</p></td>
+<tr class="row-odd"><td><p>16-bit Registers</p></td>
+<td><p>D, R, F</p></td>
+<td><p>3</p></td>
 </tr>
-<tr class="row-even"><td><p>R</p></td>
-<td><p>0x52</p></td>
-<td><p>16-bit General Register</p></td>
+<tr class="row-even"><td><p>16-bit Word Devices</p></td>
+<td><p>WX, WY, WM, WS, WT, WC, RT, RC</p></td>
+<td><p>8</p></td>
 </tr>
-<tr class="row-odd"><td><p>DR</p></td>
-<td><p>0x4452</p></td>
-<td><p>32-bit Double Register</p></td>
+<tr class="row-odd"><td><p>32-bit Registers</p></td>
+<td><p>DD, DR, DF</p></td>
+<td><p>3</p></td>
 </tr>
-<tr class="row-even"><td><p>F</p></td>
-<td><p>0x46</p></td>
-<td><p>16-bit File Register</p></td>
+<tr class="row-even"><td><p>Extended 32-bit</p></td>
+<td><p>DWX, DWY, DWM, DWS, DWT, DWC, DRT, DRC</p></td>
+<td><p>8</p></td>
 </tr>
-<tr class="row-odd"><td><p>DF</p></td>
-<td><p>0x4446</p></td>
-<td><p>32-bit Double File</p></td>
-</tr>
-<tr class="row-even"><td><p>WX</p></td>
-<td><p>0x5758</p></td>
-<td><p>16-bit Word Input</p></td>
-</tr>
-<tr class="row-odd"><td><p>WY</p></td>
-<td><p>0x5759</p></td>
-<td><p>16-bit Word Output</p></td>
-</tr>
-<tr class="row-even"><td><p>WM</p></td>
-<td><p>0x574D</p></td>
-<td><p>16-bit Word Internal</p></td>
+<tr class="row-odd"><td><p>TOTAL</p></td>
+<td><p></p></td>
+<td><p>28</p></td>
 </tr>
 </tbody>
 </table>
@@ -931,7 +1179,7 @@
 </section>
 <hr class="docutils" />
 <section id="proposed-api-features">
-<h1>Proposed API Features<a class="headerlink" href="#proposed-api-features" title="Link to this heading"></a></h1>
+<h1>1.1 Proposed API Features<a class="headerlink" href="#proposed-api-features" title="Link to this heading"></a></h1>
 <section id="modern-c-design">
 <h2>1. Modern C++ Design<a class="headerlink" href="#modern-c-design" title="Link to this heading"></a></h2>
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>- RAII principles
@@ -966,8 +1214,8 @@
 </section>
 <section id="version">
 <h2>11. Version<a class="headerlink" href="#version" title="Link to this heading"></a></h2>
-<p><strong>Version:</strong> 1.0.1
-<strong>Last Updated:</strong> 2026-05-18
+<p><strong>Version:</strong> 1.0.3
+<strong>Last Updated:</strong> 2026-06-03
 <strong>Status:</strong> Ready</p>
 </section>
 </section>
@@ -977,7 +1225,7 @@
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="mainpage.html" class="btn btn-neutral float-left" title="M-PLC Communication SDK" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="CLIENT_LIB_TEST.html" class="btn btn-neutral float-right" title="Client Library Test Documentation" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="CLIENT_LIB_TEST.html" class="btn btn-neutral float-right" title="2. Client Library Test Documentation" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

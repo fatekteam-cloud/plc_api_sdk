@@ -26,9 +26,9 @@ void test_16bit_register(PlcClient* client, const char* deviceName, uint16_t add
     
     // Verify
     if (testValue == readValue) {
-        printf("✅ PASSED (Read: %d)\n", readValue);
+        printf("PASSED (Read: %d)\n", readValue);
     } else {
-        printf("❌ FAILED! Wrote %d, Read %d\n", testValue, readValue);
+        printf("FAILED! Wrote %d, Read %d\n", testValue, readValue);
     }
 }
 
@@ -56,9 +56,9 @@ void test_32bit_register(PlcClient* client, const char* deviceName, uint16_t add
     
     // Verify
     if (testValue == readValue) {
-        printf("✅ PASSED (Read: %u / 0x%08X)\n", readValue, readValue);
+        printf("PASSED (Read: %u / 0x%08X)\n", readValue, readValue);
     } else {
-        printf("❌ FAILED! Wrote %u, Read %u\n", testValue, readValue);
+        printf("FAILED! Wrote %u, Read %u\n", testValue, readValue);
     }
 }
 
@@ -88,9 +88,9 @@ void test_float_register(PlcClient* client, const char* deviceName, uint16_t add
     float diff = readValue - testValue;
     if (diff < 0) diff = -diff;
     if (diff < 0.0001f) {
-        printf("✅ PASSED (Read: %.6f)\n", readValue);
+        printf("PASSED (Read: %.6f)\n", readValue);
     } else {
-        printf("❌ FAILED! Wrote %.6f, Read %.6f\n", testValue, readValue);
+        printf("FAILED! Wrote %.6f, Read %.6f\n", testValue, readValue);
     }
 }
 
@@ -102,7 +102,7 @@ int main() {
     
     PlcClient* client = plc_client_create();
     if (!client) {
-        printf("❌ Failed to create client\n");
+        printf("Failed to create client\n");
         return 1;
     }
     
@@ -164,23 +164,23 @@ int main() {
         result = plc_client_connect_ex(client, &params);
     }
     else {
-        printf("❌ Invalid choice!\n");
+        printf("Invalid choice!\n");
         plc_client_destroy(client);
         return 1;
     }
     
     if (result != 0) {
-        printf("❌ Connection failed: %s\n", plc_client_get_last_error_string(client));
+        printf("Connection failed: %s\n", plc_client_get_last_error_string(client));
         plc_client_destroy(client);
         return 1;
     }
     
-    printf("✅ Connected to PLC!\n\n");
+    printf("Connected to PLC!\n\n");
     
     // ========== SECTION 1: 16-bit Register Tests ==========
-    printf("═══════════════════════════════════════════════════════════\n");
+    printf("========================================\n");
     printf("  SECTION 1: 16-bit Register Tests (D, R, F)\n");
-    printf("═══════════════════════════════════════════════════════════\n");
+    printf("========================================\n");
     
     // Test D register
     printf("\n--- D Register (Data Register) ---");
@@ -201,9 +201,10 @@ int main() {
     test_16bit_register(client, "F", 101, 1234);
     
     // ========== SECTION 2: 16-bit Word Device Tests ==========
-    printf("\n═══════════════════════════════════════════════════════════\n");
-    printf("  SECTION 2: 16-bit Word Device Tests (WX/WY/WM/WS/WT/WC)\n");
-    printf("═══════════════════════════════════════════════════════════\n");
+    printf("\n========================================\n");
+    printf("  SECTION 2: 16-bit Word Device Tests\n");
+    printf("  (WX/WY/WM/WS/WT/WC/RT/RC)\n");
+    printf("========================================\n");
     
     printf("\n--- WX (Word Input - Read Only) ---");
     test_16bit_register(client, "WX", 100, 0xABCD);
@@ -228,10 +229,19 @@ int main() {
     test_16bit_register(client, "WC", 200, 0x4321);
     test_16bit_register(client, "WC", 201, 8765);
     
+    // ADDED: RT and RC tests
+    printf("\n--- RT (Retentive Timer) ---");
+    test_16bit_register(client, "RT", 50, 0x1111);
+    test_16bit_register(client, "RT", 51, 0x2222);
+    
+    printf("\n--- RC (Retentive Counter) ---");
+    test_16bit_register(client, "RC", 100, 0x3333);
+    test_16bit_register(client, "RC", 101, 0x4444);
+    
     // ========== SECTION 3: 32-bit Register Tests ==========
-    printf("\n═══════════════════════════════════════════════════════════\n");
+    printf("\n========================================\n");
     printf("  SECTION 3: 32-bit Register Tests (DD/DR/DF)\n");
-    printf("═══════════════════════════════════════════════════════════\n");
+    printf("========================================\n");
     
     uint32_t testValues32[] = {0x12345678, 0, 0xFFFFFFFF, 0x0000FFFF, 0xFFFF0000, 0x89ABCDEF};
     
@@ -249,10 +259,10 @@ int main() {
     test_32bit_register(client, "DF", 301, 0x99AABBCC);
     
     // ========== SECTION 4: Extended 32-bit Device Tests ==========
-    printf("\n═══════════════════════════════════════════════════════════\n");
+    printf("\n========================================\n");
     printf("  SECTION 4: Extended 32-bit Device Tests\n");
     printf("  (DWX/DWY/DWM/DWS/DWT/DWC/DRT/DRC)\n");
-    printf("═══════════════════════════════════════════════════════════\n");
+    printf("========================================\n");
     
     printf("\n--- DWX (Double Word Input) ---");
     test_32bit_register(client, "DWX", 100, 0xDEADBEEF);
@@ -286,9 +296,9 @@ int main() {
     test_32bit_register(client, "DRC", 101, 0xFFFF0000);
     
     // ========== SECTION 5: Float Tests (IEEE 754) ==========
-    printf("\n═══════════════════════════════════════════════════════════\n");
+    printf("\n========================================\n");
     printf("  SECTION 5: Float Tests (IEEE 754)\n");
-    printf("═══════════════════════════════════════════════════════════\n");
+    printf("========================================\n");
     
     float floatValues[] = {123.456f, 3.14159f, 0.0f, -123.456f, 98765.4321f, 0.0001f};
     
@@ -312,9 +322,9 @@ int main() {
     test_float_register(client, "DWT", 100, 88.888f);
     
     // ========== SECTION 6: Batch Write and Verify ==========
-    printf("\n═══════════════════════════════════════════════════════════\n");
+    printf("\n========================================\n");
     printf("  SECTION 6: Batch Write and Verify\n");
-    printf("═══════════════════════════════════════════════════════════\n");
+    printf("========================================\n");
     
     // Test 6.1: Batch on D registers (16-bit)
     printf("\n--- Batch Test 1: D200-D204 (16-bit) ---\n");
@@ -329,14 +339,14 @@ int main() {
     printf("\n");
     
     if (plc_client_write_registers(client, 200, 5, writeRegs16) != 0) {
-        printf("  ❌ Batch write failed: %s\n", plc_client_get_last_error_string(client));
+        printf("  Batch write failed: %s\n", plc_client_get_last_error_string(client));
     } else {
-        printf("  ✅ Batch write successful\n");
+        printf("  Batch write successful\n");
         
         Sleep(100);
         
         if (plc_client_read_registers(client, 200, 5, readRegs16) != 0) {
-            printf("  ❌ Batch read failed: %s\n", plc_client_get_last_error_string(client));
+            printf("  Batch read failed: %s\n", plc_client_get_last_error_string(client));
         } else {
             printf("  Read back: ");
             int allMatch = 1;
@@ -347,9 +357,9 @@ int main() {
             printf("\n");
             
             if (allMatch) {
-                printf("  ✅ ALL VALUES MATCH!\n");
+                printf("  ALL VALUES MATCH!\n");
             } else {
-                printf("  ❌ MISMATCH detected!\n");
+                printf("  MISMATCH detected!\n");
             }
         }
     }
@@ -370,20 +380,20 @@ int main() {
         char addrStr[20];
         sprintf(addrStr, "DD%d", 200 + i);
         if (plc_client_write_typed(client, addrStr, DATA_TYPE_DWORD, &writeRegs32[i]) != 0) {
-            printf("  ❌ Write to %s failed\n", addrStr);
+            printf("  Write to %s failed\n", addrStr);
             batch32Passed = 0;
         }
     }
     
     if (batch32Passed) {
-        printf("  ✅ All writes successful\n");
+        printf("  All writes successful\n");
         Sleep(100);
         
         for (int i = 0; i < 4; i++) {
             char addrStr[20];
             sprintf(addrStr, "DD%d", 200 + i);
             if (plc_client_read_typed(client, addrStr, DATA_TYPE_DWORD, &readRegs32[i]) != 0) {
-                printf("  ❌ Read from %s failed\n", addrStr);
+                printf("  Read from %s failed\n", addrStr);
                 batch32Passed = 0;
             }
         }
@@ -397,9 +407,9 @@ int main() {
             }
             
             if (allMatch) {
-                printf("  ✅ ALL 32-bit VALUES MATCH!\n");
+                printf("  ALL 32-bit VALUES MATCH!\n");
             } else {
-                printf("  ❌ MISMATCH detected!\n");
+                printf("  MISMATCH detected!\n");
             }
         }
     }
