@@ -1,22 +1,26 @@
 # 2. Client Library Test Documentation
-[![Version](https://img.shields.io/badge/version-1.0.3-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.4-blue)]()
 
 ## Purpose
 
 Validate the C client library functionality including connection management, register operations, discrete operations, batch operations, random mixed access, and PLC control commands.
 
+**Related Documentation:**
+- [Client Library API](client_lib/plc_client.md)
+- [Packet Maker API](packet_maker/packet_maker.md)
+
 ## Test Components
 
-| Test | Functions Tested | Commands |
-|------|------------------|----------|
-| test_crc | CRC calculation | - |
-| test_protocol | Frame builder/parser | - |
-| test_discrete | Discrete read/write | CMD 44H, 45H |
-| test_random | Random mixed access | CMD 48H, 49H |
-| test_control | PLC control | CMD 40H, 41H, 42H |
-| test_enable_loopback | Enable status, loopback | CMD 43H, 4EH |
-| test_address_parser | Packet Maker | Validate address parsing |
-| test_data_types | Packet Maker | Validate data type conversion |
+| Test | Functions Tested | Commands | Documentation |
+|------|------------------|----------|---------------|
+| test_crc | CRC calculation | - | [`test_crc`](packet_maker/fatek_crc.md) |
+| test_protocol | Frame builder/parser | - | [`test_protocol`](packet_maker/fatek_protocol.md) |
+| test_discrete | Discrete read/write | CMD 44H, 45H | [`test_discrete`](client_lib/plc_client.md#discrete-operations) |
+| test_random | Random mixed access | CMD 48H, 49H | [`test_random`](client_lib/plc_client.md#plc_client_random_read) |
+| test_control | PLC control | CMD 40H, 41H, 42H | [`test_control`](client_lib/plc_client.md#plc-control) |
+| test_enable_loopback | Enable status, loopback | CMD 43H, 4EH | [`test_enable_loopback`](client_lib/plc_client.md#plc_client_read_enable_status) |
+| test_address_parser | Packet Maker | Validate address parsing | [`test_address_parser`](packet_maker/address_parser.md) |
+| test_data_types | Packet Maker | Validate data type conversion | [`test_data_types`](packet_maker/fatek_protocol.md) |
 
 ## Test 1: CRC Calculation (`test_crc`)
 
@@ -262,7 +266,7 @@ DataTypeTestCase tests[] = {
 ```
 
 
-## Build & Run
+## Build & Run [FOR DEVELOPER]
 ```bash
     cd build
     cmake --build . --config Release
@@ -282,3 +286,5 @@ DataTypeTestCase tests[] = {
     Test #7: test_address_parser .......... Passed
     Test #8: test_data_types .............. Passed
 ```
+
+Version: 1.0.4 | Last Updated: 2026-06-18

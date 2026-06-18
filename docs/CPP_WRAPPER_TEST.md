@@ -1,9 +1,11 @@
 # 3. C++ Wrapper Test Documentation
-[![Version](https://img.shields.io/badge/version-1.0.3-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.4-blue)]()
 
 ## Purpose
-
 Validate the modern C++ wrapper functionality including RAII pattern, exception handling, type-safe interfaces, and lambda callbacks.
+
+
+**Full Documentation:** [`C++ Wrapper`](cpp_wrapper/MPlcClient.md)
 
 ## Test Components
 
