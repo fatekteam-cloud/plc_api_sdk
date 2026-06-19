@@ -516,6 +516,7 @@ Full documentation for each method: [`csharp_bindings`](csharp_binding/csharp_MP
 | 9 | [USB Communication Support](USB_COMMUNICATION.md) | ✅ Complete |
 | 10 | [Documentation (Sphinx)](installed_folder_structure.md#docs) | ✅ Complete |
 
+
 ---
 ## 10. Typed Operations (UperLogic Compatible)
 

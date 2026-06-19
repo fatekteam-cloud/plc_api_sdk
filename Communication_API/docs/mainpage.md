@@ -1,6 +1,8 @@
 # M-PLC Communication SDK
 [![Version](https://img.shields.io/badge/version-1.0.4-blue)]()
 
+[![Version](https://img.shields.io/badge/version-1.0.4-blue)]()
+
 ## Overview
 
 The **M-PLC Communication SDK** is a professional-grade software development kit for communicating with Fatek M-Series PLCs. It provides a complete solution for industrial automation applications.
@@ -67,6 +69,20 @@ The **M-PLC Communication SDK** is a professional-grade software development kit
 │           (CRC16-Modbus, Frame Builder, Frame Parser)           │
 └─────────────────────────────────────────────────────────────────┘
 ```
+┌─────────────────────────────────────────────────────────────────┐
+│                    Language Bindings                            │
+│       (Python - pybind11, C# - P/Invoke, Future - Java/JNI)     │
+├─────────────────────────────────────────────────────────────────┤
+│                    C++ Wrapper Layer                            │
+│        (RAII, Exceptions, Lambdas, Smart Pointers)              │
+├─────────────────────────────────────────────────────────────────┤
+│               C Client Library (client_lib)                     │
+│       (Connection Mgmt, Read/Write, Batch, Random, Control)     │
+├─────────────────────────────────────────────────────────────────┤
+│               C Protocol Library (packet_maker)                 │
+│           (CRC16-Modbus, Frame Builder, Frame Parser)           │
+└─────────────────────────────────────────────────────────────────┘
+```
 
 ## Tools
 ### Debug Tool (Qt GUI)
@@ -81,8 +97,10 @@ The SDK includes a complete Qt-based graphical debug tool:
 - **Connection status** monitoring
 
 See [`DEBUG_TOOL.md`](DEBUG_TOOL.md) for complete documentation.
+See [`DEBUG_TOOL.md`](DEBUG_TOOL.md) for complete documentation.
 
 ## Quick Start
+### C Example 
 ### C Example 
 ```c
 #include "plc_client.h"
@@ -93,6 +111,7 @@ plc_client_connect(client, &params);
 uint16_t value;
 plc_client_read_register(client, 100, &value);
 ```
+[`Full C API Documentation`](client_lib/plc_client.md) →
 [`Full C API Documentation`](client_lib/plc_client.md) →
 
 ### C++ Example
@@ -108,6 +127,8 @@ uint16_t value = client.readRegister(100);
 
 [`Full C++ Documentation`](cpp_wrapper/MPlcClient.md) →
 
+[`Full C++ Documentation`](cpp_wrapper/MPlcClient.md) →
+
 ### Python Example
 ```python
 import mplc
@@ -119,6 +140,8 @@ client.connect(params)
 value = client.read_register(100)
 print(f"D100 = {value}")
 ```
+
+[`Full Python Documentation`](python_binding/mplc_bindings.md) →
 
 [`Full Python Documentation`](python_binding/mplc_bindings.md) →
 
@@ -162,7 +185,24 @@ using (var client = new PlcClient())
 (C:/Program Files/MPlcSDK_V1.0.4/examples/)
 ```
 
+
+> **💡 Note:** All example source files are installed with the SDK.
+```
+(C:/Program Files/MPlcSDK_V1.0.4/examples/)
+```
+
 ### C Examples
+| File                      | Purpose                               |
+|---------------------------|---------------------------------------|
+| `basic_read.c`            | Read a single register from PLC       |
+| `basic_write.c`           | Write a single register to PLC        |
+| `batch_operations.c`      | Read/write multiple registers         |
+| `discrete_operations.c`   | Read/write discrete I/O points        |
+| `random_access.c`         | Read/write non-contiguous addresses   |
+| `plc_control.c`           | Control PLC execution                 |
+| `enable_status.c`         | Read enable/disable status            |
+| `loopback_test.c`         | Test communication                    |
+| `mplc_interactive_test.c` | Interactive test program              |
 | File                      | Purpose                               |
 |---------------------------|---------------------------------------|
 | `basic_read.c`            | Read a single register from PLC       |
@@ -179,8 +219,15 @@ using (var client = new PlcClient())
 | File              | Purpose                                |
 |-------------------|----------------------------------------|
 | `cpp_example.cpp` | Modern C++ with RAII and callbacks     |
+### C++ Examples
+| File              | Purpose                                |
+|-------------------|----------------------------------------|
+| `cpp_example.cpp` | Modern C++ with RAII and callbacks     |
 
 ### Python Example
+| File                | Purpose                   |
+|---------------------|---------------------------|
+| `python_example.py` | Python bindings example   |
 | File                | Purpose                   |
 |---------------------|---------------------------|
 | `python_example.py` | Python bindings example   |
@@ -189,7 +236,11 @@ using (var client = new PlcClient())
 | File          | Purpose              |
 |---------------|----------------------|
 | `Program.cs`  | C# .NET example      |
+| File          | Purpose              |
+|---------------|----------------------|
+| `Program.cs`  | C# .NET example      |
 
+---
 ---
 ## Header Files
 ### C Headers
@@ -204,7 +255,9 @@ using (var client = new PlcClient())
 | `MPlcClient.hpp`  | Modern C++ wrapper with RAII and callbacks      | [`MPlcClient`](cpp_wrapper/MPlcClient.md)   |
 
 ---
+---
 ## Classes (C++)
+### `MPlc::Client`
 ### `MPlc::Client`
 - Main client class for PLC communication. Implements RAII pattern.
 
@@ -225,6 +278,7 @@ using (var client = new PlcClient())
 - [`subscribeRegister()`](cpp_wrapper/MPlcClient.md#subscriberegister) - Subscribe with callback
 - [`unsubscribe()`](cpp_wrapper/MPlcClient.md#unsubscribe) - Unsubscribe from monitoring
 
+### `MPlc::ConnectionParams`
 ### `MPlc::ConnectionParams`
 - Connection parameters structure.
 
@@ -264,6 +318,19 @@ using (var client = new PlcClient())
 | `test_address_parser.c`  | Address parsing test                  |
 | `test_data_types.c`      | Data type conversion test             |
 ---
+## Tests
+### Test Files
+| File                     | Purpose                               |
+|--------------------------|---------------------------------------|
+| `test_crc.c`             | CRC16-Modbus validation               |
+| `test_protocol.c`        | Frame builder/parser validation       |
+| `test_discrete.c`        | Discrete operations test              |
+| `test_random.c`          | Random mixed access test              |
+| `test_control.c`         | PLC control commands test             |
+| `test_enable_loopback.c` | Enable status and loopback test       |
+| `test_address_parser.c`  | Address parsing test                  |
+| `test_data_types.c`      | Data type conversion test             |
+---
 
 ## Installation
 1. Run `MPlcSDK_Setup.exe` as Administrator
@@ -283,8 +350,13 @@ ctest -C Release
 ```
 
 # Contact
+# Contact
 - Support: support@fatek.com
 - Website: https://fatek.com
+- Documentation: [`Full Documentation`](https://www.fatek.com/en/download.php)
+
+
+Version: 1.0.4 | Last Updated: 2026-06-18
 - Documentation: [`Full Documentation`](https://www.fatek.com/en/download.php)
 
 

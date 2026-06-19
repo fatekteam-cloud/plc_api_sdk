@@ -3,12 +3,21 @@
 
 import os
 import sys
+<<<<<<< HEAD
 
 # -- Project information -----------------------------------------------------
 project = 'M-PLC Communication SDK - V1.0.4'
 copyright = '2026, Fatek Automation Corp.'
 author = 'Fatek Automation Corp.'
 
+=======
+
+# -- Project information -----------------------------------------------------
+project = 'M-PLC Communication SDK'
+copyright = '2026, Fatek Automation Corp.'
+author = 'Fatek Automation Corp.'
+
+>>>>>>> 135de9e84a2b48d07a30217b66ab5a5b8d715a5a
 # The full version, including alpha/beta/rc tags
 version = '1.0.4'
 release = '1.0.4'

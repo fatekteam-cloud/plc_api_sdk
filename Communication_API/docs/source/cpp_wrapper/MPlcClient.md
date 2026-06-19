@@ -202,6 +202,7 @@ std::cout << "Connected!" << std::endl;
 - [`disconnect()`](#disconnect) - Disconnect
 - [`isConnected()`](#isconnected) - Check connection
 
+
 ----
 ### `connectEx()`
 ```cpp
@@ -303,6 +304,7 @@ std::cout << "Disconnected" << std::endl;
 - [`connect()`](#connect) - Connect
 - [`connectEx()`](#connectex) - Extended connect
 - [`isConnected()`](#isconnected) - Check connection
+
 
 ---
 ###  `isConnected()`

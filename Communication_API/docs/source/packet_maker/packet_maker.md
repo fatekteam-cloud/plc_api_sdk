@@ -33,6 +33,7 @@ The Packet Maker library handles the low-level protocol implementation for M-PLC
 ├────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
 │ ┌─────────────────────────────────────────┐ ┌─────────────────────────────────────────────────┐ ┌────────────────────────────────────────────────┐     │
 │ │             <a href="fatek_crc.html">fatek_crc</a>                   │ │                <a href="fatek_protocol.html">fatek_protocol</a>                   │ │                  <a href="address_parser.html">address_parser</a>                │     │
+
 │ │                                         │ │                                                 │ │                                                │     │
 │ │              • CRC16-                   │ │              • Frame Builder                    │ │                    • Parse "D100" →            │     │
 │ │                Modbus                   │ │              • Frame Parser                     │ │                     Device=0x44,               │     │

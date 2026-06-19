@@ -247,6 +247,7 @@ int main() {
 - [`TCP Transport`](tcp_transport.md) - TCP/IP communication implementation
 - [`Packet Maker`](../packet_maker/packet_maker.md) - Protocol frame builder
 
+
 ---
 
 ## Detailed Function Documentation
@@ -1615,6 +1616,7 @@ int plc_client_read_enable_status(PlcClient* client, uint8_t deviceType,uint16_t
     - ENABLE (1): Point is active and controllable
     - DISABLE (0): Point is inactive (forced OFF)
     - ON/OFF (CMD 44H): Actual output state
+
 
 ### Example
 ```c

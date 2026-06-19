@@ -128,6 +128,7 @@ C:\Program Files\MPlcSDK_V1.0.3
 | `packet_maker.dll` | Protocol handling library for CRC, frame building, and parsing | [`packet_maker`](packet_maker/packet_maker.md) |
 | `mplc_interactive_test.exe` | Interactive test utility for testing all SDK functionality | bin folder/Desktop|
 
+
 **Usage:** Add this folder to your system `PATH` or copy DLLs to your executable directory.
 
 ---
