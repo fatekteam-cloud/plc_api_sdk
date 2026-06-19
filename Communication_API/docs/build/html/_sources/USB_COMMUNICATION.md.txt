@@ -1,9 +1,14 @@
 # 8. USB Communication Implementation
-[![Version](https://img.shields.io/badge/version-1.0.3-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.4-blue)]()
 
 ## Overview
 
 The M-PLC SDK supports USB connectivity for Fatek PLCs that have USB ports or use USB-to-Serial converters. USB communication is treated as a specialized form of serial communication over USB, providing plug-and-play connectivity with automatic device detection.
+
+**Related Documentation:**
+- [Serial Communication Guide](SERIAL_COMMUNICATION.md)
+- [Serial Transport API](client_lib/serial_transport.md)
+- [Client Library](client_lib/plc_client.md)
 
 ## USB vs Serial Communication
 
@@ -37,6 +42,7 @@ The SDK can automatically enumerate all available USB serial devices and display
 ## API Reference
 
 ### C API (Core SDK)
+**Full documentation:** [`Client_ Library`](client_lib/plc_client.md#plc_client_connect_ex)
 
 ```c
 // Connection type enum
@@ -64,7 +70,7 @@ int plc_client_connect_ex(PlcClient* client, const ExtendedConnectionParams* par
 ---
 
 ### C++ API
-
+**Full documentation:** [`Cpp_Wrapper`](cpp_wrapper/MPlcClient.md#connectex)
 ```cpp
 // Connection type enum
 enum class ConnectionType : int {
@@ -103,6 +109,7 @@ void connectEx(const ExtendedConnectionParams& params);
 ---
 
 ### C# API
+**Full documentation:** [`Csharp_bindings`](csharp_binding/csharp_MPlcClient.md#csharp_connect_ex)
 
 ```csharp
 // Connection type enum
@@ -141,6 +148,7 @@ public void ConnectEx(ExtendedConnectionParams parameters);
 ---
 
 ### Python API
+**Full documentation:** [`Python_bindings`](python_binding/mplc_bindings.md#python_connect_ex)
 
 ```py
 # Connection type enum
@@ -173,7 +181,7 @@ client.connect_ex(params)
 
 ## Usage Examples
 ### C Example - USB Connection
-
+**Full documentation:** [`Client_ Library`](client_lib/plc_client.md#plc_client_connect_ex)
 ```c
 #include "plc_client.h"
 
@@ -216,7 +224,7 @@ int main() {
 ---
 
 ### C++ Example - USB Connection
-
+**Full documentation:** [`Cpp_Wrapper`](cpp_wrapper/MPlcClient.md#connectex)
 ```cpp
 #include "MPlcClient.hpp"
 
@@ -253,7 +261,7 @@ int main() {
 ---
 
 ### C# Example - USB Connection
-
+**Full documentation:** [`Csharp_bindings`](csharp_binding/csharp_MPlcClient.md#csharp_connect_ex)
 ```csharp
 using MPlc;
 
@@ -291,6 +299,7 @@ class Program {
 ---
 
 ### Python Example - USB Connection
+**Full documentation:** [`Python_bindings`](python_binding/mplc_bindings.md#python_connect_ex)
 ```py
 import mplc
 
@@ -345,6 +354,7 @@ except mplc.PlcException as e:
 
 
 ## USB Device Enumeration in Debug Tool
+**Full documentation**: [`DEBUG_TOOL`](DEBUG_TOOL.md)
 - The debug tool automatically:
     1. Lists all available USB serial devices
     2. Shows device descriptions and VID/PID
@@ -353,7 +363,8 @@ except mplc.PlcException as e:
 
 ---
 ## Testing USB Communication
-- Using mplc_interactive_test
+- Using `mplc_interactive_test`
+
 ```sh
 # Run the interactive test tool
 ./mplc_interactive_test.exe
@@ -375,7 +386,7 @@ Enter choice: 19
 ---
 ## Using Debug Tool
 
-- 1. Launch MPlcDebugTool.exe
+- 1. Launch `MPlcDebugTool.exe`
 - 2. Select "USB" radio button
 - 3. Choose USB device from dropdown
 - 4. Select baud rate

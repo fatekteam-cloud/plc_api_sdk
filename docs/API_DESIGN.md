@@ -1,5 +1,5 @@
 # 1. M-PLC Communication API - Design Specification
-[![Version](https://img.shields.io/badge/version-1.0.3-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.4-blue)]()
 
 ## 1. Project Objective
 Building a professional-grade communication SDK for Fatek M-Series PLCs that can be packaged as a complete solution (DLLs + Headers + Documentation + Examples).
@@ -29,73 +29,82 @@ Building a professional-grade communication SDK for Fatek M-Series PLCs that can
     │          (CRC16-Modbus, Frame Builder, Frame Parser)     │
     └──────────────────────────────────────────────────────────┘
 ```
+**Documentation:**
+- [Packet Maker Module](packet_maker/packet_maker.md)
+- [Client Library Module](client_lib/client_lib.md)
+- [C++ Wrapper Module](cpp_wrapper/MPlcClient.md)
+- [Python Bindings](python_binding/mplc_bindings.md)
+- [C# Bindings](csharp_binding/csharp_MPlcClient.md)
 ---
+
 ## 4. C API (Core Interface)
 ### 4.1 Client Lifecycle
 
-| Function | Description | Example |
-|----------|-------------|---------|
-| `plc_client_create()` | Create client instance | `PlcClient* client = plc_client_create();` |
-| `plc_client_destroy()` | Destroy client and free resources | `plc_client_destroy(client);` |
-| `plc_client_connect()` | Connect to PLC | `plc_client_connect(client, &params);` |
-| `plc_client_disconnect()` | Disconnect from PLC | `plc_client_disconnect(client);` |
-| `plc_client_is_connected()` | Check connection status | `if(plc_client_is_connected(client))` |
+| Function | Description | Documentation |
+|----------|-------------|---------------|
+| [`plc_client_create()`](client_lib/plc_client.md#plc_client_create) | Create client instance | [Details](client_lib/plc_client.md#plc_client_create) |
+| [`plc_client_destroy()`](client_lib/plc_client.md#plc_client_destroy) | Destroy client and free resources | [Details](client_lib/plc_client.md#plc_client_destroy) |
+| [`plc_client_connect()`](client_lib/plc_client.md#plc_client_connect) | Connect to PLC | [Details](client_lib/plc_client.md#plc_client_connect) |
+| [`plc_client_disconnect()`](client_lib/plc_client.md#plc_client_disconnect) | Disconnect from PLC | [Details](client_lib/plc_client.md#plc_client_disconnect) |
+| [`plc_client_is_connected()`](client_lib/plc_client.md#plc_client_is_connected) | Check connection status | [Details](client_lib/plc_client.md#plc_client_is_connected) |
 
 ### 4.2 Register Operations
 
-| Function | Description | Example |
-|----------|-------------|---------|
-| `plc_client_read_register()` | Read 16-bit register (D only) | `plc_client_read_register(client, 100, &value);` |
-| `plc_client_write_register()` | Write 16-bit register (D only) | `plc_client_write_register(client, 200, 12345);` |
-| `plc_client_read_register_ex()` | Read 16-bit from any device type | `plc_client_read_register_ex(client, 0x5753, 100, &value);` |
-| `plc_client_write_register_ex()` | Write 16-bit to any device type | `plc_client_write_register_ex(client, 0x5753, 200, 5678);` |
-| `plc_client_read_register_32()` | Read 32-bit atomic (NUM=2) | `plc_client_read_register_32(client, 0x4444, 100, &value);` |
-| `plc_client_write_register_32()` | Write 32-bit atomic (NUM=2) | `plc_client_write_register_32(client, 0x4444, 200, value);` |
-| `plc_client_read_registers()` | Read multiple D registers | `plc_client_read_registers(client, 100, 5, values);` |
-| `plc_client_write_registers()` | Write multiple D registers | `plc_client_write_registers(client, 200, 3, values);` |
-| `plc_client_read_registers_ex()` | Batch read any 16-bit device | `plc_client_read_registers_ex(client, 0x5753, 100, 5, values);` |
-| `plc_client_write_registers_ex()` | Batch write any 16-bit device | `plc_client_write_registers_ex(client, 0x5753, 200, 3, values);` |
-| `plc_client_read_registers_32()` | Batch read 32-bit registers | `plc_client_read_registers_32(client, 0x4444, 100, 4, values);` |
-| `plc_client_write_registers_32()` | Batch write 32-bit registers | `plc_client_write_registers_32(client, 0x4444, 200, 3, values);` |
+| Function | Description | Documentation |
+|----------|-------------|---------------|
+| [`plc_client_read_register()`](client_lib/plc_client.md#plc_client_read_register) | Read 16-bit register (D only) | [Details](client_lib/plc_client.md#plc_client_read_register) |
+| [`plc_client_write_register()`](client_lib/plc_client.md#plc_client_write_register) | Write 16-bit register (D only) | [Details](client_lib/plc_client.md#plc_client_write_register) |
+| [`plc_client_read_register_ex()`](client_lib/plc_client.md#plc_client_read_register_ex) | Read 16-bit from any device type | [Details](client_lib/plc_client.md#plc_client_read_register_ex) |
+| [`plc_client_write_register_ex()`](client_lib/plc_client.md#plc_client_write_register_ex) | Write 16-bit to any device type | [Details](client_lib/plc_client.md#plc_client_write_register_ex) |
+| [`plc_client_read_register_32()`](client_lib/plc_client.md#plc_client_read_register_32) | Read 32-bit atomic (NUM=2) | [Details](client_lib/plc_client.md#plc_client_read_register_32) |
+| [`plc_client_write_register_32()`](client_lib/plc_client.md#plc_client_write_register_32) | Write 32-bit atomic (NUM=2) | [Details](client_lib/plc_client.md#plc_client_write_register_32) |
+| [`plc_client_read_registers()`](client_lib/plc_client.md#plc_client_read_registers) | Read multiple D registers | [Details](client_lib/plc_client.md#plc_client_read_registers) |
+| [`plc_client_write_registers()`](client_lib/plc_client.md#plc_client_write_registers) | Write multiple D registers | [Details](client_lib/plc_client.md#plc_client_write_registers) |
+| [`plc_client_read_registers_ex()`](client_lib/plc_client.md#plc_client_read_registers_ex) | Batch read any 16-bit device | [Details](client_lib/plc_client.md#plc_client_read_registers_ex) |
+| [`plc_client_write_registers_ex()`](client_lib/plc_client.md#plc_client_write_registers_ex) | Batch write any 16-bit device | [Details](client_lib/plc_client.md#plc_client_write_registers_ex) |
+| [`plc_client_read_registers_32()`](client_lib/plc_client.md#plc_client_read_registers_32) | Batch read 32-bit registers | [Details](client_lib/plc_client.md#plc_client_read_registers_32) |
+| [`plc_client_write_registers_32()`](client_lib/plc_client.md#plc_client_write_registers_32) | Batch write 32-bit registers | [Details](client_lib/plc_client.md#plc_client_write_registers_32) |
 
 ### 4.3 Discrete Operations
 
-| Function | Description | Example |
-|----------|-------------|---------|
-| `plc_client_read_discrete_single()` | Read single bit | `plc_client_read_discrete_single(client, 0x58, 0, &value);` |
-| `plc_client_write_discrete_single()` | Write single bit | `plc_client_write_discrete_single(client, 0x59, 10, 1);` |
-| `plc_client_read_discrete_batch()` | Read multiple bits | `plc_client_read_discrete_batch(client, 0x59, 0, 8, values);` |
-| `plc_client_write_discrete_batch()` | Write multiple bits | `plc_client_write_discrete_batch(client, 0x59, 0, 8, values);` |
+| Function | Description | Documentation |
+|----------|-------------|---------------|
+| [`plc_client_read_discrete_single()`](client_lib/plc_client.md#plc_client_read_discrete_single) | Read single bit | [Details](client_lib/plc_client.md#plc_client_read_discrete_single) |
+| [`plc_client_write_discrete_single()`](client_lib/plc_client.md#plc_client_write_discrete_single) | Write single bit | [Details](client_lib/plc_client.md#plc_client_write_discrete_single) |
+| [`plc_client_read_discrete_batch()`](client_lib/plc_client.md#plc_client_read_discrete_batch) | Read multiple bits | [Details](client_lib/plc_client.md#plc_client_read_discrete_batch) |
+| [`plc_client_write_discrete_batch()`](client_lib/plc_client.md#plc_client_write_discrete_batch) | Write multiple bits | [Details](client_lib/plc_client.md#plc_client_write_discrete_batch) |
 
 ### 4.4 PLC Control Commands
 
-| Function | Description | Example |
-|----------|-------------|---------|
-| `plc_client_get_system_status()` | Get PLC status | `plc_client_get_system_status(client, &status);` |
-| `plc_client_set_run_stop()` | Control RUN/STOP | `plc_client_set_run_stop(client, 1);` |
-| `plc_client_control_discrete()` | Single point control | `plc_client_control_discrete(client, 0x59, 10, 0x03);` |
-| `plc_client_read_enable_status()` | Read enable/disable | `plc_client_read_enable_status(client, 0x59, 0, 8, enabled);` |
-| `plc_client_loopback_test()` | Communication test | `plc_client_loopback_test(client, data, len, resp, &respLen);` |
+| Function | Description | Documentation |
+|----------|-------------|---------------|
+| [`plc_client_get_system_status()`](client_lib/plc_client.md#plc_client_get_system_status) | Get PLC status | [Details](client_lib/plc_client.md#plc_client_get_system_status) |
+| [`plc_client_set_run_stop()`](client_lib/plc_client.md#plc_client_set_run_stop) | Control RUN/STOP | [Details](client_lib/plc_client.md#plc_client_set_run_stop) |
+| [`plc_client_control_discrete()`](client_lib/plc_client.md#plc_client_control_discrete) | Single point control | [Details](client_lib/plc_client.md#plc_client_control_discrete) |
+| [`plc_client_read_enable_status()`](client_lib/plc_client.md#plc_client_read_enable_status) | Read enable/disable | [Details](client_lib/plc_client.md#plc_client_read_enable_status) |
+| [`plc_client_loopback_test()`](client_lib/plc_client.md#plc_client_loopback_test) | Communication test | [Details](client_lib/plc_client.md#plc_client_loopback_test) |
 
 ### 4.5 Random Mixed Access
 
-| Function | Description | Example |
-|----------|-------------|---------|
-| `plc_client_random_read()` | Read non-contiguous items | `plc_client_random_read(client, items, 3, results);` |
-| `plc_client_random_write()` | Write non-contiguous items | `plc_client_random_write(client, items, 3);` |
+| Function | Description | Documentation |
+|----------|-------------|---------------|
+| [`plc_client_random_read()`](client_lib/plc_client.md#plc_client_random_read) | Read non-contiguous items | [Details](client_lib/plc_client.md#plc_client_random_read) |
+| [`plc_client_random_write()`](client_lib/plc_client.md#plc_client_random_write) | Write non-contiguous items | [Details](client_lib/plc_client.md#plc_client_random_write) |
 
 ### 4.6 Configuration & Diagnostics
 
-| Function | Description | Example |
-|----------|-------------|---------|
-| `plc_client_set_timeout()` | Set operation timeout | `plc_client_set_timeout(client, 5000);` |
-| `plc_client_set_retry_count()` | Set retry count | `plc_client_set_retry_count(client, 3);` |
-| `plc_client_get_last_error()` | Get last error code | `int err = plc_client_get_last_error(client);` |
-| `plc_client_get_last_error_string()` | Get error description | `const char* msg = plc_client_get_last_error_string(client);` |
+| Function | Description | Documentation |
+|----------|-------------|---------------|
+| [`plc_client_set_timeout()`](client_lib/plc_client.md#plc_client_set_timeout) | Set operation timeout | [Details](client_lib/plc_client.md#plc_client_set_timeout) |
+| [`plc_client_set_retry_count()`](client_lib/plc_client.md#plc_client_set_retry_count) | Set retry count | [Details](client_lib/plc_client.md#plc_client_set_retry_count) |
+| [`plc_client_get_last_error()`](client_lib/plc_client.md#plc_client_get_last_error) | Get last error code | [Details](client_lib/plc_client.md#plc_client_get_last_error) |
+| [`plc_client_get_last_error_string()`](client_lib/plc_client.md#plc_client_get_last_error_string) | Get error description | [Details](client_lib/plc_client.md#plc_client_get_last_error_string) |
 
 -----
 
 ## 5. C++ API (Wrapper Interface)
+
+**Full Documentation:** [`cpp_wrapper`](cpp_wrapper/MPlcClient.md)
 
 ```cpp
     namespace MPlc {
@@ -177,8 +186,12 @@ Building a professional-grade communication SDK for Fatek M-Series PLCs that can
 
     } // namespace MPlc
 ```
+---
+
 ## 6. Data Structures
 ### 6.1 Connection Parameters
+
+**Documentation**: [`client_library`](client_lib/plc_client.md)
 ```c
     // Legacy Ethernet connection
     typedef struct {
@@ -206,6 +219,7 @@ Building a professional-grade communication SDK for Fatek M-Series PLCs that can
 ```
 
 ### 6.2 System Status (CMD 40H Response)
+**Documentation**: [`client_library`](client_lib/plc_client.md)
 ```c
     typedef struct {
     uint8_t isRunning;           // 1=RUN, 0=STOP
@@ -219,7 +233,7 @@ Building a professional-grade communication SDK for Fatek M-Series PLCs that can
 ```
 
 ### 6.3 Device Type Codes
-
+**Full documentation**: [`packet maker`](packet_maker/address_parser.md)
 |Device  |	Code	|       Description	              |    Example Address      |
 |--------|----------|---------------------------------|-------------------------|
 |X	     |   0x58   |	Input Bit	                  |  X0, X10, X255|
@@ -267,6 +281,7 @@ Building a professional-grade communication SDK for Fatek M-Series PLCs that can
 ---
 ## 7. Complete Usage Examples
 ### Example 1: Basic Read/Write (C)
+** Full Documentation**: [`client_library`](client_lib/plc_client.md)
 ```c
     #include <stdio.h>
     #include "plc_client.h"
@@ -301,6 +316,7 @@ Building a professional-grade communication SDK for Fatek M-Series PLCs that can
     }
 ```
 ### Example 2: USB Connection (C)
+**Documentation**: [`client_library`](client_lib/plc_client.md#plc_client_connect_ex)
 ```c
     // USB connection
     ExtendedConnectionParams usbParams;
@@ -319,6 +335,7 @@ Building a professional-grade communication SDK for Fatek M-Series PLCs that can
     }
 ```
 ### Example 3: Float Operations (C)
+**Documentation**: [`client_library`](client_lib/plc_client.md#plc_client_read_typed)
 ```c
     // Write float to DD100
     float temp = 123.456f;
@@ -367,6 +384,7 @@ Building a professional-grade communication SDK for Fatek M-Series PLCs that can
 ```
 
 ### Example 7: C++ with Lambda Callbacks
+Full documentation for each method: [`cpp_wrapper`](cpp_wrapper/MPlcClient.md)
 ```cpp
     #include <iostream>
     #include "MPlcClient.hpp"
@@ -407,6 +425,7 @@ Building a professional-grade communication SDK for Fatek M-Series PLCs that can
     }
 ```
 ### Example 5: Python
+Full documentation for each method: [`python_bindings`](python_bindings/mplc_bindings.md)
 ```python
         import mplc
     import time
@@ -441,6 +460,7 @@ Building a professional-grade communication SDK for Fatek M-Series PLCs that can
     client.disconnect()
 ```
 ### Example 6: C#
+Full documentation for each method: [`csharp_bindings`](csharp_binding/csharp_MPlcClient.md)
 ```csharp
         using MPlc;
 
@@ -485,16 +505,16 @@ Building a professional-grade communication SDK for Fatek M-Series PLCs that can
 
 | Phase | Component | Status |
 |-------|-----------|--------|
-| 1 | Core C Library (packet_maker + client_lib) | ✅ Complete |
-| 2 | All 11 Fatek Protocol Commands (40H-4EH) | ✅ Complete |
-| 3	| All 28 Device Types (including RT, RC)   | ✅ Complete |
-| 4 | Modern C++ Wrapper (RAII + Callbacks) | ✅ Complete |
-| 5 | Python Bindings (pybind11) | ✅ Complete |
-| 6 | C# Bindings (P/Invoke) | ✅ Complete |
+| 1 | Core C Library ([`packet_maker`](packet_maker/packet_maker.md) + [`client_lib`](client_lib/client_lib.md)) | ✅ Complete |
+| 2 | [All 11 Fatek Protocol Commands (40H-4EH)](mainpage.md#protocol-support) | ✅ Complete |
+| 3 | [All 28 Device Types (including RT, RC)](API_DESIGN.md#63-device-type-codes) | ✅ Complete |
+| 4 | [Modern C++ Wrapper (RAII + Callbacks)](cpp_wrapper/MPlcClient.md) | ✅ Complete |
+| 5 | [Python Bindings (pybind11)](python_binding/mplc_bindings.md) | ✅ Complete |
+| 6 | [C# Bindings (P/Invoke)](csharp_binding/csharp_MPlcClient.md) | ✅ Complete |
 | 7 | Unit Tests (8/8 passing) | ✅ Complete |
-| 8 | Qt GUI Debug Tool | ✅ Complete |
-| 9 | USB Communication Support | ✅ Complete|
-| 10| Documentation (Sphinx) | ✅ Complete |
+| 8 | [Qt GUI Debug Tool](DEBUG_TOOL.md) | ✅ Complete |
+| 9 | [USB Communication Support](USB_COMMUNICATION.md) | ✅ Complete |
+| 10 | [Documentation (Sphinx)](installed_folder_structure.md#docs) | ✅ Complete |
 
 ---
 ## 10. Typed Operations (UperLogic Compatible)
@@ -515,11 +535,11 @@ Building a professional-grade communication SDK for Fatek M-Series PLCs that can
 
 |Category	        |Device Types                      	       |Count |
 |-------------------|------------------------------------------|------|
-|Bit Devices	    |        X, Y, M, S, T, C	               |   6  |
-|16-bit Registers	|        D, R, F	                       |   3  |
-|16-bit Word Devices| 	WX, WY, WM, WS, WT, WC, RT, RC	       |   8  |
-|32-bit Registers	|        DD, DR, DF	                       |   3  |
-|Extended 32-bit	| DWX, DWY, DWM, DWS, DWT, DWC, DRT, DRC   |   8  |
+|Bit Devices	    |        `X, Y, M, S, T, C`	               |   6  |
+|16-bit Registers	|        `D, R, F`	                       |   3  |
+|16-bit Word Devices| 	`WX, WY, WM, WS, WT, WC, RT, RC`	       |   8  |
+|32-bit Registers	|        `DD, DR, DF`	                       |   3  |
+|Extended 32-bit	| `DWX, DWY, DWM, DWS, DWT, DWC, DRT, DRC`   |   8  |
 |TOTAL		        |                                          |  28  |
 
 ### C API Typed Functions
@@ -607,6 +627,6 @@ See `DEBUG_TOOL.md` for complete documentation.
     - Logging integration
 
 ## 11. Version
-**Version:** 1.0.3
-**Last Updated:** 2026-06-03
+**Version:** 1.0.4
+**Last Updated:** 2026-06-18
 **Status:** Ready

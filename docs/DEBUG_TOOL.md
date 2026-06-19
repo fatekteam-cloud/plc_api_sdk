@@ -1,9 +1,14 @@
 # 6. M-PLC Debug Tool - GUI Application
-[![Version](https://img.shields.io/badge/version-1.0.3-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.4-blue)]()
 
 ## Overview
 
 The M-PLC Debug Tool is a Qt-based graphical application that provides a user-friendly interface for testing and debugging all SDK functionality with actual PLC hardware.
+
+**Related Documentation:**
+- [Client Library API](client_lib/plc_client.md)
+- [Serial Communication Guide](SERIAL_COMMUNICATION.md)
+- [USB Communication Guide](USB_COMMUNICATION.md)
 
 ## Features
 
@@ -73,7 +78,7 @@ Item 5: WS100 (16-bit word device)
 ```
 
 #### **Supported Device Types:**
-
+** Full documentation** :[`Packet_maker`](address_parser.md)
 | Type | Code | Size | Description |
 |------|------|------|-------------|
 | D | 0x44 | 2 bytes | 16-bit Data Register |
@@ -187,6 +192,8 @@ C:\Program Files\MPlcSDK\tools\debug_tool\MPlcDebugTool.exe
 3. Enter Port (e.g., 501)
 4. Click **Connect**
 
+**Documentation**: [`Client_library`](plc_client.md#plc_client_connect)
+
 #### Serial Connection:
 1. Select **Serial/COM** radio button
 2. Select COM port (e.g., COM3)
@@ -194,12 +201,16 @@ C:\Program Files\MPlcSDK\tools\debug_tool\MPlcDebugTool.exe
 4. Configure Data Bits, Stop Bits, Parity
 5. Click **Connect**
 
+**Documentation:** [`Serial_communication`](SERIAL_COMMUNICATION.md)
+
 #### USB Connection:
 1. Select **USB** radio button
 2. Click **Refresh** to enumerate USB devices
 3. Select USB device from dropdown
 4. Select Baud Rate (e.g., 9600)
 5. Click **Connect**
+
+**Documentation**: [`USB_communication`](USB_COMMUNICATION.md)
 
 ### Step 2: Test 16-bit Register Operations
 1. Go to **Registers** tab

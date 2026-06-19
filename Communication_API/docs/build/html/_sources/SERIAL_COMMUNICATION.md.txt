@@ -1,9 +1,14 @@
 # 7. Serial Communication Guide
-[![Version](https://img.shields.io/badge/version-1.0.3-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.4-blue)]()
 
 ## Overview
 
 The M-PLC SDK supports serial (RS-232/RS-485) communication in addition to Ethernet. This guide explains how to configure and use serial communication with M-PLC devices.
+
+**Related Documentation:**
+- [Serial Transport API](client_lib/serial_transport.md)
+- [Client Library](client_lib/plc_client.md)
+- [USB Communication Guide](USB_COMMUNICATION.md)
 
 ## Supported Serial Parameters
 
@@ -185,7 +190,7 @@ Console.WriteLine("Connected via Serial!");
 
 ## Using the Debug Tool
 
-- 1. Launch MPlcDebugTool.exe
+- 1. Launch `MPlcDebugTool.exe`
 - 2. Go to Connection tab
 - 3. Select Serial/COM radio button
 - 4. Configure:
@@ -194,9 +199,10 @@ Console.WriteLine("Connected via Serial!");
     - Data Bits, Stop Bits, Parity
 - 5. Click Connect
 
+**Full documentation**: [`DEBUG_TOOL`](DEBUG_TOOL.md)
 ## Using the Interactive Test
 
-- 1. Run mplc_interactive_test.exe
+- 1. Run `mplc_interactive_test.exe`
 - 2. Select option 1 (Connect to PLC)
 - 3. Choose 2 (Serial)
 - 4. Enter COM port and parameters

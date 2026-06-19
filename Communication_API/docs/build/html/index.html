@@ -1,102 +1,327 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="./">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="M-PLC Communication SDK" href="mainpage.html">
+
+    <!-- Generated with Sphinx 9.1.0 and Furo 2025.12.19 -->
+        <title>M-PLC SDK Documentation - V1.0.4</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
+    
+    
 
 
-<!DOCTYPE html>
-<html class="writer-html5" lang="en" data-content_root="./">
-<head>
-  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>M-PLC SDK Documentation &mdash; M-PLC SDK Documentation</title>
-      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
-      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
-
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
   
-      <script src="_static/jquery.js?v=5d32c60e"></script>
-      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=baaebd52"></script>
-      <script src="_static/doctools.js?v=fd6eb6e6"></script>
-      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
-    <script src="_static/js/theme.js"></script>
-    <link rel="index" title="Index" href="genindex.html" />
-    <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="M-PLC Communication SDK" href="mainpage.html" /> 
-</head>
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
 
-<body class="wy-body-for-nav"> 
-  <div class="wy-grid-for-nav">
-    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
-      <div class="wy-side-scroll">
-        <div class="wy-side-nav-search" >
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
 
-          
-          
-          <a href="#" class="icon icon-home">
-            M-PLC Communication SDK
-          </a>
-<div role="search">
-  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
-    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
-    <input type="hidden" name="check_keywords" value="yes" />
-    <input type="hidden" name="area" value="default" />
-  </form>
-</div>
-        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="#"><div class="brand">M-PLC SDK Documentation - V1.0.4</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon no-toc" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="#">
+  
+  <span class="sidebar-brand-text">M-PLC SDK Documentation - V1.0.4</span>
+  
+</a><form class="sidebar-search-container" method="get" action="search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="mainpage.html">M-PLC Communication SDK</a></li>
+<li class="toctree-l1"><a class="reference internal" href="installed_folder_structure.html">Installed SDK Folder Structure</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API Design &amp; Tests</span></p>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="API_DESIGN.html">1. M-PLC Communication API - Design Specification</a></li>
 <li class="toctree-l1"><a class="reference internal" href="API_DESIGN.html#proposed-api-features">1.1 Proposed API Features</a></li>
 <li class="toctree-l1"><a class="reference internal" href="CLIENT_LIB_TEST.html">2. Client Library Test Documentation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="CPP_WRAPPER_TEST.html">3. C++ Wrapper Test Documentation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="MULTI_LANGUAGE_TEST.html">4. Multi-Language Bindings Test Documentation</a></li>
-<li class="toctree-l1"><a class="reference internal" href="TEST_DESCRIPTION.html">5. M-PLC SDK Test Suite Documentation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="DEBUG_TOOL.html">6. M-PLC Debug Tool - GUI Application</a></li>
 <li class="toctree-l1"><a class="reference internal" href="SERIAL_COMMUNICATION.html">7. Serial Communication Guide</a></li>
 <li class="toctree-l1"><a class="reference internal" href="USB_COMMUNICATION.html">8. USB Communication Implementation</a></li>
 </ul>
+<p class="caption" role="heading"><span class="caption-text">Packet Maker Module</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="packet_maker/packet_maker.html">Packet Maker Library</a></li>
+<li class="toctree-l1"><a class="reference internal" href="packet_maker/fatek_crc.html">fatek_crc.h - CRC16-Modbus Calculation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="packet_maker/fatek_protocol.html">fatek_protocol.h - Protocol Frame Builder/Parser</a></li>
+<li class="toctree-l1"><a class="reference internal" href="packet_maker/address_parser.html">address_parser.h - PLC Address String Parser</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Client Library Module</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="client_lib/client_lib.html">Client Library</a></li>
+<li class="toctree-l1"><a class="reference internal" href="client_lib/plc_client.html">plc_client.h - Main C API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="client_lib/plc_client.html#id24">Example</a></li>
+<li class="toctree-l1"><a class="reference internal" href="client_lib/serial_transport.html">serial_transport.h - Cross-Platform Serial Communication</a></li>
+<li class="toctree-l1"><a class="reference internal" href="client_lib/tcp_transport.html">tcp_transport.h - Cross-Platform TCP/IP Communication</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">C++ Wrapper Module</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="cpp_wrapper/MPlcClient.html">MPlcClient.hpp - Modern C++ Wrapper</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#connection-management">Connection Management</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#legacy-register-operations">Legacy Register Operations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#word-device-operations">Word Device Operations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#batch-16-bit-operations">Batch 16-bit Operations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#batch-32-bit-operations">Batch 32-bit Operations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#discrete-operations">Discrete Operations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#plc-control">PLC Control</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#typed-operations">Typed Operations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#type-safe-operations">Type-Safe Operations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#string-address-operations">String Address Operations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#convenience-string-methods">Convenience String Methods</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#subscriptions">Subscriptions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#callbacks">Callbacks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#diagnostics-configuration">Diagnostics &amp; Configuration</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Python Bindings Module</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="python_binding/mplc_bindings.html">Python Bindings - mplc Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="python_binding/mplc_bindings.html#helper-functions">Helper Functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="python_binding/mplc_bindings.html#class-client">Class: <code class="docutils literal notranslate"><span class="pre">Client</span></code></a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">C# Bindings Module</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html">C# Bindings - MPlcClient</a></li>
+<li class="toctree-l1"><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html#detailed-function-documentation">Detailed Function Documentation</a></li>
+</ul>
 
-        </div>
-      </div>
-    </nav>
-
-    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
-          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="#">M-PLC Communication SDK</a>
-      </nav>
-
-      <div class="wy-nav-content">
-        <div class="rst-content">
-          <div role="navigation" aria-label="Page navigation">
-  <ul class="wy-breadcrumbs">
-      <li><a href="#" class="icon icon-home" aria-label="Home"></a></li>
-      <li class="breadcrumb-item active">M-PLC SDK Documentation</li>
-      <li class="wy-breadcrumbs-aside">
-            <a href="_sources/index.rst.txt" rel="nofollow"> View page source</a>
-      </li>
-  </ul>
-  <hr/>
 </div>
-          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
-           <div itemprop="articleBody">
-             
-  <section id="m-plc-sdk-documentation">
-<h1>M-PLC SDK Documentation<a class="headerlink" href="#m-plc-sdk-documentation" title="Link to this heading"></a></h1>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="_sources/index.rst.txt" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div>
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon no-toc" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="m-plc-communication-sdk-documentation-v1-0-4">
+<h1>M-PLC Communication SDK Documentation - <strong>V1.0.4</strong><a class="headerlink" href="#m-plc-communication-sdk-documentation-v1-0-4" title="Link to this heading">¶</a></h1>
+<p>Welcome to the M-PLC Communication SDK documentation. This SDK provides a complete solution for communicating with Fatek M-Series PLCs.</p>
 <div class="toctree-wrapper compound">
-<p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<p class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="mainpage.html">M-PLC Communication SDK</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="mainpage.html#overview">Overview</a></li>
+<li class="toctree-l2"><a class="reference internal" href="mainpage.html#documentation-navigation">Documentation Navigation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="mainpage.html#features">Features</a></li>
 <li class="toctree-l2"><a class="reference internal" href="mainpage.html#architecture">Architecture</a></li>
 <li class="toctree-l2"><a class="reference internal" href="mainpage.html#tools">Tools</a></li>
 <li class="toctree-l2"><a class="reference internal" href="mainpage.html#quick-start">Quick Start</a></li>
+<li class="toctree-l2"><a class="reference internal" href="mainpage.html#module-documentation">Module Documentation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="mainpage.html#example-programs">Example Programs</a></li>
 <li class="toctree-l2"><a class="reference internal" href="mainpage.html#header-files">Header Files</a></li>
 <li class="toctree-l2"><a class="reference internal" href="mainpage.html#classes-c">Classes (C++)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="mainpage.html#tests">Tests</a></li>
 <li class="toctree-l2"><a class="reference internal" href="mainpage.html#installation">Installation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="mainpage.html#building-from-source-for-developers">Building from Source [FOR DEVELOPERS]</a></li>
 <li class="toctree-l2"><a class="reference internal" href="mainpage.html#contact">Contact</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="installed_folder_structure.html">Installed SDK Folder Structure</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="installed_folder_structure.html#overview">Overview</a></li>
+<li class="toctree-l2"><a class="reference internal" href="installed_folder_structure.html#folder-layout">Folder Layout</a></li>
+<li class="toctree-l2"><a class="reference internal" href="installed_folder_structure.html#detailed-descriptions">Detailed Descriptions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="installed_folder_structure.html#environment-variables">Environment Variables</a></li>
+</ul>
+</li>
+</ul>
+</div>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">API Design &amp; Tests</span></p>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="API_DESIGN.html">1. M-PLC Communication API - Design Specification</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="API_DESIGN.html#project-objective">1. Project Objective</a></li>
 <li class="toctree-l2"><a class="reference internal" href="API_DESIGN.html#core-design-principles">2. Core Design Principles</a></li>
@@ -130,7 +355,7 @@
 <li class="toctree-l2"><a class="reference internal" href="CLIENT_LIB_TEST.html#test-6-enable-status-loopback-test-enable-loopback">Test 6: Enable Status &amp; Loopback (test_enable_loopback)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="CLIENT_LIB_TEST.html#test-7-address-parser-test-test-address-parser">Test 7: Address Parser Test (<code class="docutils literal notranslate"><span class="pre">test_address_parser</span></code>)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="CLIENT_LIB_TEST.html#test-8-data-types-test-test-data-types">Test 8: Data Types Test (<code class="docutils literal notranslate"><span class="pre">test_data_types</span></code>)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="CLIENT_LIB_TEST.html#build-run">Build &amp; Run</a></li>
+<li class="toctree-l2"><a class="reference internal" href="CLIENT_LIB_TEST.html#build-run-for-developer">Build &amp; Run [FOR DEVELOPER]</a></li>
 <li class="toctree-l2"><a class="reference internal" href="CLIENT_LIB_TEST.html#expected-results">Expected Results</a></li>
 </ul>
 </li>
@@ -150,21 +375,6 @@
 <li class="toctree-l2"><a class="reference internal" href="MULTI_LANGUAGE_TEST.html#summary">Summary</a></li>
 <li class="toctree-l2"><a class="reference internal" href="MULTI_LANGUAGE_TEST.html#python">Python</a></li>
 <li class="toctree-l2"><a class="reference internal" href="MULTI_LANGUAGE_TEST.html#c">C#</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="TEST_DESCRIPTION.html">5. M-PLC SDK Test Suite Documentation</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="TEST_DESCRIPTION.html#overview">Overview</a></li>
-<li class="toctree-l2"><a class="reference internal" href="TEST_DESCRIPTION.html#test-summary">Test Summary</a></li>
-<li class="toctree-l2"><a class="reference internal" href="TEST_DESCRIPTION.html#test-1-crc-test-test-crc">Test 1: CRC Test (<code class="docutils literal notranslate"><span class="pre">test_crc</span></code>)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="TEST_DESCRIPTION.html#test-2-protocol-frame-test-test-protocol">Test 2: Protocol Frame Test (<code class="docutils literal notranslate"><span class="pre">test_protocol</span></code>)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="TEST_DESCRIPTION.html#test-3-discrete-operations-test-test-discrete">Test 3: Discrete Operations Test (<code class="docutils literal notranslate"><span class="pre">test_discrete</span></code>)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="TEST_DESCRIPTION.html#test-4-random-mixed-access-test-test-random">Test 4: Random Mixed Access Test (<code class="docutils literal notranslate"><span class="pre">test_random</span></code>)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="TEST_DESCRIPTION.html#test-5-plc-control-test-test-control">Test 5: PLC Control Test (<code class="docutils literal notranslate"><span class="pre">test_control</span></code>)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="TEST_DESCRIPTION.html#test-6-enable-status-loopback-test-test-enable-loopback">Test 6: Enable Status &amp; Loopback Test (<code class="docutils literal notranslate"><span class="pre">test_enable_loopback</span></code>)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="TEST_DESCRIPTION.html#test-7-address-parser-test-test-address-parser">Test 7: Address Parser Test (<code class="docutils literal notranslate"><span class="pre">test_address_parser</span></code>)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="TEST_DESCRIPTION.html#test-8-data-types-test-test-data-types">Test 8: Data Types Test (<code class="docutils literal notranslate"><span class="pre">test_data_types</span></code>)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="TEST_DESCRIPTION.html#test-execution-commands">Test Execution Commands</a></li>
-<li class="toctree-l2"><a class="reference internal" href="TEST_DESCRIPTION.html#test-results">Test Results</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="DEBUG_TOOL.html">6. M-PLC Debug Tool - GUI Application</a><ul>
@@ -204,36 +414,884 @@
 </li>
 </ul>
 </div>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">Packet Maker Module</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="packet_maker/packet_maker.html">Packet Maker Library</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="packet_maker/packet_maker.html#overview">Overview</a></li>
+<li class="toctree-l2"><a class="reference internal" href="packet_maker/packet_maker.html#related-examples">📁 Related Examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="packet_maker/packet_maker.html#architecture">Architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="packet_maker/packet_maker.html#files-in-this-module">Files in this Module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="packet_maker/packet_maker.html#protocol-constants">Protocol Constants</a></li>
+<li class="toctree-l2"><a class="reference internal" href="packet_maker/packet_maker.html#frame-structure">Frame Structure</a></li>
+<li class="toctree-l2"><a class="reference internal" href="packet_maker/packet_maker.html#dependencies">Dependencies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="packet_maker/packet_maker.html#related-modules">Related Modules</a></li>
+<li class="toctree-l2"><a class="reference internal" href="packet_maker/packet_maker.html#version-history">Version History</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="packet_maker/fatek_crc.html">fatek_crc.h - CRC16-Modbus Calculation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="packet_maker/fatek_crc.html#overview">Overview</a></li>
+<li class="toctree-l2"><a class="reference internal" href="packet_maker/fatek_crc.html#related-examples">📁 Related Examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="packet_maker/fatek_crc.html#why-crc16-modbus">Why CRC16-Modbus?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="packet_maker/fatek_crc.html#function-reference">Function Reference</a></li>
+<li class="toctree-l2"><a class="reference internal" href="packet_maker/fatek_crc.html#see-also">See Also</a></li>
+<li class="toctree-l2"><a class="reference internal" href="packet_maker/fatek_crc.html#source-file-detailed-description">Source File - Detailed Description</a></li>
+<li class="toctree-l2"><a class="reference internal" href="packet_maker/fatek_crc.html#step-by-step-execution">Step-by-Step Execution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="packet_maker/fatek_crc.html#version-history">Version History</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="packet_maker/fatek_protocol.html">fatek_protocol.h - Protocol Frame Builder/Parser</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="packet_maker/fatek_protocol.html#overview">Overview</a></li>
+<li class="toctree-l2"><a class="reference internal" href="packet_maker/fatek_protocol.html#related-examples">📁 Related Examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="packet_maker/fatek_protocol.html#protocol-constants">Protocol Constants</a></li>
+<li class="toctree-l2"><a class="reference internal" href="packet_maker/fatek_protocol.html#command-codes">Command Codes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="packet_maker/fatek_protocol.html#error-codes">Error Codes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="packet_maker/fatek_protocol.html#function-reference">Function Reference</a></li>
+<li class="toctree-l2"><a class="reference internal" href="packet_maker/fatek_protocol.html#usage-example">Usage Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="packet_maker/fatek_protocol.html#frame-structure-diagrams">Frame Structure Diagrams</a></li>
+<li class="toctree-l2"><a class="reference internal" href="packet_maker/fatek_protocol.html#see-also">see Also</a></li>
+<li class="toctree-l2"><a class="reference internal" href="packet_maker/fatek_protocol.html#detailed-function-documentation">Detailed Function Documentation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="packet_maker/fatek_protocol.html#example-build-system-status-query">Example: Build System Status Query</a></li>
+<li class="toctree-l2"><a class="reference internal" href="packet_maker/fatek_protocol.html#id1">Detailed Function Documentation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="packet_maker/fatek_protocol.html#example-parse-system-status-response">Example: Parse System Status Response</a></li>
+<li class="toctree-l2"><a class="reference internal" href="packet_maker/fatek_protocol.html#id6">Detailed Function Documentation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="packet_maker/fatek_protocol.html#id8">See Also</a></li>
+<li class="toctree-l2"><a class="reference internal" href="packet_maker/fatek_protocol.html#id9">Detailed Function Documentation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="packet_maker/fatek_protocol.html#id13">Detailed Function Documentation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="packet_maker/fatek_protocol.html#version-history">Version History</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="packet_maker/address_parser.html">address_parser.h - PLC Address String Parser</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="packet_maker/address_parser.html#overview">Overview</a></li>
+<li class="toctree-l2"><a class="reference internal" href="packet_maker/address_parser.html#related-examples">📁 Related Examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="packet_maker/address_parser.html#supported-device-types">Supported Device Types</a></li>
+<li class="toctree-l2"><a class="reference internal" href="packet_maker/address_parser.html#data-structures">Data Structures</a></li>
+<li class="toctree-l2"><a class="reference internal" href="packet_maker/address_parser.html#function-reference">Function Reference</a></li>
+<li class="toctree-l2"><a class="reference internal" href="packet_maker/address_parser.html#usage-examples">Usage Examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="packet_maker/address_parser.html#detailed-function-documentation">Detailed Function Documentation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="packet_maker/address_parser.html#detailed-description">Detailed Description</a></li>
+<li class="toctree-l2"><a class="reference internal" href="packet_maker/address_parser.html#implementation">Implementation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="packet_maker/address_parser.html#id3">Detailed Description</a></li>
+<li class="toctree-l2"><a class="reference internal" href="packet_maker/address_parser.html#test-validation">Test Validation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="packet_maker/address_parser.html#version-history">Version History</a></li>
+</ul>
+</li>
+</ul>
+</div>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">Client Library Module</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="client_lib/client_lib.html">Client Library</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/client_lib.html#overview">Overview</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/client_lib.html#related-examples">📁 Related Examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/client_lib.html#architecture">Architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/client_lib.html#files-in-this-module">Files in this Module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/client_lib.html#key-features">Key Features</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/client_lib.html#connection-types">Connection Types</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/client_lib.html#dependencies">Dependencies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/client_lib.html#related-modules">Related Modules</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/client_lib.html#version-history">Version History</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="client_lib/plc_client.html">plc_client.h - Main C API</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#overview">Overview</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#related-examples">📁 Related Examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#opaque-handle">Opaque Handle</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#function-reference">Function Reference</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#usage-example">Usage Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#detailed-function-documentation">Detailed Function Documentation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#related-functions">Related Functions</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="client_lib/plc_client.html#id24">Example</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#plc-client-read-register"><code class="docutils literal notranslate"><span class="pre">plc_client_read_register()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id25">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id26">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id27">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id28">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id29">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#plc-client-write-register"><code class="docutils literal notranslate"><span class="pre">plc_client_write_register</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id30">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id31">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id32">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id33">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id34">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#plc-client-read-registers"><code class="docutils literal notranslate"><span class="pre">plc_client_read_registers()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id35">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id36">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id37">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id38">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id39">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#plc-client-write-registers"><code class="docutils literal notranslate"><span class="pre">plc_client_write_registers()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id40">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id41">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id42">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id43">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id44">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#plc-client-read-register-ex"><code class="docutils literal notranslate"><span class="pre">plc_client_read_register_ex()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id45">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id46">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id47">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#supported-device-types">Supported Device Types</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id48">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id49">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#plc-client-write-register-ex"><code class="docutils literal notranslate"><span class="pre">plc_client_write_register_ex</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id50">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id51">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id52">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#supported-writable-device-types">Supported Writable Device Types</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id53">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id54">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#plc-client-read-register-32"><code class="docutils literal notranslate"><span class="pre">plc_client_read_register_32</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id55">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id56">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id57">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#supported-32-bit-device-types">Supported 32-bit Device Types</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id58">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id59">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#plc-client-write-register-32"><code class="docutils literal notranslate"><span class="pre">plc_client_write_register_32()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id60">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id61">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id62">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#supported-writable-32-bit-device-types">Supported Writable 32-bit Device Types</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id63">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id64">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#plc-client-read-registers-ex"><code class="docutils literal notranslate"><span class="pre">plc_client_read_registers_ex()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id65">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id66">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id67">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id68">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id69">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#plc-client-write-registers-ex"><code class="docutils literal notranslate"><span class="pre">plc_client_write_registers_ex</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id70">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id71">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id72">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id73">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id74">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#plc-client-read-registers-32"><code class="docutils literal notranslate"><span class="pre">plc_client_read_registers_32()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id75">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id76">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id77">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id78">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id79">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#plc-client-write-registers-32"><code class="docutils literal notranslate"><span class="pre">plc_client_write_registers_32()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id80">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id81">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id82">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id83">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#plc-client-read-discrete-single"><code class="docutils literal notranslate"><span class="pre">plc_client_read_discrete_single()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id84">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id85">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id86">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#supported-bit-device-types">Supported Bit Device Types</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id87">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id88">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#plc-client-write-discrete-single"><code class="docutils literal notranslate"><span class="pre">plc_client_write_discrete_single()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id89">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id90">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id91">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#supported-writable-bit-device-types">Supported Writable Bit Device Types</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id92">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id93">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#plc-client-read-discrete-batch"><code class="docutils literal notranslate"><span class="pre">plc_client_read_discrete_batch()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id94">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id95">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id96">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id97">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id98">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#plc-client-write-discrete-batch"><code class="docutils literal notranslate"><span class="pre">plc_client_write_discrete_batch()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id99">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id100">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id101">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id102">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id103">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#plc-client-get-system-status"><code class="docutils literal notranslate"><span class="pre">plc_client_get_system_status()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id104">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id105">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id106">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#status-fields">Status Fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id107">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id108">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#plc-client-set-run-stop"><code class="docutils literal notranslate"><span class="pre">plc_client_set_run_stop()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id109">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id110">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id111">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#warning">⚠️ Warning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id112">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id113">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#plc-client-control-discrete"><code class="docutils literal notranslate"><span class="pre">plc_client_control_discrete()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id114">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id115">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#control-actions">Control Actions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id116">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id117">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#plc-client-read-enable-status"><code class="docutils literal notranslate"><span class="pre">plc_client_read_enable_status()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id118">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id119">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id120">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#important-note">❗Important Note</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id121">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id122">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#plc-client-loopback-test"><code class="docutils literal notranslate"><span class="pre">plc_client_loopback_test()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id123">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id124">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id125">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id126">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id127">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#plc-client-random-read"><code class="docutils literal notranslate"><span class="pre">plc_client_random_read()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id128">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id129">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id130">Data Structures</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id131">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id132">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#plc-client-random-write"><code class="docutils literal notranslate"><span class="pre">plc_client_random_write()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id133">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id134">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#data-structure">Data Structure</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id135">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id136">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#plc-client-read-typed"><code class="docutils literal notranslate"><span class="pre">plc_client_read_typed()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id137">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id138">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id139">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#supported-data-types">Supported Data Types</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id140">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id141">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#plc-client-write-typed"><code class="docutils literal notranslate"><span class="pre">plc_client_write_typed()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id142">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id143">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id144">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id145">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id146">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#plc-client-read-string"><code class="docutils literal notranslate"><span class="pre">plc_client_read_string()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id147">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id148">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id149">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id150">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id151">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#plc-client-write-string"><code class="docutils literal notranslate"><span class="pre">plc_client_write_string()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id152">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id153">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id154">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id155">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id156">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#plc-client-read-multiple-string"><code class="docutils literal notranslate"><span class="pre">plc_client_read_multiple_string()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id157">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id158">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id159">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id160">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id161">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#plc-client-write-multiple-string"><code class="docutils literal notranslate"><span class="pre">plc_client_write_multiple_string()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id162">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id163">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id164">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id165">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id166">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#plc-client-set-connection-callback"><code class="docutils literal notranslate"><span class="pre">plc_client_set_connection_callback()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id167">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id168">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#callback-signature">Callback Signature</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id169">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id170">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#plc-client-set-error-callback"><code class="docutils literal notranslate"><span class="pre">plc_client_set_error_callback()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id171">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id172">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id173">Callback Signature</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id174">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id175">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#plc-client-set-timeout"><code class="docutils literal notranslate"><span class="pre">plc_client_set_timeout()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id176">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id177">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id178">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id179">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#plc-client-set-retry-count"><code class="docutils literal notranslate"><span class="pre">plc_client_set_retry_count()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id180">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id181">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id182">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id183">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#plc-client-get-last-error"><code class="docutils literal notranslate"><span class="pre">plc_client_get_last_error()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id184">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id185">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id186">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id187">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id188">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#plc-client-get-last-error-string"><code class="docutils literal notranslate"><span class="pre">plc_client_get_last_error_string()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id189">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id190">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id191">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id192">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#id193">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/plc_client.html#version-history">Version History</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="client_lib/serial_transport.html">serial_transport.h - Cross-Platform Serial Communication</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/serial_transport.html#overview">Overview</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/serial_transport.html#related-examples">📁 Related Examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/serial_transport.html#platform-support">Platform Support</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/serial_transport.html#data-structure">Data Structure</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/serial_transport.html#function-reference">Function Reference</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/serial_transport.html#supported-baud-rates">Supported Baud Rates</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/serial_transport.html#see-also">See Also</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/serial_transport.html#detailed-function-documentation">Detailed Function Documentation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/serial_transport.html#id29">Error Handling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/serial_transport.html#testing">Testing</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="client_lib/tcp_transport.html">tcp_transport.h - Cross-Platform TCP/IP Communication</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/tcp_transport.html#overview">Overview</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/tcp_transport.html#related-examples">📁 Related Examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/tcp_transport.html#platform-support">Platform Support</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/tcp_transport.html#data-structure">Data Structure</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/tcp_transport.html#function-reference">Function Reference</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/tcp_transport.html#tcp-default-settings">TCP Default Settings</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/tcp_transport.html#see-also">See Also</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/tcp_transport.html#detailed-function-documentation">Detailed Function Documentation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/tcp_transport.html#connection-flow">Connection Flow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/tcp_transport.html#timeout-behavior">Timeout Behavior</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/tcp_transport.html#tcp-communication-flow">TCP Communication Flow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/tcp_transport.html#id26">Error Handling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/tcp_transport.html#testing">Testing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="client_lib/tcp_transport.html#version-history">Version History</a></li>
+</ul>
+</li>
+</ul>
+</div>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">C++ Wrapper Module</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="cpp_wrapper/MPlcClient.html">MPlcClient.hpp - Modern C++ Wrapper</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#overview">Overview</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#related-examples">📁 Related Examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#architecture">Architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#function-categories">Function Categories</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#connection-management">Connection Management</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#connect"><code class="docutils literal notranslate"><span class="pre">connect()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#purpose">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#parameters">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#throws">Throws</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#example">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#related-functions">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#connectex"><code class="docutils literal notranslate"><span class="pre">connectEx()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id1">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id2">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id3">Throws</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#example-ethernet">Example: Ethernet</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#example-serial">Example: Serial</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#example-usb">Example: USB</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id4">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#disconnect"><code class="docutils literal notranslate"><span class="pre">disconnect()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id5">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id6">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id7">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id8">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#isconnected"><code class="docutils literal notranslate"><span class="pre">isConnected()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id9">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id10">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#return-value">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id11">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id12">Related Functions</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#legacy-register-operations">Legacy Register Operations</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#readregister"><code class="docutils literal notranslate"><span class="pre">readRegister()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id13">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id14">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id15">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id16">Throws</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id17">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id18">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#writeregister"><code class="docutils literal notranslate"><span class="pre">writeRegister()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id19">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id20">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id21">Throws</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id22">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id23">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#readregisters"><code class="docutils literal notranslate"><span class="pre">readRegisters()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id24">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id25">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id26">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id27">Throws</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id28">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id29">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#writeregisters"><code class="docutils literal notranslate"><span class="pre">writeRegisters()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id30">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id31">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id32">Throws</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id33">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id34">Related Functions</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#word-device-operations">Word Device Operations</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#readworddevice"><code class="docutils literal notranslate"><span class="pre">readWordDevice()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id35">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id36">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id37">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id38">Throws</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id39">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id40">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#writeworddevice"><code class="docutils literal notranslate"><span class="pre">writeWordDevice()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id41">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id42">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id43">Throws</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id44">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id45">Related Functions</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#batch-16-bit-operations">Batch 16-bit Operations</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#readregistersex">readRegistersEx()</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id46">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id47">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id48">Throws</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id49">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id50">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#writeregistersex"><code class="docutils literal notranslate"><span class="pre">writeRegistersEx()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id51">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id52">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id53">Throws</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id54">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id55">Related Functions</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#batch-32-bit-operations">Batch 32-bit Operations</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#readregisters32"><code class="docutils literal notranslate"><span class="pre">readRegisters32()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id56">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id57">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id58">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id59">Throws</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id60">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id61">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#writeregisters32"><code class="docutils literal notranslate"><span class="pre">writeRegisters32()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id62">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id63">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id64">Throws</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id65">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id66">Related Functions</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#discrete-operations">Discrete Operations</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#readdiscrete"><code class="docutils literal notranslate"><span class="pre">readDiscrete()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id67">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id68">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id69">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id70">Throws</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id71">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id72">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#writediscrete"><code class="docutils literal notranslate"><span class="pre">writeDiscrete()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id73">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id74">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id75">Throws</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id76">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id77">Related Functions</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#plc-control">PLC Control</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#getsystemstatus"><code class="docutils literal notranslate"><span class="pre">getSystemStatus()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id78">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id79">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id80">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id81">Throws</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id82">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id83">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#setrunstop"><code class="docutils literal notranslate"><span class="pre">setRunStop()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id84">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id85">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id86">Throws</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#warning">⚠️ Warning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id87">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id88">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#controldiscrete"><code class="docutils literal notranslate"><span class="pre">controlDiscrete()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id89">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id90">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id91">Throws</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id92">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id93">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#readenablestatus"><code class="docutils literal notranslate"><span class="pre">readEnableStatus()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id94">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id95">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id96">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id97">Throws</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id98">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id99">Related Functions</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#typed-operations">Typed Operations</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#readbit"><code class="docutils literal notranslate"><span class="pre">readBit()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id100">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id101">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id102">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id103">Throws</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id104">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id105">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#writebit"><code class="docutils literal notranslate"><span class="pre">writeBit()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id106">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id107">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id108">Throws</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id109">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id110">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#readuint16"><code class="docutils literal notranslate"><span class="pre">readUInt16()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id111">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id112">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id113">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id114">Throws</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id115">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id116">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#writeuint16"><code class="docutils literal notranslate"><span class="pre">writeUInt16()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id117">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id118">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id119">Throws</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id120">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id121">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#readuint32"><code class="docutils literal notranslate"><span class="pre">readUInt32()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id122">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id123">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id124">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id125">Throws</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id126">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id127">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#writeuint32"><code class="docutils literal notranslate"><span class="pre">writeUInt32()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id128">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id129">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id130">Throws</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id131">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id132">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#readfloat"><code class="docutils literal notranslate"><span class="pre">readFloat()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id133">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id134">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id135">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id136">Throws</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id137">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id138">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#writefloat"><code class="docutils literal notranslate"><span class="pre">writeFloat()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id139">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id140">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id141">Throws</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id142">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id143">Related Functions</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#type-safe-operations">Type-Safe Operations</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#readtyped"><code class="docutils literal notranslate"><span class="pre">readTyped()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id144">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id145">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id146">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id147">Throws</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id148">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id149">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#writetyped"><code class="docutils literal notranslate"><span class="pre">writeTyped()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id150">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id151">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id152">Throws</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id153">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id154">Related Functions</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#string-address-operations">String Address Operations</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#read"><code class="docutils literal notranslate"><span class="pre">read()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id155">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id156">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id157">Throws</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id158">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id159">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#write"><code class="docutils literal notranslate"><span class="pre">write()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id160">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id161">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id162">Throws</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id163">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id164">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#readmultiple"><code class="docutils literal notranslate"><span class="pre">readMultiple()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id165">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id166">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id167">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id168">Throws</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id169">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id170">Related Functions</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#convenience-string-methods">Convenience String Methods</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#readuint16-str"><code class="docutils literal notranslate"><span class="pre">readUInt16()_str</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id176">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id177">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id178">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id179">Throws</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id180">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id181">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#writeuint16-str"><code class="docutils literal notranslate"><span class="pre">writeUInt16()_str</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id182">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id183">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id184">Throws</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id185">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id186">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#readuint32-str"><code class="docutils literal notranslate"><span class="pre">readUInt32()_str</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id187">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id188">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id189">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id190">Throws</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id191">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id192">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#writeuint32-str"><code class="docutils literal notranslate"><span class="pre">writeUInt32()_str</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id193">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id194">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id195">Throws</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id196">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id197">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#readfloat-str"><code class="docutils literal notranslate"><span class="pre">readFloat()_str</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id198">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id199">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id200">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id201">Throws</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id202">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id203">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#writefloat-str"><code class="docutils literal notranslate"><span class="pre">writeFloat()_str</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id204">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id205">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id206">Throws</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id207">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id208">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#readbit-str"><code class="docutils literal notranslate"><span class="pre">readBit()_str</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id209">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id210">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id211">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id212">Throws</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id213">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id214">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#writebit-str"><code class="docutils literal notranslate"><span class="pre">writeBit()_str</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id215">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id216">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id217">Throws</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id218">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id219">Related Functions</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#subscriptions">Subscriptions</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#subscriberegister"><code class="docutils literal notranslate"><span class="pre">subscribeRegister()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id220">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id221">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id222">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id223">Throws</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id224">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id225">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#subscriberegisterex"><code class="docutils literal notranslate"><span class="pre">subscribeRegisterEx()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id226">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id227">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id228">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id229">Throws</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id230">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id231">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#subscribediscrete"><code class="docutils literal notranslate"><span class="pre">subscribeDiscrete()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id232">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id233">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id234">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id235">Throws</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id236">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id237">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#unsubscribe"><code class="docutils literal notranslate"><span class="pre">unsubscribe()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id238">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id239">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id240">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id241">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#unsubscribeall"><code class="docutils literal notranslate"><span class="pre">unsubscribeAll()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id242">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id243">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id244">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id245">Related Functions</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#callbacks">Callbacks</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#setconnectioncallback"><code class="docutils literal notranslate"><span class="pre">setConnectionCallback()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id246">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id247">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id248">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id249">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#seterrorcallback"><code class="docutils literal notranslate"><span class="pre">setErrorCallback()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id250">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id251">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id252">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id253">Related Functions</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#diagnostics-configuration">Diagnostics &amp; Configuration</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#loopbacktest">loopbackTest()</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id254">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id255">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id256">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id257">Throws</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id258">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#getlasterror"><code class="docutils literal notranslate"><span class="pre">getLastError()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id259">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id260">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id261">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id262">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#settimeout"><code class="docutils literal notranslate"><span class="pre">setTimeout()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id263">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id264">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id265">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#setretrycount"><code class="docutils literal notranslate"><span class="pre">setRetryCount()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id266">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id267">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#id268">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cpp_wrapper/MPlcClient.html#version-history">Version History</a></li>
+</ul>
+</li>
+</ul>
+</div>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">Python Bindings Module</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="python_binding/mplc_bindings.html">Python Bindings - mplc Module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="python_binding/mplc_bindings.html#overview">Overview</a></li>
+<li class="toctree-l2"><a class="reference internal" href="python_binding/mplc_bindings.html#related-examples">📁 Related Examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="python_binding/mplc_bindings.html#architecture">Architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="python_binding/mplc_bindings.html#module-constants">Module Constants</a></li>
+<li class="toctree-l2"><a class="reference internal" href="python_binding/mplc_bindings.html#enumerations">Enumerations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="python_binding/mplc_bindings.html#data-structures">Data Structures</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="python_binding/mplc_bindings.html#helper-functions">Helper Functions</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="python_binding/mplc_bindings.html#is-32bit-device"><code class="docutils literal notranslate"><span class="pre">is_32bit_device()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="python_binding/mplc_bindings.html#purpose">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="python_binding/mplc_bindings.html#parameters">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="python_binding/mplc_bindings.html#return-value">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="python_binding/mplc_bindings.html#example">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="python_binding/mplc_bindings.html#is-bit-device"><code class="docutils literal notranslate"><span class="pre">is_bit_device()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="python_binding/mplc_bindings.html#id1">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="python_binding/mplc_bindings.html#id2">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="python_binding/mplc_bindings.html#id3">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="python_binding/mplc_bindings.html#id4">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="python_binding/mplc_bindings.html#device-type-to-string"><code class="docutils literal notranslate"><span class="pre">device_type_to_string()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="python_binding/mplc_bindings.html#id5">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="python_binding/mplc_bindings.html#id6">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="python_binding/mplc_bindings.html#id7">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="python_binding/mplc_bindings.html#id8">Example</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="python_binding/mplc_bindings.html#class-client">Class: <code class="docutils literal notranslate"><span class="pre">Client</span></code></a><ul>
+<li class="toctree-l2"><a class="reference internal" href="python_binding/mplc_bindings.html#function-reference"><code class="docutils literal notranslate"><span class="pre">Function</span> <span class="pre">Reference</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="python_binding/mplc_bindings.html#detailed-function-documentation">Detailed Function Documentation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="python_binding/mplc_bindings.html#id26">Legacy Register Operations (D only)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="python_binding/mplc_bindings.html#id49">Word Device Operations (16-bit)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="python_binding/mplc_bindings.html#id61">Batch 16-bit Operations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="python_binding/mplc_bindings.html#id73">Batch 32-bit Operations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="python_binding/mplc_bindings.html#id85">Discrete Operations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="python_binding/mplc_bindings.html#id97">PLC Control</a></li>
+<li class="toctree-l2"><a class="reference internal" href="python_binding/mplc_bindings.html#warning">⚠️ Warning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="python_binding/mplc_bindings.html#id120">Typed Operations (Device Type + Address)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="python_binding/mplc_bindings.html#id165">Type-Safe Operations (PlcValue)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="python_binding/mplc_bindings.html#id176">String Address Operations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="python_binding/mplc_bindings.html#id199">Convenience String Methods</a></li>
+<li class="toctree-l2"><a class="reference internal" href="python_binding/mplc_bindings.html#id244">Subscriptions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="python_binding/mplc_bindings.html#id265">Callbacks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="python_binding/mplc_bindings.html#id274">Diagnostics &amp; Configuration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="python_binding/mplc_bindings.html#exceptions">Exceptions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="python_binding/mplc_bindings.html#version-history">Version History</a></li>
+</ul>
+</li>
+</ul>
+</div>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">C# Bindings Module</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html">C# Bindings - MPlcClient</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html#overview">Overview</a></li>
+<li class="toctree-l2"><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html#related-examples">📁 Related Examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html#architecture">Architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html#enumerations">Enumerations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html#data-structures">Data Structures</a></li>
+<li class="toctree-l2"><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html#helper-class-addresshelper">Helper Class: AddressHelper</a></li>
+<li class="toctree-l2"><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html#random-access-structures">Random Access Structures</a></li>
+<li class="toctree-l2"><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html#class-plcclient">Class: PlcClient</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html#detailed-function-documentation">Detailed Function Documentation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html#id13">Connection Management</a></li>
+<li class="toctree-l2"><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html#connect"><code class="docutils literal notranslate"><span class="pre">Connect()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html#id14">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html#id15">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html#throws">Throws</a></li>
+<li class="toctree-l2"><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html#id16">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html#related-functions">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html#connectex"><code class="docutils literal notranslate"><span class="pre">ConnectEx()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html#id17">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html#id18">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html#id19">Throws</a></li>
+<li class="toctree-l2"><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html#example-ethernet"><strong>Example: Ethernet</strong></a></li>
+<li class="toctree-l2"><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html#example-serial"><strong>Example: Serial</strong></a></li>
+<li class="toctree-l2"><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html#example-usb"><strong>Example: USB</strong></a></li>
+<li class="toctree-l2"><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html#id20">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html#disconnect"><code class="docutils literal notranslate"><span class="pre">Disconnect()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html#id21">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html#id22">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html#id23">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html#id24">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html#isconnected"><code class="docutils literal notranslate"><span class="pre">IsConnected()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html#id25">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html#id26">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html#id27">Return Value</a></li>
+<li class="toctree-l2"><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html#id28">Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html#id29">Related Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html#id30">Legacy Register Operations (D only)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html#id53">Word Device Operations (16-bit)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html#id65">Batch 16-bit Operations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html#id77">Batch 32-bit Operations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html#id89">Batch Discrete Operations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html#id113">Typed Operations (Device Type + Address)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html#id169">Typed Operations (Marshal)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html#id203">String Address Operations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html#id248">PLC Control</a></li>
+<li class="toctree-l2"><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html#warning-use-this-function-with-caution-stopping-a-plc-will-halt-program-execution">⚠️ <strong>Warning</strong>: *<em>Use this function with caution! Stopping a PLC will halt program execution.</em></a></li>
+<li class="toctree-l2"><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html#id271">Random Access</a></li>
+<li class="toctree-l2"><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html#id283">Diagnostics &amp; Configuration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html#complete-usage-example">Complete Usage Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html#version-history">Version History</a></li>
+</ul>
+</li>
+</ul>
+</div>
 </section>
 
-
-           </div>
-          </div>
-          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="mainpage.html" class="btn btn-neutral float-right" title="M-PLC Communication SDK" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
-    </div>
-
-  <hr/>
-
-  <div role="contentinfo">
-    <p>&#169; Copyright 2026, Fatek Automation.</p>
-  </div>
-
-  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
-    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
-    provided by <a href="https://readthedocs.org">Read the Docs</a>.
-   
-
-</footer>
-        </div>
+        </article>
       </div>
-    </section>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="mainpage.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">M-PLC Communication SDK</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2026, Fatek Automation Corp.
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer no-toc">
+      
+      
+      
+    </aside>
   </div>
-  <script>
-      jQuery(function () {
-          SphinxRtdTheme.Navigation.enable(true);
-      });
-  </script> 
-
-</body>
+</div><script src="_static/documentation_options.js?v=71272d9f"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/scripts/furo.js?v=46bd48cc"></script>
+    </body>
 </html>
