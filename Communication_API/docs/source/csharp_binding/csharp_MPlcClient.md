@@ -13,6 +13,17 @@ The M-PLC C# bindings provide a complete interface to the M-PLC SDK using P/Invo
 - **P/Invoke** - Direct calls to `client_lib.dll`
 - **Helper Utilities** - `AddressHelper` for device type utilities
 
+## 📁 Related Examples
+
+> **💡 Note:** All example source files are installed with the SDK.
+```
+(C:/Program Files/MPlcSDK_V1.0.4/examples/)
+```
+
+| Example | Description |
+|---------|-------------|
+| `Program.cs` | C# .NET example with all operations |
+
 ## Architecture
 
 <pre>

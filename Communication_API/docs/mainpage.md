@@ -7,6 +7,7 @@ The **M-PLC Communication SDK** is a professional-grade software development kit
 
 **Version:** 1.0.4 | **Last Updated:** 2026-06-18
 
+| **Installed Structure** | [`installed_folder_structure`](installed_folder_structure.md) | SDK installation layout |
 ## Documentation Navigation
 
 | Module | Documentation | Description |
@@ -155,6 +156,12 @@ using (var client = new PlcClient())
 | `C# Bindings`     | [`csharp_MPlcClient.md`](csharp_binding/csharp_MPlcClient.md)   | C# interface                 |
 
 ## Example Programs
+
+> **💡 Note:** All example source files are installed with the SDK.
+```
+(C:/Program Files/MPlcSDK_V1.0.4/examples/)
+```
+
 ### C Examples
 | File                      | Purpose                               |
 |---------------------------|---------------------------------------|

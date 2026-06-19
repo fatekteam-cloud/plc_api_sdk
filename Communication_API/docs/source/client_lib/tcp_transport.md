@@ -7,6 +7,19 @@
 
 This module provides cross-platform TCP/IP socket communication for Windows and Linux. It handles connecting, disconnecting, sending, and receiving data over TCP.
 
+## 📁 Related Examples
+
+> **💡 Note:** All example source files are installed with the SDK.
+```
+(C:/Program Files/MPlcSDK_V1.0.4/examples/)
+```
+
+| Example | Description |
+|---------|-------------|
+| `basic_read.c` | Read via Ethernet connection |
+| `basic_write.c` | Write via Ethernet connection |
+| `plc_control.c` | PLC control via Ethernet |
+
 ## Platform Support
 
 | Platform | Implementation | Header |

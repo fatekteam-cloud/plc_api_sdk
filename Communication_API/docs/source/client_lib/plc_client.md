@@ -7,6 +7,28 @@
 
 This is the **main C API** for M-PLC communication. It provides a complete interface for all PLC operations with thread-safe implementation.
 
+## 📁 Related Examples
+> **💡 Note:** All example source files are installed with the SDK.
+```
+(C:/Program Files/MPlcSDK_V1.0.4/examples/)
+```
+
+| Example | Description |
+|---------|-------------|
+| `basic_read.c` | Read registers from PLC |
+| `basic_write.c` | Write registers to PLC |
+| `batch_operations.c` | Batch operations |
+| `discrete_operations.c`| Discrete operations |
+| `discrete_write_verify.c` | Write-verify cycle for bits |
+| `random_access.c` | Random mixed access |
+| `plc_control.c` | PLC control commands |
+| `enable_status.c` | Enable/disable status |
+| `loopback_test.c` | Communication test |
+| `register_write_verify.c` | Complete register write-verify |
+| `full_test.c` | Complete hardware test |
+| `test_real_plc.c` | Real PLC test suite |
+| `mplc_interactive_test.c`| Interactive test program |
+
 ## Opaque Handle
 
 ```c

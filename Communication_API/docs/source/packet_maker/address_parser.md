@@ -6,6 +6,18 @@
 ## Overview
 This module parses PLC address strings (e.g., "D100", "Y10", "DD200") into device type codes and numeric addresses. It supports **all 28 Fatek M-Series device types**.
 
+## 📁 Related Examples
+> **💡 Note:** All example source files are installed with the SDK.
+```
+(C:/Program Files/MPlcSDK_V1.0.4/examples/)
+```
+
+| Example | Description |
+|---------|-------------|
+| `test_address_parser.c` | Complete address parser test for all 28 device types |
+| `test_real_plc.c` | Real PLC test using address parsing |
+| `full_test.c` | Complete hardware test with all device types |
+
 ## Supported Device Types
 
 ### Bit Devices (6 types)

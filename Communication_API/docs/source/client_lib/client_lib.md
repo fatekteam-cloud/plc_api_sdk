@@ -15,6 +15,24 @@ The Client Library provides the main C API for M-PLC communication. It implement
 - **Diagnostics** - Loopback test, Enable status
 - **Thread Safety** - All public functions are thread-safe
 
+## 📁 Related Examples
+
+> **💡 Note:** All example source files are installed with the SDK.
+```
+(C:/Program Files/MPlcSDK_V1.0.4/examples/)
+```
+
+| Example | Description |
+|---------|-------------|
+| `basic_read.c` | Read registers from PLC |
+| `basic_write.c` | Write registers to PLC |
+| `batch_operations.c` | Batch read/write operations |
+| `discrete_operations.c` | Discrete I/O operations |
+| `random_access.c` | Random mixed access |
+| `plc_control.c` | PLC control commands |
+| `loopback_test.c` | Communication test |
+| `mplc_interactive_test.c`| Interactive test program |
+
 ## Architecture
 <pre>
 ┌─────────────────────────────────────────────────────────────────┐

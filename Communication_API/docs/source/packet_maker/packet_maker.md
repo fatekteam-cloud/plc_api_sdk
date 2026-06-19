@@ -12,6 +12,19 @@ The Packet Maker library handles the low-level protocol implementation for M-PLC
 - **Frame parsing** for response messages from PLC
 - **Address parsing** for 28 device types `(X, Y, M, S, T, C, D, R, F, WX, WY, WM, WS, WT, WC, RT, RC, DD, DR, DF, DWX, DWY, DWM, DWS, DWT, DWC, DRT, DRC)`
 
+## 📁 Related Examples
+
+> **💡 Note:** All example source files are installed with the SDK.
+```
+(C:/Program Files/MPlcSDK_V1.0.4/examples/)
+```
+
+| Example | Description |
+|---------|-------------|
+| `test_crc.c` | CRC16-Modbus calculation test |
+| `test_protocol.c` | Protocol frame builder/parser test |
+| `test_address_parser.c` | Address parser test for all 28 device types |
+
 ## Architecture
 
 <pre>

@@ -7,6 +7,20 @@
 
 This module implements the complete Fatek binary protocol frame building and parsing. It handles all 11 command codes (40H through 4EH) used for M-PLC communication.
 
+## 📁 Related Examples
+> **💡 Note:** All example source files are installed with the SDK.
+```
+(C:/Program Files/MPlcSDK_V1.0.4/examples/)
+```
+
+| Example | Description |
+|---------|-------------|
+| `test_protocol.c` | Protocol frame builder/parser validation |
+| `test_control.c` | PLC control commands frame building |
+| `test_discrete.c` | Discrete operations frame building |
+| `test_random.c` | Random mixed access frame building |
+| `test_enable_loopback.c` | Enable status and loopback frame building |
+
 ## Protocol Constants
 
 ```c

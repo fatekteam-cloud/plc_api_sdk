@@ -14,6 +14,17 @@ The M-PLC C++ Wrapper provides a **modern, type-safe, RAII-based interface** for
 - **Thread-Safe Subscriptions** - Background polling with callbacks
 - **Zero External Dependencies** - Uses only C++17 standard library
 
+## 📁 Related Examples
+
+> **💡 Note:** All example source files are installed with the SDK.
+```
+(C:/Program Files/MPlcSDK_V1.0.4/examples/)
+```
+
+| Example | Description |
+|---------|-------------|
+| `cpp_example.cpp`| Modern C++ with RAII, templates, and all operations |
+| `cpp_callbacks_example.cpp`| Lambda callbacks and subscriptions with polling threads |
 ## Architecture
 
 <pre>

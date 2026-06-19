@@ -7,6 +7,17 @@
 
 This module provides CRC16-Modbus checksum calculation for M-PLC protocol frames. The CRC is used to verify data integrity during communication between the master (PC) and slave (PLC).
 
+## 📁 Related Examples
+
+> **💡 Note:** All example source files are installed with the SDK.
+```
+(C:/Program Files/MPlcSDK_V1.0.4/examples/)
+```
+
+| Example | Description |
+|---------|-------------|
+| `test_crc.c`| CRC16-Modbus validation and calculation test |
+
 ## Why CRC16-Modbus?
 
 The Fatek M-Series PLC protocol uses the standard CRC16-Modbus algorithm with:

@@ -6,6 +6,18 @@
 ## Overview
 This module provides cross-platform serial (RS-232/RS-485) communication for Windows and Linux. It handles opening, closing, reading, and writing to serial ports.
 
+## 📁 Related Examples
+> **💡 Note:** All example source files are installed with the SDK.
+```
+(C:/Program Files/MPlcSDK_V1.0.4/examples/)
+```
+
+| Example | Description |
+|---------|-------------|
+| `basic_read.c` | Read via serial connection |
+| `basic_write.c`| Write via serial connection |
+| `mplc_interactive_test.c`| Interactive test with serial support |
+
 ## Platform Support
 
 | Platform | Implementation | Header |

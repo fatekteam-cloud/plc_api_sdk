@@ -13,6 +13,17 @@ The M-PLC Python bindings provide a complete interface to the M-PLC SDK using Py
 - **Thread Safety** - GIL management for blocking operations
 - **Zero Dependencies** - Only requires Python 3.8+
 
+## 📁 Related Examples
+
+> **💡 Note:** All example source files are installed with the SDK.
+```
+(C:/Program Files/MPlcSDK_V1.0.4/examples/)
+```
+
+| Example | Description |
+|---------|-------------|
+| python_example.py` | Complete Python example with all device types and operations |
+
 ## Architecture
 
 <pre>
