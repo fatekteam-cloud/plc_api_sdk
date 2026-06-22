@@ -470,7 +470,7 @@ dotnet build
 ## 📞 Support
 
 - Website: https://fatek.com
-- Documentation: [`MPLC SDK`](..Communication_API/docs/source/mainpage.md)
+- Documentation: [`MPLC SDK`](../Communication_API/docs/source/mainpage.md)
 - User Manual: [User Manual](../Communication_API/docs/source/User_Manual.md)
 
 ---
