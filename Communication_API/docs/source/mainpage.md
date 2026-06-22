@@ -69,6 +69,7 @@ SDK User Manual:[` User_Manual`](User_Manual.md)
 │           (CRC16-Modbus, Frame Builder, Frame Parser)           │
 └─────────────────────────────────────────────────────────────────┘
 ```
+```
 ┌─────────────────────────────────────────────────────────────────┐
 │                    Language Bindings                            │
 │       (Python - pybind11, C# - P/Invoke, Future - Java/JNI)     │
