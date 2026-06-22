@@ -71,20 +71,6 @@ SDK User Manual:[` User_Manual`](User_Manual.md)
 │           (CRC16-Modbus, Frame Builder, Frame Parser)           │
 └─────────────────────────────────────────────────────────────────┘
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│                    Language Bindings                            │
-│       (Python - pybind11, C# - P/Invoke, Future - Java/JNI)     │
-├─────────────────────────────────────────────────────────────────┤
-│                    C++ Wrapper Layer                            │
-│        (RAII, Exceptions, Lambdas, Smart Pointers)              │
-├─────────────────────────────────────────────────────────────────┤
-│               C Client Library (client_lib)                     │
-│       (Connection Mgmt, Read/Write, Batch, Random, Control)     │
-├─────────────────────────────────────────────────────────────────┤
-│               C Protocol Library (packet_maker)                 │
-│           (CRC16-Modbus, Frame Builder, Frame Parser)           │
-└─────────────────────────────────────────────────────────────────┘
-```
 
 ## Tools
 ### Debug Tool (Qt GUI)

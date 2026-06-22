@@ -378,7 +378,7 @@ ctest -C Release
 
 ```bash
 # Navigate to tools directory
-cd Communication_API/tools
+cd Communication_API/tools/MPlcDebugTool
 
 # Create build directory
 mkdir build && cd build

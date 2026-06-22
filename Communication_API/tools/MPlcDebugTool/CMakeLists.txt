@@ -36,7 +36,7 @@ qt6_add_executable(MPlcDebugTool
 # Add Windows version resource
 if(WIN32)
     configure_file(
-        ${CMAKE_CURRENT_SOURCE_DIR}/../../resources/version.rc.in
+        ${CMAKE_CURRENT_SOURCE_DIR}/../../resources/debug_tool_version.rc.in
         ${CMAKE_CURRENT_BINARY_DIR}/MPlcDebugTool.rc
         @ONLY
     )

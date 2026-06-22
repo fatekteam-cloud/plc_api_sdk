@@ -6,17 +6,26 @@ set(CMAKE_CXX_STANDARD 17)
 # ========================================
 # Detect SDK installation path
 # ========================================
-if(EXISTS "C:/Program Files/MPlcSDK_V1.0.4/include")
-    set(MPLC_SDK_DIR "C:/Program Files/MPlcSDK_V1.0.4")
-elseif(EXISTS "C:/Program Files/MPlcSDK/include")
-    set(MPLC_SDK_DIR "C:/Program Files/MPlcSDK")
-elseif(EXISTS "$ENV{MPLC_SDK_ROOT}/include")
-    set(MPLC_SDK_DIR "$ENV{MPLC_SDK_ROOT}")
+if(CMAKE_SOURCE_DIR AND EXISTS "${CMAKE_SOURCE_DIR}/client_lib/include/plc_client.h")
+    # Building from source
+    set(MPLC_INCLUDE_DIR "${CMAKE_SOURCE_DIR}/client_lib/include;${CMAKE_SOURCE_DIR}/packet_maker/include;${CMAKE_SOURCE_DIR}/cpp_wrapper/include")
+    set(MPLC_LIB_DIR "${CMAKE_BINARY_DIR}/lib")
+    set(MPLC_LIBS cpp_wrapper client_lib packet_maker)
+    message(STATUS "Building C++ examples from source")
 else()
-    message(FATAL_ERROR "M-PLC SDK not found! Please install SDK first.")
+    # Installed SDK
+    if(EXISTS "C:/Program Files/MPlcSDK_V1.0.4/include")
+        set(MPLC_SDK_DIR "C:/Program Files/MPlcSDK_V1.0.4")
+    elseif(EXISTS "$ENV{MPLC_SDK_ROOT}/include")
+        set(MPLC_SDK_DIR "$ENV{MPLC_SDK_ROOT}")
+    else()
+        message(FATAL_ERROR "M-PLC SDK not found! Please install SDK first.")
+    endif()
+    set(MPLC_INCLUDE_DIR "${MPLC_SDK_DIR}/include")
+    set(MPLC_LIB_DIR "${MPLC_SDK_DIR}/lib")
+    set(MPLC_LIBS cpp_wrapper client_lib packet_maker)
+    message(STATUS "Using installed SDK at: ${MPLC_SDK_DIR}")
 endif()
-
-message(STATUS "Using M-PLC SDK at: ${MPLC_SDK_DIR}")
 
 include_directories(${MPLC_SDK_DIR}/include)
 link_directories(${MPLC_SDK_DIR}/lib)

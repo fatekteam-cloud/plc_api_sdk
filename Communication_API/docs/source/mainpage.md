@@ -1,6 +1,8 @@
 # M-PLC Communication SDK
 [![Version](https://img.shields.io/badge/version-1.0.4-blue)]()
 
+[![Version](https://img.shields.io/badge/version-1.0.4-blue)]()
+
 ## Overview
 
 The **M-PLC Communication SDK** is a professional-grade software development kit for communicating with Fatek M-Series PLCs. It provides a complete solution for industrial automation applications.
@@ -54,21 +56,6 @@ SDK User Manual:[` User_Manual`](User_Manual.md)
 - **Auto-reconnection** - Automatic recovery on connection loss
 
 ## Architecture
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                    Language Bindings                            │
-│       (Python - pybind11, C# - P/Invoke, Future - Java/JNI)     │
-├─────────────────────────────────────────────────────────────────┤
-│                    C++ Wrapper Layer                            │
-│        (RAII, Exceptions, Lambdas, Smart Pointers)              │
-├─────────────────────────────────────────────────────────────────┤
-│               C Client Library (client_lib)                     │
-│       (Connection Mgmt, Read/Write, Batch, Random, Control)     │
-├─────────────────────────────────────────────────────────────────┤
-│               C Protocol Library (packet_maker)                 │
-│           (CRC16-Modbus, Frame Builder, Frame Parser)           │
-└─────────────────────────────────────────────────────────────────┘
-```
 ```
 ┌─────────────────────────────────────────────────────────────────┐
 │                    Language Bindings                            │
