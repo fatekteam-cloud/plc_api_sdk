@@ -14,9 +14,9 @@ Professional communication SDK for Fatek M-Series PLCs with multi-language suppo
 
 ## 📚 Documentation
 
-- **[User Manual](../fatek_com_api/Communication_API/docs/source/User_Manual.md)** - Complete user guide for installation and usage
+- **[User Manual](../Communication_API/docs/source/User_Manual.md)** - Complete user guide for installation and usage
 - **[API Reference](../fatek_com_api/docs/API_DESIGN.md)** - Full API documentation
-- **[Developer Guide](#building-from-source)** - Build instructions for developers
+- **[Developer Guide](#prerequisites)** - Build instructions for developers
 
 ---
 
