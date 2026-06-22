@@ -86,13 +86,16 @@ namespace MPlc
                     // ========== SECTION 1: 16-bit Register Operations ==========
                     PrintSeparator("16-bit Register Operations");
                     
-                    ushort d100 = client.ReadRegister(100);
+                    // ✅ UPDATED: Use ReadUInt16 with ExtendedDeviceType.D
+                    ushort d100 = client.ReadUInt16(ExtendedDeviceType.D, 100);
                     Console.WriteLine($"  D100 = {d100}");
 
-                    client.WriteRegister(200, 12345);
+                    // ✅ UPDATED: Use WriteUInt16 with ExtendedDeviceType.D
+                    client.WriteUInt16(ExtendedDeviceType.D, 200, 12345);
                     Console.WriteLine("  D200 = 12345 written");
 
-                    ushort[] batch16 = client.ReadRegisters(100, 5);
+                    // ✅ UPDATED: Use ReadRegistersEx for batch read
+                    ushort[] batch16 = client.ReadRegistersEx(ExtendedDeviceType.D, 100, 5);
                     Console.Write("  D100-D104: ");
                     foreach (var v in batch16) Console.Write($"{v} ");
                     Console.WriteLine();

@@ -2193,13 +2193,5 @@ void MPlc::Client::setRetryCount(int retryCount){
 client.setRetryCount(5);  // 5 retry attempts
 ```
 
----
----
-## Version History
-|   Version	|   Date	    |   Changes|   
-|-----------|-----------------|--------|
-|   1.0.3	|   2026-06-15	|   Complete documentation with architecture diagram and cross-linking|    
-|   1.0.0	|   2024-12-23	|   Initial implementation|    
 
-
-
+Version: 1.0.4 | Last Updated: 2026-06-22

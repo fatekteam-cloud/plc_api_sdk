@@ -5,6 +5,8 @@
 
 The M-PLC Debug Tool is a Qt-based graphical application that provides a user-friendly interface for testing and debugging all SDK functionality with actual PLC hardware.
 
+SDK User Manual:[` User_Manual`](User_Manual.md)
+
 **Related Documentation:**
 - [Client Library API](client_lib/plc_client.md)
 - [Serial Communication Guide](SERIAL_COMMUNICATION.md)

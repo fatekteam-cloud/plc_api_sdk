@@ -1,6 +1,6 @@
 # fatek_crc.h - CRC16-Modbus Calculation
 
-[![Version](https://img.shields.io/badge/version-1.0.3-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.4-blue)]()
 **File:** `fatek_crc.h` / `fatek_crc.c` | **Module:** [`packet_maker`](packet_maker.md)
 
 ## Overview
@@ -128,8 +128,5 @@ Expected Output: `0xA184` (internal) → Frame order: 0xA1 (High), 0x84 (Low)
 - [fatek_verify_crc()](fatek_protocol.md/#fatek_verify_crc) - Validates CRC in received frame 
 - [fatek_build_query()](fatek_protocol.md/#fatek_build_query) - Automatically calls this function
 
-## Version History
-| Version	|Date	         |Changes |
-|-----------|----------------|--------|
-| 1.0.3	    |2026-06-15	     |Documentation update|
-| 1.0.0	    |2024-12-23	     |Initial implementation|
+## Version 
+Version: 1.0.4 | Last Updated: 2026-06-22

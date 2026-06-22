@@ -7,9 +7,11 @@
 
 The **M-PLC Communication SDK** is a professional-grade software development kit for communicating with Fatek M-Series PLCs. It provides a complete solution for industrial automation applications.
 
-**Version:** 1.0.4 | **Last Updated:** 2026-06-18
+**Version:** 1.0.4 | **Last Updated:** 2026-06-22
 
 | **Installed Structure** | [`installed_folder_structure`](installed_folder_structure.md) | SDK installation layout |
+
+SDK User Manual:[` User_Manual`](User_Manual.md)
 ## Documentation Navigation
 
 | Module | Documentation | Description |
@@ -356,8 +358,8 @@ ctest -C Release
 - Documentation: [`Full Documentation`](https://www.fatek.com/en/download.php)
 
 
-Version: 1.0.4 | Last Updated: 2026-06-18
+Version: 1.0.4 | Last Updated: 2026-06-22
 - Documentation: [`Full Documentation`](https://www.fatek.com/en/download.php)
 
 
-Version: 1.0.4 | Last Updated: 2026-06-18
+Version: 1.0.4 | Last Updated: 2026-06-22

@@ -89,9 +89,5 @@ The Packet Maker library handles the low-level protocol implementation for M-PLC
 - [Client Library (plc_client)](../client_lib/plc_client.md) - Uses this library for communication
 - [C++ Wrapper (MPlcClient)](../cpp_wrapper/MPlcClient.md) - High-level interface
 
-## Version History
-
-| Version | Date | Changes |
-|---------|------|---------|
-| 1.0.3 | 2026-06-15 | Complete 28 device type support |
-| 1.0.0 | 2024-12-23 | Initial release |
+## Version 
+Version: 1.0.4 | Last Updated: 2026-06-22

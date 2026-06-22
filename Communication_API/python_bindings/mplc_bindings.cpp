@@ -266,11 +266,11 @@ PYBIND11_MODULE(mplc, m) {
         .def("disconnect",   &MPlc::Client::disconnect)
         .def("is_connected", &MPlc::Client::isConnected)
 
-        // ── Legacy D-register ops ────────────────────────────────
-        .def("read_register",   &MPlc::Client::readRegister,  py::arg("address"))
-        .def("write_register",  &MPlc::Client::writeRegister, py::arg("address"), py::arg("value"))
-        .def("read_registers",  &MPlc::Client::readRegisters, py::arg("start_address"), py::arg("count"))
-        .def("write_registers", &MPlc::Client::writeRegisters,py::arg("start_address"), py::arg("values"))
+        // // ── Legacy D-register ops ────────────────────────────────
+        // .def("read_register",   &MPlc::Client::readRegister,  py::arg("address"))
+        // .def("write_register",  &MPlc::Client::writeRegister, py::arg("address"), py::arg("value"))
+        // .def("read_registers",  &MPlc::Client::readRegisters, py::arg("start_address"), py::arg("count"))
+        // .def("write_registers", &MPlc::Client::writeRegisters,py::arg("start_address"), py::arg("values"))
 
         // ── Word device ops ──────────────────────────────────────
         .def("read_word_device",  &MPlc::Client::readWordDevice,
@@ -375,32 +375,31 @@ PYBIND11_MODULE(mplc, m) {
 
         // ── Batch ops (loop over single reads; no overload ambiguity) ─
         .def("read_registers_ex", [](MPlc::Client& c, MPlc::ExtendedDeviceType t,
-                                      uint16_t start, uint16_t count) {
+                              uint16_t start, uint16_t count) {
             std::vector<uint16_t> v(count);
-            for (uint16_t i = 0; i < count; i++)
-                v[i] = c.readUInt16(t, static_cast<uint16_t>(start + i));
+            c.readRegistersEx(static_cast<uint32_t>(t), start, count, v);
             return v;
         }, py::arg("type"), py::arg("start_address"), py::arg("count"))
 
         .def("write_registers_ex", [](MPlc::Client& c, MPlc::ExtendedDeviceType t,
-                                       uint16_t start, const std::vector<uint16_t>& v) {
-            for (size_t i = 0; i < v.size(); i++)
-                c.writeUInt16(t, static_cast<uint16_t>(start + i), v[i]);
+                               uint16_t start, const std::vector<uint16_t>& v) {
+            c.writeRegistersEx(static_cast<uint32_t>(t), start, 
+                       static_cast<uint16_t>(v.size()), v.data());
         }, py::arg("type"), py::arg("start_address"), py::arg("values"))
 
         .def("read_registers_32", [](MPlc::Client& c, MPlc::ExtendedDeviceType t,
-                                      uint16_t start, uint16_t count) {
+                              uint16_t start, uint16_t count) {
             std::vector<uint32_t> v(count);
-            for (uint16_t i = 0; i < count; i++)
-                v[i] = c.readUInt32(t, static_cast<uint16_t>(start + i));
+            c.readRegisters32(static_cast<uint32_t>(t), start, count, v);
             return v;
         }, py::arg("type"), py::arg("start_address"), py::arg("count"))
 
         .def("write_registers_32", [](MPlc::Client& c, MPlc::ExtendedDeviceType t,
-                                       uint16_t start, const std::vector<uint32_t>& v) {
-            for (size_t i = 0; i < v.size(); i++)
-                c.writeUInt32(t, static_cast<uint16_t>(start + i), v[i]);
+                               uint16_t start, const std::vector<uint32_t>& v) {
+            c.writeRegisters32(static_cast<uint32_t>(t), start, 
+                            static_cast<uint16_t>(v.size()), v.data());
         }, py::arg("type"), py::arg("start_address"), py::arg("values"))
+
 
         // ── Subscriptions ─────────────────────────────────────────
         .def("subscribe_register", [](MPlc::Client& c, uint16_t addr,

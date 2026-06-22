@@ -1,16 +1,14 @@
-<<<<<<< HEAD
-M-PLC Communication SDK Documentation - **V1.0.4**
-=======
-M-PLC Communication SDK Documentation
->>>>>>> 135de9e84a2b48d07a30217b66ab5a5b8d715a5a
-=====================================
+**M-PLC Communication SDK Documentation** - **V1.0.4**
 
 Welcome to the M-PLC Communication SDK documentation. This SDK provides a complete solution for communicating with Fatek M-Series PLCs.
+For starting read the **User Manual** and check the **Getting Started** section for installation and basic usage instructions. 
+For detailed information on the API design, tests, and module implementations, refer to the respective sections below.
 
 .. toctree::
    :maxdepth: 2
    :caption: Getting Started
 
+   User_Manual
    mainpage
    installed_folder_structure
 
@@ -61,13 +59,3 @@ Welcome to the M-PLC Communication SDK documentation. This SDK provides a comple
    :caption: C# Bindings Module
 
    csharp_binding/csharp_MPlcClient
-<<<<<<< HEAD
-=======
-
-Indices and tables
-==================
-
-* :ref:`genindex`
-* :ref:`modindex`
-* :ref:`search`
->>>>>>> 135de9e84a2b48d07a30217b66ab5a5b8d715a5a

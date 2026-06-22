@@ -405,8 +405,5 @@ void log_read(const ParsedAddress* addr, uint32_t value) {
 ✅ Device type name tests passed
 ```
 
-## Version History
-| Version	| Date	        |Changes|
-|-----------|---------------|-------|
-| 1.0.3	    | 2026-06-15	|Complete documentation with 28 device types|
-| 1.0.0	    | 2024-12-23	|Initial implementation|
+## Version 
+Version: 1.0.4 | Last Updated: 2026-06-22

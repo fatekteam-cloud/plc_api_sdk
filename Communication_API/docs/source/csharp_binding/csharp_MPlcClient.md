@@ -1,6 +1,6 @@
 # C# Bindings - MPlcClient
 
-[![Version](https://img.shields.io/badge/version-1.0.3-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.4-blue)]()
 **File:** `MPlcClient.cs` | **Language:** C# | **Framework:** .NET 8.0+
 
 ## Overview
@@ -555,7 +555,7 @@ public struct RandomReadResult
 
 | Method | Description |
 |---|---|
-| [`ReadUInt16()`](#preaduint16) | Read 16-bit unsigned |
+| [`ReadUInt16()`](#readuint16) | Read 16-bit unsigned |
 | [`WriteUInt16()`](#writeuint16) | Write 16-bit unsigned |
 | [`ReadInt16()`](#readint16) | Read 16-bit signed |
 | [`WriteInt16()`](#writeint16) | Write 16-bit signed |
@@ -2806,10 +2806,4 @@ class Program
     }
 }
 ```
-
-## Version History
-
-| Version | Date | Changes |
-|---|---|---|
-| 1.0.3 | 2026-06-15 | Complete documentation with architecture diagram and cross-linking |
-| 1.0.0 | 2024-12-23 | Initial implementation |
+Version: 1.0.4 | Last Updated: 2026-06-22

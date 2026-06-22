@@ -1,9 +1,11 @@
 # 5. M-PLC SDK Test Suite Documentation
-[![Version](https://img.shields.io/badge/version-1.0.3-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.4-blue)]()
 
 ## Overview
 
 This document describes all tests in the M-PLC SDK, their purposes, and actual test results.
+
+SDK User Manual:[` User_Manual`](User_Manual.md)
 
 ## Test Summary
 

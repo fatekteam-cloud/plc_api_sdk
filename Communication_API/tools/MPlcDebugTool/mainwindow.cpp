@@ -44,6 +44,13 @@ MainWindow::MainWindow(QWidget *parent)
         ui->twRegResults->horizontalHeader()->setStretchLastSection(true);
     }
 
+    // Initialize String Batch table
+    if (ui->twStringBatch) {
+        ui->twStringBatch->setColumnCount(2);
+        ui->twStringBatch->setHorizontalHeaderLabels({"Address", "Value"});
+        ui->twStringBatch->horizontalHeader()->setStretchLastSection(true);
+    }
+
     // Populate combo boxes
     populateComPorts();
 
@@ -104,6 +111,10 @@ MainWindow::MainWindow(QWidget *parent)
     if (ui->sbUsbStation) ui->sbUsbStation->setValue(1);
     if (ui->cbUsbBaudRate) ui->cbUsbBaudRate->setCurrentText("9600");
 
+    // Set default batch 32-bit values
+    if (ui->sbBatch32Start) ui->sbBatch32Start->setValue(100);
+    if (ui->sbBatch32Count) ui->sbBatch32Count->setValue(4);
+
     addLog("Ready. Select connection type and click Connect.", "INFO");
 }
 
@@ -145,12 +156,18 @@ void MainWindow::setupSignals()
     // 16-bit
     if (ui->btnReg16Read) connect(ui->btnReg16Read, &QPushButton::clicked, this, &MainWindow::onReadRegister16);
     if (ui->btnReg16Write) connect(ui->btnReg16Write, &QPushButton::clicked, this, &MainWindow::onWriteRegister16);
-    if (ui->btnBatchRead) connect(ui->btnBatchRead, &QPushButton::clicked, this, &MainWindow::onBatchRead16);
-    if (ui->btnBatchWrite) connect(ui->btnBatchWrite, &QPushButton::clicked, this, &MainWindow::onBatchWrite16);
 
     // 16-bit Word Devices
     if (ui->btnWord16Read) connect(ui->btnWord16Read, &QPushButton::clicked, this, &MainWindow::onReadWord16);
     if (ui->btnWord16Write) connect(ui->btnWord16Write, &QPushButton::clicked, this, &MainWindow::onWriteWord16);
+
+    // Batch 16-bit
+    if (ui->btnBatchRead) connect(ui->btnBatchRead, &QPushButton::clicked, this, &MainWindow::onBatchRead16);
+    if (ui->btnBatchWrite) connect(ui->btnBatchWrite, &QPushButton::clicked, this, &MainWindow::onBatchWrite16);
+
+    // Batch 32-bit (NEW)
+    if (ui->btnBatch32Read) connect(ui->btnBatch32Read, &QPushButton::clicked, this, &MainWindow::onBatchRead32);
+    if (ui->btnBatch32Write) connect(ui->btnBatch32Write, &QPushButton::clicked, this, &MainWindow::onBatchWrite32);
 
     // 32-bit
     if (ui->btnReg32Read) connect(ui->btnReg32Read, &QPushButton::clicked, this, &MainWindow::onReadRegister32);
@@ -164,12 +181,22 @@ void MainWindow::setupSignals()
     if (ui->btnFloatRead) connect(ui->btnFloatRead, &QPushButton::clicked, this, &MainWindow::onReadFloat);
     if (ui->btnFloatWrite) connect(ui->btnFloatWrite, &QPushButton::clicked, this, &MainWindow::onWriteFloat);
 
+    // String Address Batch (NEW)
+    if (ui->btnStringAdd) connect(ui->btnStringAdd, &QPushButton::clicked, this, &MainWindow::onStringAdd);
+    if (ui->btnStringRemove) connect(ui->btnStringRemove, &QPushButton::clicked, this, &MainWindow::onStringRemove);
+    if (ui->btnStringClear) connect(ui->btnStringClear, &QPushButton::clicked, this, &MainWindow::onStringClear);
+    if (ui->btnStringBatchRead) connect(ui->btnStringBatchRead, &QPushButton::clicked, this, &MainWindow::onStringBatchRead);
+
     // ==================== Discrete Tab ====================
     if (ui->btnDiscRead) connect(ui->btnDiscRead, &QPushButton::clicked, this, &MainWindow::onReadDiscrete);
     if (ui->btnDiscWrite) connect(ui->btnDiscWrite, &QPushButton::clicked, this, &MainWindow::onWriteDiscrete);
     if (ui->btnBatchDiscRead) connect(ui->btnBatchDiscRead, &QPushButton::clicked, this, &MainWindow::onBatchReadDiscrete);
     if (ui->btnBatchDiscWrite) connect(ui->btnBatchDiscWrite, &QPushButton::clicked, this, &MainWindow::onBatchWriteDiscrete);
     if (ui->btnEnableStatus) connect(ui->btnEnableStatus, &QPushButton::clicked, this, &MainWindow::onReadEnableStatus);
+
+    // Enable/Disable All (NEW)
+    if (ui->btnEnableAll) connect(ui->btnEnableAll, &QPushButton::clicked, this, &MainWindow::onEnableAll);
+    if (ui->btnDisableAll) connect(ui->btnDisableAll, &QPushButton::clicked, this, &MainWindow::onDisableAll);
 
     // ==================== Control Tab ====================
     if (ui->btnGetStatus) connect(ui->btnGetStatus, &QPushButton::clicked, this, &MainWindow::onGetSystemStatus);
@@ -259,6 +286,35 @@ void MainWindow::enumerateUsbDevices()
     }
 }
 
+// ==================== Helper: Get Device Code from String ====================
+
+uint32_t MainWindow::getDeviceCodeFromString(const QString& deviceStr)
+{
+    if (deviceStr == "D") return 0x44;
+    if (deviceStr == "R") return 0x52;
+    if (deviceStr == "F") return 0x46;
+    if (deviceStr == "WX") return 0x5758;
+    if (deviceStr == "WY") return 0x5759;
+    if (deviceStr == "WM") return 0x574D;
+    if (deviceStr == "WS") return 0x5753;
+    if (deviceStr == "WT") return 0x5754;
+    if (deviceStr == "WC") return 0x5743;
+    if (deviceStr == "RT") return 0x5254;
+    if (deviceStr == "RC") return 0x5243;
+    if (deviceStr == "DD") return 0x4444;
+    if (deviceStr == "DR") return 0x4452;
+    if (deviceStr == "DF") return 0x4446;
+    if (deviceStr == "DWX") return 0x445758;
+    if (deviceStr == "DWY") return 0x445759;
+    if (deviceStr == "DWM") return 0x44574D;
+    if (deviceStr == "DWS") return 0x445753;
+    if (deviceStr == "DWT") return 0x445754;
+    if (deviceStr == "DWC") return 0x445743;
+    if (deviceStr == "DRT") return 0x445254;
+    if (deviceStr == "DRC") return 0x445243;
+    return 0x44; // Default to D
+}
+
 void MainWindow::onConnectionTypeChanged(int id)
 {
     m_connectionType = id;
@@ -319,7 +375,12 @@ void MainWindow::onConnect()
         if (ui->cbBaudRate) m_serialParams.connection.serial.baudRate = ui->cbBaudRate->currentText().toInt();
         if (ui->cbDataBits) m_serialParams.connection.serial.dataBits = ui->cbDataBits->currentText().toInt();
         if (ui->cbStopBits) m_serialParams.connection.serial.stopBits = ui->cbStopBits->currentText().toInt();
-        if (ui->cbParity) m_serialParams.connection.serial.parity = ui->cbParity->currentText().at(0).toLatin1();
+        if (ui->cbParity) {
+            QString parityStr = ui->cbParity->currentText();
+            if (parityStr == "None") m_serialParams.connection.serial.parity = 'N';
+            else if (parityStr == "Even") m_serialParams.connection.serial.parity = 'E';
+            else if (parityStr == "Odd") m_serialParams.connection.serial.parity = 'O';
+        }
         if (ui->sbSerialTimeout) m_serialParams.timeoutMs = ui->sbSerialTimeout->value();
         if (ui->sbSerialRetry) m_serialParams.retryCount = ui->sbSerialRetry->value();
         if (ui->sbSerialStation) m_serialParams.stationId = ui->sbSerialStation->value();
@@ -468,42 +529,7 @@ void MainWindow::onWriteRegister16()
     }
 }
 
-void MainWindow::onBatchRead16()
-{
-    if (!m_connected) { addLog("Not connected", "ERROR"); return; }
-
-    uint16_t start = ui->sbBatchStart ? ui->sbBatchStart->value() : 0;
-    uint16_t count = ui->sbBatchCount ? ui->sbBatchCount->value() : 10;
-    uint16_t values[64];
-
-    if (count > 64) count = 64;
-
-    if (plc_client_read_registers(m_client, start, count, values) == 0) {
-        if (ui->twRegResults) {
-            for (int i = 0; i < count; i++) {
-                QString address = QString("D%1").arg(start + i);
-                updateRegResultsTable(address, "16-bit", QString::number(values[i]), true);
-            }
-        }
-        addLog(QString("✅ Batch read D%1-D%2 successful").arg(start).arg(start + count - 1), "SUCCESS");
-    } else {
-        addLog(QString("❌ Batch read failed: %1").arg(plc_client_get_last_error_string(m_client)), "ERROR");
-    }
-}
-
-void MainWindow::onBatchWrite16()
-{
-    if (!m_connected) { addLog("Not connected", "ERROR"); return; }
-
-    uint16_t start = ui->sbBatchStart ? ui->sbBatchStart->value() : 0;
-    uint16_t count = ui->sbBatchCount ? ui->sbBatchCount->value() : 10;
-
-    // For batch write, we would need a separate input method
-    // This is a placeholder - you may want to implement a dialog
-    addLog("Batch write: Please implement data input dialog", "WARNING");
-}
-
-// ==================== 16-bit Word Devices (WX/WY/WM/WS/WT/WC) ====================
+// ==================== 16-bit Word Devices (WX/WY/WM/WS/WT/WC/RT/RC) ====================
 
 void MainWindow::onReadWord16()
 {
@@ -543,6 +569,200 @@ void MainWindow::onWriteWord16()
     } else {
         addLog(QString("❌ Write failed: %1").arg(plc_client_get_last_error_string(m_client)), "ERROR");
         updateRegResultsTable(fullAddr, "16-bit Word", "", false);
+    }
+}
+
+// ==================== Batch 16-bit Operations (UPDATED with Device Type) ====================
+
+void MainWindow::onBatchRead16()
+{
+    if (!m_connected) { addLog("Not connected", "ERROR"); return; }
+
+    QString device = ui->cbBatchType ? ui->cbBatchType->currentText() : "D";
+    uint32_t deviceType = getDeviceCodeFromString(device);
+    uint16_t start = ui->sbBatchStart ? ui->sbBatchStart->value() : 100;
+    uint16_t count = ui->sbBatchCount ? ui->sbBatchCount->value() : 10;
+    uint16_t values[64];
+
+    if (count > 64) count = 64;
+
+    if (plc_client_read_registers_ex(m_client, deviceType, start, count, values) == 0) {
+        if (ui->twRegResults) {
+            for (int i = 0; i < count; i++) {
+                QString address = QString("%1%2").arg(device).arg(start + i);
+                updateRegResultsTable(address, "16-bit Batch", QString::number(values[i]), true);
+            }
+        }
+        addLog(QString("✅ Batch read %1%2-%3 successful").arg(device).arg(start).arg(start + count - 1), "SUCCESS");
+    } else {
+        addLog(QString("❌ Batch read failed: %1").arg(plc_client_get_last_error_string(m_client)), "ERROR");
+    }
+}
+
+void MainWindow::onBatchWrite16()
+{
+    if (!m_connected) { addLog("Not connected", "ERROR"); return; }
+
+    QString device = ui->cbBatchType ? ui->cbBatchType->currentText() : "D";
+    uint32_t deviceType = getDeviceCodeFromString(device);
+    uint16_t start = ui->sbBatchStart ? ui->sbBatchStart->value() : 100;
+    uint16_t count = ui->sbBatchCount ? ui->sbBatchCount->value() : 10;
+
+    if (count > 64) count = 64;
+
+    // Create a simple dialog for batch write
+    QDialog dialog(this);
+    dialog.setWindowTitle("Batch Write 16-bit Values");
+    QVBoxLayout* layout = new QVBoxLayout(&dialog);
+
+    QLabel* label = new QLabel(QString("Enter %1 values for %2%3 to %2%4:")
+                                   .arg(count).arg(device).arg(start).arg(start + count - 1));
+    layout->addWidget(label);
+
+    QTableWidget* table = new QTableWidget(count, 2);
+    table->setHorizontalHeaderLabels({"Address", "Value"});
+    for (int i = 0; i < count; i++) {
+        table->setItem(i, 0, new QTableWidgetItem(QString("%1%2").arg(device).arg(start + i)));
+        table->setItem(i, 1, new QTableWidgetItem("0"));
+    }
+    layout->addWidget(table);
+
+    QPushButton* okBtn = new QPushButton("Write");
+    QPushButton* cancelBtn = new QPushButton("Cancel");
+    QHBoxLayout* btnLayout = new QHBoxLayout();
+    btnLayout->addWidget(okBtn);
+    btnLayout->addWidget(cancelBtn);
+    layout->addLayout(btnLayout);
+
+    connect(okBtn, &QPushButton::clicked, &dialog, &QDialog::accept);
+    connect(cancelBtn, &QPushButton::clicked, &dialog, &QDialog::reject);
+
+    if (dialog.exec() == QDialog::Accepted) {
+        uint16_t values[64];
+        bool allValid = true;
+        for (int i = 0; i < count; i++) {
+            bool ok;
+            values[i] = table->item(i, 1)->text().toUShort(&ok);
+            if (!ok) allValid = false;
+        }
+
+        if (!allValid) {
+            addLog("❌ Invalid values entered", "ERROR");
+            return;
+        }
+
+        if (plc_client_write_registers_ex(m_client, deviceType, start, count, values) == 0) {
+            addLog(QString("✅ Batch write to %1%2-%3 successful").arg(device).arg(start).arg(start + count - 1), "SUCCESS");
+            for (int i = 0; i < count; i++) {
+                QString address = QString("%1%2").arg(device).arg(start + i);
+                updateRegResultsTable(address, "16-bit Batch", QString::number(values[i]), true);
+            }
+        } else {
+            addLog(QString("❌ Batch write failed: %1").arg(plc_client_get_last_error_string(m_client)), "ERROR");
+        }
+    }
+}
+
+// ==================== Batch 32-bit Operations (NEW) ====================
+
+void MainWindow::onBatchRead32()
+{
+    if (!m_connected) { addLog("Not connected", "ERROR"); return; }
+
+    QString device = ui->cbBatch32Type ? ui->cbBatch32Type->currentText() : "DD";
+    uint32_t deviceType = getDeviceCodeFromString(device);
+    uint16_t start = ui->sbBatch32Start ? ui->sbBatch32Start->value() : 100;
+    uint16_t count = ui->sbBatch32Count ? ui->sbBatch32Count->value() : 4;
+    uint32_t values[32];
+
+    if (count > 32) count = 32;
+
+    if (plc_client_read_registers_32(m_client, deviceType, start, count, values) == 0) {
+        if (ui->twRegResults) {
+            for (int i = 0; i < count; i++) {
+                QString address = QString("%1%2").arg(device).arg(start + i);
+                QString valueStr = QString("%1 (0x%2)").arg(values[i]).arg(values[i], 8, 16, QChar('0'));
+                updateRegResultsTable(address, "32-bit Batch", valueStr, true);
+            }
+        }
+        addLog(QString("✅ Batch read 32-bit %1%2-%3 successful").arg(device).arg(start).arg(start + count - 1), "SUCCESS");
+    } else {
+        addLog(QString("❌ Batch read 32-bit failed: %1").arg(plc_client_get_last_error_string(m_client)), "ERROR");
+    }
+}
+
+void MainWindow::onBatchWrite32()
+{
+    if (!m_connected) { addLog("Not connected", "ERROR"); return; }
+
+    QString device = ui->cbBatch32Type ? ui->cbBatch32Type->currentText() : "DD";
+    uint32_t deviceType = getDeviceCodeFromString(device);
+    uint16_t start = ui->sbBatch32Start ? ui->sbBatch32Start->value() : 100;
+    uint16_t count = ui->sbBatch32Count ? ui->sbBatch32Count->value() : 4;
+
+    if (count > 32) count = 32;
+
+    // Create a simple dialog for batch write
+    QDialog dialog(this);
+    dialog.setWindowTitle("Batch Write 32-bit Values");
+    QVBoxLayout* layout = new QVBoxLayout(&dialog);
+
+    QLabel* label = new QLabel(QString("Enter %1 values for %2%3 to %2%4:")
+                                   .arg(count).arg(device).arg(start).arg(start + count - 1));
+    layout->addWidget(label);
+
+    QTableWidget* table = new QTableWidget(count, 2);
+    table->setHorizontalHeaderLabels({"Address", "Value (hex or decimal)"});
+    for (int i = 0; i < count; i++) {
+        table->setItem(i, 0, new QTableWidgetItem(QString("%1%2").arg(device).arg(start + i)));
+        table->setItem(i, 1, new QTableWidgetItem("0x00000000"));
+    }
+    layout->addWidget(table);
+
+    QPushButton* okBtn = new QPushButton("Write");
+    QPushButton* cancelBtn = new QPushButton("Cancel");
+    QHBoxLayout* btnLayout = new QHBoxLayout();
+    btnLayout->addWidget(okBtn);
+    btnLayout->addWidget(cancelBtn);
+    layout->addLayout(btnLayout);
+
+    connect(okBtn, &QPushButton::clicked, &dialog, &QDialog::accept);
+    connect(cancelBtn, &QPushButton::clicked, &dialog, &QDialog::reject);
+
+    if (dialog.exec() == QDialog::Accepted) {
+        uint32_t values[32];
+        bool allValid = true;
+        for (int i = 0; i < count; i++) {
+            QString text = table->item(i, 1)->text().trimmed();
+            bool ok;
+            uint32_t val;
+            if (text.startsWith("0x") || text.startsWith("0X")) {
+                val = text.mid(2).toUInt(&ok, 16);
+            } else {
+                val = text.toUInt(&ok, 10);
+            }
+            if (ok) {
+                values[i] = val;
+            } else {
+                allValid = false;
+            }
+        }
+
+        if (!allValid) {
+            addLog("❌ Invalid values entered", "ERROR");
+            return;
+        }
+
+        if (plc_client_write_registers_32(m_client, deviceType, start, count, values) == 0) {
+            addLog(QString("✅ Batch write 32-bit to %1%2-%3 successful").arg(device).arg(start).arg(start + count - 1), "SUCCESS");
+            for (int i = 0; i < count; i++) {
+                QString address = QString("%1%2").arg(device).arg(start + i);
+                QString valueStr = QString("%1 (0x%2)").arg(values[i]).arg(values[i], 8, 16, QChar('0'));
+                updateRegResultsTable(address, "32-bit Batch", valueStr, true);
+            }
+        } else {
+            addLog(QString("❌ Batch write 32-bit failed: %1").arg(plc_client_get_last_error_string(m_client)), "ERROR");
+        }
     }
 }
 
@@ -675,6 +895,92 @@ void MainWindow::onWriteFloat()
     }
 }
 
+// ==================== String Address Batch (NEW) ====================
+
+void MainWindow::onStringAdd()
+{
+    if (!ui->twStringBatch) return;
+
+    int row = ui->twStringBatch->rowCount();
+    ui->twStringBatch->insertRow(row);
+    ui->twStringBatch->setItem(row, 0, new QTableWidgetItem("D100"));
+    ui->twStringBatch->setItem(row, 1, new QTableWidgetItem("0"));
+}
+
+void MainWindow::onStringRemove()
+{
+    if (!ui->twStringBatch) return;
+
+    int row = ui->twStringBatch->currentRow();
+    if (row >= 0) {
+        ui->twStringBatch->removeRow(row);
+    }
+}
+
+void MainWindow::onStringClear()
+{
+    if (!ui->twStringBatch) return;
+    ui->twStringBatch->setRowCount(0);
+}
+
+void MainWindow::onStringBatchRead()
+{
+    if (!m_connected) { addLog("Not connected", "ERROR"); return; }
+    if (!ui->twStringBatch) return;
+
+    int count = ui->twStringBatch->rowCount();
+    if (count == 0) {
+        addLog("No addresses to read", "WARNING");
+        return;
+    }
+
+    // Collect addresses
+    std::vector<QString> addressList;
+    for (int i = 0; i < count; i++) {
+        QTableWidgetItem* addrItem = ui->twStringBatch->item(i, 0);
+        if (addrItem) {
+            QString addr = addrItem->text().trimmed();
+            if (!addr.isEmpty()) {
+                addressList.push_back(addr);
+            }
+        }
+    }
+
+    if (addressList.empty()) {
+        addLog("No valid addresses", "WARNING");
+        return;
+    }
+
+    // Convert to C-style array
+    std::vector<const char*> addrPtrs;
+    std::vector<QByteArray> addrBytes;
+    for (const QString& addr : addressList) {
+        addrBytes.push_back(addr.toUtf8());
+        addrPtrs.push_back(addrBytes.back().constData());
+    }
+
+    std::vector<uint32_t> values(addressList.size());
+
+    if (plc_client_read_multiple_string(m_client, addrPtrs.data(), (int)addressList.size(), values.data()) == 0) {
+        addLog(QString("✅ String batch read successful (%1 addresses)").arg(addressList.size()), "SUCCESS");
+
+        for (size_t i = 0; i < addressList.size(); i++) {
+            QString valueStr = QString::number(values[i]);
+            if (ui->twStringBatch->rowCount() > (int)i) {
+                QTableWidgetItem* valItem = ui->twStringBatch->item((int)i, 1);
+                if (valItem) {
+                    valItem->setText(valueStr);
+                } else {
+                    ui->twStringBatch->setItem((int)i, 1, new QTableWidgetItem(valueStr));
+                }
+            }
+            updateRegResultsTable(addressList[i], "String Batch", valueStr, true);
+        }
+    } else {
+        addLog(QString("❌ String batch read failed: %1").arg(plc_client_get_last_error_string(m_client)), "ERROR");
+    }
+}
+
 // ==================== Discrete Operations ====================
 
 void MainWindow::onReadDiscrete()
@@ -771,6 +1077,52 @@ void MainWindow::onReadEnableStatus()
         addLog(QString("✅ Enable Status: %1").arg(status), "SUCCESS");
     } else {
         addLog(QString("❌ Read enable status failed: %1").arg(plc_client_get_last_error_string(m_client)), "ERROR");
+    }
+}
+
+// ==================== Enable/Disable All (NEW) ====================
+
+void MainWindow::onEnableAll()
+{
+    if (!m_connected) { addLog("Not connected", "ERROR"); return; }
+
+    for (int i = 0; i < 8; i++) {
+        if (plc_client_control_discrete(m_client, 0x59, i, DISCRETE_ENABLE) != 0) {
+            addLog(QString("❌ Failed to enable Y%1").arg(i), "ERROR");
+            return;
+        }
+        Sleep(50);
+    }
+    addLog("✅ All Y0-Y7 ENABLED", "SUCCESS");
+
+    // Refresh enable status
+    uint8_t enabled[8];
+    if (plc_client_read_enable_status(m_client, 0x59, 0, 8, enabled) == 0) {
+        for (int i = 0; i < 8; i++) {
+            updateRegResultsTable(QString("Y%1 Enable").arg(i), "Status", enabled[i] ? "ENABLED" : "DISABLED", true);
+        }
+    }
+}
+
+void MainWindow::onDisableAll()
+{
+    if (!m_connected) { addLog("Not connected", "ERROR"); return; }
+
+    for (int i = 0; i < 8; i++) {
+        if (plc_client_control_discrete(m_client, 0x59, i, DISCRETE_DISABLE) != 0) {
+            addLog(QString("❌ Failed to disable Y%1").arg(i), "ERROR");
+            return;
+        }
+        Sleep(50);
+    }
+    addLog("✅ All Y0-Y7 DISABLED", "SUCCESS");
+
+    // Refresh enable status
+    uint8_t enabled[8];
+    if (plc_client_read_enable_status(m_client, 0x59, 0, 8, enabled) == 0) {
+        for (int i = 0; i < 8; i++) {
+            updateRegResultsTable(QString("Y%1 Enable").arg(i), "Status", enabled[i] ? "ENABLED" : "DISABLED", true);
+        }
     }
 }
 

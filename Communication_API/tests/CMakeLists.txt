@@ -10,7 +10,7 @@ function(add_mplc_test TEST_NAME SOURCE_FILE)
     # Add Windows version resource
     if(WIN32)
         configure_file(
-            ${CMAKE_CURRENT_SOURCE_DIR}/../resources/version.rc.in
+            ${CMAKE_CURRENT_SOURCE_DIR}/../resources/test_version.rc.in
             ${CMAKE_CURRENT_BINARY_DIR}/${TEST_NAME}.rc
             @ONLY
         )

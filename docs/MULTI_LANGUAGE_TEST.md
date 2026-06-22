@@ -1,10 +1,11 @@
 # 4. Multi-Language Bindings Test Documentation
-[![Version](https://img.shields.io/badge/version-1.0.3-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.4-blue)]()
 
 ## Purpose
 
 Validate language bindings for Python and C# to ensure the SDK works across different programming environments.
 
+SDK User Manual:[` User_Manual`](User_Manual.md)
 ---
 
 ## Part 1: Python Bindings Test

@@ -2414,8 +2414,5 @@ printf("Error: %s\n", error);
 -[`plc_client_get_last_error()`](plc_client.md#plc_client_get_last_error) - Get error code
 
 ---
-## Version History
-| Version	|Date	        |Changes|
-|-----------|---------------|-------|
-| 1.0.3	    |2026-06-15	    |Complete documentation with all functions|
-| 1.0.0	    |2024-12-23	    |Initial implementation|
+## Version 
+Version: 1.0.4 | Last Updated: 2026-06-22

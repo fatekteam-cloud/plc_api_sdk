@@ -12,7 +12,7 @@ int fatek_build_query(uint8_t stationId, uint8_t command,
                       const uint8_t* data, size_t dataLen,
                       uint8_t** outFrame) {
     if (outFrame == NULL) return -1;
-    if (stationId == 0 || stationId > 254) return -1;
+    if (stationId > 254) return -1;
     
     // Calculate payload: STN(1) + CMD(1) + DATA(n)
     size_t payloadLen = 2 + dataLen;
@@ -87,7 +87,7 @@ int fatek_parse_response(const uint8_t* frame, size_t frameLen,
     
     if (frameLen != (size_t)(1 + 1 + 2 + payloadLen + 2 + 2)) return -1;
     
-    //if (!fatek_verify_crc(frame, frameLen)) return -1;
+    if (!fatek_verify_crc(frame, frameLen)) return -1;
     
     const uint8_t* payload = frame + 4;
     if (outStationId) *outStationId = payload[0];

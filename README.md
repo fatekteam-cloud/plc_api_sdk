@@ -12,6 +12,14 @@ Professional communication SDK for Fatek M-Series PLCs with multi-language suppo
 
 ---
 
+## 📚 Documentation
+
+- **[User Manual](../fatek_com_api/Communication_API/docs/source/User_Manual.md)** - Complete user guide for installation and usage
+- **[API Reference](../fatek_com_api/docs/API_DESIGN.md)** - Full API documentation
+- **[Developer Guide](#building-from-source)** - Build instructions for developers
+
+---
+
 ## ✨ Features
 
 ### Core Features
@@ -37,10 +45,6 @@ Professional communication SDK for Fatek M-Series PLCs with multi-language suppo
 - ✅ **Interactive Testing** - No coding required
 - ✅ **Built-in Logging** with save capability
 
-### Serial Communication Support
-
-- The SDK now supports both Ethernet and Serial (RS-232/RS-485) communication.
-- (See Serial Communication Guide for details.)
 ---
 
 ## 🚀 Quick Start
@@ -53,13 +57,13 @@ PlcClient* client = plc_client_create();
 ConnectionParams params = {"192.168.2.4", 501, 3000, 3, 1};
 plc_client_connect(client, &params);
 
-uint16_t value;
-plc_client_read_register(client, 100, &value);
+uint32_t value;
+plc_client_read_string(client, "D100", &value);
 printf("D100 = %d\n", value);
 
 plc_client_destroy(client);
 ```
----
+
 ### C++ API
 ```cpp
 #include "MPlcClient.hpp"
@@ -69,7 +73,7 @@ MPlc::ConnectionParams params;
 params.ipAddress = "192.168.2.4";
 client.connect(params);
 
-uint16_t value = client.readRegister(100);
+uint16_t value = client.readUInt16("D100");
 std::cout << "D100 = " << value << std::endl;
 ```
 
@@ -80,10 +84,10 @@ using MPlc;
 using var client = new PlcClient();
 var params = new ConnectionParams { ipAddress = "192.168.2.4" };
 client.Connect(params);
-ushort value = client.ReadRegister(100);
+ushort value = client.ReadUInt16("D100");
 Console.WriteLine($"D100 = {value}");
 ```
----
+
 ### Python API
 ```python
 import mplc
@@ -92,30 +96,32 @@ client = mplc.Client()
 params = mplc.ConnectionParams()
 params.ip_address = "192.168.2.4"
 client.connect(params)
-value = client.read_register(100)
+value = client.read_uint16_str("D100")
 print(f"D100 = {value}")
 ```
+
 ---
 
 ## 📦 Installation
 
 ### Option 1: Installer (Recommended)
 
-1. Download `MPlcSDK_Setup.exe`
+1. Download `MPlcSDK_Setup_V1.0.4.exe`
 2. Run as Administrator
 3. Follow installation wizard
-4. SDK installs to `C:\Program Files\MPlcSDK`
+4. SDK installs to `C:\Program Files\MPlcSDK_V1.0.4`
 
-**Installer includes:**
+Installer includes:
+
 - Core SDK DLLs and headers
 - C++ wrapper libraries
-- Python bindings (`.pyd`)
-- C# bindings (`.dll`)
+- Python bindings (.pyd)
+- C# bindings (.dll)
 - Debug Tool (Qt GUI)
 - Complete examples
 - Documentation
 
-### Option 2: Manual Build
+### Option 2: Manual Build (Developers Only)
 
 ```bash
 git clone <repository-url>
@@ -128,13 +134,15 @@ cmake --build . --config Release
 ### Environment Setup
 
 After installation, the installer automatically:
-- Adds `C:\Program Files\MPlcSDK\bin` to system PATH
-- Sets `MPLC_SDK_ROOT` and `MPLC_SDK_BIN` environment variables
 
-**If Debug Tool doesn't open:**
-1. Restart your computer (to refresh PATH)
-2. Or manually add `C:\Program Files\MPlcSDK\bin` to PATH
-3. Or copy `client_lib.dll` and `packet_maker.dll` to the debug tool folder
+- Adds `C:\Program Files\MPlcSDK_V1.0.4\bin` to system PATH
+- Sets `MPLC_SDK_ROOT`, `MPLC_SDK_BIN`, `MPLC_SDK_TOOLS`, `MPLC_SDK_BINDINGS` environment variables
+
+If Debug Tool doesn't open:
+
+- Restart your computer (to refresh PATH)
+- Or manually add `C:\Program Files\MPlcSDK_V1.0.4\bin` to PATH
+- Or copy `client_lib.dll` and `packet_maker.dll` to the debug tool folder
 
 ---
 
@@ -143,29 +151,31 @@ After installation, the installer automatically:
 ### Installed Directory Structure
 
 ```
-C:\Program Files\MPlcSDK\
-├── bin\                          # DLLs and executables
+C:\Program Files\MPlcSDK_V1.0.4\
+├── bin\                          # Runtime DLLs
 │   ├── client_lib.dll
-│   ├── packet_maker.dll
-│   └── mplc_interactive_test.exe
+│   └── packet_maker.dll
 ├── lib\                          # Static libraries
 │   ├── client_lib.lib
+│   ├── client_lib_static.lib
 │   ├── packet_maker.lib
+│   ├── packet_maker_static.lib
 │   └── cpp_wrapper.lib
 ├── include\                      # Header files
 │   ├── plc_client.h
 │   ├── fatek_protocol.h
+│   ├── address_parser.h
 │   └── MPlcClient.hpp
-├── python\                       # Python bindings
-│   └── mplc.pyd
-├── csharp\                       # C# bindings
-│   └── MPlcSDK.dll
-├── tools\debug_tool\             # Qt GUI Debug Tool
+├── tools\                        # Executable tools
+│   ├── mplc_interactive_test.exe
 │   ├── MPlcDebugTool.exe
-│   ├── Qt6Core.dll
-│   ├── Qt6Widgets.dll
-│   ├── platforms\qwindows.dll
-│   └── run_debug_tool.bat
+│   └── platforms\
+│       └── qwindows.dll
+├── bindings\                     # Language bindings
+│   ├── python\
+│   │   └── mplc.pyd
+│   └── csharp\
+│       └── MPlcSDK.dll
 ├── examples\                     # Example source code
 │   ├── c\
 │   ├── cpp\
@@ -189,8 +199,9 @@ The Debug Tool is a complete Qt-based GUI application for testing all SDK functi
 **Method 2:** Desktop shortcut "M-PLC SDK Debug Tool"
 
 **Method 3:** Command line:
+
 ```bash
-cd "C:\Program Files\MPlcSDK\tools\debug_tool"
+cd "C:\Program Files\MPlcSDK_V1.0.4\tools"
 .\MPlcDebugTool.exe
 ```
 
@@ -198,38 +209,20 @@ cd "C:\Program Files\MPlcSDK\tools\debug_tool"
 
 | Tab | Features |
 |-----|----------|
-| **Connection** | Set IP, Port, Timeout, Connect/Disconnect |
-| **Registers** | Read/Write single/batch registers |
-| **Discrete** | Read/Write single/batch discrete points with LED indicators |
-| **Random Access** | Mixed read/write with dynamic item management |
-| **Control** | PLC RUN/STOP, System Status |
-| **Diagnostics** | Loopback test, Enable status read |
-| **Log** | Real-time logging with save to file |
-
-### Random Access Tab Features
-
-The Random Access tab supports reading/writing different data types in ONE request:
-
-| Type | Code | Size | Description |
-|------|------|------|-------------|
-| D | 0x44 | 2 bytes | 16-bit Data Register |
-| R | 0x52 | 2 bytes | 16-bit Register |
-| DD | 0x4444 | 4 bytes | 32-bit Double Word |
-| X | 0x58 | 1 byte | Input Bit |
-| Y | 0x59 | 1 byte | Output Bit |
-| M | 0x4D | 1 byte | Internal Relay Bit |
-
-**Features:**
-- Add/Remove items dynamically
-- Predefined templates (Load Default Read/Write)
-- Clear all items
-- Results displayed in the same table
+| Connection | Set IP, Port, Timeout, Connect/Disconnect |
+| Registers | Read/Write single/batch registers (16-bit, 32-bit, Float) |
+| Discrete | Read/Write single/batch discrete points with LED indicators |
+| Random Access | Mixed read/write with dynamic item management |
+| Control | PLC RUN/STOP, System Status |
+| Diagnostics | Loopback test, Enable status read |
+| Log | Real-time logging with save to file |
 
 ---
 
 ## 💻 Usage Examples
 
-### C - Read Register
+### C - Read Register (String Address)
+
 ```c
 #include "plc_client.h"
 
@@ -241,9 +234,9 @@ int main() {
     params.port = 501;
     
     if (plc_client_connect(client, &params) == 0) {
-        uint16_t value;
-        plc_client_read_register(client, 100, &value);
-        printf("D100 = %d\n", value);
+        uint32_t value;
+        plc_client_read_string(client, "D100", &value);
+        printf("D100 = %u\n", value);
         plc_client_disconnect(client);
     }
     
@@ -253,6 +246,7 @@ int main() {
 ```
 
 ### C++ - Subscribe with Lambda
+
 ```cpp
 #include "MPlcClient.hpp"
 
@@ -262,8 +256,8 @@ int main() {
     params.ipAddress = "192.168.2.4";
     client.connect(params);
     
-    // Subscribe with callback
-    auto handle = client.subscribeRegister(100, 
+    // Subscribe to D100 with callback
+    auto handle = client.subscribeRegisterEx(0x44, 100, 
         [](const std::string& addr, uint32_t value) {
             std::cout << addr << " changed to: " << value << std::endl;
         }, 500);
@@ -276,6 +270,7 @@ int main() {
 ```
 
 ### Python - Batch Read
+
 ```python
 import mplc
 
@@ -285,14 +280,15 @@ params.ip_address = "192.168.2.4"
 client.connect(params)
 
 # Read 10 registers in one request
-values = client.read_registers(100, 10)
+values = client.read_registers_ex(mplc.ExtendedDeviceType.D, 100, 10)
 for i, v in enumerate(values):
     print(f"D{100+i} = {v}")
 
 client.disconnect()
 ```
 
-### C# - Random Mixed Access
+### C# - Read Float
+
 ```csharp
 using MPlc;
 
@@ -300,25 +296,25 @@ using var client = new PlcClient();
 var params = new ConnectionParams { ipAddress = "192.168.2.4" };
 client.Connect(params);
 
-// Read different types in one request
-ushort d100 = client.ReadRegister(100);
-bool m50 = client.ReadDiscrete(DeviceType.M, 50);
-ushort d200 = client.ReadRegister(200);
-bool y10 = client.ReadDiscrete(DeviceType.Y, 10);
+float pressure = client.ReadFloat("DR100");
+Console.WriteLine($"Pressure = {pressure:F2} kPa");
 
-Console.WriteLine($"D100={d100}, M50={m50}, D200={d200}, Y10={y10}");
+client.Disconnect();
 ```
+
 ---
 
 ## 🧪 Testing
 
-### Run All Tests [Locally In Project development]
+### Run All Tests (Developer)
+
 ```bash
 cd build
 ctest -C Release --output-on-failure
 ```
 
-### Run Individual Tests [Locally In Project development]
+### Run Individual Tests (Developer)
+
 ```bash
 cd build/bin
 
@@ -332,7 +328,8 @@ cd build/bin
 .\test_data_types.exe          # Data type conversion
 ```
 
-### Test Results 
+### Test Results
+
 ```
 100% tests passed, 0 tests failed out of 8
 
@@ -345,119 +342,75 @@ Test #6: test_enable_loopback ......... Passed
 Test #7: test_address_parser .......... Passed
 Test #8: test_data_types .............. Passed
 ```
- 
-### Run Examples  [Locally In Project development]
-```bash
-cd build/bin
-
-# C Examples
-.\basic_read.exe
-.\basic_write.exe
-.\batch_operations.exe
-.\discrete_operations.exe
-.\plc_control.exe
-.\loopback_test.exe
-.\mplc_interactive_test.exe
-
-# C++ Example
-.\cpp_example.exe
-
-# === The commands for Testing Python === 
-    @ref (#building-from-source)
-
-    inside build folder run 
-    - "cd bin"
-    run:  python -c "import mplc; print('Python module loaded successfully')" 
-    python python_example.py
-
-
-# === The command for Testing Csharp and setup ====
-    @ref (#building-from-source)
-
-    cd ../..
-    mkdir csharp_bindings\lib -Force
-    copy build\bin\*.dll csharp_bindings\lib\
-
-    cd csharp_bindings
-    dotnet build -c Release
-    dotnet run --no-build -c Release
-```
-
-# 📚 Documentation
-
-### Generate Documentation
-```bash
-# Using Sphinx (for integrated documentation)
-cd docs
-sphinx-build -b html source build/html
-start build/html/index.html
-```
-
-### Documentation Includes
-- API Reference (C, C++, Python, C#)
-- Architecture Overview
-- Test Documentation
-- Debug Tool Guide
-- Multi-Language Examples
 
 ---
 
-## 🔧 Building from Source
-### Build Commands
+## 🔧 Building from Source [FOR DEVELOPERS]
+
+### Prerequisites
+
+- CMake 3.16+
+- C/C++ Compiler (MSVC 2019+ or GCC 9+)
+- (Optional) Qt 6.8.3+ for Debug Tool
+- (Optional) Python 3.8+ for Python bindings
+- (Optional) .NET 8.0+ for C# bindings
+
+### Build SDK Core
+
 ```bash
-# Clone repository
-git clone <repository-url>
+# Navigate to project root
 cd Communication_API
 
-# Configure and build
+# Create build directory
 mkdir build && cd build
+
+# Configure with CMake
 cmake .. -DCMAKE_BUILD_TYPE=Release
+
+# Build the SDK
 cmake --build . --config Release
 
-# Run tests
+# Run tests (optional)
 ctest -C Release
+```
 
-# Build Debug Tool (requires Qt)
-cmake .. -DBUILD_DEBUG_TOOL=ON
+### Build Debug Tool (Qt GUI)
+
+```bash
+# Navigate to tools directory
+cd Communication_API/tools
+
+# Create build directory
+mkdir build && cd build
+
+# Configure with CMake (enable debug tool)
+cmake .. -DBUILD_DEBUG_TOOL=ON -DCMAKE_BUILD_TYPE=Release
+
+# Build the debug tool
 cmake --build . --config Release
 ```
 
----
+### Build Python Bindings
 
-## 🐛 Troubleshooting
-
-### Debug Tool Won't Open
-
-| Issue | Solution |
-|-------|----------|
-| DLL not found | Restart PC or add `C:\Program Files\MPlcSDK\bin` to PATH |
-| Platform plugin error | Ensure `platforms\qwindows.dll` exists |
-
-### Python Import Error
 ```bash
-# Add python folder to PYTHONPATH
-set PYTHONPATH=%PYTHONPATH%;C:\Program Files\MPlcSDK\python
-
-# Or copy .pyd to your project folder
-copy "C:\Program Files\MPlcSDK\python\mplc.pyd" .
+# Python bindings are built with the core SDK
+# Ensure Python is installed and pybind11 is available
+cd build
+cmake .. -DBUILD_PYTHON_BINDINGS=ON -DCMAKE_BUILD_TYPE=Release
+cmake --build . --config Release
 ```
 
-### C# Build Error
+### Build C# Bindings
+
 ```bash
-# Copy DLLs to project folder
-copy "C:\Program Files\MPlcSDK\bin\*.dll" .
-dotnet build
+# C# bindings are built separately using dotnet
+cd Communication_API/csharp_bindings
+dotnet build -c Release
+dotnet run --no-build -c Release
 ```
 
-### Connection Failed
-| Issue | Check |
-|-------|-------|
-| Wrong IP | Verify PLC IP in UperLogic |
-| Wrong port | Port 500 (Fatek) or 502 (Modbus) |
-| Cable | Ethernet connection |
-| Firewall | Allow port in Windows Firewall |
-
 ---
+
 ## 📊 Supported Protocol Commands
 
 | CMD | Name | Description | Status |
@@ -476,16 +429,52 @@ dotnet build
 
 ---
 
-## 📞 Support
+## 🐛 Troubleshooting
 
-- **Website:** https://fatek.com
-- **Documentation:** `C:\Program Files\MPlcSDK\docs\index.html`
+### Debug Tool Won't Open
+
+| Issue | Solution |
+|-------|----------|
+| DLL not found | Restart PC or add `C:\Program Files\MPlcSDK_V1.0.4\bin` to PATH |
+| Platform plugin error | Ensure `platforms\qwindows.dll` exists |
+
+### Python Import Error
+
+```bash
+# Add python folder to PYTHONPATH
+set PYTHONPATH=%PYTHONPATH%;C:\Program Files\MPlcSDK_V1.0.4\bindings\python
+
+# Or copy .pyd to your project folder
+copy "C:\Program Files\MPlcSDK_V1.0.4\bindings\python\mplc.pyd" .
+```
+
+### C# Build Error
+
+```bash
+# Copy DLLs to project folder
+copy "C:\Program Files\MPlcSDK_V1.0.4\bin\*.dll" .
+dotnet build
+```
+
+### Connection Failed
+
+| Issue | Check |
+|-------|-------|
+| Wrong IP | Verify PLC IP in UperLogic |
+| Wrong port | Port 501 (Fatek default) |
+| Cable | Ethernet connection |
+| Firewall | Allow port in Windows Firewall |
 
 ---
 
-**Version:** 1.0.3
-**Last Updated:** 2026-06-03  
+## 📞 Support
+
+- Website: https://fatek.com
+- Documentation: [`MPLC SDK`](../fatek_com_api/Communication_API/docs/source/mainpage.md)
+- User Manual: [User Manual](../fatek_com_api/Communication_API/docs/source/User_Manual.md)
+
+---
+
+**Version:** 1.0.4  
+**Last Updated:** 2026-06-22  
 **Status:** Ready
-
-
-

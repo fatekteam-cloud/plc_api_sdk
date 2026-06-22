@@ -5,6 +5,8 @@
 
 Validate the C client library functionality including connection management, register operations, discrete operations, batch operations, random mixed access, and PLC control commands.
 
+SDK User Manual:[` User_Manual`](User_Manual.md)
+
 **Related Documentation:**
 - [Client Library API](client_lib/plc_client.md)
 - [Packet Maker API](packet_maker/packet_maker.md)
@@ -287,4 +289,4 @@ DataTypeTestCase tests[] = {
     Test #8: test_data_types .............. Passed
 ```
 
-Version: 1.0.4 | Last Updated: 2026-06-18
+Version: 1.0.4 | Last Updated: 2026-06-22

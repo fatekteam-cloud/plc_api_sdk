@@ -17,6 +17,13 @@ endif()
 # Find Python
 find_package(Python REQUIRED COMPONENTS Interpreter Development)
 
+# Add version resource for Windows
+if(WIN32)
+    set(SOURCES mplc_bindings.cpp ${CMAKE_BINARY_DIR}/mplc_version.rc)
+else()
+    set(SOURCES mplc_bindings.cpp)
+endif()
+
 # Create Python module
 pybind11_add_module(mplc mplc_bindings.cpp)
 target_link_libraries(mplc PRIVATE cpp_wrapper)

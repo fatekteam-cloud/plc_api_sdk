@@ -1,5 +1,5 @@
 # Client Communication Library
-project(client_lib VERSION 1.0.3 LANGUAGES C)
+project(client_lib VERSION 1.0.4 LANGUAGES C)
 
 find_package(Threads REQUIRED)
 
@@ -13,6 +13,11 @@ set(HEADERS
     src/tcp_transport.h
     src/serial_transport.h
 )
+
+# Add version resource for Windows
+if(WIN32)
+    list(APPEND SOURCES ${CMAKE_BINARY_DIR}/client_lib_version.rc)
+endif()
 
 # Create both static and shared libraries
 add_library(client_lib_static STATIC ${SOURCES} ${HEADERS})

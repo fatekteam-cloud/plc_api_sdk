@@ -49,12 +49,18 @@ private slots:
     // 16-bit
     void onReadRegister16();
     void onWriteRegister16();
+
+    // 16-bit Word Devices (WX/WY/WM/WS/WT/WC/RT/RC)
+    void onReadWord16();
+    void onWriteWord16();
+
+    // Batch 16-bit (Updated with device type selector)
     void onBatchRead16();
     void onBatchWrite16();
 
-    // 16-bit Word Devices (WX/WY/WM/WS/WT/WC)
-    void onReadWord16();
-    void onWriteWord16();
+    // Batch 32-bit (NEW)
+    void onBatchRead32();
+    void onBatchWrite32();
 
     // 32-bit (DD/DR/DF)
     void onReadRegister32();
@@ -68,12 +74,20 @@ private slots:
     void onReadFloat();
     void onWriteFloat();
 
+    // String Address Batch (NEW)
+    void onStringAdd();
+    void onStringRemove();
+    void onStringClear();
+    void onStringBatchRead();
+
     // ==================== Discrete Tab ====================
     void onReadDiscrete();
     void onWriteDiscrete();
     void onBatchReadDiscrete();
     void onBatchWriteDiscrete();
     void onReadEnableStatus();
+    void onEnableAll();      // NEW
+    void onDisableAll();     // NEW
 
     // ==================== Control Tab ====================
     void onGetSystemStatus();
@@ -124,6 +138,9 @@ private:
     // Setup functions
     void setupUI();
     void setupSignals();
+
+    // Helper to get device code from string
+    uint32_t getDeviceCodeFromString(const QString& deviceStr);
 };
 
 #endif // MAINWINDOW_H

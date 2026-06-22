@@ -188,37 +188,37 @@ bool Client::isConnected() const noexcept {
     return plc_client_is_connected(m_impl->client) != 0;
 }
 
-// ==================== Legacy Register Operations (D only) ====================
+// // ==================== Legacy Register Operations (D only) ====================
 
-uint16_t Client::readRegister(uint16_t address) {
-    m_impl->checkConnected();
-    uint16_t value;
-    int result = plc_client_read_register(m_impl->client, address, &value);
-    m_impl->checkResult(result, "Read register");
-    return value;
-}
+// uint16_t Client::readRegister(uint16_t address) {
+//     m_impl->checkConnected();
+//     uint16_t value;
+//     int result = plc_client_read_register(m_impl->client, address, &value);
+//     m_impl->checkResult(result, "Read register");
+//     return value;
+// }
 
-void Client::writeRegister(uint16_t address, uint16_t value) {
-    m_impl->checkConnected();
-    int result = plc_client_write_register(m_impl->client, address, value);
-    m_impl->checkResult(result, "Write register");
-}
+// void Client::writeRegister(uint16_t address, uint16_t value) {
+//     m_impl->checkConnected();
+//     int result = plc_client_write_register(m_impl->client, address, value);
+//     m_impl->checkResult(result, "Write register");
+// }
 
-std::vector<uint16_t> Client::readRegisters(uint16_t startAddress, uint16_t count) {
-    m_impl->checkConnected();
-    std::vector<uint16_t> values(count);
-    int result = plc_client_read_registers(m_impl->client, startAddress, count, values.data());
-    m_impl->checkResult(result, "Read registers");
-    return values;
-}
+// std::vector<uint16_t> Client::readRegisters(uint16_t startAddress, uint16_t count) {
+//     m_impl->checkConnected();
+//     std::vector<uint16_t> values(count);
+//     int result = plc_client_read_registers(m_impl->client, startAddress, count, values.data());
+//     m_impl->checkResult(result, "Read registers");
+//     return values;
+// }
 
-void Client::writeRegisters(uint16_t startAddress, const std::vector<uint16_t>& values) {
-    m_impl->checkConnected();
-    int result = plc_client_write_registers(m_impl->client, startAddress, 
-                                             static_cast<uint16_t>(values.size()), 
-                                             values.data());
-    m_impl->checkResult(result, "Write registers");
-}
+// void Client::writeRegisters(uint16_t startAddress, const std::vector<uint16_t>& values) {
+//     m_impl->checkConnected();
+//     int result = plc_client_write_registers(m_impl->client, startAddress, 
+//                                              static_cast<uint16_t>(values.size()), 
+//                                              values.data());
+//     m_impl->checkResult(result, "Write registers");
+// }
 
 // ==================== Word Device Operations (16-bit) ====================
 
@@ -236,6 +236,57 @@ void Client::writeWordDevice(ExtendedDeviceType type, uint16_t address, uint16_t
     uint32_t deviceTypeVal = static_cast<uint32_t>(type);
     int result = plc_client_write_register_ex(m_impl->client, deviceTypeVal, address, value);
     m_impl->checkResult(result, "Write word device");
+}
+
+// ==================== Batch 32-bit operations ====================
+
+std::vector<uint32_t> Client::readRegisters32(ExtendedDeviceType type, 
+                                               uint16_t startAddress, uint16_t count) {
+    std::vector<uint32_t> values(count);
+    readRegisters32(static_cast<uint32_t>(type), startAddress, count, values);
+    return values;
+}
+
+void Client::writeRegisters32(ExtendedDeviceType type, uint16_t startAddress, 
+                               const std::vector<uint32_t>& values) {
+    writeRegisters32(static_cast<uint32_t>(type), startAddress, 
+                     static_cast<uint16_t>(values.size()), values.data());
+}
+
+// ==================== Batch Operations for any device type ====================
+
+void Client::readRegistersEx(uint32_t deviceType, uint16_t startAddress, 
+                              uint16_t count, std::vector<uint16_t>& values) {
+    m_impl->checkConnected();
+    values.resize(count);
+    int result = plc_client_read_registers_ex(m_impl->client, deviceType, 
+                                               startAddress, count, values.data());
+    m_impl->checkResult(result, "Read registers ex");
+}
+
+void Client::writeRegistersEx(uint32_t deviceType, uint16_t startAddress, 
+                               uint16_t count, const uint16_t* values) {
+    m_impl->checkConnected();
+    int result = plc_client_write_registers_ex(m_impl->client, deviceType, 
+                                                startAddress, count, values);
+    m_impl->checkResult(result, "Write registers ex");
+}
+
+void Client::readRegisters32(uint32_t deviceType, uint16_t startAddress, 
+                              uint16_t count, std::vector<uint32_t>& values) {
+    m_impl->checkConnected();
+    values.resize(count);
+    int result = plc_client_read_registers_32(m_impl->client, deviceType, 
+                                               startAddress, count, values.data());
+    m_impl->checkResult(result, "Read registers 32");
+}
+
+void Client::writeRegisters32(uint32_t deviceType, uint16_t startAddress, 
+                               uint16_t count, const uint32_t* values) {
+    m_impl->checkConnected();
+    int result = plc_client_write_registers_32(m_impl->client, deviceType, 
+                                                startAddress, count, values);
+    m_impl->checkResult(result, "Write registers 32");
 }
 
 // ==================== Discrete Operations ====================

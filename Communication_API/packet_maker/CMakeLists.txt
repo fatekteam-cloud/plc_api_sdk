@@ -1,5 +1,5 @@
 # Packet Maker Library
-project(packet_maker VERSION 1.0.3 LANGUAGES C)
+project(packet_maker VERSION 1.0.4 LANGUAGES C)
 
 set(SOURCES 
     src/fatek_protocol.c 
@@ -11,6 +11,11 @@ set(HEADERS
     include/address_parser.h
     src/fatek_crc.h
 )
+
+# Add version resource for Windows
+if(WIN32)
+    list(APPEND SOURCES ${CMAKE_BINARY_DIR}/packet_maker_version.rc)
+endif()
 
 # Create both static and shared libraries
 add_library(packet_maker_static STATIC ${SOURCES} ${HEADERS})

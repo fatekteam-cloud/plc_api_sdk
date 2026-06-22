@@ -1,6 +1,6 @@
 # serial_transport.h - Cross-Platform Serial Communication
 
-[![Version](https://img.shields.io/badge/version-1.0.3-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.4-blue)]()
 **File:** `serial_transport.h` / `serial_transport.c` | **Module:** [`client_lib`](client_lib.md)
 
 ## Overview
@@ -549,8 +549,5 @@ if (received == sizeof(testData) &&
 serial_close(&conn);
 ```
 
-### Version History
-|Version	|Date	    |Changes|
-|-----------|-----------|---------|
-|1.0.3	    |2026-06-15	|Complete documentation|
-|1.0.0	    |2024-12-23	|Initial implementation|
+## Version
+Version: 1.0.4 | Last Updated: 2026-06-22

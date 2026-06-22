@@ -2,11 +2,13 @@
 
 [![Version](https://img.shields.io/badge/version-1.0.4-blue)]()
 
+SDK User Manual:[` User_Manual`](User_Manual.md)
+
 ## Overview
-- After installing the M-PLC SDK using `MPlcSDK_Setup_V1.0.3.exe`, the SDK is installed to: 
+- After installing the M-PLC SDK using `MPlcSDK_Setup_V1.0.4.exe`, the SDK is installed to: 
 
 ```
-C:\Program Files\MPlcSDK_V1.0.3\
+C:\Program Files\MPlcSDK_V1.0.4\
 ```
 
 > **💡 Note:** All example source files are installed with the SDK.
@@ -19,7 +21,7 @@ C:\Program Files\MPlcSDK_V1.0.3\
 ## Folder Layout
 
 ```
-C:\Program Files\MPlcSDK_V1.0.3
+C:\Program Files\MPlcSDK_V1.0.4
 │
 ├── bin\                                 # Runtime binaries (DLLs and executables)
 │ ├── client_lib.dll                     # Core C client library
@@ -172,7 +174,7 @@ C:\Program Files\MPlcSDK_V1.0.3
 **Usage:**
 ```python
 import sys
-sys.path.append(r"C:\Program Files\MPlcSDK_V1.0.3\python")
+sys.path.append(r"C:\Program Files\MPlcSDK_V1.0.4\python")
 import mplc
 ```
 
@@ -273,11 +275,4 @@ link_directories(${MPLC_SDK_PATH}/lib)
 target_link_libraries(your_target client_lib packet_maker)
 ```
 
-### Version History
-| Version	| Date	| Changes| 
-|-----------|-------|--------|
-| 1.0.4	| 2026-06-18	| Complete folder structure documentation| 
-| 1.0.0	| 2024-12-23	| Initial SDK release| 
-
-
-**Version:** 1.0.4 | Last Updated: 2026-06-18
+**Version:** 1.0.4 | Last Updated: 2026-06-22

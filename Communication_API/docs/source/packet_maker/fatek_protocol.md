@@ -524,8 +524,5 @@ if (errorCode != ERR_NO_ERROR) {
 }
 ```
 
-## Version History
-| Version	| Date	    | Changes|
-|-----------|-----------|---------| 
-| 1.0.3	| 2026-06-15	| Complete documentation with detailed function descriptions| 
-| 1.0.0	| 2024-12-23	| Initial implementation| 
+## Version 
+Version: 1.0.4 | Last Updated: 2026-06-22
