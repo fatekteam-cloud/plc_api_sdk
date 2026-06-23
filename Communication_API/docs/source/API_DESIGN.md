@@ -282,7 +282,7 @@ SDK User Manual:[` User_Manual`](User_Manual.md)
 ---
 ## 7. Complete Usage Examples
 ### Example 1: Basic Read/Write (C)
-** Full Documentation**: [`client_library`](client_lib/plc_client.md)
+**Full Documentation**: [`client_library`](client_lib/plc_client.md)
 ```c
     #include <stdio.h>
     #include "plc_client.h"

@@ -58,6 +58,10 @@ html_theme_options = {
     'sidebar_width': '200px',
     'page_width': '100%',
 }
+
+html_copy_source = False
+html_show_sourcelink = False
+
 html_title = 'M-PLC SDK Documentation - V1.0.4'
 html_short_title = 'M-PLC SDK'
 

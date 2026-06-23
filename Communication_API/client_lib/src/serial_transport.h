@@ -20,10 +20,14 @@ typedef struct {
 #endif
     char portName[50];
     int baudRate;
+    int dataBits;      
+    int stopBits;      
+    char parity;       
     int isOpen;
 } SerialConnection;
 
-int serial_open(SerialConnection* conn, const char* port, int baudRate);
+int serial_open(SerialConnection* conn, const char* port, int baudRate, 
+                int dataBits, int stopBits, char parity);
 void serial_close(SerialConnection* conn);
 int serial_is_open(SerialConnection* conn);
 int serial_send(SerialConnection* conn, const uint8_t* data, size_t len);

@@ -16,12 +16,17 @@
         }
     }
     
-    int serial_open(SerialConnection* conn, const char* port, int baudRate) {
+    // UPDATED: Added dataBits, stopBits, parity parameters
+    int serial_open(SerialConnection* conn, const char* port, int baudRate,
+                    int dataBits, int stopBits, char parity) {
         if (!conn || !port) return -1;
         
         memset(conn, 0, sizeof(SerialConnection));
         strncpy(conn->portName, port, sizeof(conn->portName) - 1);
         conn->baudRate = baudRate;
+        conn->dataBits = dataBits;    
+        conn->stopBits = stopBits;    
+        conn->parity = parity;       
         
         char portPath[50];
         sprintf(portPath, "\\\\.\\%s", port);
@@ -43,9 +48,11 @@
         }
         
         dcb.BaudRate = baudrate_to_windows_constant(baudRate);
-        dcb.ByteSize = 8;
-        dcb.StopBits = ONESTOPBIT;
-        dcb.Parity = NOPARITY;
+        
+        dcb.ByteSize = (BYTE)dataBits;
+        dcb.StopBits = (stopBits == 1) ? ONESTOPBIT : (stopBits == 2) ? TWOSTOPBITS : ONESTOPBIT;
+        dcb.Parity = (parity == 'E') ? EVENPARITY : (parity == 'O') ? ODDPARITY : NOPARITY;
+        
         dcb.fDtrControl = DTR_CONTROL_ENABLE;
         dcb.fRtsControl = RTS_CONTROL_ENABLE;
         
@@ -107,12 +114,16 @@
 
 #else
     // Linux serial implementation
-    int serial_open(SerialConnection* conn, const char* port, int baudRate) {
+int serial_open(SerialConnection* conn, const char* port, int baudRate,
+                    int dataBits, int stopBits, char parity) {
         if (!conn || !port) return -1;
         
         memset(conn, 0, sizeof(SerialConnection));
         strncpy(conn->portName, port, sizeof(conn->portName) - 1);
         conn->baudRate = baudRate;
+        conn->dataBits = dataBits;    
+        conn->stopBits = stopBits;    
+        conn->parity = parity;      
         
         conn->fd = open(port, O_RDWR | O_NOCTTY | O_SYNC);
         if (conn->fd < 0) {
@@ -139,8 +150,14 @@
         
         cfsetospeed(&tty, speed);
         cfsetispeed(&tty, speed);
+
+        tty.c_cflag = (tty.c_cflag & ~CSIZE);
+        if (dataBits == 7) {
+            tty.c_cflag |= CS7;
+        } else {
+            tty.c_cflag |= CS8;
+        }
         
-        tty.c_cflag = (tty.c_cflag & ~CSIZE) | CS8;
         tty.c_iflag &= ~IGNBRK;
         tty.c_lflag = 0;
         tty.c_oflag = 0;
@@ -149,8 +166,23 @@
         
         tty.c_iflag &= ~(IXON | IXOFF | IXANY);
         tty.c_cflag |= (CLOCAL | CREAD);
-        tty.c_cflag &= ~(PARENB | PARODD);
-        tty.c_cflag &= ~CSTOPB;
+
+        if (parity == 'E') {
+            tty.c_cflag |= PARENB;
+            tty.c_cflag &= ~PARODD;
+        } else if (parity == 'O') {
+            tty.c_cflag |= PARENB;
+            tty.c_cflag |= PARODD;
+        } else {
+            tty.c_cflag &= ~PARENB;
+        }
+        
+        if (stopBits == 2) {
+            tty.c_cflag |= CSTOPB;
+        } else {
+            tty.c_cflag &= ~CSTOPB;
+        }
+        
         tty.c_cflag &= ~CRTSCTS;
         
         if (tcsetattr(conn->fd, TCSANOW, &tty) != 0) {

@@ -77,7 +77,7 @@ static int get_device_data_size(uint32_t deviceType, uint8_t isBit) {
             return 2;
         
         default:
-            return 2;
+            return -1;
     }
 }
 
@@ -434,8 +434,11 @@ int plc_client_connect_ex(PlcClient* client, const ExtendedConnectionParams* par
         memcpy(&client->params.connection.serial, &params->connection.serial, sizeof(SerialParams));
         
         result = serial_open(&client->serial, 
-                             params->connection.serial.portName,
-                             params->connection.serial.baudRate);
+                     params->connection.serial.portName,
+                     params->connection.serial.baudRate,
+                     params->connection.serial.dataBits,
+                     params->connection.serial.stopBits,
+                     params->connection.serial.parity);
     }
     
     if (result == 0) {

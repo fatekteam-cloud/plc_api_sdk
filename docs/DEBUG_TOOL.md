@@ -80,7 +80,7 @@ Item 5: WS100 (16-bit word device)
 ```
 
 #### **Supported Device Types:**
-** Full documentation** :[`Packet_maker`](address_parser.md)
+**Full documentation** :[`Packet_maker`](address_parser.md)
 | Type | Code | Size | Description |
 |------|------|------|-------------|
 | D | 0x44 | 2 bytes | 16-bit Data Register |
