@@ -1,16 +1,16 @@
-# fatek_protocol.h - Protocol Frame Builder/Parser
+# **Fatek_Protocol - Protocol Frame Builder/Parser**
 
-[![Version](https://img.shields.io/badge/version-1.0.4-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.5-blue)]()
 **File:** `fatek_protocol.h` / `fatek_protocol.c` |  **Module:** [`packet_maker`](packet_maker.md)
 
 ## Overview
 
 This module implements the complete Fatek binary protocol frame building and parsing. It handles all 11 command codes (40H through 4EH) used for M-PLC communication.
 
-## 📁 Related Examples
+## Related Examples
 > **💡 Note:** All example source files are installed with the SDK.
 ```
-(C:/Program Files/MPlcSDK_V1.0.4/examples/)
+(C:/Program Files/MPlcSDK_V1.0.5/examples/)
 ```
 
 | Example | Description |
@@ -201,13 +201,13 @@ Offset | 0    | 1    | 2-3    | 4    | 5    | 6    | 7-9  | ... | n-4  | n-2  | 
 -------|------|------|--------|------|------|------|------|-----|------|------|-----
 Value  | 0x52 | 0x10 | 0x0006 | STN  | 0x40 | ERR  | STATUS(3) | CRC-H | CRC-L | 0x55AA
 
-## see Also
+### see Also
 - [`CRC Module`](fatek_crc.md) - CRC16-Modbus implementation
 - [`Address Parser`](address_parser.md) - Device address parsing
 - [`Client Library`](../client_lib/plc_client.md) - High-level C API
 
 ---
-## Detailed Function Documentation
+## Detailed Function Documentation - ALL
 ### `fatek_build_query()`
 
 ```c
@@ -263,7 +263,7 @@ int fatek_build_query(uint8_t stationId, uint8_t command,
 | 8	    | Return frame length|
 ---
 
-## Example: Build System Status Query
+### Example
 ```c
 uint8_t* frame = NULL;
 int len = fatek_build_query(0x01, CMD_SYSTEM_STATUS, NULL, 0, &frame);
@@ -301,7 +301,7 @@ if (len > 0) {
 - [`fatek_calculate_crc()`](fatek_protocol.md#fatek_calculate_crc) - CRC calculation
 
 ---
-## Detailed Function Documentation
+
 ### `fatek_parse_response()`
 
 ```c
@@ -318,7 +318,6 @@ int fatek_parse_response(const uint8_t* frame, size_t frameLen,
         frame[frameLen - 1] != FATEK_TERMINATOR_LOW) {
         return -1;
     }
-    // full code implementation in File: fatek_protocol.c
     }
 ```
 ### Purpose
@@ -353,7 +352,7 @@ int fatek_parse_response(const uint8_t* frame, size_t frameLen,
 | Length field	| Must match actual frame size|
 ---
 
-## Example: Parse System Status Response
+### Example
 ```c
 // Received frame (example)
 uint8_t response[] = {
@@ -408,7 +407,6 @@ if (data) {
 - [`fatek_verify_crc()`](fatek_protocol.md#fatek_verify_crc) - Validate frame CRC
 
 ---
-## Detailed Function Documentation
 ### `fatek_calculate_crc()`
 
 ### Purpose
@@ -428,11 +426,10 @@ uint16_t crc = fatek_calculate_crc(buffer, sizeof(buffer));
 // crc = 0xA184
 ```
 
-## See Also
+### See Also
 [`fatek_crc16_modbus()`](fatek_crc.md#implementation) - Core implementation
 
 ---
-## Detailed Function Documentation
 ### `fatek_verify_crc()`
 
 ```c
@@ -441,8 +438,7 @@ int fatek_verify_crc(const uint8_t* frame, size_t frameLen) {
     
     size_t crcDataLen = 2 + ((frame[2] << 8) | frame[3]);
     uint8_t* crcData = (uint8_t*)malloc(crcDataLen);
-    
-    // full code implementation in File: fatek_protocol.c
+
     // Received CRC is high byte first
     uint16_t receivedCrc = frame[frameLen - 4] | (frame[frameLen - 3] << 8);
     return (calculatedCrc == receivedCrc);
@@ -482,7 +478,6 @@ if (fatek_verify_crc(response, received)) {
 }
 ```
 ---
-## Detailed Function Documentation
 ### `fatek_error_string()`
 
 ```c
@@ -514,7 +509,7 @@ const char* fatek_error_string(uint8_t errorCode) {
 | 0x0A	| "Illegal address"| 
 | other	| "Unknown error"| 
 
-### Usage Example
+### Example: Fatek Error String
 ```c
 uint8_t errorCode;
 fatek_parse_response(frame, frameLen, NULL, NULL, &errorCode, NULL, NULL);
@@ -525,4 +520,4 @@ if (errorCode != ERR_NO_ERROR) {
 ```
 
 ## Version 
-Version: 1.0.4 | Last Updated: 2026-06-22
+Version: 1.0.5 | Last Updated: 2026-06-26

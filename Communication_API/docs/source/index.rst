@@ -1,4 +1,4 @@
-**M-PLC Communication SDK Documentation** - **V1.0.4**
+**M-PLC Communication SDK Documentation** - **V1.0.5**
 
 Welcome to the M-PLC Communication SDK documentation. This SDK provides a complete solution for communicating with Fatek M-Series PLCs.
 

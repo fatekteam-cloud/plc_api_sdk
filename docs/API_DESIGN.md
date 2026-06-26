@@ -1,10 +1,11 @@
-# 1. M-PLC Communication API - Design Specification
-[![Version](https://img.shields.io/badge/version-1.0.4-blue)]()
+# **1. M-PLC Communication API - Design Specification**
+[![Version](https://img.shields.io/badge/version-1.0.5-blue)]()
 
 ## 1. Project Objective
 Building a professional-grade communication SDK for Fatek M-Series PLCs that can be packaged as a complete solution (DLLs + Headers + Documentation + Examples).
 
 SDK User Manual:[` User_Manual`](User_Manual.md)
+
 ## 2. Core Design Principles
 - **Simple API** - Easy to learn and use
 - **Thread-safe** - Safe for multi-threaded applications  
@@ -291,7 +292,7 @@ SDK User Manual:[` User_Manual`](User_Manual.md)
         PlcClient* client = plc_client_create();
         
         ConnectionParams params;
-        params.ipAddress = "192.168.1.100";
+        params.ipAddress = "192.168.1.100";           // update with your plc ip address
         params.port = 500;
         params.timeoutMs = 3000;
         params.retryCount = 3;
@@ -395,7 +396,7 @@ Full documentation for each method: [`cpp_wrapper`](cpp_wrapper/MPlcClient.md)
             MPlc::Client client;
             
             MPlc::ConnectionParams params;
-            params.ipAddress = "192.168.1.100";
+            params.ipAddress = "192.168.1.100";             // update with your plc ip address
             client.connect(params);
             
             // Subscribe with lambda for D100
@@ -488,21 +489,7 @@ Full documentation for each method: [`csharp_bindings`](csharp_binding/csharp_MP
 ```
 ----
 
-## 8. Comparison with Vendor APIs
-### Siemens S7 API
-- What they do well: Clear separation of connection and data operations
-- What we can improve: Modern C++ features (smart pointers, lambdas)
----
-### Rockwell Logix API
-- What they do well: Comprehensive error handling
-- What we can improve: Simpler subscription model
----
-### Mitsubishi MC Protocol
-- What they do well: Batch operations for performance
-- What we can improve: Type-safe data access
----
-
-## 9. Implementation Status (UPDATED)
+## 8. Implementation Status
 
 | Phase | Component | Status |
 |-------|-----------|--------|
@@ -512,14 +499,13 @@ Full documentation for each method: [`csharp_bindings`](csharp_binding/csharp_MP
 | 4 | [Modern C++ Wrapper (RAII + Callbacks)](cpp_wrapper/MPlcClient.md) | ✅ Complete |
 | 5 | [Python Bindings (pybind11)](python_binding/mplc_bindings.md) | ✅ Complete |
 | 6 | [C# Bindings (P/Invoke)](csharp_binding/csharp_MPlcClient.md) | ✅ Complete |
-| 7 | Unit Tests (8/8 passing) | ✅ Complete |
-| 8 | [Qt GUI Debug Tool](DEBUG_TOOL.md) | ✅ Complete |
-| 9 | [USB Communication Support](USB_COMMUNICATION.md) | ✅ Complete |
-| 10 | [Documentation (Sphinx)](installed_folder_structure.md#docs) | ✅ Complete |
+| 7 | [Qt GUI Debug Tool](DEBUG_TOOL.md) | ✅ Complete |
+| 8 | [USB Communication Support](USB_COMMUNICATION.md) | ✅ Complete |
+| 9 | [Documentation (Sphinx)](installed_folder_structure.md#docs) | ✅ Complete |
 
 
 ---
-## 10. Typed Operations (UperLogic Compatible)
+## 9. Typed Operations (UperLogic Compatible)
 
 ### Data Types Supported
 
@@ -544,7 +530,7 @@ Full documentation for each method: [`csharp_bindings`](csharp_binding/csharp_MP
 |Extended 32-bit	| `DWX, DWY, DWM, DWS, DWT, DWC, DRT, DRC`   |   8  |
 |TOTAL		        |                                          |  28  |
 
-### C API Typed Functions
+### C API Typed Functions (Implementation)
 
 ```c
 // Read with type conversion
@@ -557,7 +543,7 @@ int plc_client_write_typed(PlcClient* client, const char* address,
 ```
 ---
 
-### C++ API Typed Functions
+### C++ API Typed Functions (Implementation)
 ```cpp
 // Read typed values
 PlcValue readTyped(const std::string& address);
@@ -570,7 +556,7 @@ void writeUInt32(ExtendedDeviceType type, uint16_t address, uint32_t value);
 void writeFloat(ExtendedDeviceType type, uint16_t address, float value);
 ```
 
-### Python API Typed Functions
+### Python API Typed Functions (Implementation)
 ```python
 # Read typed values
 value = client.read_typed("DD100")
@@ -581,7 +567,7 @@ client.write_typed("DD200", PlcValue(123.456))
 client.write_float(ExtendedDeviceType.DD, 200, 123.456)
 ```
 ---
-### C# API Typed Functions
+### C# API Typed Functions (Implementation)
 ``` csharp
 // Read typed values
 uint dd100 = client.ReadUInt32("DD100");
@@ -592,7 +578,7 @@ client.WriteUInt32("DD300", 0x12345678);
 client.WriteFloat("DD400", 123.456f);
 ```
 ---
-## 11. Debug Tool
+## 10. Debug Tool
 
 The SDK includes a complete Qt-based GUI debug tool with 7 tabs:
 - **Connection** - Configure and connect to PLC
@@ -603,10 +589,10 @@ The SDK includes a complete Qt-based GUI debug tool with 7 tabs:
 - **Diagnostics** - Loopback test, Enable status
 - **Log** - Real-time logging with save capability
 
-See `DEBUG_TOOL.md` for complete documentation.
+See [`DEBUG_TOOL.md`](DEBUG_TOOL.md) for complete documentation.
 
 ---
-# 1.1 Proposed API Features
+## 11 Proposed API Features
 
 ### 1. Modern C++ Design
     - RAII principles
@@ -628,7 +614,7 @@ See `DEBUG_TOOL.md` for complete documentation.
     - Exception or error code options
     - Logging integration
 
-## 11. Version
-**Version:** 1.0.4
-**Last Updated:** 2026-06-22
+### Version
+**Version:** 1.0.5
+**Last Updated:** 2026-06-26
 **Status:** Ready

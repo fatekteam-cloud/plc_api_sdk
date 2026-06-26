@@ -1,5 +1,5 @@
-# 7. Serial Communication Guide
-[![Version](https://img.shields.io/badge/version-1.0.4-blue)]()
+# **6. Serial Communication Guide**
+[![Version](https://img.shields.io/badge/version-1.0.5-blue)]()
 
 ## Overview
 
@@ -110,7 +110,7 @@ int main() {
 ```
 ---
 
-### C++ API Usage
+## C++ API Usage
 ```cpp
 #include "MPlcClient.hpp"
 
@@ -141,7 +141,7 @@ int main() {
 ```
 ---
 
-### Python API Usage
+## Python API Usage
 ```python
 import mplc
 
@@ -167,7 +167,7 @@ print("Connected via Serial!")
 ```
 ---
 
-### C# API Usage
+## C# API Usage
 ```csharp
 using MPlc;
 

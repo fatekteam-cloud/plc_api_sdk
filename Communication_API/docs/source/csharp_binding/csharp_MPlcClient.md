@@ -1,6 +1,6 @@
-# C# Bindings - MPlcClient
+# **C# Bindings - MPlcClient**
 
-[![Version](https://img.shields.io/badge/version-1.0.4-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.5-blue)]()
 **File:** `MPlcClient.cs` | **Language:** C# | **Framework:** .NET 8.0+
 
 ## Overview
@@ -13,11 +13,11 @@ The M-PLC C# bindings provide a complete interface to the M-PLC SDK using P/Invo
 - **P/Invoke** - Direct calls to `client_lib.dll`
 - **Helper Utilities** - `AddressHelper` for device type utilities
 
-## 📁 Related Examples
+## Related Examples
 
 > **💡 Note:** All example source files are installed with the SDK.
 ```
-(C:/Program Files/MPlcSDK_V1.0.4/examples/)
+(C:/Program Files/MPlcSDK_V1.0.5/examples/)
 ```
 
 | Example | Description |
@@ -496,7 +496,7 @@ public struct RandomReadResult
 ---
 
 ## Class: PlcClient
-### [`Function Reference`](#architecture)
+## [`Function Reference`](#architecture)
 
 ### [`Connection Management`](#connection-management-1)
 
@@ -617,7 +617,7 @@ public struct RandomReadResult
 
 ----
 ----
-# Detailed Function Documentation
+## Detailed Function Documentation
 ### Connection Management
 ### `Connect()`
 
@@ -2391,7 +2391,7 @@ public void SetRunStop(bool run){
 
 - `Exception` - If command fails
 
-##  ⚠️ **Warning**: **Use this function with caution! Stopping a PLC will halt program execution.*
+###  ⚠️ **Warning**: **Use this function with caution! Stopping a PLC will halt program execution.*
 
 ### Example
 
@@ -2806,4 +2806,4 @@ class Program
     }
 }
 ```
-Version: 1.0.4 | Last Updated: 2026-06-22
+Version: 1.0.5 | Last Updated: 2026-06-26

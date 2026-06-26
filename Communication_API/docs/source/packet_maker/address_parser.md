@@ -1,15 +1,15 @@
-# address_parser.h - PLC Address String Parser
+# **Address_Parser - PLC Address String Parser**
 
-[![Version](https://img.shields.io/badge/version-1.0.4-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.5-blue)]()
 **File:** `address_parser.h` / `address_parser.c` | **Module:** [`packet_maker`](packet_maker.md)
 
 ## Overview
 This module parses PLC address strings (e.g., "D100", "Y10", "DD200") into device type codes and numeric addresses. It supports **all 28 Fatek M-Series device types**.
 
-## 📁 Related Examples
+## Related Examples
 > **💡 Note:** All example source files are installed with the SDK.
 ```
-(C:/Program Files/MPlcSDK_V1.0.4/examples/)
+(C:/Program Files/MPlcSDK_V1.0.5/examples/)
 ```
 
 | Example | Description |
@@ -199,7 +199,7 @@ printf("Device: %s\n", get_device_type_name(deviceType));  // "D"
 
 ---
 
-## Detailed Function Documentation
+## Detailed Function Documentation- ALL
 ### `parse_plc_address()`
 
 ```c
@@ -211,8 +211,6 @@ int parse_plc_address(const char* addressStr, ParsedAddress* result)
     memset(result, 0, sizeof(ParsedAddress));
     result->isValid = false;
 
-    // Full code implementation in File: address_parser.c
-    
     snprintf(result->errorMsg, sizeof(result->errorMsg),
              "Unknown device type in '%s'", addressStr);
     return -1;
@@ -288,13 +286,12 @@ if (parse_plc_address("X300", &result) == -1) {
 - [`get_device_type_name()`](address_parser.md#get_device_type_name) - Convert device code to string
 
 ---
-##  Detailed Description
 ### `is_valid_plc_address()`
 
 ### Purpose
 - Simplified validation function that returns true/false without detailed error information. Useful for quick checks where error details aren't needed.
 
-## Implementation
+### Implementation
 ```c
 bool is_valid_plc_address(const char* addressStr) {
     ParsedAddress result;
@@ -302,7 +299,7 @@ bool is_valid_plc_address(const char* addressStr) {
 }
 ```
 
-### Usage Example
+### Usage Example 
 ```c
 // Quick validation for GUI input
 const char* userInput = "D100";
@@ -325,7 +322,6 @@ if (is_valid_plc_address(userInput)) {
 | `"D"`	        | `false`|
 
 ---
-## Detailed Description
 ### `get_device_type_name()`
 ```c
 const char* get_device_type_name(uint32_t deviceType){
@@ -337,7 +333,6 @@ const char* get_device_type_name(uint32_t deviceType){
         case DEVICE_TYPE_T:  return "T";
         case DEVICE_TYPE_C:  return "C";
 
-        //full code implementation in File: address_parser.c
 }
 ```
 
@@ -406,4 +401,4 @@ void log_read(const ParsedAddress* addr, uint32_t value) {
 ```
 
 ## Version 
-Version: 1.0.4 | Last Updated: 2026-06-22
+Version: 1.0.5 | Last Updated: 2026-06-26

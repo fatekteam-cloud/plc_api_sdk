@@ -1,6 +1,6 @@
-# MPlcClient.hpp - Modern C++ Wrapper
+# **MPlcClient - Modern C++ Wrapper**
 
-[![Version](https://img.shields.io/badge/version-1.0.4-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.5-blue)]()
 **File:** `MPlcClient.hpp` / `MPlcClient.cpp` | **Module:** cpp_wrapper
 
 ## Overview
@@ -14,11 +14,11 @@ The M-PLC C++ Wrapper provides a **modern, type-safe, RAII-based interface** for
 - **Thread-Safe Subscriptions** - Background polling with callbacks
 - **Zero External Dependencies** - Uses only C++17 standard library
 
-## 📁 Related Examples
+## Related Examples
 
 > **💡 Note:** All example source files are installed with the SDK.
 ```
-(C:/Program Files/MPlcSDK_V1.0.4/examples/)
+(C:/Program Files/MPlcSDK_V1.0.5/examples/)
 ```
 
 | Example | Description |
@@ -135,7 +135,7 @@ The M-PLC C++ Wrapper provides a **modern, type-safe, RAII-based interface** for
 └──────────────────────────────────────────────────────────────────────────┘
 </pre>
 
-## Function Categories
+## Function Reference
 
 | Category | Methods | Link |
 |----------|---------|------|
@@ -156,7 +156,7 @@ The M-PLC C++ Wrapper provides a **modern, type-safe, RAII-based interface** for
 
 ---
 
-# Connection Management
+## Connection Management
 ### `connect()`
 
 ```cpp
@@ -213,7 +213,6 @@ void MPlc::Client::connectEx(const ExtendedConnectionParams& params){
     cParams.retryCount = params.retryCount;
     cParams.stationId = params.stationId;
 
-    // full code implementation in File: cpp_wrapper/MPlcClient.cpp
 }
 ```
 
@@ -341,7 +340,7 @@ if (client.isConnected()) {
 ---
 ---
 
-# Legacy Register Operations
+## Legacy Register Operations
 
 ### `readRegister()`
 ```cpp
@@ -493,7 +492,7 @@ std::cout << "D200-D202 written" << std::endl;
 ---
 ---
 
-# Word Device Operations
+## Word Device Operations
 ### `readWordDevice()`
 ```cpp
 uint16_t MPlc::Client::readWordDevice(ExtendedDeviceType type, uint16_t address){
@@ -582,7 +581,7 @@ std::cout << "RT50 = 1234 written" << std::endl;
 ---
 ---
 
-# Batch 16-bit Operations
+## Batch 16-bit Operations
 ### readRegistersEx()
 ```cpp
 void MPlc::Client::readRegistersEx(uint32_t deviceType, 
@@ -658,7 +657,7 @@ std::cout << "RT50-RT52 written" << std::endl;
 ---
 ---
 
-# Batch 32-bit Operations
+## Batch 32-bit Operations
 ###  `readRegisters32()`
 ```cpp
 std::vector<uint32_t> MPlc::Client::readRegisters32(ExtendedDeviceType type, 
@@ -730,7 +729,7 @@ std::cout << "DD200-DD202 written" << std::endl;
 
 ---
 ---
-# Discrete Operations
+## Discrete Operations
 ### `readDiscrete()`
 ```cpp
 bool MPlc::Client::readDiscrete(uint8_t deviceType, uint16_t address){
@@ -808,7 +807,7 @@ client.writeDiscrete(0x4D, 100, false); // M100 = OFF
 
 ---
 ---
-# PLC Control
+## PLC Control
 ### `getSystemStatus()`
 ```cpp
 SystemStatus MPlc::Client::getSystemStatus(){
@@ -818,7 +817,6 @@ SystemStatus MPlc::Client::getSystemStatus(){
     int result = plc_client_get_system_status(m_impl->client, &cStatus);
     m_impl->checkResult(result, "Get system status");
 
-    // full code implementation in File: cpp_wrapper/MPlcClient.cpp
 }
 ```
 
@@ -978,7 +976,7 @@ for (int i = 0; i < 8; i++) {
 
 ---
 ---
-# Typed Operations
+## Typed Operations
 ### `readBit()`
 ```cpp
 bool MPlc::Client::readBit(ExtendedDeviceType type, uint16_t address){
@@ -1269,7 +1267,7 @@ client.writeFloat(MPlc::ExtendedDeviceType::DD, 300, 3.14159f);
 
 ---
 ---
-# Type-Safe Operations
+## Type-Safe Operations
 ### `readTyped()`
 ```cpp
 PlcValue MPlc::Client::readTyped(const std::string& address){
@@ -1376,7 +1374,7 @@ client.writeTyped("Y10", bitVal);
 ---
 ---
 
-# String Address Operations
+## String Address Operations
 ### `read()`
 ```cpp
 uint32_t MPlc::Client::read(const std::string& address){
@@ -1458,8 +1456,6 @@ std::vector<uint32_t> MPlc::Client::readMultiple(const std::vector<std::string>&
     for (const auto& addr : addresses) {
         addrPtrs.push_back(addr.c_str());
     }
-
-    // full code implementation in File: cpp_wrapper/MPlcClient.cpp
 }
 ```
 
@@ -1503,7 +1499,6 @@ void MPlc::Client::writeMultiple(const std::vector<std::string>& addresses,
     
     m_impl->checkConnected();
 
-    // full code implementation in File: cpp_wrapper/MPlcClient.cpp
 }
 ```
 
@@ -1536,7 +1531,7 @@ std::cout << "All values written!" << std::endl;
 ---
 ---
 
-# Convenience String Methods
+## Convenience String Methods
 ### `readUInt16()_str`
 ```cpp
 uint16_t MPlc::Client::readUInt16(const std::string& address){
@@ -1807,7 +1802,7 @@ client.writeBit("M100", false); // M100 = OFF
 ---
 ---
 
-# Subscriptions
+## Subscriptions
 ### `subscribeRegister()`
 ```cpp
 SubscriptionHandle MPlc::Client::subscribeRegister(uint16_t address, 
@@ -1860,7 +1855,6 @@ SubscriptionHandle MPlc::Client::subscribeRegisterEx(uint32_t deviceType,
     auto sub = std::make_unique<Impl::Subscription>();
     SubscriptionHandle handle = m_impl->nextHandle++;
 
-    // full code implementation in File: cpp_wrapper/MPlcClient.cpp
 }
 ```
 
@@ -1910,8 +1904,6 @@ SubscriptionHandle MPlc::Client::subscribeDiscrete(uint8_t deviceType,
     
     auto sub = std::make_unique<Impl::Subscription>();
     SubscriptionHandle handle = m_impl->nextHandle++;
-
-    // full code implementation in File: cpp_wrapper/MPlcClient.cpp
 }
 ```
 
@@ -2019,7 +2011,7 @@ client.unsubscribeAll();  // Clean up all subscriptions
 ---
 ---
 
-# Callbacks
+## Callbacks
 ### `setConnectionCallback()`
 ```cpp
 void MPlc::Client::setConnectionCallback(ConnectionStatusCallback callback){
@@ -2078,7 +2070,7 @@ client.setErrorCallback([](int errorCode, const std::string& msg) {
 ---
 ---
 
-# Diagnostics & Configuration
+## Diagnostics & Configuration
 ### loopbackTest()
 ```cpp
 std::vector<uint8_t> MPlc::Client::loopbackTest(const std::vector<uint8_t>& data){
@@ -2194,4 +2186,4 @@ client.setRetryCount(5);  // 5 retry attempts
 ```
 
 
-Version: 1.0.4 | Last Updated: 2026-06-22
+Version: 1.0.5 | Last Updated: 2026-06-26

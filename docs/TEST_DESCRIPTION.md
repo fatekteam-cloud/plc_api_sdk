@@ -1,5 +1,5 @@
 # 5. M-PLC SDK Test Suite Documentation
-[![Version](https://img.shields.io/badge/version-1.0.4-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.5-blue)]()
 
 ## Overview
 

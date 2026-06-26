@@ -1,17 +1,17 @@
-# fatek_crc.h - CRC16-Modbus Calculation
+# **Fatek_CRC - CRC16-Modbus Calculation**
 
-[![Version](https://img.shields.io/badge/version-1.0.4-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.5-blue)]()
 **File:** `fatek_crc.h` / `fatek_crc.c` | **Module:** [`packet_maker`](packet_maker.md)
 
 ## Overview
 
 This module provides CRC16-Modbus checksum calculation for M-PLC protocol frames. The CRC is used to verify data integrity during communication between the master (PC) and slave (PLC).
 
-## 📁 Related Examples
+## Related Examples
 
 > **💡 Note:** All example source files are installed with the SDK.
 ```
-(C:/Program Files/MPlcSDK_V1.0.4/examples/)
+(C:/Program Files/MPlcSDK_V1.0.5/examples/)
 ```
 
 | Example | Description |
@@ -41,7 +41,7 @@ uint16_t fatek_crc16_modbus(const uint8_t* data, size_t len);
 
 Note: **The returned value is in internal format. When building frames, the protocol requires High byte first, then Low byte.*
 
-### Usage Example
+## Usage Example
 ```c
 #include "fatek_crc.h"
 
@@ -81,12 +81,12 @@ In the final frame, CRC is placed before the terminator:
 [Header][ID][Length][Payload][CRC-High][CRC-Low][0x55][0xAA]
 ```
 
-## See Also
+### See Also
 - [`fatek_build_query()`](fatek_protocol.md/#fatek_build_query) - Automatically calculates CRC for query frames
 - [`fatek_verify_crc()`](fatek_protocol.md/#fatek_verify_crc) - Verifies CRC in received frames
 
 ---
-## Source File - Detailed Description
+## Detailed Description
 ### `fatek_crc16_modbus()`
 ```c
 uint16_t fatek_crc16_modbus(const uint8_t* data, size_t len) {
@@ -107,7 +107,7 @@ uint16_t fatek_crc16_modbus(const uint8_t* data, size_t len) {
     return crc;
 }
 ```
-## Step-by-Step Execution
+### Step-by-Step Execution
 | Step   |	Operation	                  | Example|
 |--------|--------------------------------|---------|
 | 1   	 | Initialize `crc = 0xFFFF`        | 	`0xFFFF`|
@@ -129,4 +129,4 @@ Expected Output: `0xA184` (internal) → Frame order: 0xA1 (High), 0x84 (Low)
 - [fatek_build_query()](fatek_protocol.md/#fatek_build_query) - Automatically calls this function
 
 ## Version 
-Version: 1.0.4 | Last Updated: 2026-06-22
+Version: 1.0.5 | Last Updated: 2026-06-26

@@ -1,16 +1,16 @@
-# plc_client.h - Main C API
+# **PLC_Client - Main C API**
 
-[![Version](https://img.shields.io/badge/version-1.0.4-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.5-blue)]()
 **File:** `plc_client.h` / `plc_client.c` | **Module:** [`client_lib`](client_lib.md)
 
 ## Overview
 
 This is the **main C API** for M-PLC communication. It provides a complete interface for all PLC operations with thread-safe implementation.
 
-## 📁 Related Examples
+## Related Examples
 > **💡 Note:** All example source files are installed with the SDK.
 ```
-(C:/Program Files/MPlcSDK_V1.0.4/examples/)
+(C:/Program Files/MPlcSDK_V1.0.5/examples/)
 ```
 
 | Example | Description |
@@ -250,7 +250,7 @@ int main() {
 
 ---
 
-## Detailed Function Documentation
+## Detailed Function Documentation - ALL
 ### `plc_client_create()`
 
 ```c
@@ -260,8 +260,6 @@ PlcClient* plc_client_create(void){
         InitializeCriticalSection(&client->mutex);
         client->conn.sock = INVALID_SOCKET_VAL;
     }
-
-    // Full code implementation in File: plc_client.c
 }
 ```
 
@@ -289,7 +287,7 @@ if (!client) {
 plc_client_destroy(client);
 ```
 
-## Related Functions
+### Related Functions
 [`plc_client_destroy()`](plc_client.md#plc_client_destroy) - Destroy client
 
 ---
@@ -344,8 +342,6 @@ int plc_client_connect(PlcClient* client, const ConnectionParams* params){
     client->params.timeoutMs = params->timeoutMs;
     client->params.retryCount = params->retryCount;
     client->params.stationId = params->stationId;
-
-    // Full code implementation in File: plc_client.c
     }
 ```
 
@@ -405,9 +401,6 @@ int plc_client_connect_ex(PlcClient* client, const ExtendedConnectionParams* par
     client->params.timeoutMs = params->timeoutMs;
     client->params.retryCount = params->retryCount;
     client->params.stationId = params->stationId;
-
-    // Full code implementation in File: plc_client.c
-
 }
 ```
 
@@ -559,7 +552,7 @@ int plc_client_is_connected(PlcClient* client) {
 - `1` - Connected
 - `0` - Not connected
 
-# Example
+#### Example
 ```c
 if (plc_client_is_connected(client)) {
     printf("Connected to PLC\n");
@@ -813,7 +806,6 @@ int plc_client_write_register_ex(PlcClient* client, uint32_t deviceType,uint16_t
             strcpy(client->errorString, "32-bit device type requires write_register_32");
             return -1;
         }
-        // full code implementation in File: plc_client.c
 }
 ```
 
@@ -879,7 +871,6 @@ int plc_client_read_register_32(PlcClient* client, uint32_t deviceType,uint16_t 
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
-    // full code implementation File: plc_client.c
 }
 ```
 
@@ -952,7 +943,6 @@ int plc_client_write_register_32(PlcClient* client, uint32_t deviceType,uint16_t
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
-    // full code implementation File: plc_client.c
 
 }
 ```
@@ -1018,7 +1008,6 @@ int plc_client_read_registers_ex(PlcClient* client, uint32_t deviceType,uint16_t
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
-    // full code implementation in File: plc_client.c
 }
 ```
 
@@ -1068,7 +1057,6 @@ int plc_client_write_registers_ex(PlcClient* client, uint32_t deviceType,uint16_
         return -1;
     }
 
-    // full code implementation in File: plc_client.c
 }
 ```
 
@@ -1116,8 +1104,6 @@ int plc_client_read_registers_32(PlcClient* client, uint32_t deviceType,uint16_t
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
-
-    // full code implementation File: plc_client.c
 }
 ```
 
@@ -1176,7 +1162,6 @@ int plc_client_write_registers_32(PlcClient* client, uint32_t deviceType,uint16_
         return -1;
     }
 
-    // full code implementation in File: plc_client.c
 }
 
 ```
@@ -1328,7 +1313,6 @@ int plc_client_read_discrete_batch(PlcClient* client, uint8_t deviceType,uint16_
     
     uint8_t* frame = NULL;
 
-    // full code implementation in File: plc_client.c
 }
 ```
 
@@ -1376,7 +1360,6 @@ int plc_client_write_discrete_batch(PlcClient* client, uint8_t deviceType,uint16
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
-    // full code implementation in File: plc_client.c
 }
 
 ```
@@ -1422,7 +1405,6 @@ int plc_client_get_system_status(PlcClient* client, PlcSystemStatus* status){
     }
     
     uint8_t* frame = NULL;
-    // full code implementation in File: plc_client.c
 }
 ```
 
@@ -1476,7 +1458,6 @@ int plc_client_set_run_stop(PlcClient* client, uint8_t run){
     int frameLen = fatek_build_query(client->params.stationId, 
                                       CMD_RUN_STOP, 
                                       payload, 1, &frame);
-    // full code implementation in File: plc_client.c
 }
 ```
 
@@ -1523,7 +1504,6 @@ int plc_client_control_discrete(PlcClient* client, uint8_t deviceType, uint16_t 
     payload[2] = (address >> 8) & 0xFF;
     payload[3] = address & 0xFF;
 
-    // full code implementation in File: plc_client.c
 
     if (error != ERR_NO_ERROR) {
         client->lastError = error;
@@ -1580,7 +1560,6 @@ if (plc_client_control_discrete(client, 0x59, 10, DISCRETE_SET) == 0) {
 ```c
 int plc_client_read_enable_status(PlcClient* client, uint8_t deviceType,uint16_t startAddress, uint16_t count,uint8_t* enabled){
 
-    // full code implementation in File: plc_client.c
     if (error != ERR_NO_ERROR) {
         client->lastError = error;
         strcpy(client->errorString, fatek_error_string(error));
@@ -1637,7 +1616,6 @@ if (plc_client_read_enable_status(client, 0x59, 0, 8, enabled) == 0) {
 ### `plc_client_loopback_test()`
 ```c
 int plc_client_loopback_test(PlcClient* client, const uint8_t* testData,size_t dataLen, uint8_t* response, size_t* responseLen){
-    // full code implementation in File: plc_client.c
     
     uint8_t recvBuffer[512];
     size_t received = 0;
@@ -1724,7 +1702,6 @@ int plc_client_random_read(PlcClient* client, const RandomReadItem* items, uint1
         payloadLen += typeLen + 2;
     }
     
-    // full code implementation in File: plc_client.c
 }
 ```
 ### Purpose
@@ -1799,7 +1776,6 @@ int plc_client_random_write(PlcClient* client, const RandomWriteItem* items, uin
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
-    // full code implementation in File: plc_client.c
 }
 ```
 ### Purpose
@@ -1843,7 +1819,6 @@ if (plc_client_random_write(client, items, 4) == 0) {
 
 ```c
 int plc_client_read_typed(PlcClient* client, const char* address, DataType type, void* outValue){
-    // full code implementation in File: plc_client.c
 
     uint32_t deviceType;
     uint16_t addr;
@@ -1920,7 +1895,6 @@ plc_client_read_typed(client, "Y10", DATA_TYPE_BIT, &bitVal);
 ### `plc_client_write_typed()`
 ```c
 int plc_client_write_typed(PlcClient* client, const char* address, DataType type, const void* value){
-    // full code implementation in File: plc_client.c
 
     if (parse_plc_address_string(address, &deviceType, &addr, &isBit) != 0) {
         LeaveCriticalSection(&client->mutex);
@@ -1978,7 +1952,6 @@ plc_client_write_typed(client, "Y10", DATA_TYPE_BIT, &bitVal);
 ### `plc_client_read_string()`
 ```c
 int plc_client_read_string(PlcClient* client, const char* address, uint32_t* value){
-    // full code implementation in File: plc_client.c
 
     uint32_t deviceType;
     uint16_t addr;
@@ -2041,7 +2014,6 @@ if (plc_client_read_string(client, "WS100", &value) == 0) {
 ### `plc_client_write_string()`
 ```c
 int plc_client_write_string(PlcClient* client, const char* address, uint32_t value){
-    // full code implementation in File: plc_client.c
 
     uint32_t deviceType;
     uint16_t addr;
@@ -2101,7 +2073,6 @@ if (plc_client_write_string(client, "DD200", 0x12345678) == 0) {
 ### `plc_client_read_multiple_string()`
 ```c
 int plc_client_read_multiple_string(PlcClient* client, const char** addresses, int count, uint32_t* values){
-    // full code implementation in File: plc_client.c
     for (int i = 0; i < count; i++) {
         if (plc_client_read_string(client, addresses[i], &values[i]) != 0) {
             LeaveCriticalSection(&client->mutex);
@@ -2145,7 +2116,6 @@ if (plc_client_read_multiple_string(client, addresses, 4, values) == 0) {
 ### `plc_client_write_multiple_string()`
 ```c
 int plc_client_write_multiple_string(PlcClient* client, const char** addresses, const uint32_t* values, int count){
-    // full code implementation in File: plc_client.c
     for (int i = 0; i < count; i++) {
         if (plc_client_write_string(client, addresses[i], values[i]) != 0) {
             LeaveCriticalSection(&client->mutex);
@@ -2187,7 +2157,6 @@ if (plc_client_write_multiple_string(client, addresses, values, 3) == 0) {
 ### `plc_client_set_connection_callback()`
 ```c
 void plc_client_set_connection_callback(PlcClient* client, ConnectionCallback callback,void* userData){
-    // full code implementation in File: plc_client.c
     if (client) {
         EnterCriticalSection(&client->mutex);
         client->connectionCallback = callback;
@@ -2241,7 +2210,6 @@ void plc_client_set_error_callback(PlcClient* client,ErrorCallback callback,void
         LeaveCriticalSection(&client->mutex);
     }
 
-    // full code implementation in File: plc_client.c
 }
 ```
 ### Purpose
@@ -2290,7 +2258,6 @@ void plc_client_set_timeout(PlcClient* client, int timeoutMs){
         }
         LeaveCriticalSection(&client->mutex);
     }
-    // full code implementation in File: plc_client.c
 }
 ```
 
@@ -2316,7 +2283,6 @@ plc_client_set_timeout(client, 5000);
 ### `plc_client_set_retry_count()`
 ```c
 void plc_client_set_retry_count(PlcClient* client, int retryCount){
-    // full code implementation in File: plc_client.c
     if (client) {
         EnterCriticalSection(&client->mutex);
         client->params.retryCount = retryCount;
@@ -2347,7 +2313,6 @@ plc_client_set_retry_count(client, 5);
 ### `plc_client_get_last_error()`
 ```c
 int plc_client_get_last_error(PlcClient* client){
-    // full code implementation in File: plc_client.c
 
     if (!client) return -1;
     EnterCriticalSection(&client->mutex);
@@ -2389,7 +2354,6 @@ const char* plc_client_get_last_error_string(PlcClient* client){
     LeaveCriticalSection(&client->mutex);
     return str;
 
-    // full code implementation in File: plc_client.c
 }
 ```
 
@@ -2415,4 +2379,4 @@ printf("Error: %s\n", error);
 
 ---
 ## Version 
-Version: 1.0.4 | Last Updated: 2026-06-22
+Version: 1.0.5 | Last Updated: 2026-06-26

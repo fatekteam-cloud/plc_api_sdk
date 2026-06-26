@@ -1,5 +1,5 @@
-# 8. USB Communication Implementation
-[![Version](https://img.shields.io/badge/version-1.0.4-blue)]()
+# **7. USB Communication Implementation**
+[![Version](https://img.shields.io/badge/version-1.0.5-blue)]()
 
 ## Overview
 
@@ -387,7 +387,7 @@ Enter baud rate (9600, 19200, 38400, 57600, 115200) [9600]: 9600
 Enter choice: 19
 ```
 ---
-## Using Debug Tool
+## [`Using Debug Tool`](DEBUG_TOOL.md)
 
 - 1. Launch `MPlcDebugTool.exe`
 - 2. Select "USB" radio button

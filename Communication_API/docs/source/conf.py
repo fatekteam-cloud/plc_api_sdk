@@ -5,13 +5,13 @@ import os
 import sys
 
 # -- Project information -----------------------------------------------------
-project = 'M-PLC Communication SDK - V1.0.4'
+project = 'M-PLC Communication SDK - V1.0.5'
 copyright = '2026, Fatek Automation Corp.'
 author = 'Fatek Automation Corp.'
 
 # The full version, including alpha/beta/rc tags
-version = '1.0.4'
-release = '1.0.4'
+version = '1.0.5'
+release = '1.0.5'
 
 # -- General configuration ---------------------------------------------------
 extensions = [
@@ -62,7 +62,7 @@ html_theme_options = {
 html_copy_source = False
 html_show_sourcelink = False
 
-html_title = 'M-PLC SDK Documentation - V1.0.4'
+html_title = 'M-PLC SDK Documentation - V1.0.5'
 html_short_title = 'M-PLC SDK'
 
 # Auto-section label configuration
@@ -87,6 +87,6 @@ todo_include_todos = True
 # -- Custom variables --------------------------------------------------------
 # These can be used in templates
 rst_epilog = """
-.. |version| replace:: 1.0.4
+.. |version| replace:: 1.0.5
 .. |year| replace:: 2026
 """

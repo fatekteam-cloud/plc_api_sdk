@@ -1,17 +1,17 @@
-# tcp_transport.h - Cross-Platform TCP/IP Communication
+# **TCP_Transport - Cross-Platform TCP/IP Communication**
 
-[![Version](https://img.shields.io/badge/version-1.0.4-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.5-blue)]()
 **File:** `tcp_transport.h` / `tcp_transport.c` | **Module:** [`client_lib`](client_lib.md)
 
 ## Overview
 
 This module provides cross-platform TCP/IP socket communication for Windows and Linux. It handles connecting, disconnecting, sending, and receiving data over TCP.
 
-## 📁 Related Examples
+## Related Examples
 
 > **💡 Note:** All example source files are installed with the SDK.
 ```
-(C:/Program Files/MPlcSDK_V1.0.4/examples/)
+(C:/Program Files/MPlcSDK_V1.0.5/examples/)
 ```
 
 | Example | Description |
@@ -74,7 +74,7 @@ typedef struct {
 | Socket Type   | TCP Stream                     |
 | Address Family| IPv4                           |
 
-### Usage Example
+## Usage Example
 ```c
 #include "tcp_transport.h"
 
@@ -98,13 +98,13 @@ if (tcp_connect(&conn, "192.168.2.4", 501, 3000) == 0) {
 ```
 ---
 
-## See Also
+### See Also
 - [`Serial Transport`](serial_transport.md) - Serial communication
 - [`Client Library`](plc_client.md) - High-level C API
 
 ----
 ---
-## Detailed Function Documentation
+## Detailed Function Documentation -ALL
 ### `tcp_connect()`
 
 ```c
@@ -179,7 +179,7 @@ int tcp_connect(TcpConnection* conn, const char* host, int port, int timeoutMs) 
 - -1 - Error (connection failed, timeout, invalid parameters)
 ---
 
-## Connection Flow
+### Connection Flow
 ```text
 ┌─────────────────────────────────────────────────────────────────┐
 │                        tcp_connect()                            │
@@ -440,7 +440,7 @@ int tcp_receive(TcpConnection* conn, uint8_t* buffer, size_t bufferSize, size_t*
 - -1 - Error or timeout
 ---
 
-## Timeout Behavior
+### Timeout Behavior
 | Setting          | Value                                   |
 |------------------|-----------------------------------------|
 | Receive Timeout  | Configurable via `conn->timeoutMs`      |
@@ -510,7 +510,7 @@ tcp_close(&conn);
 
 ---
 
-## TCP Communication Flow
+### TCP Communication Flow
 
 ```text
 ┌─────────────────────────────────────────────────────────────────┐
@@ -591,4 +591,4 @@ if (tcp_connect(&conn, "192.168.2.4", 501, 3000) == 0) {
 
 ---
 ## Version 
-Version: 1.0.4 | Last Updated: 2026-06-22
+Version: 1.0.5 | Last Updated: 2026-06-26

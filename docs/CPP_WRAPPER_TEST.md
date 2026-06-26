@@ -1,5 +1,5 @@
-# 3. C++ Wrapper Test Documentation
-[![Version](https://img.shields.io/badge/version-1.0.4-blue)]()
+# **3. C++ Wrapper Overview Documentation**
+[![Version](https://img.shields.io/badge/version-1.0.5-blue)]()
 
 ## Purpose
 Validate the modern C++ wrapper functionality including RAII pattern, exception handling, type-safe interfaces, and lambda callbacks.
@@ -8,7 +8,7 @@ SDK User Manual:[` User_Manual`](User_Manual.md)
 
 **Full Documentation:** [`C++ Wrapper`](cpp_wrapper/MPlcClient.md)
 
-## Test Components
+## Components
 
 | Component | Description |
 |-----------|-------------|
@@ -20,7 +20,7 @@ SDK User Manual:[` User_Manual`](User_Manual.md)
 | USB/Serial | Extended connection parameters support |
 | Typed Operations | 32-bit registers, float IEEE 754, RT/RC devices |
 
-## Test Code
+## Implementation Code
 
 ```cpp
     #include <iostream>

@@ -1,5 +1,5 @@
-# 6. M-PLC Debug Tool - GUI Application
-[![Version](https://img.shields.io/badge/version-1.0.4-blue)]()
+# **5. M-PLC Debug Tool - GUI Application**
+[![Version](https://img.shields.io/badge/version-1.0.5-blue)]()
 
 ## Overview
 

@@ -1,19 +1,19 @@
-# Installed SDK Folder Structure
+# **Installed SDK Folder Structure**
 
-[![Version](https://img.shields.io/badge/version-1.0.4-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.5-blue)]()
 
 SDK User Manual:[` User_Manual`](User_Manual.md)
 
 ## Overview
-- After installing the M-PLC SDK using `MPlcSDK_Setup_V1.0.4.exe`, the SDK is installed to: 
+- After installing the M-PLC SDK using `MPlcSDK_Setup_V1.0.5.exe`, the SDK is installed to: 
 
 ```
-C:\Program Files\MPlcSDK_V1.0.4\
+C:\Program Files\MPlcSDK_V1.0.5\
 ```
 
 > **💡 Note:** All example source files are installed with the SDK.
 ```
-(C:/Program Files/MPlcSDK_V1.0.4/examples/)
+(C:/Program Files/MPlcSDK_V1.0.5/examples/)
 ```
 
 **This document describes the complete folder structure and explains the purpose of each component.* 
@@ -21,7 +21,7 @@ C:\Program Files\MPlcSDK_V1.0.4\
 ## Folder Layout
 
 ```
-C:\Program Files\MPlcSDK_V1.0.4
+C:\Program Files\MPlcSDK_V1.0.5
 │
 ├── bin\                                 # Runtime binaries (DLLs and executables)
 │ ├── client_lib.dll                     # Core C client library
@@ -174,7 +174,7 @@ C:\Program Files\MPlcSDK_V1.0.4
 **Usage:**
 ```python
 import sys
-sys.path.append(r"C:\Program Files\MPlcSDK_V1.0.4\python")
+sys.path.append(r"C:\Program Files\MPlcSDK_V1.0.5\python")
 import mplc
 ```
 
@@ -217,7 +217,7 @@ using MPlc;
 
 > **💡 Note:** All example source files are installed with the SDK.
 ```
-(C:/Program Files/MPlcSDK_V1.0.4/examples/)
+(C:/Program Files/MPlcSDK_V1.0.5/examples/)
 ```
 
 | Category   | Description                          |
@@ -256,16 +256,16 @@ using MPlc;
 ### Windows
 ```batch
 # Add to PATH
-set PATH=C:\Program Files\MPlcSDK_V1.0.4\bin;%PATH%
+set PATH=C:\Program Files\MPlcSDK_V1.0.5\bin;%PATH%
 
 # For Python
-set PYTHONPATH=C:\Program Files\MPlcSDK_V1.0.4\python;%PYTHONPATH%
+set PYTHONPATH=C:\Program Files\MPlcSDK_V1.0.5\python;%PYTHONPATH%
 ```
 
 ### CMake Integration
 ```cmake
 # In your CMakeLists.txt
-set(MPLC_SDK_PATH "C:/Program Files/MPlcSDK_V1.0.4")
+set(MPLC_SDK_PATH "C:/Program Files/MPlcSDK_V1.0.5")
 
 # Include directories
 include_directories(${MPLC_SDK_PATH}/include)
@@ -275,4 +275,4 @@ link_directories(${MPLC_SDK_PATH}/lib)
 target_link_libraries(your_target client_lib packet_maker)
 ```
 
-**Version:** 1.0.4 | Last Updated: 2026-06-22
+**Version:** 1.0.5 | Last Updated: 2026-06-26

@@ -1,5 +1,5 @@
-# 4. Multi-Language Bindings Test Documentation
-[![Version](https://img.shields.io/badge/version-1.0.4-blue)]()
+# **4. Multi-Language Bindings Overview Documentation**
+[![Version](https://img.shields.io/badge/version-1.0.5-blue)]()
 
 ## Purpose
 
@@ -10,7 +10,7 @@ SDK User Manual:[` User_Manual`](User_Manual.md)
 
 ## Part 1: Python Bindings Test
 
-### Test Code
+### Implementation Code
 
 ```python
 import mplc
@@ -84,7 +84,7 @@ if __name__ == "__main__":
     ✅ All Python bindings tests passed!
 ```
 
-## Run Command
+### Run Command
 ```bash
     cd build/python
     python -c "import mplc; print('✅ Python works!')"
@@ -93,7 +93,7 @@ if __name__ == "__main__":
 ---
 ## Part 2: C# Bindings Test
 
-### Test Code
+### Implementation Code
 ```csharp
     using System;
     using System.Threading;
@@ -174,11 +174,11 @@ if __name__ == "__main__":
 | Python	  | import mplc	     |    ✅ Working  |
 | C#	      | using MPlc;	     |    ✅ Working  |
 
-### Requirements
-## Python
+## Requirements
+### Python
 - Python 3.8+
 - No additional packages required (DLLs included)
 
-## C#
+### C#
 - .NET 8.0+ or .NET 10.0+
 - Platform target: x64

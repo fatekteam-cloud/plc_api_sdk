@@ -1,5 +1,5 @@
-# 2. Client Library Test Documentation
-[![Version](https://img.shields.io/badge/version-1.0.4-blue)]()
+# **2. Client Library Overview Documentation**
+[![Version](https://img.shields.io/badge/version-1.0.5-blue)]()
 
 ## Purpose
 
@@ -11,20 +11,8 @@ SDK User Manual:[` User_Manual`](User_Manual.md)
 - [Client Library API](client_lib/plc_client.md)
 - [Packet Maker API](packet_maker/packet_maker.md)
 
-## Test Components
 
-| Test | Functions Tested | Commands | Documentation |
-|------|------------------|----------|---------------|
-| test_crc | CRC calculation | - | [`test_crc`](packet_maker/fatek_crc.md) |
-| test_protocol | Frame builder/parser | - | [`test_protocol`](packet_maker/fatek_protocol.md) |
-| test_discrete | Discrete read/write | CMD 44H, 45H | [`test_discrete`](client_lib/plc_client.md#discrete-operations) |
-| test_random | Random mixed access | CMD 48H, 49H | [`test_random`](client_lib/plc_client.md#plc_client_random_read) |
-| test_control | PLC control | CMD 40H, 41H, 42H | [`test_control`](client_lib/plc_client.md#plc-control) |
-| test_enable_loopback | Enable status, loopback | CMD 43H, 4EH | [`test_enable_loopback`](client_lib/plc_client.md#plc_client_read_enable_status) |
-| test_address_parser | Packet Maker | Validate address parsing | [`test_address_parser`](packet_maker/address_parser.md) |
-| test_data_types | Packet Maker | Validate data type conversion | [`test_data_types`](packet_maker/fatek_protocol.md) |
-
-## Test 1: CRC Calculation (`test_crc`)
+## How to use : CRC Calculation (`test_crc`) 
 
 ```c
     uint8_t testData[] = {0x00, 0x02, 0x01, 0x40};
@@ -32,7 +20,7 @@ SDK User Manual:[` User_Manual`](User_Manual.md)
     // Expected: 0xA184
 ```
 
-## Test 2: Protocol Frame (test_protocol)
+## How to use : Protocol Frame (test_protocol)
 ```c
     // Build query for system status
     uint8_t* frame;
@@ -40,7 +28,7 @@ SDK User Manual:[` User_Manual`](User_Manual.md)
     // Expected: 51 10 00 02 01 40 84 A1 55 AA
 ```
 
-## Test 3: Discrete Operations (test_discrete)
+## How to use : Discrete Operations (test_discrete)
 ```c
     // Read 8 points from X0
     uint8_t payload[4] = {0x08, 0x58, 0x00, 0x00};
@@ -52,7 +40,7 @@ SDK User Manual:[` User_Manual`](User_Manual.md)
     fatek_build_query(0x01, CMD_WRITE_DISCRETE, writePayload, 12, &frame);
 ```
 
-## Test 4: Random Mixed Access (test_random)
+## How to use : Random Mixed Access (test_random)
 ```c
     // Random read items: D100, M50, DD200, Y10
      RandomReadItem items[6] = {
@@ -65,7 +53,7 @@ SDK User Manual:[` User_Manual`](User_Manual.md)
     };
     plc_client_random_read(client, items, 6, results);
 ```
-## Test 5: PLC Control (test_control)
+## How to use : PLC Control (test_control)
 ```c
     // Get system status
     PlcSystemStatus status;
@@ -78,7 +66,7 @@ SDK User Manual:[` User_Manual`](User_Manual.md)
     // Control single discrete
     plc_client_control_discrete(client, 0x59, 10, DISCRETE_SET);
 ```
-## Test 6: Enable Status & Loopback (test_enable_loopback)
+## How to use : Enable Status & Loopback (test_enable_loopback)
 ```c
     // Read enable status
     uint8_t enabled[8];
@@ -90,12 +78,12 @@ SDK User Manual:[` User_Manual`](User_Manual.md)
     size_t recvLen;
     plc_client_loopback_test(client, sendData, sizeof(sendData), recvData, &recvLen);
 ```
-## Test 7: Address Parser Test (`test_address_parser`)
+## How to use : Address Parser Test (`test_address_parser`)
 
 ### Purpose
 -Validate address string parsing for all Fatek device types.
 
-### Test Cases
+### Input Address Cases
 
 | Input Address | Device Code | Address | Type      |
 |---------------|-------------|---------|-----------|
@@ -127,7 +115,7 @@ SDK User Manual:[` User_Manual`](User_Manual.md)
 |"DRT100"       |   0x445254  |  100	|   32-bit  |
 |"DRC200"       |   0x445243  |  200	|   32-bit  |
 
-### Test Code
+###  How to use :  Address parser (example)
 ```c
         typedef struct {
         const char* input;
@@ -211,12 +199,12 @@ SDK User Manual:[` User_Manual`](User_Manual.md)
     ✅ All 27 address patterns parsed correctly!
 ```
 ---
-## Test 8: Data Types Test (`test_data_types`)
+## How to use : Data Types Test (`test_data_types`)
 
 ### Purpose
 Validate data type conversion between PLC formats and C types.
 
-### Test Cases
+### Cases
 |PLC Data Type	               |C Type	         |Test Value	   |Expected Conversion|
 |------------------------------|-----------------|-----------------|-------------------|
 |Bit (0/1)	                   |bool	         |0x01	           |true|
@@ -228,7 +216,7 @@ Validate data type conversion between PLC formats and C types.
 |Float (32-bit)	               |float	         |0x42F60000	   | 123.0|
 |BCD (Binary Coded Decimal)	   |uint16_t	     |0x1234           | 1234|
 
-### Test Code
+### Implementation (example)
 ```c
 typedef struct {
     const char* name;
@@ -277,16 +265,16 @@ DataTypeTestCase tests[] = {
 
 ## Expected Results
 ```text
-    100% tests passed, 0 tests failed out of 8
+    100% passed, 0 failed out of 8
 
-    Test #1: test_crc ..................... Passed
-    Test #2: test_protocol ................ Passed
-    Test #3: test_discrete ................ Passed
-    Test #4: test_random .................. Passed
-    Test #5: test_control ................. Passed
-    Test #6: test_enable_loopback ......... Passed
-    Test #7: test_address_parser .......... Passed
-    Test #8: test_data_types .............. Passed
+    #1: test_crc ..................... Passed
+    #2: test_protocol ................ Passed
+    #3: test_discrete ................ Passed
+    #4: test_random .................. Passed
+    #5: test_control ................. Passed
+    #6: test_enable_loopback ......... Passed
+    #7: test_address_parser .......... Passed
+    #8: test_data_types .............. Passed
 ```
 
-Version: 1.0.4 | Last Updated: 2026-06-22
+Version: 1.0.5 | Last Updated: 2026-06-26

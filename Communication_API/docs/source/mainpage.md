@@ -1,13 +1,11 @@
-# M-PLC Communication SDK
-[![Version](https://img.shields.io/badge/version-1.0.4-blue)]()
+# **M-PLC Communication SDK**
+[![Version](https://img.shields.io/badge/version-1.0.5-blue)]()
 
-[![Version](https://img.shields.io/badge/version-1.0.4-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.5-blue)]()
 
 ## Overview
 
 The **M-PLC Communication SDK** is a professional-grade software development kit for communicating with Fatek M-Series PLCs. It provides a complete solution for industrial automation applications.
-
-**Version:** 1.0.4 | **Last Updated:** 2026-06-22
 
 | **Installed Structure** | [`installed_folder_structure`](installed_folder_structure.md) | SDK installation layout |
 
@@ -170,13 +168,13 @@ using (var client = new PlcClient())
 
 > **💡 Note:** All example source files are installed with the SDK.
 ```
-(C:/Program Files/MPlcSDK_V1.0.4/examples/)
+(C:/Program Files/MPlcSDK_V1.0.5/examples/)
 ```
 
 
 > **💡 Note:** All example source files are installed with the SDK.
 ```
-(C:/Program Files/MPlcSDK_V1.0.4/examples/)
+(C:/Program Files/MPlcSDK_V1.0.5/examples/)
 ```
 
 ### C Examples
@@ -337,15 +335,11 @@ cmake --build . --config Release
 ctest -C Release
 ```
 
-# Contact
-# Contact
+## Contact
 - Support: support@fatek.com
 - Website: https://fatek.com
 - Documentation: [`Full Documentation`](https://www.fatek.com/en/download.php)
 
 
-Version: 1.0.4 | Last Updated: 2026-06-22
-- Documentation: [`Full Documentation`](https://www.fatek.com/en/download.php)
+**Version:** 1.0.5 | **Last Updated:** 2026-06-26
 
-
-Version: 1.0.4 | Last Updated: 2026-06-22

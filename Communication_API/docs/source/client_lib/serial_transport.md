@@ -1,15 +1,15 @@
-# serial_transport.h - Cross-Platform Serial Communication
+# **Serial_Transport - Cross-Platform Serial Communication**
 
-[![Version](https://img.shields.io/badge/version-1.0.4-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.5-blue)]()
 **File:** `serial_transport.h` / `serial_transport.c` | **Module:** [`client_lib`](client_lib.md)
 
 ## Overview
 This module provides cross-platform serial (RS-232/RS-485) communication for Windows and Linux. It handles opening, closing, reading, and writing to serial ports.
 
-## 📁 Related Examples
+## Related Examples
 > **💡 Note:** All example source files are installed with the SDK.
 ```
-(C:/Program Files/MPlcSDK_V1.0.4/examples/)
+(C:/Program Files/MPlcSDK_V1.0.5/examples/)
 ```
 
 | Example | Description |
@@ -64,7 +64,7 @@ typedef struct {
 | 115200    | CBR_115200       | B115200        |
 
 ---
-### Default Serial Parameters
+## Default Serial Parameters
 | Parameter     | Default Value |
 |---------------|---------------|
 | Data Bits     | 8             |
@@ -73,7 +73,7 @@ typedef struct {
 | Flow Control  | None          |
 ---
 
-### Usage Example
+## Usage Example
 ```c
 #include "serial_transport.h"
 
@@ -96,13 +96,13 @@ if (serial_open(&conn, "COM3", 9600) == 0) {
 }
 ```
 
-## See Also
+### See Also
 - [`TCP Transport`](tcp_transport.md) - TCP/IP communication
 - [`Client Library`](plc_client.md) - High-level C API
 ---
 ---
 
-## Detailed Function Documentation
+## Detailed Function Documentation - ALL
 ### `serial_open()`
 ```c
 int serial_open(SerialConnection* conn, const char* port, int baudRate) {
@@ -550,4 +550,4 @@ serial_close(&conn);
 ```
 
 ## Version
-Version: 1.0.4 | Last Updated: 2026-06-22
+Version: 1.0.5 | Last Updated: 2026-06-26
