@@ -1,4 +1,4 @@
-# M-PLC SDK QA Verification & Validation Test Report
+# M-PLC SDK Test Report
 
 * **SDK Version Under Test:** `v1.0.6`
 * **Test Date Runtime:** 2026-07-09
