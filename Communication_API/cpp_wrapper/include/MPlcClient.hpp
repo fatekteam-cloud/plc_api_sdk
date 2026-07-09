@@ -259,12 +259,6 @@ public:
     void disconnect();
     bool isConnected() const noexcept;
     
-    // // ==================== Register Operations ====================
-    // uint16_t readRegister(uint16_t address);
-    // void writeRegister(uint16_t address, uint16_t value);
-    // std::vector<uint16_t> readRegisters(uint16_t startAddress, uint16_t count);
-    // void writeRegisters(uint16_t startAddress, const std::vector<uint16_t>& values);
-    
     // ==================== Word Device Operations (16-bit) ====================
     uint16_t readWordDevice(ExtendedDeviceType type, uint16_t address);
     void writeWordDevice(ExtendedDeviceType type, uint16_t address, uint16_t value);

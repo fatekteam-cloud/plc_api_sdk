@@ -188,38 +188,6 @@ bool Client::isConnected() const noexcept {
     return plc_client_is_connected(m_impl->client) != 0;
 }
 
-// // ==================== Legacy Register Operations (D only) ====================
-
-// uint16_t Client::readRegister(uint16_t address) {
-//     m_impl->checkConnected();
-//     uint16_t value;
-//     int result = plc_client_read_register(m_impl->client, address, &value);
-//     m_impl->checkResult(result, "Read register");
-//     return value;
-// }
-
-// void Client::writeRegister(uint16_t address, uint16_t value) {
-//     m_impl->checkConnected();
-//     int result = plc_client_write_register(m_impl->client, address, value);
-//     m_impl->checkResult(result, "Write register");
-// }
-
-// std::vector<uint16_t> Client::readRegisters(uint16_t startAddress, uint16_t count) {
-//     m_impl->checkConnected();
-//     std::vector<uint16_t> values(count);
-//     int result = plc_client_read_registers(m_impl->client, startAddress, count, values.data());
-//     m_impl->checkResult(result, "Read registers");
-//     return values;
-// }
-
-// void Client::writeRegisters(uint16_t startAddress, const std::vector<uint16_t>& values) {
-//     m_impl->checkConnected();
-//     int result = plc_client_write_registers(m_impl->client, startAddress, 
-//                                              static_cast<uint16_t>(values.size()), 
-//                                              values.data());
-//     m_impl->checkResult(result, "Write registers");
-// }
-
 // ==================== Word Device Operations (16-bit) ====================
 
 uint16_t Client::readWordDevice(ExtendedDeviceType type, uint16_t address) {

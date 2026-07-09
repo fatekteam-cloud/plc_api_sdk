@@ -75,7 +75,7 @@ int plc_client_read_register_ex(PlcClient* client, uint32_t deviceType,
 int plc_client_write_register_ex(PlcClient* client, uint32_t deviceType,
                                   uint16_t address, uint16_t value);
 
-// For 32-bit registers (DD, DR, DF, DWX, DWY, DWM, DWS, DWT, DWC, DRT, DRC)
+
 int plc_client_read_register_32(PlcClient* client, uint32_t deviceType,
                                  uint16_t address, uint32_t* value);
 int plc_client_write_register_32(PlcClient* client, uint32_t deviceType,
@@ -110,7 +110,6 @@ int plc_client_write_discrete_batch(PlcClient* client, uint8_t deviceType,
                                       const uint8_t* values);
 
 // ==================== Random Mixed Access ====================
-// FIXED: deviceType is now uint32_t to support 2-byte and 3-byte types
 typedef struct {
     uint32_t deviceType;    // Changed from uint8_t to uint32_t
     uint16_t address;

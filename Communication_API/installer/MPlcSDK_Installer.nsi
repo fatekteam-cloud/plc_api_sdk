@@ -1,5 +1,5 @@
 ;--------------------------------
-; M-PLC SDK Complete Installer - Updated Structure
+; M-PLC SDK Complete Installer - Client-Centric Structure
 ;--------------------------------
 
 Unicode true
@@ -9,19 +9,19 @@ Unicode true
 ;--------------------------------
 ; General
 Name "M-PLC SDK"
-OutFile "MPlcSDK_Setup_V1.0.5.exe"
-InstallDir "$PROGRAMFILES64\MPlcSDK_V1.0.5"
+OutFile "MPlcSDK_Setup_V1.0.6.exe"
+InstallDir "$PROGRAMFILES64\MPlcSDK_V1.0.6"
 RequestExecutionLevel admin
 SetCompressor /SOLID lzma
 
 ;--------------------------------
 ; Version Information
-VIProductVersion "1.0.5.0"
+VIProductVersion "1.0.6.0"
 VIAddVersionKey "ProductName" "M-PLC Communication SDK"
 VIAddVersionKey "CompanyName" "Fatek Automation"
 VIAddVersionKey "FileDescription" "M-PLC SDK Installer"
-VIAddVersionKey "FileVersion" "1.0.5.0"
-VIAddVersionKey "ProductVersion" "1.0.5.0"
+VIAddVersionKey "FileVersion" "1.0.6.0"
+VIAddVersionKey "ProductVersion" "1.0.6.0"
 VIAddVersionKey "LegalCopyright" "Copyright (c) 2026 Fatek Automation"
 
 ;--------------------------------
@@ -50,30 +50,33 @@ Section "Core SDK (Required)" SecCore
     ; ========================================
     ; Create Main Directories
     ; ========================================
+    CreateDirectory "$INSTDIR"
     CreateDirectory "$INSTDIR\bin"
-    CreateDirectory "$INSTDIR\lib"
+    CreateDirectory "$INSTDIR\bin\platforms"
+    CreateDirectory "$INSTDIR\library"
     CreateDirectory "$INSTDIR\include"
-    CreateDirectory "$INSTDIR\tools"
-    CreateDirectory "$INSTDIR\tools\platforms"
-    CreateDirectory "$INSTDIR\bindings\python"
-    CreateDirectory "$INSTDIR\bindings\csharp"
-    CreateDirectory "$INSTDIR\examples\c"
-    CreateDirectory "$INSTDIR\examples\cpp"
-    CreateDirectory "$INSTDIR\examples\python"
-    CreateDirectory "$INSTDIR\examples\csharp"
+    CreateDirectory "$INSTDIR\M_PLC_Debug_tools"
+    CreateDirectory "$INSTDIR\library_bindings"
+    CreateDirectory "$INSTDIR\library_bindings\python"
+    CreateDirectory "$INSTDIR\library_bindings\csharp"
+    CreateDirectory "$INSTDIR\MPLC_examples"
+    CreateDirectory "$INSTDIR\MPLC_examples\c"
+    CreateDirectory "$INSTDIR\MPLC_examples\cpp"
+    CreateDirectory "$INSTDIR\MPLC_examples\python"
+    CreateDirectory "$INSTDIR\MPLC_examples\csharp"
     CreateDirectory "$INSTDIR\docs"
 
     ; ========================================
-    ; Copy SDK DLL files (bin folder - DLLs only)
+    ; Copy Binaries (bin folder - ALL DLLs)
     ; ========================================
     SetOutPath "$INSTDIR\bin"
     File "..\build\bin\client_lib.dll"
     File "..\build\bin\packet_maker.dll"
     
     ; ========================================
-    ; Copy LIB files (lib folder)
+    ; Copy Static LIB files (lib folder)
     ; ========================================
-    SetOutPath "$INSTDIR\lib"
+    SetOutPath "$INSTDIR\library"
     File "..\build\lib\client_lib.lib"
     File "..\build\lib\client_lib_static.lib"
     File "..\build\lib\cpp_wrapper.lib"
@@ -91,16 +94,12 @@ Section "Core SDK (Required)" SecCore
     File "..\cpp_wrapper\include\MPlcClient.hpp"
     
     ; ========================================
-    ; Copy Tools (tools folder - all EXEs)
+    ; Copy Tools (tools folder - EXEs only)
     ; ========================================
-    
-    ; Interactive Test
-    SetOutPath "$INSTDIR\tools"
+    SetOutPath "$INSTDIR\M_PLC_Debug_tools"
     File "..\build\bin\mplc_interactive_test.exe"
-    
-    ; Debug Tool and Qt DLLs
     File "..\tools\MPlcDebugTool\bin\MPlcDebugTool.exe"
-    
+
     ; Qt DLLs - Adjust path based on your Qt installation
     !define QT_PATH "C:\Qt\6.8.3\msvc2022_64\bin"
     
@@ -111,33 +110,29 @@ Section "Core SDK (Required)" SecCore
     File "${QT_PATH}\Qt6SerialPort.dll"
     
     ; Qt platform plugin
-    SetOutPath "$INSTDIR\tools\platforms"
+    SetOutPath "$INSTDIR\M_PLC_Debug_tools\platforms"
     File "${QT_PATH}\..\plugins\platforms\qwindows.dll"
-    
+        
     ; ========================================
     ; Copy Python Bindings (bindings/python)
     ; ========================================
-    SetOutPath "$INSTDIR\bindings\python"
+    SetOutPath "$INSTDIR\library_bindings\python"
     File "..\build\python\mplc.pyd"
-    File "..\build\bin\client_lib.dll"
-    File "..\build\bin\packet_maker.dll"
     
     ; ========================================
     ; Copy C# Bindings (bindings/csharp)
     ; ========================================
-    SetOutPath "$INSTDIR\bindings\csharp"
+    SetOutPath "$INSTDIR\library_bindings\csharp"
     File "..\csharp_bindings\MPlcClient.cs"
     File "..\csharp_bindings\MPlcSDK.csproj"
     File "..\csharp_bindings\Program.cs"
     File "..\csharp_bindings\bin\Release\net10.0\MPlcSDK.dll"
     File "..\csharp_bindings\bin\Release\net10.0\MPlcSDK.exe"
-    File "..\build\bin\client_lib.dll"
-    File "..\build\bin\packet_maker.dll"
     
     ; ========================================
-    ; Copy C Examples (flat structure in examples/c)
+    ; Copy C Examples (examples/c)
     ; ========================================
-    SetOutPath "$INSTDIR\examples\c"
+    SetOutPath "$INSTDIR\MPLC_examples\c"
     File "..\examples\c\basic_read.c"
     File "..\examples\c\basic_write.c"
     File "..\examples\c\batch_operations.c"
@@ -158,7 +153,7 @@ Section "Core SDK (Required)" SecCore
     ; ========================================
     ; Copy C++ Examples (examples/cpp)
     ; ========================================
-    SetOutPath "$INSTDIR\examples\cpp"
+    SetOutPath "$INSTDIR\MPLC_examples\cpp"
     File "..\examples\cpp\cpp_example.cpp"
     File "..\examples\cpp\cpp_callbacks_example.cpp"
     File "..\examples\cpp\CMakeLists.txt"
@@ -166,14 +161,14 @@ Section "Core SDK (Required)" SecCore
     ; ========================================
     ; Copy Python Examples (examples/python)
     ; ========================================
-    SetOutPath "$INSTDIR\examples\python"
+    SetOutPath "$INSTDIR\MPLC_examples\python"
     File "..\examples\python\python_example.py"
     File "..\examples\python\CMakeLists.txt"
     
     ; ========================================
     ; Copy C# Examples (examples/csharp)
     ; ========================================
-    SetOutPath "$INSTDIR\examples\csharp"
+    SetOutPath "$INSTDIR\MPLC_examples\csharp"
     File "..\csharp_bindings\Program.cs"
     File "..\csharp_bindings\MPlcSDK.csproj"
     File "..\examples\csharp\CMakeLists.txt"
@@ -202,15 +197,15 @@ Section "Core SDK (Required)" SecCore
     WriteRegDWORD HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\MPlcSDK" "NoModify" 1
     WriteRegDWORD HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\MPlcSDK" "NoRepair" 1
     
-    ; Environment variables
+    ; Environment variables - Clean naming
     WriteRegExpandStr HKLM "SYSTEM\CurrentControlSet\Control\Session Manager\Environment" "MPLC_SDK_ROOT" "$INSTDIR"
     WriteRegExpandStr HKLM "SYSTEM\CurrentControlSet\Control\Session Manager\Environment" "MPLC_SDK_BIN" "$INSTDIR\bin"
-    WriteRegExpandStr HKLM "SYSTEM\CurrentControlSet\Control\Session Manager\Environment" "MPLC_SDK_TOOLS" "$INSTDIR\tools"
-    WriteRegExpandStr HKLM "SYSTEM\CurrentControlSet\Control\Session Manager\Environment" "MPLC_SDK_BINDINGS" "$INSTDIR\bindings"
+    WriteRegExpandStr HKLM "SYSTEM\CurrentControlSet\Control\Session Manager\Environment" "MPLC_SDK_LIB" "$INSTDIR\library"
+    WriteRegExpandStr HKLM "SYSTEM\CurrentControlSet\Control\Session Manager\Environment" "MPLC_SDK_INCLUDE" "$INSTDIR\include"
     
-    ; Update PATH
+    ; Update PATH with bin folder
     ReadRegStr $0 HKLM "SYSTEM\CurrentControlSet\Control\Session Manager\Environment" "PATH"
-    StrCpy $1 "$INSTDIR\bin;$INSTDIR\tools"
+    StrCpy $1 "$INSTDIR\bin"
     StrCpy $0 "$0;$1"
     WriteRegExpandStr HKLM "SYSTEM\CurrentControlSet\Control\Session Manager\Environment" "PATH" $0
     
@@ -225,18 +220,16 @@ SectionEnd
 Section "Start Menu Shortcuts" SecShortcuts
     CreateDirectory "$SMPROGRAMS\M-PLC SDK"
     CreateShortcut "$SMPROGRAMS\M-PLC SDK\Documentation.lnk" "$INSTDIR\docs\index.html"
-    CreateShortcut "$SMPROGRAMS\M-PLC SDK\Interactive Test.lnk" "$INSTDIR\tools\mplc_interactive_test.exe"
-    CreateShortcut "$SMPROGRAMS\M-PLC SDK\Debug Tool.lnk" "$INSTDIR\tools\MPlcDebugTool.exe"
-    CreateShortcut "$SMPROGRAMS\M-PLC SDK\C Examples.lnk" "$INSTDIR\examples\c"
-    CreateShortcut "$SMPROGRAMS\M-PLC SDK\C++ Examples.lnk" "$INSTDIR\examples\cpp"
-    CreateShortcut "$SMPROGRAMS\M-PLC SDK\Python Examples.lnk" "$INSTDIR\examples\python"
-    CreateShortcut "$SMPROGRAMS\M-PLC SDK\C# Examples.lnk" "$INSTDIR\examples\csharp"
+    CreateShortcut "$SMPROGRAMS\M-PLC SDK\Quick Start.lnk" "$INSTDIR\README.md"
+    CreateShortcut "$SMPROGRAMS\M-PLC SDK\Debug Tool.lnk" "$INSTDIR\M_PLC_Debug_tools\MPlcDebugTool.exe"
+    CreateShortcut "$SMPROGRAMS\M-PLC SDK\Interactive Test.lnk" "$INSTDIR\M_PLC_Debug_tools\mplc_interactive_test.exe"
+    CreateShortcut "$SMPROGRAMS\M-PLC SDK\Examples.lnk" "$INSTDIR\MPLC_examples"
     CreateShortcut "$SMPROGRAMS\M-PLC SDK\Uninstall.lnk" "$INSTDIR\Uninstall.exe"
 SectionEnd
 
 Section "Desktop Shortcuts" SecDesktop
     CreateShortcut "$DESKTOP\M-PLC SDK Documentation.lnk" "$INSTDIR\docs\index.html"
-    CreateShortcut "$DESKTOP\M-PLC SDK Interactive Test.lnk" "$INSTDIR\tools\mplc_interactive_test.exe"
+    CreateShortcut "$DESKTOP\M-PLC SDK Debug Tool.lnk" "$INSTDIR\tools\MPlcDebugTool.exe"
 SectionEnd
 
 ;--------------------------------
@@ -255,13 +248,13 @@ Section "Uninstall"
     Delete "$SMPROGRAMS\M-PLC SDK\*.*"
     RMDir "$SMPROGRAMS\M-PLC SDK"
     Delete "$DESKTOP\M-PLC SDK Documentation.lnk"
-    Delete "$DESKTOP\M-PLC SDK Interactive Test.lnk"
+    Delete "$DESKTOP\M-PLC SDK Debug Tool.lnk"
     DeleteRegKey HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\MPlcSDK"
     DeleteRegKey HKLM "Software\MPlcSDK"
     DeleteRegValue HKLM "SYSTEM\CurrentControlSet\Control\Session Manager\Environment" "MPLC_SDK_ROOT"
     DeleteRegValue HKLM "SYSTEM\CurrentControlSet\Control\Session Manager\Environment" "MPLC_SDK_BIN"
-    DeleteRegValue HKLM "SYSTEM\CurrentControlSet\Control\Session Manager\Environment" "MPLC_SDK_TOOLS"
-    DeleteRegValue HKLM "SYSTEM\CurrentControlSet\Control\Session Manager\Environment" "MPLC_SDK_BINDINGS"
+    DeleteRegValue HKLM "SYSTEM\CurrentControlSet\Control\Session Manager\Environment" "MPLC_SDK_LIB"
+    DeleteRegValue HKLM "SYSTEM\CurrentControlSet\Control\Session Manager\Environment" "MPLC_SDK_INCLUDE"
 SectionEnd
 
 ;--------------------------------

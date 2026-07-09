@@ -266,12 +266,6 @@ PYBIND11_MODULE(mplc, m) {
         .def("disconnect",   &MPlc::Client::disconnect)
         .def("is_connected", &MPlc::Client::isConnected)
 
-        // // ── Legacy D-register ops ────────────────────────────────
-        // .def("read_register",   &MPlc::Client::readRegister,  py::arg("address"))
-        // .def("write_register",  &MPlc::Client::writeRegister, py::arg("address"), py::arg("value"))
-        // .def("read_registers",  &MPlc::Client::readRegisters, py::arg("start_address"), py::arg("count"))
-        // .def("write_registers", &MPlc::Client::writeRegisters,py::arg("start_address"), py::arg("values"))
-
         // ── Word device ops ──────────────────────────────────────
         .def("read_word_device",  &MPlc::Client::readWordDevice,
              py::arg("type"), py::arg("address"))
@@ -375,7 +369,7 @@ PYBIND11_MODULE(mplc, m) {
 
         // ── Batch ops (loop over single reads; no overload ambiguity) ─
         .def("read_registers_ex", [](MPlc::Client& c, MPlc::ExtendedDeviceType t,
-                              uint16_t start, uint16_t count) {
+                      uint16_t start, uint16_t count) {
             std::vector<uint16_t> v(count);
             c.readRegistersEx(static_cast<uint32_t>(t), start, count, v);
             return v;

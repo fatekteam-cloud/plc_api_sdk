@@ -1,8 +1,8 @@
 # **M-PLC SDK User Manual**
 
-**Version:** 1.0.5  
+**Version:** 1.0.6  
 **Company:** Fatek Automation Corporation  
-**Last Updated:** 2026-06-26
+**Last Updated:** 2026-07-09
 
 ---
 
@@ -17,6 +17,7 @@
    - [C++ API](#quick-start-cpp-api)
    - [Python API](#quick-start-python-api)
    - [C# API](#quick-start-csharp-api)
+   - [Your First Program](#your-first-program)
 6. [Understanding Device Types](#understanding-device-types)
 7. [Connection Guide](#connection-guide)
    - [Ethernet Connection](#ethernet-connection)
@@ -91,7 +92,9 @@ The M-PLC SDK is a professional-grade software development kit that allows you t
 ### Installer Setup
 
 #### Step 1: Run the Installer
-Double-click `MPlcSDK_Setup_V1.0.5.exe` and click **Yes** if prompted by User Account Control.
+Double-click `MPlcSDK_Setup_V1.0.6.exe` and click **Yes** if prompted by User Account Control.
+
+**Tip:** Right-click and select "Run as Administrator" if you have permission issues.
 
 #### Step 2: Accept the License Agreement
 Read the license agreement and click **I Agree**.
@@ -105,8 +108,9 @@ Read the license agreement and click **I Agree**.
 ```
 
 #### Step 4: Choose Installation Directory
-Default location: `C:\Program Files\MPlcSDK_V1.0.5`
+Default location: `C:\Program Files\MPlcSDK_V1.0.6`
 
+**Tip:** You can change this if needed, but the default is recommended.
 #### Step 5: Install
 Click **Install** and wait for the installation to complete.
 
@@ -119,7 +123,7 @@ If you prefer to install manually:
 
 ```bash
 # Extract the SDK to your preferred location
-# Example: C:\Program Files\MPlcSDK_V1.0.5
+# Example: C:\Program Files\MPlcSDK_V1.0.6
 
 # Add bin folder to PATH
 # Windows: Set Environment Variables
@@ -132,10 +136,12 @@ The installer automatically sets these environment variables:
 
 | Variable | Value | Purpose |
 |----------|-------|---------|
-| **MPLC_SDK_ROOT** | `C:\Program Files\MPlcSDK_V1.0.5` | SDK root directory |
-| **MPLC_SDK_BIN** | `C:\Program Files\MPlcSDK_V1.0.5\bin` | Runtime DLLs |
-| **MPLC_SDK_TOOLS** | `C:\Program Files\MPlcSDK_V1.0.5\tools` | Executable tools |
-| **MPLC_SDK_BINDINGS** | `C:\Program Files\MPlcSDK_V1.0.5\bindings` | Language bindings |
+| **MPLC_SDK_ROOT** | `C:\Program Files\MPlcSDK_V1.0.6` | SDK root directory |
+| **MPLC_SDK_BIN** | `C:\Program Files\MPlcSDK_V1.0.6\bin` | Runtime DLLs |
+| **MPLC_SDK_LIB** | `C:\Program Files\MPlcSDK_V1.0.6\library` | Static libraries |
+| **MPLC_SDK_INCLUDE** | `C:\Program Files\MPlcSDK_V1.0.6\include` | Header files |
+| **MPLC_SDK_TOOLS** | `C:\Program Files\MPlcSDK_V1.0.6\M_PLC_Debug_tools` | Executable tools |
+| **MPLC_SDK_BINDINGS** | `C:\Program Files\MPlcSDK_V1.0.6\library_bindings` | Language bindings |
 
 **Manual Setup:**
 
@@ -143,7 +149,7 @@ The installer automatically sets these environment variables:
 Windows:
   System Properties → Advanced → Environment Variables → System Variables
   Add:
-    MPLC_SDK_ROOT = C:\Program Files\MPlcSDK_V1.0.5
+    MPLC_SDK_ROOT = C:\Program Files\MPlcSDK_V1.0.6
 
 Linux:
   export MPLC_SDK_ROOT=/opt/mplc
@@ -157,51 +163,84 @@ Linux:
 After installation, you will see this folder structure:
 
 ```
-C:\Program Files\MPlcSDK_V1.0.5\
-│
-├── bin\                               # Runtime Binaries (DLLs)
-│   ├── client_lib.dll                 # Core C client library
-│   └── packet_maker.dll               # Protocol handling library
-│
-├── lib\                               # Static Libraries
-│   ├── client_lib.lib                 # C client (dynamic import)
-│   ├── client_lib_static.lib          # C client (static linking)
-│   ├── cpp_wrapper.lib                # C++ wrapper library
-│   ├── packet_maker.lib               # Protocol (dynamic import)
-│   └── packet_maker_static.lib        # Protocol (static linking)
-│
-├── include\                           # Header Files
-│   ├── plc_client.h                   # Main C API
-│   ├── fatek_protocol.h               # Protocol constants
-│   ├── address_parser.h               # Address parser
-│   └── MPlcClient.hpp                 # C++ wrapper
-│
-├── tools\                             # Executable Tools
-│   ├── mplc_interactive_test.exe      # Interactive test utility
-│   ├── MPlcDebugTool.exe              # Qt GUI Debug Tool
-│   └── platforms\                     # Qt platform plugin
-│       └── qwindows.dll
-│
-├── bindings\                          # Language Bindings
-│   ├── python\                        # Python bindings
-│   │   ├── mplc.pyd                   # Python module
-│   │   ├── client_lib.dll
-│   │   └── packet_maker.dll
-│   └── csharp\                        # C# bindings
-│       ├── MPlcSDK.dll                # C# assembly
-│       ├── MPlcClient.cs              # Source code
-│       └── Program.cs                 # Example source
-│
-├── examples\                          # Example Source Code
-│   ├── c\                             # C examples
-│   ├── cpp\                           # C++ examples
-│   ├── python\                        # Python examples
-│   └── csharp\                        # C# examples
-│
-├── docs\                              # Documentation (HTML)
-│   └── index.html                     # Main documentation entry
-│
-└── Uninstall.exe                      # Uninstaller
+C:\Program Files\MPlcSDK_V1.0.6\
+│\
+├── bin\                                        # Runtime Binaries (DLLs)\
+│ ├── client_lib.dll                            # Core C client library\
+│ ├── packet_maker.dll                          # Protocol handling library\
+│ ├── Qt6Core.dll                               # Qt runtime dependencies\
+│ ├── Qt6Widgets.dll\
+│ ├── Qt6Gui.dll\
+│ ├── Qt6Network.dll\
+│ ├── Qt6SerialPort.dll\
+│ └── platforms\                                # Qt platform plugin\
+│ └── qwindows.dll\
+│\
+├── library\                                    # Static Libraries (.lib)\
+│ ├── client_lib.lib                            # C client (dynamic import)\
+│ ├── client_lib_static.lib                     # C client (static linking)\
+│ ├── cpp_wrapper.lib                           # C++ wrapper library\
+│ ├── packet_maker.lib                          # Protocol (dynamic import)\
+│ ├── packet_maker_static.lib                   # Protocol (static linking)\
+│ └── mplc.lib                                  # Combined library\
+│\
+├── include\                                    # Header Files (.h, .hpp)\
+│ ├── plc_client.h                              # Main C API\
+│ ├── fatek_protocol.h                          # Protocol constants\
+│ ├── address_parser.h                          # Address parser\
+│ └── MPlcClient.hpp                            # C++ wrapper\
+│\
+├── M_PLC_Debug_tools\                          # Executable Tools\
+│ ├── mplc_interactive_test.exe                 # Interactive test utility\
+│ ├── MPlcDebugTool.exe                         # Qt GUI Debug Tool\
+│ └── platforms\                                # Qt platform plugin\
+│ └── qwindows.dll\
+│\
+├── library_bindings\                           # Language Bindings\
+│ ├── python\                                       # Python bindings\
+│ │ ├── mplc.pyd                                    # Python module\
+│ └── csharp\                                   # C# bindings\
+│ ├── MPlcSDK.dll                                   # C# assembly\
+│ ├── MPlcClient.cs                                 # Source code\
+│ ├── MPlcSDK.csproj                                # Project file\
+│\
+├── MPLC_examples\                              # Example Source Code\
+│ ├── c\                                        # C examples\
+│ │ ├── basic_read.c\
+│ │ ├── basic_write.c\
+│ │ ├── batch_operations.c\
+│ │ ├── discrete_operations.c\
+│ │ ├── discrete_write_verify.c\
+│ │ ├── enable_disable_test.c\
+│ │ ├── enable_status.c\
+│ │ ├── full_test.c\
+│ │ ├── loopback_test.c\
+│ │ ├── mplc_interactive_test.c\
+│ │ ├── plc_control.c\
+│ │ ├── random_access.c\
+│ │ ├── register_write_verify.c\
+│ │ ├── test_real_plc.c\
+│ │ ├── test_system_status.c\
+│ │ └── CMakeLists.txt\
+│ ├── cpp\                                      # C++ examples\
+│ │ ├── cpp_example.cpp\
+│ │ ├── cpp_callbacks_example.cpp\
+│ │ └── CMakeLists.txt\
+│ ├── python\                                   # Python examples\
+│ │ ├── python_example.py\
+│ │ └── CMakeLists.txt\
+│ └── csharp\                                   # C# examples\
+│ ├── Program.cs\
+│ └── MPlcSDK.csproj\
+│\
+├── docs\                                       # Documentation\
+│ ├── index.html                                # Main documentation entry\
+│ ├── user_manual.html                          # This manual (HTML)\
+│ ├── api_reference.html                        # API reference\
+│ ├── quickstart.html                           # Quick start guide\
+│ └── ...                                       # Additional docs\
+│\
+└── Uninstall.exe                               # Uninstaller
 ```
 
 ---
@@ -285,7 +324,7 @@ int main() {
 
 ---
 
-### [`Quick Start C++ API`](cpp_wrapper/MPlcClient.md)
+### [`Quick Start Cpp API`](cpp_wrapper/MPlcClient.md)
 
 #### Step 1: Include the Header
 
@@ -402,7 +441,7 @@ except mplc.PlcException as e:
 
 ---
 
-### [`Quick Start C# API`](csharp_binding/csharp_MPlcClient.md)
+### [`Quick Start Csharp API`](csharp_binding/csharp_MPlcClient.md)
 
 #### Step 1: Add Using Directive
 
@@ -458,6 +497,75 @@ class Program {
 }
 ```
 
+## Your First Program
+
+### Scenario
+You want to read the value of register **D100** from the PLC at IP **192.168.2.4** and print it.
+
+### Step-by-Step
+
+#### Step 1: Set Up Your Project
+
+**Visual Studio (Windows):**
+1. Create a new C++ Console Application
+2. Project → Properties → C/C++ → General → Additional Include Directories
+   - Add: `C:\Program Files\MPlcSDK_V1.0.6\include`
+3. Project → Properties → Linker → General → Additional Library Directories
+   - Add: `C:\Program Files\MPlcSDK_V1.0.6\library`
+4. Project → Properties → Linker → Input → Additional Dependencies
+   - Add: `client_lib.lib`
+
+```c
+
+#include <stdio.h>
+#include "plc_client.h"
+
+int main() {
+    // Create client
+    PlcClient* client = plc_client_create();
+    if (!client) {
+        printf("Failed to create client\n");
+        return 1;
+    }
+
+    // Configure connection
+    ConnectionParams params;
+    params.ipAddress = "192.168.2.4";
+    params.port = 501;
+    params.timeoutMs = 3000;
+    params.retryCount = 3;
+    params.stationId = 1;
+
+    // Connect to PLC
+    if (plc_client_connect(client, &params) != 0) {
+        printf("Connection failed: %s\n", plc_client_get_last_error_string(client));
+        plc_client_destroy(client);
+        return 1;
+    }
+    printf("✅ Connected to PLC!\n");
+
+    // Read D100
+    uint32_t value;
+    if (plc_client_read_string(client, "D100", &value) == 0) {
+        printf("D100 = %u\n", value);
+    } else {
+        printf("Read failed: %s\n", plc_client_get_last_error_string(client));
+    }
+
+    // Cleanup
+    plc_client_disconnect(client);
+    plc_client_destroy(client);
+
+    return 0;
+}
+```
+
+#### Step 3: Build and Run
+```
+Build: Compile your program
+Run: ./myapp
+Output: D100 = 12345
+```
 ---
 
 ## Understanding Device Types
@@ -552,6 +660,9 @@ plc_client_connect(client, &params);
 MPlc::ConnectionParams params;
 params.ipAddress = "192.168.2.4";
 params.port = 501;
+params.timeoutMs = 3000;
+params.retryCount = 3;
+params.stationId = 1;
 client.connect(params);
 ```
 
@@ -576,6 +687,8 @@ client.Connect(params);
 ---
 
 ### Serial Connection
+- **When to use**: You have a serial (RS-232/485) connection to the PLC.
+> ⚠️ IMPORTANT: Serial requires a USB-to-Serial adapter
 
 #### Default Settings
 
@@ -715,7 +828,7 @@ plc_client_random_read(client, items, 3, results);
 
 The Interactive Test Tool (`mplc_interactive_test.exe`) is a command-line utility that lets you test all SDK functionality interactively.
 
-**Location:** `C:\Program Files\MPlcSDK_V1.0.5\tools\mplc_interactive_test.exe`
+**Location:** `C:\Program Files\MPlcSDK_V1.0.6\M_PLC_Debug_tools\mplc_interactive_test.exe`
 
 #### How to Use
 
@@ -757,7 +870,7 @@ The Interactive Test Tool (`mplc_interactive_test.exe`) is a command-line utilit
 
 The Qt Debug Tool `(`MPlcDebugTool.exe`)` is a graphical utility with 7 tabs for testing all SDK functionality.
 
-**Location:** `C:\Program Files\MPlcSDK_V1.0.5\tools\MPlcDebugTool.exe`
+**Location:** `C:\Program Files\MPlcSDK_V1.0.6\M_PLC_Debug_tools\MPlcDebugTool.exe`
 
 **Launch via:** Start Menu → M-PLC SDK → Debug Tool
 
@@ -772,6 +885,13 @@ The Qt Debug Tool `(`MPlcDebugTool.exe`)` is a graphical utility with 7 tabs for
 | **Random** | Random mixed read/write with dynamic items |
 | **Diagnostics** | Loopback test, Enable status read |
 | **Log** | Real-time logging with save to file |
+
+**Status Bar Feedback*:
+
+-   ✅ Green: Operation successful
+-   ❌ Red: Operation failed
+-   ℹ️ Blue: Information message
+-   Messages auto-clear after 1.5 seconds
 
 #### Quick Test Guide
 
@@ -790,40 +910,40 @@ The Qt Debug Tool `(`MPlcDebugTool.exe`)` is a graphical utility with 7 tabs for
 
 > **💡 Note:** All example source files are installed with the SDK.
 ```
-(C:/Program Files/MPlcSDK_V1.0.5/examples/)
+(C:/Program Files/MPlcSDK_V1.0.6/MPLC_examples/)
 ```
 
 ### C Examples
 
 | Example | Description | Location |
 |---------|-------------|----------|
-| **basic_read.c** | Read registers from PLC | `examples/c/` |
-| **basic_write.c** | Write registers to PLC | `examples/c/` |
-| **batch_operations.c** | Batch operations | `examples/c/` |
-| **discrete_operations.c** | Discrete I/O operations | `examples/c/` |
-| **random_access.c** | Random mixed access | `examples/c/` |
-| **plc_control.c** | PLC control commands | `examples/c/` |
-| **loopback_test.c** | Communication test | `examples/c/` |
-| **mplc_interactive_test.c** | Interactive test program | `examples/c/` |
+| **basic_read.c** | Read registers from PLC | `MPLC_examples/c/` |
+| **basic_write.c** | Write registers to PLC | `MPLC_examples/c/` |
+| **batch_operations.c** | Batch operations | `MPLC_examples/c/` |
+| **discrete_operations.c** | Discrete I/O operations | `MPLC_examples/c/` |
+| **random_access.c** | Random mixed access | `MPLC_examples/c/` |
+| **plc_control.c** | PLC control commands | `MPLC_examples/c/` |
+| **loopback_test.c** | Communication test | `MPLC_examples/c/` |
+| **mplc_interactive_test.c** | Interactive test program | `MPLC_examples/c/` |
 
 ### C++ Examples
 
 | Example | Description | Location |
 |---------|-------------|----------|
-| **cpp_example.cpp** | Modern C++ with RAII | `examples/cpp/` |
-| **cpp_callbacks_example.cpp** | Lambda callbacks and subscriptions | `examples/cpp/` |
+| **cpp_example.cpp** | Modern C++ with RAII | `MPLC_examples/cpp/` |
+| **cpp_callbacks_example.cpp** | Lambda callbacks and subscriptions | `MPLC_examples/cpp/` |
 
 ### Python Examples
 
 | Example | Description | Location |
 |---------|-------------|----------|
-| **python_example.py** | Python bindings example | `examples/python/` |
+| **python_example.py** | Python bindings example | `MPLC_examples/python/` |
 
 ### C# Examples
 
 | Example | Description | Location |
 |---------|-------------|----------|
-| **Program.cs** | C# .NET example | `examples/csharp/` |
+| **Program.cs** | C# .NET example | `MPLC_examples/csharp/` |
 
 ---
 
@@ -862,6 +982,28 @@ The Qt Debug Tool `(`MPlcDebugTool.exe`)` is a graphical utility with 7 tabs for
 | **0x09** | Function not supported | Check command support |
 | **0x0A** | Illegal address | Check address range |
 
+
+### Common Error Scenarios
+
+#### Scenario 1: DD500 shows 0x1234AABB
+```
+Cause: You wrote DD500, DD501, DD502 individually (they overlap)
+Solution: Use batch write: plc_client_write_registers_32(..., 500, 3, values)
+```
+
+#### Scenario 2: Serial shows "Connected" but no response
+
+```
+Cause: Your adapter is USB-to-Ethernet, not USB-to-Serial
+Solution: Use Ethernet connection or get a USB-to-Serial adapter
+```
+
+#### Scenario 3: Y10 turns ON but immediately turns OFF
+
+```
+Cause: PLC ladder program is writing to Y10
+Solution: Use M (internal) bit for testing, or STOP the PLC first
+```
 ---
 
 ## FAQs
@@ -945,8 +1087,13 @@ float value = client.readFloat("DR100");    // Interpreted as float
 **A:** All examples are installed to:
 
 ```
-C:\Program Files\MPlcSDK_V1.0.5\examples\
+C:\Program Files\MPlcSDK_V1.0.6\MPLC_examples\
 ```
+
+### Q11: Why does DD501 show wrong values?
+
+**A:** 32-bit registers overlap. Use batch write for consecutive DD addresses.
+
 
 ---
 
@@ -956,7 +1103,7 @@ C:\Program Files\MPlcSDK_V1.0.5\examples\
 
 Full documentation is available at:
 ```
-- `C:\Program Files\MPlcSDK_V1.0.5\docs\index.html`
+- `C:\Program Files\MPlcSDK_V1.0.6\docs\index.html`
 - Start Menu → M-PLC SDK → Documentation
 ```
 
@@ -972,6 +1119,7 @@ Full documentation is available at:
 
 | Version | Date | Changes |
 |---------|------|---------|
+| **1.0.6** | 2026-07-09 | pattern limit, Enhanced error handling, Cleaner folder structure, Updated documentation |
 | **1.0.5** | 2026-06-26 | Complete API cleanup, removed ambiguous APIs, updated examples, added version info to all binaries |
 | **1.0.3** | 2026-06-15 | Added USB communication, extended 32-bit devices (RT/RC), complete documentation |
 | **1.0.2** | 2026-05-20 | Added serial communication support |
@@ -981,12 +1129,12 @@ Full documentation is available at:
 
 ## Copyright & License
 
-**M-PLC Communication SDK - Version 1.0.5**
+**M-PLC Communication SDK - Version 1.0.6**
 
 Copyright © 2026 Fatek Automation Corporation. All rights reserved.
 
 ---
 
-**Last Updated:** 2026-06-26  
+**Last Updated:** 2026-07-09 
 **Maintained by:** Fatek Automation Corporation  
-**Documentation Version:** 1.0.5
+**Documentation Version:** 1.0.6

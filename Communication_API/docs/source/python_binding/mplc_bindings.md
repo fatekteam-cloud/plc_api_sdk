@@ -1,6 +1,6 @@
 # **Python Bindings - mplc Module**
 
-[![Version](https://img.shields.io/badge/version-1.0.5-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.6-blue)]()
 **Module:** `mplc` | **Language:** Python | **Framework:** Pybind11
 
 ## Overview
@@ -17,7 +17,7 @@ The M-PLC Python bindings provide a complete interface to the M-PLC SDK using Py
 
 > **💡 Note:** All example source files are installed with the SDK.
 ```
-(C:/Program Files/MPlcSDK_V1.0.5/examples/)
+(C:/Program Files/MPlcSDK_V1.0.6/MPLC_examples/)
 ```
 
 | Example | Description |
@@ -2219,4 +2219,4 @@ except mplc.PlcException as e:
 ---
 
 ## Version 
-Version: 1.0.5 | Last Updated: 2026-06-26
+Version: 1.0.6 | Last Updated: 2026-07-09

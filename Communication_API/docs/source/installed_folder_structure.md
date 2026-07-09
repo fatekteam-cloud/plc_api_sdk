@@ -1,19 +1,19 @@
 # **Installed SDK Folder Structure**
 
-[![Version](https://img.shields.io/badge/version-1.0.5-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.6-blue)]()
 
 SDK User Manual:[` User_Manual`](User_Manual.md)
 
 ## Overview
-- After installing the M-PLC SDK using `MPlcSDK_Setup_V1.0.5.exe`, the SDK is installed to: 
+- After installing the M-PLC SDK using `MPlcSDK_Setup_V1.0.6.exe`, the SDK is installed to: 
 
 ```
-C:\Program Files\MPlcSDK_V1.0.5\
+C:\Program Files\MPlcSDK_V1.0.6\
 ```
 
 > **💡 Note:** All example source files are installed with the SDK.
 ```
-(C:/Program Files/MPlcSDK_V1.0.5/examples/)
+(C:\Program Files\MPlcSDK_V1.0.6\MPLC_examples\)
 ```
 
 **This document describes the complete folder structure and explains the purpose of each component.* 
@@ -21,121 +21,116 @@ C:\Program Files\MPlcSDK_V1.0.5\
 ## Folder Layout
 
 ```
-C:\Program Files\MPlcSDK_V1.0.5
+C:\Program Files\MPlcSDK_V1.0.6\
+│\
+├── bin\                                        # Runtime Binaries (DLLs)\
+│ ├── client_lib.dll                            # Core C client library\
+│ ├── packet_maker.dll                          # Protocol handling library\
+│ ├── Qt6Core.dll                               # Qt runtime dependencies\
+│ ├── Qt6Widgets.dll\
+│ ├── Qt6Gui.dll\
+│ ├── Qt6Network.dll\
+│ ├── Qt6SerialPort.dll\
+│ └── platforms\                                # Qt platform plugin\
+│ └── qwindows.dll\
+│\
+├── library\                                    # Static Libraries (.lib)\
+│ ├── client_lib.lib                            # C client (dynamic import)\
+│ ├── client_lib_static.lib                     # C client (static linking)\
+│ ├── cpp_wrapper.lib                           # C++ wrapper library\
+│ ├── packet_maker.lib                          # Protocol (dynamic import)\
+│ ├── packet_maker_static.lib                   # Protocol (static linking)\
+│ └── mplc.lib                                  # Combined library\
+│\
+├── include\                                    # Header Files (.h, .hpp)\
+│ ├── plc_client.h                              # Main C API\
+│ ├── fatek_protocol.h                          # Protocol constants\
+│ ├── address_parser.h                          # Address parser\
+│ └── MPlcClient.hpp                            # C++ wrapper\
+│\
+├── M_PLC_Debug_tools\                          # Executable Tools\
+│ ├── mplc_interactive_test.exe                 # Interactive test utility\
+│ ├── MPlcDebugTool.exe                         # Qt GUI Debug Tool\
+│ └── platforms\                                # Qt platform plugin\
+│ └── qwindows.dll\
+│\
+├── library_bindings\                           # Language Bindings\
+│ ├── python\                                       # Python bindings\
+│ │ ├── mplc.pyd                                    # Python module\
+│ └── csharp\                                   # C# bindings\
+│ ├── MPlcSDK.dll                                   # C# assembly\
+│ ├── MPlcClient.cs                                 # Source code\
+│ ├── MPlcSDK.csproj                                # Project file\
+│\
+├── MPLC_examples\                              # Example Source Code\
+│ ├── c\                                        # C examples\
+│ │ ├── basic_read.c\
+│ │ ├── basic_write.c\
+│ │ ├── batch_operations.c\
+│ │ ├── discrete_operations.c\
+│ │ ├── discrete_write_verify.c\
+│ │ ├── enable_disable_test.c\
+│ │ ├── enable_status.c\
+│ │ ├── full_test.c\
+│ │ ├── loopback_test.c\
+│ │ ├── mplc_interactive_test.c\
+│ │ ├── plc_control.c\
+│ │ ├── random_access.c\
+│ │ ├── register_write_verify.c\
+│ │ ├── test_real_plc.c\
+│ │ ├── test_system_status.c\
+│ │ └── CMakeLists.txt\
+│ ├── cpp\                                      # C++ examples\
+│ │ ├── cpp_example.cpp\
+│ │ ├── cpp_callbacks_example.cpp\
+│ │ └── CMakeLists.txt\
+│ ├── python\                                   # Python examples\
+│ │ ├── python_example.py\
+│ │ └── CMakeLists.txt\
+│ └── csharp\                                   # C# examples\
+│ ├── Program.cs\
+│ └── MPlcSDK.csproj\
+│\
+├── docs\                                            # Documentation (HTML)
+│   ├── client_lib/                                     # Code detailed documentation
+│   ├── cpp_wrapper/
+│   ├── csharp_bindings/
+│   ├── python_binding/
+│   ├── packet_maker/
+│   ├── index.html                                   # Main documentation entry
+│   ├── mainpage.html                                # SDK overview
+│   ├── API_DESIGN.html                              # API design specification
+│   ├── CLIENT_LIB_TEST.html                         # Client library test doc
+│   ├── CPP_WRAPPER_TEST.html                        # C++ wrapper test doc
+│   ├── DEBUG_TOOL.html                              # Debug tool doc
+│   ├── MULTI_LANGUAGE_TEST.html                     # Multi-language bindings test
+│   ├── SERIAL_COMMUNICATION.html                    # Serial communication guide
+│   ├── USB_COMMUNICATION.html                       # USB communication guide
+│   ├── genindex.html                                # Generated index
+│   ├── search.html                                  # Search page
+│   └── searchindex.js                               # Search index
 │
-├── bin\                                 # Runtime binaries (DLLs and executables)
-│ ├── client_lib.dll                     # Core C client library
-│ ├── packet_maker.dll                   # Protocol handling library
-│ └── mplc_interactive_test.exe          # Interactive test utility
-│
-├── lib\                                # Static libraries for linking
-│ ├── client_lib.lib                    # C client library (dynamic import)
-│ ├── client_lib_static.lib             # C client library (static linking)
-│ ├── cpp_wrapper.lib                   # C++ wrapper library
-│ ├── mplc.lib                          # Python binding stub library
-│ ├── packet_maker.lib                  # Protocol library (dynamic import)
-│ └── packet_maker_static.lib           # Protocol library (static linking)
-│
-├── include\                            # C/C++ Header files
-│ ├── plc_client.h                      # Main C API for PLC communication
-│ ├── fatek_protocol.h                  # Protocol frame builder/parser
-│ ├── MPlcClient.hpp                    # Modern C++ wrapper
-│ └── address_parser.h                  # Address string parser
-│
-├── python\                             # Python bindings
-│ ├── client_lib.dll                    # C client library (Python uses this)
-│ ├── packet_maker.dll                  # Protocol library (Python uses this)
-│ └── mplc.pyd                          # Python module (import mplc)
-│
-├── csharp\                             # C# bindings
-│ ├── MPlcSDK.dll                       # C# wrapper assembly
-│ ├── MPlcClient.cs                     # C# source file
-│ ├── MPlcSDK.proj                      # C# project file
-│ ├── MPlcSDK.exe                       # C# example executable
-│ ├── Program.cs                        # C# example source
-│ ├── client_lib.dll                    # C client library (C# uses this)
-│ └── packet_maker.dll                  # Protocol library (C# uses this)
-│
-├── tools\                              # Qt GUI Debug Tool
-│ ├── MPlcDebugTool.exe                 # Main debug tool executable
-│ ├── Qt6Core.dll                       # Qt Core runtime
-│ ├── Qt6Gui.dll                        # Qt GUI runtime
-│ ├── Qt6Network.dll                    # Qt Network runtime
-│ ├── Qt6SerialPort.dll                 # Qt Serial Port runtime
-│ ├── Qt6Widgets.dll                    # Qt Widgets runtime
-│ └── platforms\                        # Qt platform plugin
-│ └── qwindows.dll                      # Windows platform plugin
-│
-├── examples\                           # Example source code with CMakeLists.txt
-│ ├── c\                                # C examples (each with CMakeLists.txt)
-│ │ ├── basic_read
-│ │ ├── basic_write
-│ │ ├── batch_operations
-│ │ ├── discrete_operations
-│ │ ├── discrete_write_verify
-│ │ ├── enable_disable_test
-│ │ ├── enable_status
-│ │ ├── full_test
-│ │ ├── interactive_test
-│ │ ├── loopback_test
-│ │ ├── plc_control
-│ │ ├── random_access
-│ │ ├── register_write_verify
-│ │ ├── test_real_plc
-│ │ └── test_system_status
-│ │
-│ ├── cpp\                              # C++ examples (each with CMakeLists.txt)
-│ │ ├── basic_example
-| | |   |____CMakeLists.txt
-| | |   |____cpp_example.cpp
-│ │ └── subscription_example
-| | |   |____CMakeLists.txt
-| | |   |____cpp_callbacks_example.cpp
-│ │
-│ ├── python\                           # Python examples
-│ │ └── python_example.py
-│ | ├── CMakeLists.txt
-│ │
-│ └── csharp\                           # C# examples
-│ ├── MPlcSDK.csproj
-| |-- CMakeLists.txt
-│ └── Program.cs
-│
-├── docs\                               # Documentation (HTML)
-│ ├── index.html                        # Main documentation entry
-│ ├── mainpage.html                     # SDK overview
-│ ├── API_DESIGN.html                   # API design specification
-│ ├── CLIENT_LIB_TEST.html              # Client library test documentation
-│ ├── CPP_WRAPPER_TEST.html             # C++ wrapper test documentation
-│ ├── DEBUG_TOOL.html                   # Debug tool documentation
-│ ├── MULTI_LANGUAGE_TEST.html          # Multi-language bindings test
-│ ├── SERIAL_COMMUNICATION.html         # Serial communication guide
-│ ├── USB_COMMUNICATION.html            # USB communication guide
-│ ├── TEST_DESCRIPTION.html             # Test description
-│ ├── genindex.html                     # Generated index
-│ ├── search.html                       # Search page
-│ └── searchindex.js                    # Search index
-│
-└── Uninstall.exe                       # Uninstaller executable
+└── Uninstall.exe                               # Uninstaller
 ```
 
 
 ## Detailed Descriptions
 
 ### `bin\` - Runtime Binaries
+Purpose: All runtime DLLs required for the SDK and Debug Tool.
 
 | File | Description | Documentation |
 |------|-------------|---------------|
 | `client_lib.dll` | Core C client library containing all PLC communication functions | [`plc_client`](client_lib/plc_client.md) |
 | `packet_maker.dll` | Protocol handling library for CRC, frame building, and parsing | [`packet_maker`](packet_maker/packet_maker.md) |
-| `mplc_interactive_test.exe` | Interactive test utility for testing all SDK functionality | bin folder/Desktop|
 
 
 **Usage:** Add this folder to your system `PATH` or copy DLLs to your executable directory.
 
 ---
 
-### `lib\` - Static Libraries
+### `library\` - Static Libraries
+Purpose: Static libraries for linking with your application.
 
 | File | Description | Documentation |
 |------|-------------|---------------|
@@ -162,8 +157,10 @@ C:\Program Files\MPlcSDK_V1.0.5
 **Usage:** Add this folder to your compiler's include path.
 
 ---
+### `library_bindings\` - Language Bindings
+Purpose: Language bindings for Python and C#.
 
-### `python\` - Python Bindings
+#### `python\` - Python Bindings
 
 | File | Description | Documentation |
 |------|-------------|---------------|
@@ -174,12 +171,12 @@ C:\Program Files\MPlcSDK_V1.0.5
 **Usage:**
 ```python
 import sys
-sys.path.append(r"C:\Program Files\MPlcSDK_V1.0.5\python")
+sys.path.append(r"C:\Program Files\MPlcSDK_V1.0.6\python")
 import mplc
 ```
 
 ---
-### `csharp\` - C# Bindings
+#### `csharp\` - C# Bindings
 
 | File              | Description                        | Documentation            |
 |-------------------|------------------------------------|--------------------------|
@@ -201,23 +198,25 @@ using MPlc;
 
 ---
 
-### tools\ - Qt GUI Debug Tool
+### `M_PLC_Debug_tools\` - Executable Tools
+Purpose: End-user tools for testing and debugging.
 
 | File/Category        | Description                                | Documentation     |
 |----------------------|--------------------------------------------|-------------------|
 | `MPlcDebugTool.exe`  | Main debug tool with 7 tabs for all SDK functionality | [`DEBUG_TOOL`](DEBUG_TOOL.md)   |
-| `Qt6*.dll`           | Qt6 runtime libraries                      | -                 |
-| `platforms\qwindows.dll` | Qt Windows platform plugin             | -                 |
+| `mplc_interactive_test.exe` | Command-line interactive test utility | [`CLIENT_LIB_TEST`](CLIENT_LIB_TEST.md) |
 
 **Usage**: Run `MPlcDebugTool.exe` directly from this folder.
 
 ---
 
-### examples\ - Example Source Code
+### `MPLC_examples\` - Example Source Code
+
+Purpose: Example code for all supported languages.
 
 > **💡 Note:** All example source files are installed with the SDK.
 ```
-(C:/Program Files/MPlcSDK_V1.0.5/examples/)
+(C:/Program Files/MPlcSDK_V1.0.6/MPLC_examples/)
 ```
 
 | Category   | Description                          |
@@ -244,7 +243,7 @@ using MPlc;
 | `MULTI_LANGUAGE_TEST.html`  | Multi-language bindings test         | [`MULTI_LANGUAGE_TEST`](MULTI_LANGUAGE_TEST.md) |
 | `SERIAL_COMMUNICATION.html` | Serial communication guide           | [`SERIAL_COMMUNICATION`](SERIAL_COMMUNICATION.md) |
 | `USB_COMMUNICATION.html`    | USB communication guide              | [`USB_COMMUNICATION`](USB_COMMUNICATION.md) |
-| `TEST_DESCRIPTION.html`     | Test description                     | [`TEST_DESCRIPTION`](TEST_DESCRIPTION.md)  |
+
 
 **Usage**: Open `docs/index.html` in a web browser to view the full documentation.
 
@@ -256,16 +255,16 @@ using MPlc;
 ### Windows
 ```batch
 # Add to PATH
-set PATH=C:\Program Files\MPlcSDK_V1.0.5\bin;%PATH%
+set PATH=C:\Program Files\MPlcSDK_V1.0.6\bin;%PATH%
 
 # For Python
-set PYTHONPATH=C:\Program Files\MPlcSDK_V1.0.5\python;%PYTHONPATH%
+set PYTHONPATH=C:\Program Files\MPlcSDK_V1.0.6\python;%PYTHONPATH%
 ```
 
 ### CMake Integration
 ```cmake
 # In your CMakeLists.txt
-set(MPLC_SDK_PATH "C:/Program Files/MPlcSDK_V1.0.5")
+set(MPLC_SDK_PATH "C:/Program Files/MPlcSDK_V1.0.6")
 
 # Include directories
 include_directories(${MPLC_SDK_PATH}/include)
@@ -275,4 +274,4 @@ link_directories(${MPLC_SDK_PATH}/lib)
 target_link_libraries(your_target client_lib packet_maker)
 ```
 
-**Version:** 1.0.5 | Last Updated: 2026-06-26
+**Version:** 1.0.6 | Last Updated: 2026-07-09

@@ -1,6 +1,6 @@
 # **Fatek_Protocol - Protocol Frame Builder/Parser**
 
-[![Version](https://img.shields.io/badge/version-1.0.5-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.6-blue)]()
 **File:** `fatek_protocol.h` / `fatek_protocol.c` |  **Module:** [`packet_maker`](packet_maker.md)
 
 ## Overview
@@ -10,7 +10,7 @@ This module implements the complete Fatek binary protocol frame building and par
 ## Related Examples
 > **💡 Note:** All example source files are installed with the SDK.
 ```
-(C:/Program Files/MPlcSDK_V1.0.5/examples/)
+(C:/Program Files/MPlcSDK_V1.0.6/MPLC_examples/)
 ```
 
 | Example | Description |
@@ -520,4 +520,4 @@ if (errorCode != ERR_NO_ERROR) {
 ```
 
 ## Version 
-Version: 1.0.5 | Last Updated: 2026-06-26
+Version: 1.0.6 | Last Updated: 2026-07-09

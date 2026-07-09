@@ -84,7 +84,7 @@ add_executable(mplc_interactive_test
     mplc_interactive_test.c
     ${CMAKE_BINARY_DIR}/interactive_test_version.rc
 )
-target_link_libraries(mplc_interactive_test client_lib packet_maker)
+target_link_libraries(mplc_interactive_test client_lib packet_maker setupapi)
 
 # ========================================
 # Optional: Set output directory

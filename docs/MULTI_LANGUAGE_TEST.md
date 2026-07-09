@@ -1,5 +1,5 @@
 # **4. Multi-Language Bindings Overview Documentation**
-[![Version](https://img.shields.io/badge/version-1.0.5-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.6-blue)]()
 
 ## Purpose
 
@@ -8,7 +8,7 @@ Validate language bindings for Python and C# to ensure the SDK works across diff
 SDK User Manual:[` User_Manual`](User_Manual.md)
 ---
 
-## Part 1: Python Bindings Test
+## Part 1: Python Bindings
 
 ### Implementation Code
 
@@ -91,7 +91,7 @@ if __name__ == "__main__":
     python ../examples/python_test.py
 ```
 ---
-## Part 2: C# Bindings Test
+## Part 2: C# Bindings
 
 ### Implementation Code
 ```csharp

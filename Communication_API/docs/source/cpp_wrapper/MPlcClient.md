@@ -1,6 +1,6 @@
 # **MPlcClient - Modern C++ Wrapper**
 
-[![Version](https://img.shields.io/badge/version-1.0.5-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.6-blue)]()
 **File:** `MPlcClient.hpp` / `MPlcClient.cpp` | **Module:** cpp_wrapper
 
 ## Overview
@@ -18,7 +18,7 @@ The M-PLC C++ Wrapper provides a **modern, type-safe, RAII-based interface** for
 
 > **💡 Note:** All example source files are installed with the SDK.
 ```
-(C:/Program Files/MPlcSDK_V1.0.5/examples/)
+(C:/Program Files/MPlcSDK_V1.0.6/MPLC_examples/)
 ```
 
 | Example | Description |
@@ -1560,7 +1560,7 @@ uint16_t ws100 = client.readUInt16("WS100");
 ```
 
 ### Related Functions
-- [`writeUInt16()_str`](#writeuint16) - Write 16-bit via string
+- [`writeUInt16()_str`](#writeuint16_str) - Write 16-bit via string
 
 ---
 ### `writeUInt16()_str`
@@ -1691,7 +1691,7 @@ std::cout << "Pressure = " << pressure << " kPa" << std::endl;
 
 ### Related Functions
 - [`writeFloat()_str`](#writefloat_str) - Write float via string
-- [`readUInt32()`](#readuint32_str) - Read raw 32-bit
+- [`readUInt32()`](#readuint32) - Read raw 32-bit
 
 ---
 
@@ -2186,4 +2186,4 @@ client.setRetryCount(5);  // 5 retry attempts
 ```
 
 
-Version: 1.0.5 | Last Updated: 2026-06-26
+Version: 1.0.6 | Last Updated: 2026-07-09

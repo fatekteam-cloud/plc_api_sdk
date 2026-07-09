@@ -46,35 +46,20 @@ private slots:
     void onRefreshUsbDevices();
 
     // ==================== Register Tab ====================
-    // 16-bit
     void onReadRegister16();
     void onWriteRegister16();
-
-    // 16-bit Word Devices (WX/WY/WM/WS/WT/WC/RT/RC)
     void onReadWord16();
     void onWriteWord16();
-
-    // Batch 16-bit (Updated with device type selector)
     void onBatchRead16();
     void onBatchWrite16();
-
-    // Batch 32-bit (NEW)
     void onBatchRead32();
     void onBatchWrite32();
-
-    // 32-bit (DD/DR/DF)
     void onReadRegister32();
     void onWriteRegister32();
-
-    // Extended 32-bit (DWX/DWY/DWM/DWS/DWT/DWC/DRT/DRC)
     void onReadRegister32Ext();
     void onWriteRegister32Ext();
-
-    // Float Operations
     void onReadFloat();
     void onWriteFloat();
-
-    // String Address Batch (NEW)
     void onStringAdd();
     void onStringRemove();
     void onStringClear();
@@ -86,8 +71,8 @@ private slots:
     void onBatchReadDiscrete();
     void onBatchWriteDiscrete();
     void onReadEnableStatus();
-    void onEnableAll();      // NEW
-    void onDisableAll();     // NEW
+    void onEnableAll();
+    void onDisableAll();
 
     // ==================== Control Tab ====================
     void onGetSystemStatus();
@@ -96,8 +81,24 @@ private slots:
     void onControlDiscrete();
 
     // ==================== Random Tab ====================
+    // Existing
     void onRandomRead();
     void onRandomWrite();
+
+    // NEW: Template buttons
+    void onLoadReadTemplate();
+    void onLoadWriteTemplate();
+    void onClearBoth();
+
+    // NEW: Read table operations (already have buttons)
+    void onReadAdd();
+    void onReadRemove();
+    void onReadClear();
+
+    // NEW: Write table operations (already have buttons)
+    void onWriteAdd();
+    void onWriteRemove();
+    void onWriteClear();
 
     // ==================== Diagnostics Tab ====================
     void onLoopbackTest();
@@ -106,41 +107,48 @@ private slots:
     void onClearLog();
     void onSaveLog();
     void onAutoScrollChanged(bool checked);
+    void onPatternTextChanged(const QString& text);
 
     // ==================== Helper Functions ====================
     void addLog(const QString& message, const QString& level = "INFO");
     void updateConnectionUI(bool connected);
     void updateLedDisplay(const uint8_t* values);
     void updateRegResultsTable(const QString& address, const QString& type, const QString& value, bool success);
+    void updateDiscreteTab(uint8_t deviceType, uint16_t address, uint8_t value);
     void populateComPorts();
     void enumerateUsbDevices();
 
 private:
     Ui::MainWindow *ui;
 
-    // PLC Client
     PlcClient* m_client;
     bool m_connected;
 
-    // Connection parameters
     ConnectionParams m_ethParams;
     ExtendedConnectionParams m_serialParams;
     ExtendedConnectionParams m_usbParams;
-    int m_connectionType;  // 0=Ethernet, 1=Serial, 2=USB
+    int m_connectionType;
 
-    // LED styles
     QString m_ledOnStyle;
     QString m_ledOffStyle;
-
-    // Results table headers
     QStringList m_resultsHeaders;
 
-    // Setup functions
     void setupUI();
     void setupSignals();
-
-    // Helper to get device code from string
     uint32_t getDeviceCodeFromString(const QString& deviceStr);
+
+    // Random Tab helper functions
+    QStringList getDeviceTypeNames();
+    uint32_t getDeviceTypeCodeFromName(const QString& name);
+    bool isBitDevice(uint32_t deviceType);
+    bool is32BitDevice(uint32_t deviceType);
+    QComboBox* createTypeComboBox(const QString& currentType, uint32_t deviceType);
+
+    // Status bar helper functions
+    void showStatusBarMessage(const QString& message, bool success);
+    void showStatusBarSuccess(const QString& message);
+    void showStatusBarError(const QString& message);
+    void showStatusBarInfo(const QString& message);
 };
 
 #endif // MAINWINDOW_H

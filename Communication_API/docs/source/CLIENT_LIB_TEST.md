@@ -1,5 +1,5 @@
 # **2. Client Library Overview Documentation**
-[![Version](https://img.shields.io/badge/version-1.0.5-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.6-blue)]()
 
 ## Purpose
 
@@ -12,7 +12,7 @@ SDK User Manual:[` User_Manual`](User_Manual.md)
 - [Packet Maker API](packet_maker/packet_maker.md)
 
 
-## How to use : CRC Calculation (`test_crc`) 
+## How to use : CRC Calculation
 
 ```c
     uint8_t testData[] = {0x00, 0x02, 0x01, 0x40};
@@ -20,7 +20,7 @@ SDK User Manual:[` User_Manual`](User_Manual.md)
     // Expected: 0xA184
 ```
 
-## How to use : Protocol Frame (test_protocol)
+## How to use : Protocol Frame
 ```c
     // Build query for system status
     uint8_t* frame;
@@ -28,7 +28,7 @@ SDK User Manual:[` User_Manual`](User_Manual.md)
     // Expected: 51 10 00 02 01 40 84 A1 55 AA
 ```
 
-## How to use : Discrete Operations (test_discrete)
+## How to use : Discrete Operations
 ```c
     // Read 8 points from X0
     uint8_t payload[4] = {0x08, 0x58, 0x00, 0x00};
@@ -40,7 +40,7 @@ SDK User Manual:[` User_Manual`](User_Manual.md)
     fatek_build_query(0x01, CMD_WRITE_DISCRETE, writePayload, 12, &frame);
 ```
 
-## How to use : Random Mixed Access (test_random)
+## How to use : Random Mixed Access
 ```c
     // Random read items: D100, M50, DD200, Y10
      RandomReadItem items[6] = {
@@ -53,7 +53,7 @@ SDK User Manual:[` User_Manual`](User_Manual.md)
     };
     plc_client_random_read(client, items, 6, results);
 ```
-## How to use : PLC Control (test_control)
+## How to use : PLC Control
 ```c
     // Get system status
     PlcSystemStatus status;
@@ -66,7 +66,7 @@ SDK User Manual:[` User_Manual`](User_Manual.md)
     // Control single discrete
     plc_client_control_discrete(client, 0x59, 10, DISCRETE_SET);
 ```
-## How to use : Enable Status & Loopback (test_enable_loopback)
+## How to use : Enable Status & Loopback
 ```c
     // Read enable status
     uint8_t enabled[8];
@@ -78,7 +78,7 @@ SDK User Manual:[` User_Manual`](User_Manual.md)
     size_t recvLen;
     plc_client_loopback_test(client, sendData, sizeof(sendData), recvData, &recvLen);
 ```
-## How to use : Address Parser Test (`test_address_parser`)
+## How to use : Address Parser Test
 
 ### Purpose
 -Validate address string parsing for all Fatek device types.
@@ -199,7 +199,7 @@ SDK User Manual:[` User_Manual`](User_Manual.md)
     ✅ All 27 address patterns parsed correctly!
 ```
 ---
-## How to use : Data Types Test (`test_data_types`)
+## How to use : Data Types
 
 ### Purpose
 Validate data type conversion between PLC formats and C types.
@@ -277,4 +277,4 @@ DataTypeTestCase tests[] = {
     #8: test_data_types .............. Passed
 ```
 
-Version: 1.0.5 | Last Updated: 2026-06-26
+Version: 1.0.6 | Last Updated: 2026-07-09

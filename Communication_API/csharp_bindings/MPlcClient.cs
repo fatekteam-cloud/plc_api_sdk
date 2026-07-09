@@ -272,19 +272,6 @@ namespace MPlc
         [DllImport(ClientDll, CallingConvention = CallingConvention.Cdecl)]
         private static extern int plc_client_is_connected(IntPtr client);
 
-        // // Legacy D-register functions
-        // [DllImport(ClientDll, CallingConvention = CallingConvention.Cdecl)]
-        // private static extern int plc_client_read_register(IntPtr client, ushort address, out ushort value);
-
-        // [DllImport(ClientDll, CallingConvention = CallingConvention.Cdecl)]
-        // private static extern int plc_client_write_register(IntPtr client, ushort address, ushort value);
-
-        // [DllImport(ClientDll, CallingConvention = CallingConvention.Cdecl)]
-        // private static extern int plc_client_read_registers(IntPtr client, ushort startAddress, ushort count, [Out] ushort[] values);
-
-        // [DllImport(ClientDll, CallingConvention = CallingConvention.Cdecl)]
-        // private static extern int plc_client_write_registers(IntPtr client, ushort startAddress, ushort count, ushort[] values);
-
         // Extended register functions
         [DllImport(ClientDll, CallingConvention = CallingConvention.Cdecl)]
         private static extern int plc_client_read_register_ex(IntPtr client, uint deviceType, ushort address, out ushort value);
@@ -462,42 +449,6 @@ namespace MPlc
         {
             return plc_client_is_connected(_handle) != 0;
         }
-
-        // // ==================== Legacy Register Operations (D only) ====================
-
-        // public ushort ReadRegister(ushort address)
-        // {
-        //     ushort value;
-        //     int result = plc_client_read_register(_handle, address, out value);
-        //     if (result != 0)
-        //         throw new Exception($"Read register failed: {GetLastError()}");
-        //     return value;
-        // }
-
-        // public void WriteRegister(ushort address, ushort value)
-        // {
-        //     int result = plc_client_write_register(_handle, address, value);
-        //     if (result != 0)
-        //         throw new Exception($"Write register failed: {GetLastError()}");
-        // }
-
-        // public ushort[] ReadRegisters(ushort startAddress, ushort count)
-        // {
-        //     ushort[] values = new ushort[count];
-        //     int result = plc_client_read_registers(_handle, startAddress, count, values);
-        //     if (result != 0)
-        //         throw new Exception($"Read registers failed: {GetLastError()}");
-        //     return values;
-        // }
-
-        // public void WriteRegisters(ushort startAddress, ushort[] values)
-        // {
-        //     int result = plc_client_write_registers(_handle, startAddress, (ushort)values.Length, values);
-        //     if (result != 0)
-        //         throw new Exception($"Write registers failed: {GetLastError()}");
-        // }
-
-        // ==================== Extended Register Operations (16-bit) ====================
 
         public ushort ReadUInt16(ExtendedDeviceType type, ushort address)
         {

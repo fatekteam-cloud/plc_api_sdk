@@ -1,6 +1,6 @@
 # **Serial_Transport - Cross-Platform Serial Communication**
 
-[![Version](https://img.shields.io/badge/version-1.0.5-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.6-blue)]()
 **File:** `serial_transport.h` / `serial_transport.c` | **Module:** [`client_lib`](client_lib.md)
 
 ## Overview
@@ -9,7 +9,7 @@ This module provides cross-platform serial (RS-232/RS-485) communication for Win
 ## Related Examples
 > **💡 Note:** All example source files are installed with the SDK.
 ```
-(C:/Program Files/MPlcSDK_V1.0.5/examples/)
+(C:/Program Files/MPlcSDK_V1.0.6/MPLC_examples/)
 ```
 
 | Example | Description |
@@ -550,4 +550,4 @@ serial_close(&conn);
 ```
 
 ## Version
-Version: 1.0.5 | Last Updated: 2026-06-26
+Version: 1.0.6 | Last Updated: 2026-07-09

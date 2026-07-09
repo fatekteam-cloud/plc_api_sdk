@@ -101,6 +101,7 @@ static int transport_receive(PlcClient* client, uint8_t* buffer, size_t bufferSi
 
 // ==================== Internal _nolock functions (for re-entrancy) ====================
 
+// FIXED: 32-bit read - LOW word first, HIGH word second (Little-Endian)
 static int plc_client_read_register_32_nolock(PlcClient* client, uint32_t deviceType,
                                                 uint16_t address, uint32_t* value) {
     uint8_t typeBytes[4];
@@ -152,15 +153,17 @@ static int plc_client_read_register_32_nolock(PlcClient* client, uint32_t device
     }
     
     if (dataLen >= 4) {
-        uint16_t highReg = (data[0] << 8) | data[1];
-        uint16_t lowReg = (data[2] << 8) | data[3];
-        *value = ((uint32_t)highReg << 16) | lowReg;
+        // FIXED: LOW word first, HIGH word second (Little-Endian)
+        uint16_t lowWord = (data[0] << 8) | data[1];   // First 2 bytes = LOW
+        uint16_t highWord = (data[2] << 8) | data[3];  // Next 2 bytes = HIGH
+        *value = ((uint32_t)highWord << 16) | lowWord;
     }
     
     if (data) free(data);
     return 0;
 }
 
+// FIXED: 32-bit write - LOW word first, HIGH word second (Little-Endian)
 static int plc_client_write_register_32_nolock(PlcClient* client, uint32_t deviceType,
                                                  uint16_t address, uint32_t value) {
     uint8_t typeBytes[4];
@@ -171,8 +174,8 @@ static int plc_client_write_register_32_nolock(PlcClient* client, uint32_t devic
         return -1;
     }
     
-    uint16_t highReg = (value >> 16) & 0xFFFF;
-    uint16_t lowReg = value & 0xFFFF;
+    uint16_t lowWord = value & 0xFFFF;           // LOW word
+    uint16_t highWord = (value >> 16) & 0xFFFF;  // HIGH word
     
     size_t payloadLen = 1 + typeLen + 2 + 4;
     uint8_t* payload = (uint8_t*)malloc(payloadLen);
@@ -182,10 +185,12 @@ static int plc_client_write_register_32_nolock(PlcClient* client, uint32_t devic
     memcpy(payload + 1, typeBytes, typeLen);
     payload[1 + typeLen] = (address >> 8) & 0xFF;
     payload[1 + typeLen + 1] = address & 0xFF;
-    payload[1 + typeLen + 2] = (highReg >> 8) & 0xFF;
-    payload[1 + typeLen + 3] = highReg & 0xFF;
-    payload[1 + typeLen + 4] = (lowReg >> 8) & 0xFF;
-    payload[1 + typeLen + 5] = lowReg & 0xFF;
+    
+    // FIXED: Send LOW word first, then HIGH word (Little-Endian)
+    payload[1 + typeLen + 2] = (lowWord >> 8) & 0xFF;
+    payload[1 + typeLen + 3] = lowWord & 0xFF;
+    payload[1 + typeLen + 4] = (highWord >> 8) & 0xFF;
+    payload[1 + typeLen + 5] = highWord & 0xFF;
     
     uint8_t* frame = NULL;
     int frameLen = fatek_build_query(client->params.stationId, 
@@ -756,8 +761,9 @@ int plc_client_write_registers_ex(PlcClient* client, uint32_t deviceType,
     return 0;
 }
 
-// ==================== Batch Register Operations (32-bit) ====================
+// ==================== Batch Register Operations (32-bit) - FIXED ====================
 
+// FIXED: 32-bit batch read - LOW register first, HIGH register second
 int plc_client_read_registers_32(PlcClient* client, uint32_t deviceType,
                                    uint16_t startAddress, uint16_t count,
                                    uint32_t* values) {
@@ -779,7 +785,7 @@ int plc_client_read_registers_32(PlcClient* client, uint32_t deviceType,
         return -1;
     }
     
-    // NUM = count * 2 (since each 32-bit value uses 2 registers)
+    // NUM = count * 2 (each 32-bit value occupies 2 consecutive 16-bit registers)
     size_t payloadLen = 1 + typeLen + 2;
     uint8_t* payload = (uint8_t*)malloc(payloadLen);
     if (!payload) {
@@ -835,9 +841,10 @@ int plc_client_read_registers_32(PlcClient* client, uint32_t deviceType,
         return -1;
     }
     
+    // FIXED: LOW register first, HIGH register second
     for (int i = 0; i < count && (i * 4 + 3) < (int)dataLen; i++) {
-        uint16_t highReg = (data[i * 4] << 8) | data[i * 4 + 1];
-        uint16_t lowReg = (data[i * 4 + 2] << 8) | data[i * 4 + 3];
+        uint16_t lowReg = (data[i * 4]     << 8) | data[i * 4 + 1];
+        uint16_t highReg = (data[i * 4 + 2] << 8) | data[i * 4 + 3];
         values[i] = ((uint32_t)highReg << 16) | lowReg;
     }
     
@@ -846,6 +853,7 @@ int plc_client_read_registers_32(PlcClient* client, uint32_t deviceType,
     return 0;
 }
 
+// FIXED: 32-bit batch write - LOW register first, HIGH register second
 int plc_client_write_registers_32(PlcClient* client, uint32_t deviceType,
                                     uint16_t startAddress, uint16_t count,
                                     const uint32_t* values) {
@@ -867,7 +875,7 @@ int plc_client_write_registers_32(PlcClient* client, uint32_t deviceType,
         return -1;
     }
     
-    // NUM = count * 2, DATA = count * 4 bytes
+    // NUM = count * 2 (each 32-bit value = 2 x 16-bit registers)
     size_t payloadLen = 1 + typeLen + 2 + (count * 4);
     uint8_t* payload = (uint8_t*)malloc(payloadLen);
     if (!payload) {
@@ -881,12 +889,16 @@ int plc_client_write_registers_32(PlcClient* client, uint32_t deviceType,
     payload[1 + typeLen + 1] = startAddress & 0xFF;
     
     for (int i = 0; i < count; i++) {
-        uint16_t highReg = (values[i] >> 16) & 0xFFFF;
         uint16_t lowReg = values[i] & 0xFFFF;
-        payload[1 + typeLen + 2 + i * 4] = (highReg >> 8) & 0xFF;
-        payload[1 + typeLen + 2 + i * 4 + 1] = highReg & 0xFF;
-        payload[1 + typeLen + 2 + i * 4 + 2] = (lowReg >> 8) & 0xFF;
-        payload[1 + typeLen + 2 + i * 4 + 3] = lowReg & 0xFF;
+        uint16_t highReg = (values[i] >> 16) & 0xFFFF;
+        
+        // LOW register first (2 bytes, HIGH byte first)
+        payload[1 + typeLen + 2 + i * 4]     = (lowReg >> 8) & 0xFF;
+        payload[1 + typeLen + 2 + i * 4 + 1] = lowReg & 0xFF;
+        
+        // HIGH register second (2 bytes, HIGH byte first)
+        payload[1 + typeLen + 2 + i * 4 + 2] = (highReg >> 8) & 0xFF;
+        payload[1 + typeLen + 2 + i * 4 + 3] = highReg & 0xFF;
     }
     
     uint8_t* frame = NULL;
@@ -1110,8 +1122,9 @@ int plc_client_write_discrete_batch(PlcClient* client, uint8_t deviceType,
     return 0;
 }
 
-// ==================== Random Mixed Access ====================
+// ==================== Random Mixed Access - FIXED ====================
 
+// FIXED: Random read - 32-bit uses LOW word first, HIGH word second
 int plc_client_random_read(PlcClient* client, const RandomReadItem* items, 
                            uint16_t count, RandomReadResult* results) {
     if (!client || !items || !results || count == 0 || count > 64) return -1;
@@ -1211,10 +1224,12 @@ int plc_client_random_read(PlcClient* client, const RandomReadItem* items,
             if (items[i].isBit) {
                 results[i].value = data[dataPos];
             } else if (dataSize == 2) {
+                // FIXED: 16-bit value - HIGH byte first (big-endian)
                 results[i].value = (data[dataPos] << 8) | data[dataPos + 1];
             } else if (dataSize == 4) {
-                results[i].value = (data[dataPos] << 24) | (data[dataPos + 1] << 16) |
-                                   (data[dataPos + 2] << 8) | data[dataPos + 3];
+                uint16_t lowWord = (data[dataPos] << 8) | data[dataPos + 1];
+                uint16_t highWord = (data[dataPos + 2] << 8) | data[dataPos + 3];
+                results[i].value = ((uint32_t)highWord << 16) | lowWord;
             }
             dataPos += dataSize;
         } else {
@@ -1228,7 +1243,7 @@ int plc_client_random_read(PlcClient* client, const RandomReadItem* items,
     LeaveCriticalSection(&client->mutex);
     return 0;
 }
-
+// FIXED: Random write - 32-bit sends LOW word first, HIGH word second
 int plc_client_random_write(PlcClient* client, const RandomWriteItem* items, 
                             uint16_t count) {
     if (!client || !items || count == 0 || count > 32) return -1;
@@ -1276,15 +1291,25 @@ int plc_client_random_write(PlcClient* client, const RandomWriteItem* items,
         payload[pos++] = items[i].address & 0xFF;
         
         if (items[i].isBit) {
+            // Bit: 0 or 1
             payload[pos++] = items[i].value ? 0x01 : 0x00;
         } else if (dataSize == 2) {
-            payload[pos++] = (items[i].value >> 8) & 0xFF;
-            payload[pos++] = items[i].value & 0xFF;
+            // 16-bit: HIGH byte first (big-endian)
+            uint16_t val = (uint16_t)items[i].value;
+            payload[pos++] = (val >> 8) & 0xFF;
+            payload[pos++] = val & 0xFF;
         } else if (dataSize == 4) {
-            payload[pos++] = (items[i].value >> 24) & 0xFF;
-            payload[pos++] = (items[i].value >> 16) & 0xFF;
-            payload[pos++] = (items[i].value >> 8) & 0xFF;
-            payload[pos++] = items[i].value & 0xFF;
+            
+            uint16_t lowWord = items[i].value & 0xFFFF;
+            uint16_t highWord = (items[i].value >> 16) & 0xFFFF;
+            
+            // Send LOW word (2 bytes, HIGH byte first)
+            payload[pos++] = (lowWord >> 8) & 0xFF;
+            payload[pos++] = lowWord & 0xFF;
+            
+            // Send HIGH word (2 bytes, HIGH byte first)
+            payload[pos++] = (highWord >> 8) & 0xFF;
+            payload[pos++] = highWord & 0xFF;
         }
     }
     
@@ -1391,14 +1416,14 @@ int plc_client_get_system_status(PlcClient* client, PlcSystemStatus* status) {
     
     if (dataLen >= 3) {
         uint8_t status1 = data[0];
-        status->isRunning = (status1 >> 0) & 0x01;
-        status->batteryLow = (status1 >> 1) & 0x01;
-        status->checksumError = (status1 >> 2) & 0x01;
+        status->isRunning      = (status1 >> 0) & 0x01;
+        status->batteryLow     = (status1 >> 1) & 0x01;
+        status->checksumError  = (status1 >> 2) & 0x01;
         status->memoryCardPresent = (status1 >> 3) & 0x01;
-        status->watchdogTimeout = (status1 >> 4) & 0x01;
-        status->idSet = (status1 >> 5) & 0x01;
-        status->emergencyStop = (status1 >> 6) & 0x01;
-        status->reserved = (status1 >> 7) & 0x01;
+        status->watchdogTimeout   = (status1 >> 4) & 0x01;
+        status->idSet          = (status1 >> 5) & 0x01;
+        status->emergencyStop  = (status1 >> 6) & 0x01;
+        status->reserved       = (status1 >> 7) & 0x01;
     } else {
         if (data) free(data);
         LeaveCriticalSection(&client->mutex);
@@ -1682,11 +1707,11 @@ static int parse_plc_address_string(const char* address, uint32_t* deviceType, u
     size_t len = strlen(address);
     if (len < 2) return -1;
     
-    char first = address[0];
+    char first  = address[0];
     char second = (len > 1) ? address[1] : 0;
-    char third = (len > 2) ? address[2] : 0;
+    char third  = (len > 2) ? address[2] : 0;
     
-    // 3-character prefixes
+    // 3-character prefixes: DWx, DRT, DRC
     if (first == 'D' && second == 'W') {
         *isBit = 0;
         if (third == 'X') { *deviceType = 0x445758; *addr = (uint16_t)atoi(address + 3); return 0; }
@@ -1698,7 +1723,6 @@ static int parse_plc_address_string(const char* address, uint32_t* deviceType, u
         return -1;
     }
     
-    // 3-character DRT/DRC handling - fall through to 2-character if not matched
     if (first == 'D' && second == 'R' && len >= 3) {
         if (third == 'T') {
             *isBit = 0;
@@ -1712,10 +1736,9 @@ static int parse_plc_address_string(const char* address, uint32_t* deviceType, u
             *addr = (uint16_t)atoi(address + 3);
             return 0;
         }
-        // If third character is a digit, it's a plain DR address - fall through to 2-character handler
     }
     
-    // 2-character prefixes
+    // 2-character prefixes: DD, DR, DF, WX, WY, WM, WS, WT, WC, RT, RC
     if (first == 'D' && (second == 'D' || second == 'R' || second == 'F')) {
         *isBit = 0;
         if (second == 'D') *deviceType = 0x4444;
@@ -1735,8 +1758,15 @@ static int parse_plc_address_string(const char* address, uint32_t* deviceType, u
         if (second == 'M') { *deviceType = 0x574D; *addr = (uint16_t)atoi(address + 2); return 0; }
         return -1;
     }
+
+    // Handle RT and RC as 2-character prefixes
+    if (first == 'R') {
+        if (second == 'T') { *isBit = 0; *deviceType = 0x5254; *addr = (uint16_t)atoi(address + 2); return 0; }
+        if (second == 'C') { *isBit = 0; *deviceType = 0x5243; *addr = (uint16_t)atoi(address + 2); return 0; }
+        *isBit = 0; *deviceType = 0x52; *addr = (uint16_t)atoi(address + 1); return 0;
+    }
     
-    // 1-character prefixes
+    // 1-character prefixes: X, Y, M, S, T, C, D, F
     switch (first) {
         case 'X': *deviceType = 0x58; *isBit = 1; break;
         case 'Y': *deviceType = 0x59; *isBit = 1; break;
@@ -1745,7 +1775,6 @@ static int parse_plc_address_string(const char* address, uint32_t* deviceType, u
         case 'T': *deviceType = 0x54; *isBit = 1; break;
         case 'C': *deviceType = 0x43; *isBit = 1; break;
         case 'D': *deviceType = 0x44; *isBit = 0; break;
-        case 'R': *deviceType = 0x52; *isBit = 0; break;
         case 'F': *deviceType = 0x46; *isBit = 0; break;
         default: return -1;
     }
@@ -1756,6 +1785,7 @@ static int parse_plc_address_string(const char* address, uint32_t* deviceType, u
 
 // ==================== Helper conversion functions ====================
 
+// FIXED: raw_to_typed uses LOW word first, HIGH word second (Little-Endian) for DWORD/FLOAT
 static void raw_to_typed(const uint8_t* data, DataType type, void* outValue) {
     switch (type) {
         case DATA_TYPE_BIT:
@@ -1769,17 +1799,18 @@ static void raw_to_typed(const uint8_t* data, DataType type, void* outValue) {
             *(int16_t*)outValue = (int16_t)((data[0] << 8) | data[1]);
             break;
         case DATA_TYPE_DWORD:
-            *(uint32_t*)outValue = ((uint32_t)data[0] << 24) | ((uint32_t)data[1] << 16) |
-                                    ((uint32_t)data[2] << 8) | data[3];
-            break;
         case DATA_TYPE_DINT:
-            *(int32_t*)outValue = (int32_t)(((uint32_t)data[0] << 24) | ((uint32_t)data[1] << 16) |
-                                             ((uint32_t)data[2] << 8) | data[3]);
-            break;
         case DATA_TYPE_FLOAT: {
-            uint32_t temp = ((uint32_t)data[0] << 24) | ((uint32_t)data[1] << 16) |
-                            ((uint32_t)data[2] << 8) | data[3];
-            memcpy(outValue, &temp, sizeof(float));
+            // FIXED: LOW word first, HIGH word second (Little-Endian)
+            uint16_t lowWord = (data[0] << 8) | data[1];
+            uint16_t highWord = (data[2] << 8) | data[3];
+            uint32_t result = ((uint32_t)highWord << 16) | lowWord;
+            
+            if (type == DATA_TYPE_FLOAT) {
+                memcpy(outValue, &result, sizeof(float));
+            } else {
+                *(uint32_t*)outValue = result;
+            }
             break;
         }
         default:
@@ -1787,6 +1818,7 @@ static void raw_to_typed(const uint8_t* data, DataType type, void* outValue) {
     }
 }
 
+// FIXED: typed_to_raw uses LOW word first, HIGH word second (Little-Endian) for DWORD/FLOAT
 static void typed_to_raw(const void* value, DataType type, uint8_t* outData) {
     switch (type) {
         case DATA_TYPE_BIT:
@@ -1799,22 +1831,23 @@ static void typed_to_raw(const void* value, DataType type, uint8_t* outData) {
             outData[1] = *(uint16_t*)value & 0xFF;
             break;
         case DATA_TYPE_DWORD:
-        case DATA_TYPE_DINT: {
-            uint32_t v = *(uint32_t*)value;
-            outData[0] = (v >> 24) & 0xFF;
-            outData[1] = (v >> 16) & 0xFF;
-            outData[2] = (v >> 8) & 0xFF;
-            outData[3] = v & 0xFF;
-            break;
-        }
+        case DATA_TYPE_DINT:
         case DATA_TYPE_FLOAT: {
-            float f = *(float*)value;
-            uint32_t temp;
-            memcpy(&temp, &f, sizeof(float));
-            outData[0] = (temp >> 24) & 0xFF;
-            outData[1] = (temp >> 16) & 0xFF;
-            outData[2] = (temp >> 8) & 0xFF;
-            outData[3] = temp & 0xFF;
+            uint32_t v;
+            if (type == DATA_TYPE_FLOAT) {
+                memcpy(&v, value, sizeof(float));
+            } else {
+                v = *(uint32_t*)value;
+            }
+
+            // FIXED: LOW word first, HIGH word second (Little-Endian)
+            uint16_t lowWord = v & 0xFFFF;
+            uint16_t highWord = (v >> 16) & 0xFFFF;
+            
+            outData[0] = (lowWord >> 8) & 0xFF;
+            outData[1] = lowWord & 0xFF;
+            outData[2] = (highWord >> 8) & 0xFF;
+            outData[3] = highWord & 0xFF;
             break;
         }
         default:

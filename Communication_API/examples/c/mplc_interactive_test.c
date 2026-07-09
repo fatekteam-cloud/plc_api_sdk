@@ -5,6 +5,97 @@
 #include "plc_client.h"
 #include "address_parser.h"
 
+// ==================== USB/COM Port Enumeration ====================
+
+typedef struct {
+    char portName[16];
+    char description[128];
+    char manufacturer[64];
+    int vid;
+    int pid;
+} UsbDeviceInfo;
+
+int enumerate_com_ports(UsbDeviceInfo* devices, int maxDevices) {
+    int count = 0;
+    
+    // Scan COM ports 1-32
+    for (int i = 1; i <= 32 && count < maxDevices; i++) {
+        char portName[16];
+        sprintf(portName, "COM%d", i);
+        
+        // Try to open the port to see if it exists
+        HANDLE hCom = CreateFileA(
+            portName,
+            GENERIC_READ | GENERIC_WRITE,
+            0,
+            NULL,
+            OPEN_EXISTING,
+            0,
+            NULL
+        );
+        
+        if (hCom != INVALID_HANDLE_VALUE) {
+            CloseHandle(hCom);
+            
+            // Port exists, add it to the list
+            strcpy(devices[count].portName, portName);
+            
+            // Try to get friendly name from registry
+            HKEY hKey;
+            if (RegOpenKeyExA(HKEY_LOCAL_MACHINE, "HARDWARE\\DEVICEMAP\\SERIALCOMM", 0, KEY_READ, &hKey) == ERROR_SUCCESS) {
+                char valueName[256];
+                char valueData[256];
+                DWORD valueNameSize = sizeof(valueName);
+                DWORD valueDataSize = sizeof(valueData);
+                DWORD type;
+                DWORD index = 0;
+                int found = 0;
+                
+                while (RegEnumValueA(hKey, index, valueName, &valueNameSize, NULL, &type, (LPBYTE)valueData, &valueDataSize) == ERROR_SUCCESS) {
+                    if (strcmp(valueData, portName) == 0) {
+                        // Found the friendly name
+                        sprintf(devices[count].description, "%s (%s)", portName, valueName);
+                        
+                        // Check for Fatek
+                        char upperName[256];
+                        strcpy(upperName, valueName);
+                        for (int j = 0; upperName[j]; j++) upperName[j] = toupper(upperName[j]);
+                        
+                        if (strstr(upperName, "FATEK") != NULL || 
+                            strstr(upperName, "MPLC") != NULL ||
+                            strstr(upperName, "USB") != NULL) {
+                            strcpy(devices[count].manufacturer, "Fatek MPLC");
+                        } else {
+                            strcpy(devices[count].manufacturer, "COM Port");
+                        }
+                        found = 1;
+                        count++;
+                        break;
+                    }
+                    index++;
+                    valueNameSize = sizeof(valueName);
+                    valueDataSize = sizeof(valueData);
+                }
+                RegCloseKey(hKey);
+                
+                if (!found) {
+                    // No friendly name found
+                    sprintf(devices[count].description, "%s (Unknown)", portName);
+                    strcpy(devices[count].manufacturer, "COM Port");
+                    count++;
+                }
+            } else {
+                // Could not read registry, just use basic info
+                sprintf(devices[count].description, "%s (Basic)", portName);
+                strcpy(devices[count].manufacturer, "COM Port");
+                count++;
+            }
+        }
+    }
+    
+    return count;
+}
+
 // Global client handle
 PlcClient* g_client = NULL;
 int g_connected = 0;
@@ -160,24 +251,121 @@ int connect_to_plc_serial() {
 }
 
 int connect_to_plc_usb() {
-    printf("\n--- USB Connection ---\n");
+    printf("\n--- USB / COM Port Connection ---\n");
     
-    char portName[16];
-    int baudRate;
+    char portName[16] = {0};
     
-    printf("Enter USB COM port [COM3]: ");
+#ifdef _WIN32
+    // Get list of available COM ports
+    UsbDeviceInfo devices[32];
+    int numDevices = enumerate_com_ports(devices, 32);
+    
+    if (numDevices == 0) {
+        printf("No COM ports found.\n");
+        printf("  - Make sure USB cable is connected\n");
+        printf("  - Make sure device drivers are installed\n");
+        printf("\nPress Enter to retry scanning, or 'q' to cancel: ");
+        char retry = getchar();
+        getchar();
+        if (retry == 'q' || retry == 'Q') {
+            return 0;
+        }
+        numDevices = enumerate_com_ports(devices, 32);
+        if (numDevices == 0) {
+            printf("Still no devices found. Cancelling.\n");
+            return 0;
+        }
+    }
+    
+    printf("\n|-----------------------------------------------------------------|\n");
+    printf("|                      Available COM Ports                        |");
+    printf("\n|-----------------------------------------------------------------|\n");
+    printf("| #  | Port             | Description                             |\n");
+    printf("|----|------------------|-----------------------------------------|\n");
+    
+    int fatekIndex = -1;
+    for (int i = 0; i < numDevices; i++) {
+        // Check if it might be a Fatek device
+        char upperDesc[256];
+        strcpy(upperDesc, devices[i].description);
+        for (int j = 0; upperDesc[j]; j++) upperDesc[j] = toupper(upperDesc[j]);
+        
+        if (strstr(upperDesc, "FATEK") != NULL || 
+            strstr(upperDesc, "MPLC") != NULL ||
+            strstr(upperDesc, "USB") != NULL ||
+            strstr(devices[i].portName, "COM8") != NULL) {
+            printf("| %2d | %-16s | %-39s | Fatek MPLC\n", 
+                   i + 1, devices[i].portName, devices[i].description);
+            if (fatekIndex == -1) fatekIndex = i;
+        } else {
+            printf("| %2d | %-16s | %-39s |\n", 
+                   i + 1, devices[i].portName, devices[i].description);
+        }
+    }
+    printf("|----|------------------|-----------------------------------------|\n");
+    printf("|  0 | Cancel           |                                         |\n");
+    printf("|----|------------------|-----------------------------------------|\n");
+    
+    if (fatekIndex != -1) {
+        printf("\n✅ Fatek MPLC detected on %s (Option %d)\n", 
+               devices[fatekIndex].portName, fatekIndex + 1);
+        printf("   Press Enter to auto-select, or enter a different number: ");
+        char choiceStr[10];
+        fgets(choiceStr, sizeof(choiceStr), stdin);
+        choiceStr[strcspn(choiceStr, "\n")] = 0;
+        
+        int choice;
+        if (strlen(choiceStr) == 0) {
+            choice = fatekIndex + 1;
+        } else {
+            choice = atoi(choiceStr);
+        }
+        
+        if (choice <= 0 || choice > numDevices) {
+            printf("Cancelled.\n");
+            return 0;
+        }
+        
+        int selected = choice - 1;
+        strcpy(portName, devices[selected].portName);
+        printf("\nSelected: %s - %s\n", portName, devices[selected].description);
+    } else {
+        printf("\nSelect COM port (1-%d) or 0 to cancel: ", numDevices);
+        int choice;
+        scanf("%d", &choice);
+        getchar();
+        
+        if (choice <= 0 || choice > numDevices) {
+            printf("Cancelled.\n");
+            return 0;
+        }
+        
+        int selected = choice - 1;
+        strcpy(portName, devices[selected].portName);
+        printf("\nSelected: %s - %s\n", portName, devices[selected].description);
+    }
+#else
+    // Linux version
+    printf("Enter USB COM port [ttyUSB0]: ");
     fgets(portName, sizeof(portName), stdin);
     portName[strcspn(portName, "\n")] = 0;
-    if (strlen(portName) == 0) strcpy(portName, "COM3");
+    if (strlen(portName) == 0) strcpy(portName, "ttyUSB0");
+#endif
     
-    printf("Enter baud rate (9600, 19200, 38400, 57600, 115200) [9600]: ");
+    int baudRate = 9600;
     char baudStr[10];
+    printf("\nEnter baud rate (9600, 19200, 38400, 57600, 115200) [9600]: ");
     fgets(baudStr, sizeof(baudStr), stdin);
-    if (strlen(baudStr) <= 1) {
-        baudRate = 9600;
-    } else {
+    if (strlen(baudStr) > 1) {
         baudRate = atoi(baudStr);
     }
+    
+    printf("\nConnecting to %s at %d baud...\n", portName, baudRate);
+    printf("  Data Bits: 8\n");
+    printf("  Stop Bits: 1\n");
+    printf("  Parity: None\n");
+    printf("  Timeout: 3000 ms\n");
+    printf("\n");
     
     ExtendedConnectionParams params;
     params.type = CONNECTION_USB;
@@ -190,15 +378,22 @@ int connect_to_plc_usb() {
     params.connection.serial.stopBits = 1;
     params.connection.serial.parity = 'N';
     
-    printf("\nConnecting to USB on %s at %d baud...\n", portName, baudRate);
+    // Try to connect
+    int result = plc_client_connect_ex(g_client, &params);
     
-    if (plc_client_connect_ex(g_client, &params) == 0) {
+    if (result == 0) {
         g_connected = 1;
         g_connection_type = 2;
-        printf("Connected successfully via USB!\n");
+        printf("✅ Connected successfully via USB!\n");
         return 1;
     } else {
-        printf("Connection failed: %s\n", plc_client_get_last_error_string(g_client));
+        printf("❌ Connection failed: %s\n", plc_client_get_last_error_string(g_client));
+        printf("\nTroubleshooting tips:\n");
+        printf("  1. Try a different baud rate (9600, 19200, 38400, 57600, 115200)\n");
+        printf("  2. Make sure the USB cable is properly connected\n");
+        printf("  3. Check if the USB driver is installed correctly\n");
+        printf("  4. Try connecting with the Debug Tool first to verify the connection\n");
+        printf("  5. Make sure the PLC is powered on and the USB port is active\n");
         return 0;
     }
 }
@@ -726,9 +921,9 @@ void test_batch_read_16() {
         for (int i = 0; i < count; i++) {
             printf("  %s%d = %u (0x%04X)\n", devName, startAddress + i, values[i], values[i]);
         }
-        printf("\n Batch read successful!\n");
+        printf("\n✅ Batch read successful!\n");
     } else {
-        printf(" Batch read failed: %s\n", plc_client_get_last_error_string(g_client));
+        printf("❌ Batch read failed: %s\n", plc_client_get_last_error_string(g_client));
     }
     
     free(values);
@@ -800,7 +995,7 @@ void test_batch_write_16() {
     printf("\nWriting to %s%d to %s%d...\n", devName, startAddress, devName, startAddress + count - 1);
     
     if (plc_client_write_registers_ex(g_client, deviceType, startAddress, count, values) == 0) {
-        printf("Batch write successful!\n");
+        printf("✅ Batch write successful!\n");
         
         // Verify
         Sleep(100);
@@ -814,14 +1009,14 @@ void test_batch_write_16() {
                 if (readValues[i] != values[i]) allMatch = 0;
             }
             if (allMatch) {
-                printf("\n ALL VALUES MATCH!\n");
+                printf("\n✅ ALL VALUES MATCH!\n");
             } else {
-                printf("\n MISMATCH DETECTED!\n");
+                printf("\n❌ MISMATCH DETECTED!\n");
             }
             free(readValues);
         }
     } else {
-        printf(" Batch write failed: %s\n", plc_client_get_last_error_string(g_client));
+        printf("❌ Batch write failed: %s\n", plc_client_get_last_error_string(g_client));
     }
     
     free(values);
@@ -892,9 +1087,9 @@ void test_batch_read_32() {
         for (int i = 0; i < count; i++) {
             printf("  %s%d = %u (0x%08X)\n", devName, startAddress + i, values[i], values[i]);
         }
-        printf("\n Batch read successful!\n");
+        printf("\n✅ Batch read successful!\n");
     } else {
-        printf(" Batch read failed: %s\n", plc_client_get_last_error_string(g_client));
+        printf("❌ Batch read failed: %s\n", plc_client_get_last_error_string(g_client));
     }
     
     free(values);
@@ -966,7 +1161,7 @@ void test_batch_write_32() {
     printf("\nWriting to %s%d to %s%d...\n", devName, startAddress, devName, startAddress + count - 1);
     
     if (plc_client_write_registers_32(g_client, deviceType, startAddress, count, values) == 0) {
-        printf("Batch write successful!\n");
+        printf("✅ Batch write successful!\n");
         
         // Verify
         Sleep(100);
@@ -980,14 +1175,14 @@ void test_batch_write_32() {
                 if (readValues[i] != values[i]) allMatch = 0;
             }
             if (allMatch) {
-                printf("\n ALL VALUES MATCH!\n");
+                printf("\n✅ ALL VALUES MATCH!\n");
             } else {
-                printf("\n MISMATCH DETECTED!\n");
+                printf("\n❌ MISMATCH DETECTED!\n");
             }
             free(readValues);
         }
     } else {
-        printf(" Batch write failed: %s\n", plc_client_get_last_error_string(g_client));
+        printf("❌ Batch write failed: %s\n", plc_client_get_last_error_string(g_client));
     }
     
     free(values);
@@ -1059,9 +1254,9 @@ void test_extended_32_devices() {
         
         printf("Writing %s = %u (0x%08X)...\n", addrStr, testValue, testValue);
         if (plc_client_write_typed(g_client, addrStr, DATA_TYPE_DWORD, &testValue) == 0) {
-            printf(" Write successful!\n");
+            printf("✅ Write successful!\n");
         } else {
-            printf(" Write failed: %s\n", plc_client_get_last_error_string(g_client));
+            printf("❌ Write failed: %s\n", plc_client_get_last_error_string(g_client));
             wait_for_enter();
             return;
         }
@@ -1072,14 +1267,14 @@ void test_extended_32_devices() {
     if (plc_client_read_typed(g_client, addrStr, DATA_TYPE_DWORD, &readValue) == 0) {
         printf("Read %s = %u (0x%08X)\n", addrStr, readValue, readValue);
         if (dev->writable && readValue == testValue) {
-            printf(" VERIFICATION PASSED!\n");
+            printf("✅ VERIFICATION PASSED!\n");
         } else if (dev->writable && readValue != testValue) {
-            printf("VERIFICATION FAILED! Wrote %u, Read %u\n", testValue, readValue);
+            printf("❌ VERIFICATION FAILED! Wrote %u, Read %u\n", testValue, readValue);
         } else {
-            printf(" Read successful (Read-only device)\n");
+            printf("✅ Read successful (Read-only device)\n");
         }
     } else {
-        printf("Read failed: %s\n", plc_client_get_last_error_string(g_client));
+        printf("❌ Read failed: %s\n", plc_client_get_last_error_string(g_client));
     }
     
     wait_for_enter();
@@ -1144,19 +1339,19 @@ void test_rt_rc_devices() {
     getchar();
     
     if (plc_client_write_string(g_client, addrStr, testValue) == 0) {
-        printf(" %s = %hu written\n", addrStr, testValue);
+        printf("✅ %s = %hu written\n", addrStr, testValue);
         Sleep(100);
         
         uint32_t readBack;
         if (plc_client_read_string(g_client, addrStr, &readBack) == 0) {
             if (readBack == testValue) {
-                printf("VERIFICATION PASSED! Read back %u\n", readBack);
+                printf("✅ VERIFICATION PASSED! Read back %u\n", readBack);
             } else {
-                printf(" VERIFICATION FAILED! Wrote %hu, Read %u\n", testValue, readBack);
+                printf("❌ VERIFICATION FAILED! Wrote %hu, Read %u\n", testValue, readBack);
             }
         }
     } else {
-        printf(" Write failed: %s\n", plc_client_get_last_error_string(g_client));
+        printf("❌ Write failed: %s\n", plc_client_get_last_error_string(g_client));
     }
     
     wait_for_enter();
@@ -1173,9 +1368,9 @@ void test_string_address_batch() {
     print_header("STRING ADDRESS BATCH OPERATIONS");
     
     printf("\nBatch read using string addresses:\n");
-    printf("  D100, WS100, DD200, RT50, DWM300, DR100\n");
+    printf("  D100, WS100, DD500, RT50, DWM200, DR600\n");
     
-    const char* addresses[] = {"D100", "WS100", "DD200", "RT50", "DWM300", "DR100"};
+    const char* addresses[] = {"D100", "WS100", "DD500", "RT50", "DWM200", "DR600"};
     uint32_t values[6];
     
     if (plc_client_read_multiple_string(g_client, addresses, 6, values) == 0) {
@@ -1198,9 +1393,9 @@ void test_string_address_batch() {
             }
             printf("\n");
         }
-        printf("\n Batch read successful!\n");
+        printf("\n✅ Batch read successful!\n");
     } else {
-        printf(" Batch read failed: %s\n", plc_client_get_last_error_string(g_client));
+        printf("❌ Batch read failed: %s\n", plc_client_get_last_error_string(g_client));
     }
     
     wait_for_enter();
@@ -1809,27 +2004,27 @@ void print_main_menu() {
     printf("|  |-----------------------------------|-----------------------------------| |\n");
     printf("|  |  7. Read 32-bit Register          |            FLOAT OPERATIONS       | |\n");
     printf("|  |  8. Write 32-bit Register         |-----------------------------------| |\n");
-    printf("|  |  9. Batch Read 32-bit             | 12. Read Float (IEEE 754)         | |\n");
-    printf("|  | 10. Batch Write 32-bit            | 13. Write Float (IEEE 754)        | |\n");
+    printf("|  |  9. Batch Read 32-bit             | 11. Read Float (IEEE 754)         | |\n");
+    printf("|  | 10. Batch Write 32-bit            | 12. Write Float (IEEE 754)        | |\n");
     printf("|  |                                   |                                   | |\n");
     printf("|  |-----------------------------------|-----------------------------------| |\n");
     printf("|  |        DISCRETE OPS               |           PLC CONTROL             | |\n");
     printf("|  |-----------------------------------|-----------------------------------| |\n");
-    printf("|  | 14. Read Discrete                 | 18. Get System Status             | |\n");
-    printf("|  | 15. Write Discrete                | 19. RUN/STOP Control (CAUTION)    | |\n");
-    printf("|  | 16. Batch Discrete (Y0-Y7)        | 20. Single Discrete Control       | |\n");
-    printf("|  | 17. Enable/Disable Status         |                                   | |\n");
+    printf("|  | 13. Read Discrete                 | 17. Get System Status             | |\n");
+    printf("|  | 14. Write Discrete                | 18. RUN/STOP Control (CAUTION)    | |\n");
+    printf("|  | 15. Batch Discrete (Y0-Y7)        | 19. Single Discrete Control       | |\n");
+    printf("|  | 16. Enable/Disable Status         |                                   | |\n");
     printf("|  |-----------------------------------|-----------------------------------| |\n");
     printf("|  |       RANDOM ACCESS               |           DIAGNOSTICS             | |\n");
     printf("|  |-----------------------------------|-----------------------------------| |\n");
-    printf("|  | 21. Random Mixed Read             | 24. Loopback Test                 | |\n");
-    printf("|  | 22. Random Mixed Write            | 25. Extended 32-bit Device Test   | |\n");
-    printf("|  | 23. String Address Batch          | 26. RT/RC Device Test             | |\n");
+    printf("|  | 20. Random Mixed Read             | 23. Loopback Test                 | |\n");
+    printf("|  | 21. Random Mixed Write            | 24. Extended 32-bit Device Test   | |\n");
+    printf("|  | 22. String Address Batch          | 25. RT/RC Device Test             | |\n");
     printf("|  |-----------------------------------|-----------------------------------| |\n");
     printf("|                                                                            |\n");
-    printf("|                              27. Comprehensive Test Suite                  |\n");
+    printf("|                              26. Comprehensive Test Suite                  |\n");
     printf("|                                                                            |\n");
-    printf("|                                   0. Exit                                 |\n");
+    printf("|                                   0. Exit                                  |\n");
     printf("|                                                                            |\n");
     printf("|============================================================================|\n");
     print_status();
@@ -1848,7 +2043,7 @@ void run_comprehensive_test() {
     
     printf("\nThis test will verify all device types and operations.\n");
     printf("Make sure you have write access to test addresses.\n");
-    printf("Test will use addresses: D100, DD100, Y0, M100, WS100, RT50, DWM200, DRT10\n");
+    printf("Test will use addresses: D100, DD500, Y0, M100, WS100, RT50, DWM200, DRT10\n");
     printf("\nContinue? (y/n): ");
     
     char confirm;
@@ -1935,16 +2130,16 @@ void run_comprehensive_test() {
         failed++;
     }
     
-    // Test 4: 32-bit Register DD100
-    printf("\nTest 4: Write/Read DD100\n");
+    // Test 4: 32-bit Register DD500
+    printf("\nTest 4: Write/Read DD500\n");
     uint32_t test32 = 0x12345678;
-    char addr32[20] = "DD100";
+    char addr32[20] = "DD500";
     if (plc_client_write_typed(g_client, addr32, DATA_TYPE_DWORD, &test32) == 0) {
         Sleep(100);
         uint32_t read32;
         if (plc_client_read_typed(g_client, addr32, DATA_TYPE_DWORD, &read32) == 0) {
             if (read32 == test32) {
-                printf("  PASSED (DD100 = 0x%08X)\n", read32);
+                printf("  PASSED (DD500 = 0x%08X)\n", read32);
                 passed++;
             } else {
                 printf("  FAILED (Wrote 0x%08X, Read 0x%08X)\n", test32, read32);
@@ -1983,10 +2178,10 @@ void run_comprehensive_test() {
         failed++;
     }
     
-    // Test 6: Float on DD300
-    printf("\nTest 6: Write/Read Float on DD300\n");
+    // Test 6: Float on DD600
+    printf("\nTest 6: Write/Read Float on DD600\n");
     float testFloat = 123.456f;
-    char addrFloat[20] = "DD300";
+    char addrFloat[20] = "DD600";
     if (plc_client_write_typed(g_client, addrFloat, DATA_TYPE_FLOAT, &testFloat) == 0) {
         Sleep(100);
         float readFloat;
@@ -2048,44 +2243,31 @@ void run_comprehensive_test() {
     }
     
     // Test 9: Batch Write 32-bit DD400-DD402
-    printf("\nTest 9: Batch Write 32-bit DD400-DD402\n");
+    printf("\nTest 9: Batch Write 32-bit DD800-DD802\n");
     uint32_t write32[3] = {0x11111111, 0x22222222, 0x33333333};
     uint32_t read32back[3];
-    int batchPassed = 1;
-    for (int i = 0; i < 3; i++) {
-        char addrStr[20];
-        sprintf(addrStr, "DD%d", 400 + i);
-        if (plc_client_write_typed(g_client, addrStr, DATA_TYPE_DWORD, &write32[i]) != 0) {
-            batchPassed = 0;
-        }
-    }
-    if (batchPassed) {
+    
+    if (plc_client_write_registers_32(g_client, 0x4444, 800, 3, write32) == 0) {
         Sleep(100);
-        for (int i = 0; i < 3; i++) {
-            char addrStr[20];
-            sprintf(addrStr, "DD%d", 400 + i);
-            if (plc_client_read_typed(g_client, addrStr, DATA_TYPE_DWORD, &read32back[i]) != 0) {
-                batchPassed = 0;
-            }
-        }
-        if (batchPassed) {
+        
+        if (plc_client_read_registers_32(g_client, 0x4444, 800, 3, read32back) == 0) {
             int allMatch = 1;
             for (int i = 0; i < 3; i++) {
                 if (read32back[i] != write32[i]) allMatch = 0;
             }
             if (allMatch) {
-                printf("  PASSED (DD400-DD402 all match)\n");
+                printf("  PASSED (DD800-DD802 all match)\n");
                 passed++;
             } else {
                 printf("  FAILED (Values don't match)\n");
                 failed++;
             }
         } else {
-            printf("  FAILED (Read error)\n");
+            printf("  FAILED (Batch read error)\n");
             failed++;
         }
     } else {
-        printf("  FAILED (Write error)\n");
+        printf("  FAILED (Batch write error)\n");
         failed++;
     }
     
@@ -2117,22 +2299,22 @@ int main() {
             case 8: test_write_register_32(); break;
             case 9: test_batch_read_32(); break;
             case 10: test_batch_write_32(); break;
-            case 11: test_read_float(); break;  
-            case 12: test_write_float(); break; 
+            case 11: test_read_float(); break;
+            case 12: test_write_float(); break;
             case 13: test_read_discrete(); break;
-            case 14: test_write_discrete(); break; 
-            case 15: test_batch_discrete(); break; 
-            case 16: test_enable_status(); break; 
-            case 17: test_system_status(); break; 
-            case 18: test_run_stop(); break; 
-            case 19: test_single_discrete_control(); break; 
-            case 20: test_random_read(); break; 
-            case 21: test_random_write(); break; 
+            case 14: test_write_discrete(); break;
+            case 15: test_batch_discrete(); break;
+            case 16: test_enable_status(); break;
+            case 17: test_system_status(); break;
+            case 18: test_run_stop(); break;
+            case 19: test_single_discrete_control(); break;
+            case 20: test_random_read(); break;
+            case 21: test_random_write(); break;
             case 22: test_string_address_batch(); break;
-            case 23: test_loopback(); break; 
+            case 23: test_loopback(); break;
             case 24: test_extended_32_devices(); break;
-            case 25: test_rt_rc_devices(); break; 
-            case 26: run_comprehensive_test(); break; 
+            case 25: test_rt_rc_devices(); break;
+            case 26: run_comprehensive_test(); break;
             case 0: 
                 printf("\nExiting...\n");
                 if (g_connected) {
