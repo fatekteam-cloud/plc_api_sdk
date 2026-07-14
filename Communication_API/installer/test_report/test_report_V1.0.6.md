@@ -1,7 +1,7 @@
 # M-PLC SDK Test Report
 
-* **SDK Version Under Test:** `v1.0.7`
-* **Test Date Runtime:** 2026-07-14
+* **SDK Version Under Test:** `v1.0.6`
+* **Test Date Runtime:** 2026-07-09
 * **Target Hardware Context:** Fatek M-Series Programmable Logic Controllers (Binary Protocol Specification Compliance)
 
 ---
@@ -30,7 +30,7 @@ The physical test loop was isolated and locked to the following runtime paramete
 
 | Infrastructure Component | Technical Hardware/Software Specifications |
 | :--- | :--- |
-| **SDK Version Under Test** | `v1.0.7` (Native Static C Core + C++ Object-Oriented Wrapper Layer) |
+| **SDK Version Under Test** | `v1.0.6` (Native Static C Core + C++ Object-Oriented Wrapper Layer) |
 | **Target Hardware Node** | Fatek M-Series Application Processor Core Engine |
 | **Ethernet IP Coordinates** | `192.168.2.4` (Static Allocation) |
 | **Network Socket Port** | `501` (Default Binary Communication Channel) |
