@@ -1,7 +1,7 @@
 # M-PLC Communication SDK
 
 [![Tests](https://img.shields.io/badge/tests-8%2F8-brightgreen)]()
-[![Version](https://img.shields.io/badge/version-1.0.6-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.7-blue)]()
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-lightgrey)]()
 [![C++](https://img.shields.io/badge/C%2B%2B-17-blue)]()
 [![Qt](https://img.shields.io/badge/Qt-6.8.3-brightgreen)]()
@@ -106,10 +106,10 @@ print(f"D100 = {value}")
 
 ### Option 1: Installer (Recommended)
 
-1. Download `MPlcSDK_Setup_V1.0.6.exe`
+1. Download `MPlcSDK_Setup_V1.0.7.exe`
 2. Run as Administrator
 3. Follow installation wizard
-4. SDK installs to `C:\Program Files\MPlcSDK_V1.0.6`
+4. SDK installs to `C:\Program Files\MPlcSDK_V1.0.7`
 
 Installer includes:
 
@@ -135,13 +135,13 @@ cmake --build . --config Release
 
 After installation, the installer automatically:
 
-- Adds `C:\Program Files\MPlcSDK_V1.0.6\bin` to system PATH
+- Adds `C:\Program Files\MPlcSDK_V1.0.7\bin` to system PATH
 - Sets `MPLC_SDK_ROOT`, `MPLC_SDK_BIN`, `MPLC_SDK_TOOLS`, `MPLC_SDK_BINDINGS` environment variables
 
 If Debug Tool doesn't open:
 
 - Restart your computer (to refresh PATH)
-- Or manually add `C:\Program Files\MPlcSDK_V1.0.6\bin` to PATH
+- Or manually add `C:\Program Files\MPlcSDK_V1.0.7\bin` to PATH
 - Or copy `client_lib.dll` and `packet_maker.dll` to the debug tool folder
 
 ---
@@ -151,34 +151,94 @@ If Debug Tool doesn't open:
 ### [`Installed Directory Structure`](./Communication_API/docs/source/installed_folder_structure.md)
 
 ```
-C:\Program Files\MPlcSDK_V1.0.6\
-├── bin\                          # Runtime DLLs
-│   ├── client_lib.dll
-│   └── packet_maker.dll
-├── lib\                          # Static libraries
-│   ├── client_lib.lib
-│   ├── packet_maker.lib
-├── include\                      # Header files
-│   ├── plc_client.h
-│   ├── fatek_protocol.h
-│   ├── address_parser.h
-│   └── MPlcClient.hpp
-├── tools\                        # Executable tools
-│   ├── mplc_interactive_test.exe
-│   ├── MPlcDebugTool.exe
-├── bindings\                     # Language bindings
-│   ├── python\
-│   │   └── mplc.pyd
-│   └── csharp\
-│       └── MPlcSDK.dll
-├── examples\                     # Example source code
-│   ├── c\
-│   ├── cpp\
-│   ├── python\
-│   └── csharp\
-├── docs\                         # Documentation
-│   └── index.html
-└── Uninstall.exe
+C:\Program Files\MPlcSDK_V1.0.7\
+│\
+├── bin\                                        # Runtime Binaries (DLLs)\
+│ ├── client_lib.dll                            # Core C client library\
+│ ├── packet_maker.dll                          # Protocol handling library\
+│\
+├── library\                                    # Static Libraries (.lib)\
+│ ├── client_lib.lib                            # C client (dynamic import)\
+│ ├── client_lib_static.lib                     # C client (static linking)\
+│ ├── cpp_wrapper.lib                           # C++ wrapper library\
+│ ├── packet_maker.lib                          # Protocol (dynamic import)\
+│ ├── packet_maker_static.lib                   # Protocol (static linking)\
+│ └── mplc.lib                                  # Combined library\
+│\
+├── include\                                    # Header Files (.h, .hpp)\
+│ ├── plc_client.h                              # Main C API\
+│ ├── fatek_protocol.h                          # Protocol constants\
+│ ├── address_parser.h                          # Address parser\
+│ └── MPlcClient.hpp                            # C++ wrapper\
+│\
+├── M_PLC_Debug_tools\                          # Executable Tools\
+│ ├── mplc_interactive_test_CLI.exe                 # Interactive test utility\
+│ ├── MPlcDebugTool.exe                         # Qt GUI Debug Tool\
+│ ├── Qt6Core.dll                               # Qt runtime dependencies\
+│ ├── Qt6Widgets.dll\
+│ ├── Qt6Gui.dll\
+│ ├── Qt6Network.dll\
+│ ├── Qt6SerialPort.dll\
+│ └── platforms\                                # Qt platform plugin\
+│ └── qwindows.dll\
+│\
+├── library_bindings\                           # Language Bindings\
+│ ├── python\                                       # Python bindings\
+│ │ ├── mplc.pyd                                    # Python module\
+│ └── csharp\                                   # C# bindings\
+│ ├── MPlcSDK.dll                                   # C# assembly\
+│ ├── MPlcClient.cs                                 # Source code\
+│ ├── MPlcSDK.csproj                                # Project file\
+│\
+├── MPLC_examples\                              # Example Source Code\
+│ ├── c\                                        # C examples\
+│ │ ├── basic_read.c\
+│ │ ├── basic_write.c\
+│ │ ├── batch_operations.c\
+│ │ ├── discrete_operations.c\
+│ │ ├── discrete_write_verify.c\
+│ │ ├── enable_disable_test.c\
+│ │ ├── enable_status.c\
+│ │ ├── full_test.c\
+│ │ ├── loopback_test.c\
+│ │ ├── mplc_interactive_test_CLI.c\
+│ │ ├── plc_control.c\
+│ │ ├── random_access.c\
+│ │ ├── register_write_verify.c\
+│ │ ├── test_real_plc.c\
+│ │ ├── test_system_status.c\
+│ │ └── CMakeLists.txt\
+│ ├── cpp\                                      # C++ examples\
+│ │ ├── cpp_example.cpp\
+│ │ ├── cpp_callbacks_example.cpp\
+│ │ └── CMakeLists.txt\
+│ ├── python\                                   # Python examples\
+│ │ ├── python_example.py\
+│ │ └── CMakeLists.txt\
+│ └── csharp\                                   # C# examples\
+│ ├── Program.cs\
+│ └── MPlcSDK.csproj\
+│\
+├── docs\                                            # Documentation (HTML)
+│   ├── client_lib/                                     # Code detailed documentation
+│   ├── cpp_wrapper/
+│   ├── csharp_bindings/
+│   ├── python_binding/
+│   ├── packet_maker/
+│   ├── index.html                                   # Main documentation entry
+│   ├── mainpage.html                                # SDK overview
+│   ├── API_DESIGN.html                              # API design specification
+│   ├── CLIENT_LIB_TEST.html                         # Client library test doc
+│   ├── CPP_WRAPPER_TEST.html                        # C++ wrapper test doc
+│   ├── DEBUG_TOOL.html                              # Debug tool doc
+│   ├── MULTI_LANGUAGE_TEST.html                     # Multi-language bindings test
+│   ├── SERIAL_COMMUNICATION.html                    # Serial communication guide
+│   ├── USB_COMMUNICATION.html                       # USB communication guide
+│   ├── genindex.html                                # Generated index
+│   ├── search.html                                  # Search page
+│   └── searchindex.js                               # Search index
+│
+└── Uninstall.exe                               # Uninstaller
 ```
 
 ---
@@ -196,7 +256,7 @@ The Debug Tool is a complete Qt-based GUI application for testing all SDK functi
 **Method 3:** Command line:
 
 ```bash
-cd "C:\Program Files\MPlcSDK_V1.0.6\tools"
+cd "C:\Program Files\MPlcSDK_V1.0.7\tools"
 .\MPlcDebugTool.exe
 ```
 
@@ -321,12 +381,13 @@ cd build/bin
 .\test_enable_loopback.exe     # Enable status & loopback (CMD 43H/4EH)
 .\test_address_parser.exe      # Address parsing
 .\test_data_types.exe          # Data type conversion
+.\test_multi_thread.exe        # thread-safe and multi threading
 ```
 
 ### Test Results
 
 ```
-100% tests passed, 0 tests failed out of 8
+100% tests passed, 0 tests failed out of 9
 
 Test #1: test_crc ..................... Passed
 Test #2: test_protocol ................ Passed
@@ -336,6 +397,7 @@ Test #5: test_control ................. Passed
 Test #6: test_enable_loopback ......... Passed
 Test #7: test_address_parser .......... Passed
 Test #8: test_data_types .............. Passed
+Test #9: test_multi_thread ............ Passed
 ```
 
 ---
@@ -430,24 +492,24 @@ dotnet run --no-build -c Release
 
 | Issue | Solution |
 |-------|----------|
-| DLL not found | Restart PC or add `C:\Program Files\MPlcSDK_V1.0.6\bin` to PATH |
+| DLL not found | Restart PC or add `C:\Program Files\MPlcSDK_V1.0.7\bin` to PATH |
 | Platform plugin error | Ensure `platforms\qwindows.dll` exists |
 
 ### Python Import Error
 
 ```bash
 # Add python folder to PYTHONPATH
-set PYTHONPATH=%PYTHONPATH%;C:\Program Files\MPlcSDK_V1.0.6\bindings\python
+set PYTHONPATH=%PYTHONPATH%;C:\Program Files\MPlcSDK_V1.0.7\bindings\python
 
 # Or copy .pyd to your project folder
-copy "C:\Program Files\MPlcSDK_V1.0.6\bindings\python\mplc.pyd" .
+copy "C:\Program Files\MPlcSDK_V1.0.7\bindings\python\mplc.pyd" .
 ```
 
 ### C# Build Error
 
 ```bash
 # Copy DLLs to project folder
-copy "C:\Program Files\MPlcSDK_V1.0.6\bin\*.dll" .
+copy "C:\Program Files\MPlcSDK_V1.0.7\bin\*.dll" .
 dotnet build
 ```
 
@@ -470,6 +532,6 @@ dotnet build
 
 ---
 
-**Version:** 1.0.6  
-**Last Updated:** 2026-07-09
+**Version:** 1.0.7  
+**Last Updated:** 2026-07-14
 **Status:** Ready

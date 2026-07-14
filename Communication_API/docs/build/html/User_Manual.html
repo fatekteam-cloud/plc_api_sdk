@@ -6,10 +6,11 @@
 <link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="M-PLC Communication SDK" href="mainpage.html"><link rel="prev" title="&lt;no title&gt;" href="index.html">
 
     <!-- Generated with Sphinx 9.1.0 and Furo 2025.12.19 -->
-        <title>M-PLC SDK User Manual - M-PLC SDK Documentation - V1.0.6</title>
+        <title>M-PLC SDK User Manual - M-PLC SDK Documentation - V1.0.7</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="_static/custom.css" />
     
     
 
@@ -161,7 +162,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="index.html"><div class="brand">M-PLC SDK Documentation - V1.0.6</div></a>
+      <a href="index.html"><div class="brand">M-PLC SDK Documentation - V1.0.7</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -182,7 +183,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="index.html">
   
-  <span class="sidebar-brand-text">M-PLC SDK Documentation - V1.0.6</span>
+  <span class="sidebar-brand-text">M-PLC SDK Documentation - V1.0.7</span>
   
 </a><form class="sidebar-search-container" method="get" action="search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -190,14 +191,10 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
-<ul class="current">
+  <ul class="current">
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#"><strong>M-PLC SDK User Manual</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="mainpage.html"><strong>M-PLC Communication SDK</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="installed_folder_structure.html"><strong>Installed SDK Folder Structure</strong></a></li>
-</ul>
-<p class="caption" role="heading"><span class="caption-text">API Design &amp; Tests</span></p>
-<ul>
 <li class="toctree-l1"><a class="reference internal" href="API_DESIGN.html"><strong>1. M-PLC Communication API - Design Specification</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="CLIENT_LIB_TEST.html"><strong>2. Client Library Overview Documentation</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="CPP_WRAPPER_TEST.html"><strong>3. C++ Wrapper Overview Documentation</strong></a></li>
@@ -205,36 +202,20 @@
 <li class="toctree-l1"><a class="reference internal" href="DEBUG_TOOL.html"><strong>5. M-PLC Debug Tool - GUI Application</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="SERIAL_COMMUNICATION.html"><strong>6. Serial Communication Guide</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="USB_COMMUNICATION.html"><strong>7. USB Communication Implementation</strong></a></li>
-</ul>
-<p class="caption" role="heading"><span class="caption-text">Packet Maker Module</span></p>
-<ul>
 <li class="toctree-l1"><a class="reference internal" href="packet_maker/packet_maker.html"><strong>Packet Maker Library</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="packet_maker/fatek_crc.html"><strong>Fatek_CRC - CRC16-Modbus Calculation</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="packet_maker/fatek_protocol.html"><strong>Fatek_Protocol - Protocol Frame Builder/Parser</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="packet_maker/address_parser.html"><strong>Address_Parser - PLC Address String Parser</strong></a></li>
-</ul>
-<p class="caption" role="heading"><span class="caption-text">Client Library Module</span></p>
-<ul>
 <li class="toctree-l1"><a class="reference internal" href="client_lib/client_lib.html"><strong>Client Library</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="client_lib/plc_client.html"><strong>PLC_Client - Main C API</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="client_lib/serial_transport.html"><strong>Serial_Transport - Cross-Platform Serial Communication</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="client_lib/tcp_transport.html"><strong>TCP_Transport - Cross-Platform TCP/IP Communication</strong></a></li>
-</ul>
-<p class="caption" role="heading"><span class="caption-text">C++ Wrapper Module</span></p>
-<ul>
 <li class="toctree-l1"><a class="reference internal" href="cpp_wrapper/MPlcClient.html"><strong>MPlcClient - Modern C++ Wrapper</strong></a></li>
-</ul>
-<p class="caption" role="heading"><span class="caption-text">Python Bindings Module</span></p>
-<ul>
 <li class="toctree-l1"><a class="reference internal" href="python_binding/mplc_bindings.html"><strong>Python Bindings - mplc Module</strong></a></li>
-</ul>
-<p class="caption" role="heading"><span class="caption-text">C# Bindings Module</span></p>
-<ul>
 <li class="toctree-l1"><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html"><strong>C# Bindings - MPlcClient</strong></a></li>
 </ul>
 
-</div>
-</div>
+</div></div>
 
       </div>
       
@@ -267,9 +248,9 @@
         <article role="main" id="furo-main-content">
           <section id="m-plc-sdk-user-manual">
 <h1><strong>M-PLC SDK User Manual</strong><a class="headerlink" href="#m-plc-sdk-user-manual" title="Link to this heading">¶</a></h1>
-<p><strong>Version:</strong> 1.0.6<br />
+<p><strong>Version:</strong> 1.0.7<br />
 <strong>Company:</strong> Fatek Automation Corporation<br />
-<strong>Last Updated:</strong> 2026-07-09</p>
+<strong>Last Updated:</strong> 2026-07-14</p>
 <hr class="docutils" />
 <section id="table-of-contents">
 <h2>Table of Contents<a class="headerlink" href="#table-of-contents" title="Link to this heading">¶</a></h2>
@@ -426,7 +407,7 @@
 <h3>Installer Setup<a class="headerlink" href="#installer-setup" title="Link to this heading">¶</a></h3>
 <section id="step-1-run-the-installer">
 <h4>Step 1: Run the Installer<a class="headerlink" href="#step-1-run-the-installer" title="Link to this heading">¶</a></h4>
-<p>Double-click <code class="docutils literal notranslate"><span class="pre">MPlcSDK_Setup_V1.0.6.exe</span></code> and click <strong>Yes</strong> if prompted by User Account Control.</p>
+<p>Double-click <code class="docutils literal notranslate"><span class="pre">MPlcSDK_Setup_V1.0.7.exe</span></code> and click <strong>Yes</strong> if prompted by User Account Control.</p>
 <p><strong>Tip:</strong> Right-click and select “Run as Administrator” if you have permission issues.</p>
 </section>
 <section id="step-2-accept-the-license-agreement">
@@ -443,7 +424,7 @@
 </section>
 <section id="step-4-choose-installation-directory">
 <h4>Step 4: Choose Installation Directory<a class="headerlink" href="#step-4-choose-installation-directory" title="Link to this heading">¶</a></h4>
-<p>Default location: <code class="docutils literal notranslate"><span class="pre">C:\Program</span> <span class="pre">Files\MPlcSDK_V1.0.6</span></code></p>
+<p>Default location: <code class="docutils literal notranslate"><span class="pre">C:\Program</span> <span class="pre">Files\MPlcSDK_V1.0.7</span></code></p>
 <p><strong>Tip:</strong> You can change this if needed, but the default is recommended.</p>
 </section>
 <section id="step-5-install">
@@ -459,7 +440,7 @@
 <h3>Manual Setup (Advanced Users)<a class="headerlink" href="#manual-setup-advanced-users" title="Link to this heading">¶</a></h3>
 <p>If you prefer to install manually:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Extract the SDK to your preferred location</span>
-<span class="c1"># Example: C:\Program Files\MPlcSDK_V1.0.6</span>
+<span class="c1"># Example: C:\Program Files\MPlcSDK_V1.0.7</span>
 
 <span class="c1"># Add bin folder to PATH</span>
 <span class="c1"># Windows: Set Environment Variables</span>
@@ -480,27 +461,27 @@
 </thead>
 <tbody>
 <tr class="row-even"><td><p><strong>MPLC_SDK_ROOT</strong></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">C:\Program</span> <span class="pre">Files\MPlcSDK_V1.0.6</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">C:\Program</span> <span class="pre">Files\MPlcSDK_V1.0.7</span></code></p></td>
 <td><p>SDK root directory</p></td>
 </tr>
 <tr class="row-odd"><td><p><strong>MPLC_SDK_BIN</strong></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">C:\Program</span> <span class="pre">Files\MPlcSDK_V1.0.6\bin</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">C:\Program</span> <span class="pre">Files\MPlcSDK_V1.0.7\bin</span></code></p></td>
 <td><p>Runtime DLLs</p></td>
 </tr>
 <tr class="row-even"><td><p><strong>MPLC_SDK_LIB</strong></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">C:\Program</span> <span class="pre">Files\MPlcSDK_V1.0.6\library</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">C:\Program</span> <span class="pre">Files\MPlcSDK_V1.0.7\library</span></code></p></td>
 <td><p>Static libraries</p></td>
 </tr>
 <tr class="row-odd"><td><p><strong>MPLC_SDK_INCLUDE</strong></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">C:\Program</span> <span class="pre">Files\MPlcSDK_V1.0.6\include</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">C:\Program</span> <span class="pre">Files\MPlcSDK_V1.0.7\include</span></code></p></td>
 <td><p>Header files</p></td>
 </tr>
 <tr class="row-even"><td><p><strong>MPLC_SDK_TOOLS</strong></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">C:\Program</span> <span class="pre">Files\MPlcSDK_V1.0.6\M_PLC_Debug_tools</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">C:\Program</span> <span class="pre">Files\MPlcSDK_V1.0.7\M_PLC_Debug_tools</span></code></p></td>
 <td><p>Executable tools</p></td>
 </tr>
 <tr class="row-odd"><td><p><strong>MPLC_SDK_BINDINGS</strong></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">C:\Program</span> <span class="pre">Files\MPlcSDK_V1.0.6\library_bindings</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">C:\Program</span> <span class="pre">Files\MPlcSDK_V1.0.7\library_bindings</span></code></p></td>
 <td><p>Language bindings</p></td>
 </tr>
 </tbody>
@@ -510,7 +491,7 @@
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Windows:
   System Properties → Advanced → Environment Variables → System Variables
   Add:
-    MPLC_SDK_ROOT = C:\Program Files\MPlcSDK_V1.0.6
+    MPLC_SDK_ROOT = C:\Program Files\MPlcSDK_V1.0.7
 
 Linux:
   export MPLC_SDK_ROOT=/opt/mplc
@@ -523,18 +504,11 @@ Linux:
 <section id="sdk-folder-structure">
 <h2>SDK Folder Structure<a class="headerlink" href="#sdk-folder-structure" title="Link to this heading">¶</a></h2>
 <p>After installation, you will see this folder structure:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>C:\Program Files\MPlcSDK_V1.0.6\
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>C:\Program Files\MPlcSDK_V1.0.7\
 │\
 ├── bin\                                        # Runtime Binaries (DLLs)\
 │ ├── client_lib.dll                            # Core C client library\
 │ ├── packet_maker.dll                          # Protocol handling library\
-│ ├── Qt6Core.dll                               # Qt runtime dependencies\
-│ ├── Qt6Widgets.dll\
-│ ├── Qt6Gui.dll\
-│ ├── Qt6Network.dll\
-│ ├── Qt6SerialPort.dll\
-│ └── platforms\                                # Qt platform plugin\
-│ └── qwindows.dll\
 │\
 ├── library\                                    # Static Libraries (.lib)\
 │ ├── client_lib.lib                            # C client (dynamic import)\
@@ -551,8 +525,13 @@ Linux:
 │ └── MPlcClient.hpp                            # C++ wrapper\
 │\
 ├── M_PLC_Debug_tools\                          # Executable Tools\
-│ ├── mplc_interactive_test.exe                 # Interactive test utility\
+│ ├── mplc_interactive_test_CLI.exe                 # Interactive test utility\
 │ ├── MPlcDebugTool.exe                         # Qt GUI Debug Tool\
+│ ├── Qt6Core.dll                               # Qt runtime dependencies\
+│ ├── Qt6Widgets.dll\
+│ ├── Qt6Gui.dll\
+│ ├── Qt6Network.dll\
+│ ├── Qt6SerialPort.dll\
 │ └── platforms\                                # Qt platform plugin\
 │ └── qwindows.dll\
 │\
@@ -575,7 +554,7 @@ Linux:
 │ │ ├── enable_status.c\
 │ │ ├── full_test.c\
 │ │ ├── loopback_test.c\
-│ │ ├── mplc_interactive_test.c\
+│ │ ├── mplc_interactive_test_CLI.c\
 │ │ ├── plc_control.c\
 │ │ ├── random_access.c\
 │ │ ├── register_write_verify.c\
@@ -593,13 +572,25 @@ Linux:
 │ ├── Program.cs\
 │ └── MPlcSDK.csproj\
 │\
-├── docs\                                       # Documentation\
-│ ├── index.html                                # Main documentation entry\
-│ ├── user_manual.html                          # This manual (HTML)\
-│ ├── api_reference.html                        # API reference\
-│ ├── quickstart.html                           # Quick start guide\
-│ └── ...                                       # Additional docs\
-│\
+├── docs\                                            # Documentation (HTML)
+│   ├── client_lib/                                     # Code detailed documentation
+│   ├── cpp_wrapper/
+│   ├── csharp_bindings/
+│   ├── python_binding/
+│   ├── packet_maker/
+│   ├── index.html                                   # Main documentation entry
+│   ├── mainpage.html                                # SDK overview
+│   ├── API_DESIGN.html                              # API design specification
+│   ├── CLIENT_LIB_TEST.html                         # Client library test doc
+│   ├── CPP_WRAPPER_TEST.html                        # C++ wrapper test doc
+│   ├── DEBUG_TOOL.html                              # Debug tool doc
+│   ├── MULTI_LANGUAGE_TEST.html                     # Multi-language bindings test
+│   ├── SERIAL_COMMUNICATION.html                    # Serial communication guide
+│   ├── USB_COMMUNICATION.html                       # USB communication guide
+│   ├── genindex.html                                # Generated index
+│   ├── search.html                                  # Search page
+│   └── searchindex.js                               # Search index
+│
 └── Uninstall.exe                               # Uninstaller
 </pre></div>
 </div>
@@ -873,12 +864,12 @@ Linux:
 <li><p>Create a new C++ Console Application</p></li>
 <li><p>Project → Properties → C/C++ → General → Additional Include Directories</p>
 <ul class="simple">
-<li><p>Add: <code class="docutils literal notranslate"><span class="pre">C:\Program</span> <span class="pre">Files\MPlcSDK_V1.0.6\include</span></code></p></li>
+<li><p>Add: <code class="docutils literal notranslate"><span class="pre">C:\Program</span> <span class="pre">Files\MPlcSDK_V1.0.7\include</span></code></p></li>
 </ul>
 </li>
 <li><p>Project → Properties → Linker → General → Additional Library Directories</p>
 <ul class="simple">
-<li><p>Add: <code class="docutils literal notranslate"><span class="pre">C:\Program</span> <span class="pre">Files\MPlcSDK_V1.0.6\library</span></code></p></li>
+<li><p>Add: <code class="docutils literal notranslate"><span class="pre">C:\Program</span> <span class="pre">Files\MPlcSDK_V1.0.7\library</span></code></p></li>
 </ul>
 </li>
 <li><p>Project → Properties → Linker → Input → Additional Dependencies</p>
@@ -1450,8 +1441,8 @@ Linux:
 <h2>Tools &amp; Utilities<a class="headerlink" href="#tools-utilities" title="Link to this heading">¶</a></h2>
 <section id="interactive-test-tool">
 <h3>Interactive Test Tool<a class="headerlink" href="#interactive-test-tool" title="Link to this heading">¶</a></h3>
-<p>The Interactive Test Tool (<code class="docutils literal notranslate"><span class="pre">mplc_interactive_test.exe</span></code>) is a command-line utility that lets you test all SDK functionality interactively.</p>
-<p><strong>Location:</strong> <code class="docutils literal notranslate"><span class="pre">C:\Program</span> <span class="pre">Files\MPlcSDK_V1.0.6\M_PLC_Debug_tools\mplc_interactive_test.exe</span></code></p>
+<p>The Interactive Test Tool (<code class="docutils literal notranslate"><span class="pre">mplc_interactive_test_CLI.exe</span></code>) is a command-line utility that lets you test all SDK functionality interactively.</p>
+<p><strong>Location:</strong> <code class="docutils literal notranslate"><span class="pre">C:\Program</span> <span class="pre">Files\MPlcSDK_V1.0.7\M_PLC_Debug_tools\mplc_interactive_test_CLI.exe</span></code></p>
 <section id="how-to-use">
 <h4>How to Use<a class="headerlink" href="#how-to-use" title="Link to this heading">¶</a></h4>
 <ol class="arabic simple">
@@ -1495,7 +1486,7 @@ Linux:
 <section id="qt-debug-tool">
 <h3>Qt Debug Tool<a class="headerlink" href="#qt-debug-tool" title="Link to this heading">¶</a></h3>
 <p>The Qt Debug Tool <code class="docutils literal notranslate"><span class="pre">(</span></code>MPlcDebugTool.exe<code class="docutils literal notranslate"><span class="pre">)</span></code> is a graphical utility with 7 tabs for testing all SDK functionality.</p>
-<p><strong>Location:</strong> <code class="docutils literal notranslate"><span class="pre">C:\Program</span> <span class="pre">Files\MPlcSDK_V1.0.6\M_PLC_Debug_tools\MPlcDebugTool.exe</span></code></p>
+<p><strong>Location:</strong> <code class="docutils literal notranslate"><span class="pre">C:\Program</span> <span class="pre">Files\MPlcSDK_V1.0.7\M_PLC_Debug_tools\MPlcDebugTool.exe</span></code></p>
 <p><strong>Launch via:</strong> Start Menu → M-PLC SDK → Debug Tool</p>
 <section id="tabs-overview">
 <h4>Tabs Overview<a class="headerlink" href="#tabs-overview" title="Link to this heading">¶</a></h4>
@@ -1560,7 +1551,7 @@ Linux:
 <blockquote>
 <div><p><strong>💡 Note:</strong> All example source files are installed with the SDK.</p>
 </div></blockquote>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">(</span><span class="n">C</span><span class="p">:</span><span class="o">/</span><span class="n">Program</span> <span class="n">Files</span><span class="o">/</span><span class="n">MPlcSDK_V1</span><span class="mf">.0.6</span><span class="o">/</span><span class="n">MPLC_examples</span><span class="o">/</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">(</span><span class="n">C</span><span class="p">:</span><span class="o">/</span><span class="n">Program</span> <span class="n">Files</span><span class="o">/</span><span class="n">MPlcSDK_V1</span><span class="mf">.0.7</span><span class="o">/</span><span class="n">MPLC_examples</span><span class="o">/</span><span class="p">)</span>
 </pre></div>
 </div>
 <section id="c-examples">
@@ -1602,7 +1593,7 @@ Linux:
 <td><p>Communication test</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">MPLC_examples/c/</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><strong>mplc_interactive_test.c</strong></p></td>
+<tr class="row-odd"><td><p><strong>mplc_interactive_test_CLI.c</strong></p></td>
 <td><p>Interactive test program</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">MPLC_examples/c/</span></code></p></td>
 </tr>
@@ -1824,9 +1815,8 @@ Linux:
 <h3>Q1: What PLC models are supported?<a class="headerlink" href="#q1-what-plc-models-are-supported" title="Link to this heading">¶</a></h3>
 <p><strong>A:</strong> The SDK supports all Fatek M-Series PLCs including:</p>
 <ul class="simple">
-<li><p>M Series (M-200, M-300, M-500)</p></li>
-<li><p>FBS Series</p></li>
-<li><p>B1 Series</p></li>
+<li><p>M Series</p></li>
+<li><p>FB’s Series</p></li>
 </ul>
 </section>
 <hr class="docutils" />
@@ -1885,13 +1875,9 @@ Linux:
 <section id="q10-where-can-i-find-more-examples">
 <h3>Q10: Where can I find more examples?<a class="headerlink" href="#q10-where-can-i-find-more-examples" title="Link to this heading">¶</a></h3>
 <p><strong>A:</strong> All examples are installed to:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">C</span><span class="p">:</span>\<span class="n">Program</span> <span class="n">Files</span>\<span class="n">MPlcSDK_V1</span><span class="mf">.0.6</span>\<span class="n">MPLC_examples</span>\
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">C</span><span class="p">:</span>\<span class="n">Program</span> <span class="n">Files</span>\<span class="n">MPlcSDK_V1</span><span class="mf">.0.7</span>\<span class="n">MPLC_examples</span>\
 </pre></div>
 </div>
-</section>
-<section id="q11-why-does-dd501-show-wrong-values">
-<h3>Q11: Why does DD501 show wrong values?<a class="headerlink" href="#q11-why-does-dd501-show-wrong-values" title="Link to this heading">¶</a></h3>
-<p><strong>A:</strong> 32-bit registers overlap. Use batch write for consecutive DD addresses.</p>
 </section>
 </section>
 <hr class="docutils" />
@@ -1900,7 +1886,7 @@ Linux:
 <section id="documentation">
 <h3>Documentation<a class="headerlink" href="#documentation" title="Link to this heading">¶</a></h3>
 <p>Full documentation is available at:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>- `C:\Program Files\MPlcSDK_V1.0.6\docs\index.html`
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>- `C:\Program Files\MPlcSDK_V1.0.7\docs\index.html`
 - Start Menu → M-PLC SDK → Documentation
 </pre></div>
 </div>
@@ -1926,23 +1912,27 @@ Linux:
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><strong>1.0.6</strong></p></td>
+<tr class="row-even"><td><p><strong>1.0.7</strong></p></td>
+<td><p>2026-07-14</p></td>
+<td><p>Multi-thread test suite added, Auto-spaced 32-bit batch operations, USB COM port enumeration, Test reports folder, Documentation updates</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>1.0.6</strong></p></td>
 <td><p>2026-07-09</p></td>
 <td><p>pattern limit, Enhanced error handling, Cleaner folder structure, Updated documentation</p></td>
 </tr>
-<tr class="row-odd"><td><p><strong>1.0.5</strong></p></td>
+<tr class="row-even"><td><p><strong>1.0.5</strong></p></td>
 <td><p>2026-06-26</p></td>
 <td><p>Complete API cleanup, removed ambiguous APIs, updated examples, added version info to all binaries</p></td>
 </tr>
-<tr class="row-even"><td><p><strong>1.0.3</strong></p></td>
+<tr class="row-odd"><td><p><strong>1.0.3</strong></p></td>
 <td><p>2026-06-15</p></td>
 <td><p>Added USB communication, extended 32-bit devices (RT/RC), complete documentation</p></td>
 </tr>
-<tr class="row-odd"><td><p><strong>1.0.2</strong></p></td>
+<tr class="row-even"><td><p><strong>1.0.2</strong></p></td>
 <td><p>2026-05-20</p></td>
 <td><p>Added serial communication support</p></td>
 </tr>
-<tr class="row-even"><td><p><strong>1.0.1</strong></p></td>
+<tr class="row-odd"><td><p><strong>1.0.1</strong></p></td>
 <td><p>2026-05-10</p></td>
 <td><p>Initial release</p></td>
 </tr>
@@ -1953,12 +1943,9 @@ Linux:
 <hr class="docutils" />
 <section id="copyright-license">
 <h2>Copyright &amp; License<a class="headerlink" href="#copyright-license" title="Link to this heading">¶</a></h2>
-<p><strong>M-PLC Communication SDK - Version 1.0.6</strong></p>
+<p><strong>M-PLC Communication SDK - Version 1.0.7</strong></p>
+<p><strong>Last Updated:</strong> 2026-07-14</p>
 <p>Copyright © 2026 Fatek Automation Corporation. All rights reserved.</p>
-<hr class="docutils" />
-<p><strong>Last Updated:</strong> 2026-07-09
-<strong>Maintained by:</strong> Fatek Automation Corporation<br />
-<strong>Documentation Version:</strong> 1.0.6</p>
 </section>
 </section>
 
@@ -2176,7 +2163,6 @@ Linux:
 <li><a class="reference internal" href="#q8-is-the-sdk-thread-safe">Q8: Is the SDK thread-safe?</a></li>
 <li><a class="reference internal" href="#q9-can-i-connect-to-multiple-plcs-simultaneously">Q9: Can I connect to multiple PLCs simultaneously?</a></li>
 <li><a class="reference internal" href="#q10-where-can-i-find-more-examples">Q10: Where can I find more examples?</a></li>
-<li><a class="reference internal" href="#q11-why-does-dd501-show-wrong-values">Q11: Why does DD501 show wrong values?</a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#support-resources">Support &amp; Resources</a><ul>
@@ -2197,7 +2183,7 @@ Linux:
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=20ffd2ee"></script>
+</div><script src="_static/documentation_options.js?v=443002aa"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>

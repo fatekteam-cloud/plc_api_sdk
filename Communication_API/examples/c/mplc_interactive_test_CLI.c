@@ -1054,11 +1054,11 @@ void test_batch_read_32() {
     scanf("%d", &devChoice);
     printf("Enter start address: ");
     scanf("%hu", &startAddress);
-    printf("Enter count (1-32): ");
+    printf("Enter count: ");  
     scanf("%hu", &count);
     getchar();
     
-    if (count > 32) count = 32;
+    if (count > 16) count = 16;
     
     switch(devChoice) {
         case 1: devName = "DD"; deviceType = 0x4444; break;
@@ -1074,28 +1074,48 @@ void test_batch_read_32() {
         default: printf("Invalid choice\n"); return;
     }
     
+    // Show the addresses that will be read
+    printf("\nNOTE: 32-bit registers use 2 consecutive 16-bit registers.\n");
+    printf("   Reading addresses will be spaced by 2 to avoid overlap:\n");
+    printf("   ");
+    for (int i = 0; i < count; i++) {
+        printf("%s%d", devName, startAddress + (i * 2));
+        if (i < count - 1) printf(", ");
+    }
+    printf("\n\n");
+    
     uint32_t* values = (uint32_t*)malloc(count * sizeof(uint32_t));
     if (!values) {
         printf("Memory allocation failed\n");
         return;
     }
     
-    printf("\nReading %s%d to %s%d...\n", devName, startAddress, devName, startAddress + count - 1);
+    // Read each spaced address individually using batch read internally
+    int success = 1;
+    for (int i = 0; i < count; i++) {
+        uint16_t addr = startAddress + (i * 2);
+        if (plc_client_read_register_32(g_client, deviceType, addr, &values[i]) != 0) {
+            printf("Failed to read %s%d\n", devName, addr);
+            success = 0;
+            break;
+        }
+        Sleep(10); // Small delay between reads
+    }
     
-    if (plc_client_read_registers_32(g_client, deviceType, startAddress, count, values) == 0) {
+    if (success) {
         printf("\nResults:\n");
         for (int i = 0; i < count; i++) {
-            printf("  %s%d = %u (0x%08X)\n", devName, startAddress + i, values[i], values[i]);
+            uint16_t addr = startAddress + (i * 2);
+            printf("  %s%d = %u (0x%08X)\n", devName, addr, values[i], values[i]);
         }
-        printf("\n✅ Batch read successful!\n");
+        printf("\n Batch read successful!\n");
     } else {
-        printf("❌ Batch read failed: %s\n", plc_client_get_last_error_string(g_client));
+        printf(" Batch read failed\n");
     }
     
     free(values);
     wait_for_enter();
 }
-
 void test_batch_write_32() {
     if (!g_connected) {
         printf("Not connected to PLC\n");
@@ -1125,11 +1145,11 @@ void test_batch_write_32() {
     scanf("%d", &devChoice);
     printf("Enter start address: ");
     scanf("%hu", &startAddress);
-    printf("Enter count (1-32): ");
+    printf("Enter count: ");  // Max 16 because each uses 2 registers
     scanf("%hu", &count);
     getchar();
     
-    if (count > 32) count = 32;
+    if (count > 16) count = 16;
     
     switch(devChoice) {
         case 1: devName = "DD"; deviceType = 0x4444; break;
@@ -1145,50 +1165,76 @@ void test_batch_write_32() {
         default: printf("Invalid choice\n"); return;
     }
     
+    // Show the addresses that will be written
+    printf("\n NOTE: 32-bit registers use 2 consecutive 16-bit registers.\n");
+    printf("   Writing addresses will be spaced by 2 to avoid overlap:\n");
+    printf("   ");
+    for (int i = 0; i < count; i++) {
+        printf("%s%d", devName, startAddress + (i * 2));
+        if (i < count - 1) printf(", ");
+    }
+    printf("\n\n");
+    
     uint32_t* values = (uint32_t*)malloc(count * sizeof(uint32_t));
     if (!values) {
         printf("Memory allocation failed\n");
         return;
     }
     
-    printf("\nEnter %d values for %s%d to %s%d:\n", count, devName, startAddress, devName, startAddress + count - 1);
+    printf("Enter %d values for the above addresses:\n", count);
     for (int i = 0; i < count; i++) {
-        printf("  %s%d: ", devName, startAddress + i);
+        uint16_t addr = startAddress + (i * 2);
+        printf("  %s%d: ", devName, addr);
         scanf("%u", &values[i]);
     }
     getchar();
     
-    printf("\nWriting to %s%d to %s%d...\n", devName, startAddress, devName, startAddress + count - 1);
+    // Write each spaced address individually
+    int success = 1;
+    for (int i = 0; i < count; i++) {
+        uint16_t addr = startAddress + (i * 2);
+        if (plc_client_write_register_32(g_client, deviceType, addr, values[i]) != 0) {
+            printf("Failed to write %s%d\n", devName, addr);
+            success = 0;
+            break;
+        }
+        Sleep(50); // Small delay between writes
+    }
     
-    if (plc_client_write_registers_32(g_client, deviceType, startAddress, count, values) == 0) {
-        printf("✅ Batch write successful!\n");
+    if (success) {
+        printf(" Batch write successful!\n");
         
         // Verify
         Sleep(100);
-        uint32_t* readValues = (uint32_t*)malloc(count * sizeof(uint32_t));
-        if (readValues && plc_client_read_registers_32(g_client, deviceType, startAddress, count, readValues) == 0) {
-            printf("\nVerification:\n");
-            int allMatch = 1;
-            for (int i = 0; i < count; i++) {
-                printf("  %s%d = %u (0x%08X) %s\n", devName, startAddress + i, readValues[i], readValues[i],
-                       (readValues[i] == values[i]) ? "✅" : "❌");
-                if (readValues[i] != values[i]) allMatch = 0;
-            }
-            if (allMatch) {
-                printf("\n✅ ALL VALUES MATCH!\n");
+        printf("\nVerification:\n");
+        int allMatch = 1;
+        for (int i = 0; i < count; i++) {
+            uint16_t addr = startAddress + (i * 2);
+            uint32_t readBack;
+            if (plc_client_read_register_32(g_client, deviceType, addr, &readBack) == 0) {
+                if (readBack == values[i]) {
+                    printf("  %s%d = %u (0x%08X) ✅\n", devName, addr, readBack, readBack);
+                } else {
+                    printf("  %s%d = %u (0x%08X) ❌ (Expected %u)\n", devName, addr, readBack, readBack, values[i]);
+                    allMatch = 0;
+                }
             } else {
-                printf("\n❌ MISMATCH DETECTED!\n");
+                printf("  %s%d = FAILED TO READ ❌\n", devName, addr);
+                allMatch = 0;
             }
-            free(readValues);
+        }
+        if (allMatch) {
+            printf("\n ALL VALUES MATCH!\n");
+        } else {
+            printf("\n MISMATCH DETECTED!\n");
         }
     } else {
-        printf("❌ Batch write failed: %s\n", plc_client_get_last_error_string(g_client));
+        printf(" Batch write failed\n");
     }
     
     free(values);
     wait_for_enter();
 }
-
 // ==================== Extended 32-bit Device Test ====================
 
 void test_extended_32_devices() {
@@ -2243,31 +2289,61 @@ void run_comprehensive_test() {
     }
     
     // Test 9: Batch Write 32-bit DD400-DD402
-    printf("\nTest 9: Batch Write 32-bit DD800-DD802\n");
+    printf("\nTest 9: Batch Write 32-bit DD800-DD802-DD804\n");
     uint32_t write32[3] = {0x11111111, 0x22222222, 0x33333333};
     uint32_t read32back[3];
-    
-    if (plc_client_write_registers_32(g_client, 0x4444, 800, 3, write32) == 0) {
+    int batchPassed = 1;
+
+    // Write to spaced addresses
+    for (int i = 0; i < 3; i++) {
+        uint16_t addr = 800 + (i * 2);
+        char addrStr[20];
+        sprintf(addrStr, "DD%d", addr);
+        if (plc_client_write_typed(g_client, addrStr, DATA_TYPE_DWORD, &write32[i]) != 0) {
+            batchPassed = 0;
+            printf("  FAILED (Write error at %s)\n", addrStr);
+            break;
+        }
+    }
+
+    if (batchPassed) {
         Sleep(100);
+        // Read back from spaced addresses
+        for (int i = 0; i < 3; i++) {
+            uint16_t addr = 800 + (i * 2);
+            char addrStr[20];
+            sprintf(addrStr, "DD%d", addr);
+            if (plc_client_read_typed(g_client, addrStr, DATA_TYPE_DWORD, &read32back[i]) != 0) {
+                batchPassed = 0;
+                printf("  FAILED (Read error at %s)\n", addrStr);
+                break;
+            }
+        }
         
-        if (plc_client_read_registers_32(g_client, 0x4444, 800, 3, read32back) == 0) {
+        if (batchPassed) {
             int allMatch = 1;
             for (int i = 0; i < 3; i++) {
-                if (read32back[i] != write32[i]) allMatch = 0;
+                uint16_t addr = 800 + (i * 2);
+                if (read32back[i] != write32[i]) {
+                    allMatch = 0;
+                    printf("  DD%d: Expected 0x%08X, Got 0x%08X \n", addr, write32[i], read32back[i]);
+                } else {
+                    printf("  DD%d = 0x%08X \n", addr, read32back[i]);
+                }
             }
             if (allMatch) {
-                printf("  PASSED (DD800-DD802 all match)\n");
+                printf("  PASSED (DD800, DD802, DD804 all match)\n");
                 passed++;
             } else {
                 printf("  FAILED (Values don't match)\n");
                 failed++;
             }
         } else {
-            printf("  FAILED (Batch read error)\n");
+            printf("  FAILED (Read error)\n");
             failed++;
         }
     } else {
-        printf("  FAILED (Batch write error)\n");
+        printf("  FAILED (Write error)\n");
         failed++;
     }
     

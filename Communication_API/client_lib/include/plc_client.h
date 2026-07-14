@@ -111,13 +111,13 @@ int plc_client_write_discrete_batch(PlcClient* client, uint8_t deviceType,
 
 // ==================== Random Mixed Access ====================
 typedef struct {
-    uint32_t deviceType;    // Changed from uint8_t to uint32_t
+    uint32_t deviceType;   
     uint16_t address;
     uint8_t isBit;
 } RandomReadItem;
 
 typedef struct {
-    uint32_t deviceType;    // Changed from uint8_t to uint32_t
+    uint32_t deviceType;   
     uint16_t address;
     uint8_t isBit;
     uint32_t value;

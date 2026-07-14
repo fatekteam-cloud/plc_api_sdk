@@ -6,10 +6,11 @@
 <link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="Packet Maker Library" href="packet_maker/packet_maker.html"><link rel="prev" title="6. Serial Communication Guide" href="SERIAL_COMMUNICATION.html">
 
     <!-- Generated with Sphinx 9.1.0 and Furo 2025.12.19 -->
-        <title>7. USB Communication Implementation - M-PLC SDK Documentation - V1.0.6</title>
+        <title>7. USB Communication Implementation - M-PLC SDK Documentation - V1.0.7</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="_static/custom.css" />
     
     
 
@@ -161,7 +162,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="index.html"><div class="brand">M-PLC SDK Documentation - V1.0.6</div></a>
+      <a href="index.html"><div class="brand">M-PLC SDK Documentation - V1.0.7</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -182,7 +183,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="index.html">
   
-  <span class="sidebar-brand-text">M-PLC SDK Documentation - V1.0.6</span>
+  <span class="sidebar-brand-text">M-PLC SDK Documentation - V1.0.7</span>
   
 </a><form class="sidebar-search-container" method="get" action="search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -190,14 +191,10 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
-<ul>
+  <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="User_Manual.html"><strong>M-PLC SDK User Manual</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="mainpage.html"><strong>M-PLC Communication SDK</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="installed_folder_structure.html"><strong>Installed SDK Folder Structure</strong></a></li>
-</ul>
-<p class="caption" role="heading"><span class="caption-text">API Design &amp; Tests</span></p>
-<ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="API_DESIGN.html"><strong>1. M-PLC Communication API - Design Specification</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="CLIENT_LIB_TEST.html"><strong>2. Client Library Overview Documentation</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="CPP_WRAPPER_TEST.html"><strong>3. C++ Wrapper Overview Documentation</strong></a></li>
@@ -205,36 +202,20 @@
 <li class="toctree-l1"><a class="reference internal" href="DEBUG_TOOL.html"><strong>5. M-PLC Debug Tool - GUI Application</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="SERIAL_COMMUNICATION.html"><strong>6. Serial Communication Guide</strong></a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#"><strong>7. USB Communication Implementation</strong></a></li>
-</ul>
-<p class="caption" role="heading"><span class="caption-text">Packet Maker Module</span></p>
-<ul>
 <li class="toctree-l1"><a class="reference internal" href="packet_maker/packet_maker.html"><strong>Packet Maker Library</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="packet_maker/fatek_crc.html"><strong>Fatek_CRC - CRC16-Modbus Calculation</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="packet_maker/fatek_protocol.html"><strong>Fatek_Protocol - Protocol Frame Builder/Parser</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="packet_maker/address_parser.html"><strong>Address_Parser - PLC Address String Parser</strong></a></li>
-</ul>
-<p class="caption" role="heading"><span class="caption-text">Client Library Module</span></p>
-<ul>
 <li class="toctree-l1"><a class="reference internal" href="client_lib/client_lib.html"><strong>Client Library</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="client_lib/plc_client.html"><strong>PLC_Client - Main C API</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="client_lib/serial_transport.html"><strong>Serial_Transport - Cross-Platform Serial Communication</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="client_lib/tcp_transport.html"><strong>TCP_Transport - Cross-Platform TCP/IP Communication</strong></a></li>
-</ul>
-<p class="caption" role="heading"><span class="caption-text">C++ Wrapper Module</span></p>
-<ul>
 <li class="toctree-l1"><a class="reference internal" href="cpp_wrapper/MPlcClient.html"><strong>MPlcClient - Modern C++ Wrapper</strong></a></li>
-</ul>
-<p class="caption" role="heading"><span class="caption-text">Python Bindings Module</span></p>
-<ul>
 <li class="toctree-l1"><a class="reference internal" href="python_binding/mplc_bindings.html"><strong>Python Bindings - mplc Module</strong></a></li>
-</ul>
-<p class="caption" role="heading"><span class="caption-text">C# Bindings Module</span></p>
-<ul>
 <li class="toctree-l1"><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html"><strong>C# Bindings - MPlcClient</strong></a></li>
 </ul>
 
-</div>
-</div>
+</div></div>
 
       </div>
       
@@ -267,7 +248,7 @@
         <article role="main" id="furo-main-content">
           <section id="usb-communication-implementation">
 <h1><strong>7. USB Communication Implementation</strong><a class="headerlink" href="#usb-communication-implementation" title="Link to this heading">¶</a></h1>
-<p><a class="reference internal" href="#"><span class="xref myst"><img alt="Version" src="https://img.shields.io/badge/version-1.0.6-blue" /></span></a></p>
+<p><a class="reference internal" href="#"><span class="xref myst"><img alt="Version" src="https://img.shields.io/badge/version-1.0.7-blue" /></span></a></p>
 <section id="overview">
 <h2>Overview<a class="headerlink" href="#overview" title="Link to this heading">¶</a></h2>
 <p>The M-PLC SDK supports USB connectivity for Fatek PLCs that have USB ports or use USB-to-Serial converters. USB communication is treated as a specialized form of serial communication over USB, providing plug-and-play connectivity with automatic device detection.</p>
@@ -726,10 +707,10 @@
 <section id="testing-usb-communication">
 <h2>Testing USB Communication<a class="headerlink" href="#testing-usb-communication" title="Link to this heading">¶</a></h2>
 <ul class="simple">
-<li><p>Using <code class="docutils literal notranslate"><span class="pre">mplc_interactive_test</span></code></p></li>
+<li><p>Using <code class="docutils literal notranslate"><span class="pre">mplc_interactive_test_CLI</span></code></p></li>
 </ul>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="c1"># Run the interactive test tool</span>
-./mplc_interactive_test.exe
+./mplc_interactive_test_CLI.exe
 
 <span class="c1"># Select connection type</span>
 Connection<span class="w"> </span>Type:
@@ -889,7 +870,7 @@ Enter<span class="w"> </span>choice:<span class="w"> </span><span class="m">19</
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=20ffd2ee"></script>
+</div><script src="_static/documentation_options.js?v=443002aa"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>

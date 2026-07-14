@@ -1,5 +1,5 @@
 # 5. M-PLC SDK Test Suite Documentation
-[![Version](https://img.shields.io/badge/version-1.0.6-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.7-blue)]()
 
 ## Overview
 
@@ -19,6 +19,7 @@ SDK User Manual:[` User_Manual`](User_Manual.md)
 | 6 | test_enable_loopback | Client Lib | Validate enable status (43H) & loopback (4EH) | ✅ Passed |
 | 7 | test_address_parser | Packet Maker | Validate address parsing | ✅ Passed |
 | 8 | test_data_types | Packet Maker | Validate data type conversion | ✅ Passed |
+| 9 | test_multi_thread | Client Lib | Validate thread safety | ✅ Passed |
 
 ---
 
@@ -417,6 +418,59 @@ DataTypeTestCase tests[] = {
     ✅ All 8 data type conversions correct!
 ```
 ---
+## Test 9:Multi Thread Test (`test_multi_thread`)
+
+### Purpose
+Validate multi thread and thread safety with concurrent read/write operations
+
+### Test Cases
+ 1. **Two threads**: One reading, one writing (different addresses)
+ 2. **Two threads**: Both reading (same address)
+ 3. **Two threads**: Both writing (different addresses)
+ 4. **Four threads**: Mixed read/write operations
+ 5. **Stress test**: 10 threads with random operations
+
+### Test Code
+```c
+typedef struct {
+    int passed;
+    int failed;
+    int total;
+    char results[10][256];
+} TestResults;
+
+uint16_t initValues[] = {
+        // D100-D109 for read tests
+        12345, 54321, 9999, 11111, 22222,
+        33333, 44444, 55555, 66666, 77777,
+        // D150 for read/write test
+        0,
+        // D200-D209 for write tests
+        100, 200, 300, 400, 500,
+        600, 700, 800, 900, 1000,
+        // D300-D309 for write tests
+        50, 100, 150, 200, 250,
+        300, 350, 400, 450, 500
+    };
+```
+### Actual Output
+```sh
+========================================
+M-PLC SDK - Multi-Thread Test Suite
+========================================
+Testing thread-safety of the API...
+
+Connecting to PLC via Ethernet...
+Connected successfully!
+
+Initializing test values on PLC...
+
+D100 = 12345 written
+D101 = 54321 written
+D102 = 9999 written
+D103 = 11111 written
+```
+---
 ## Test Execution Commands
 ### Run All Tests
 ```bash
@@ -434,12 +488,13 @@ ctest -C Release
     ctest -C Release -R test_enable_loopback
     ctest -C Release -R test_address_parser
     ctest -C Release -R test_data_types
+    ctest -C Release -R test_multi_thread
 
 ```
 ---
 ## Test Results
 ```sh
-    100% tests passed, 0 tests failed out of 8
+    100% tests passed, 0 tests failed out of 9
 
     Test #1: test_crc ..................... Passed
     Test #2: test_protocol ................ Passed
@@ -449,5 +504,7 @@ ctest -C Release
     Test #6: test_enable_loopback ......... Passed
     Test #7: test_address_parser .......... Passed
     Test #8: test_data_types .............. Passed
+    Test #9: test_multi_thread ............ Passed
+
 ```
 

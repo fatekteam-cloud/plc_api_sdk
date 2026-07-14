@@ -1,5 +1,5 @@
 # **2. Client Library Overview Documentation**
-[![Version](https://img.shields.io/badge/version-1.0.6-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.7-blue)]()
 
 ## Purpose
 
@@ -265,7 +265,7 @@ DataTypeTestCase tests[] = {
 
 ## Expected Results
 ```text
-    100% passed, 0 failed out of 8
+    100% passed, 0 failed out of 9
 
     #1: test_crc ..................... Passed
     #2: test_protocol ................ Passed
@@ -275,6 +275,7 @@ DataTypeTestCase tests[] = {
     #6: test_enable_loopback ......... Passed
     #7: test_address_parser .......... Passed
     #8: test_data_types .............. Passed
+    #9: test_multi_thread............. Passed
 ```
 
-Version: 1.0.6 | Last Updated: 2026-07-09
+Version: 1.0.7 | Last Updated: 2026-07-14

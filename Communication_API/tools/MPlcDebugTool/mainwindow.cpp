@@ -883,22 +883,53 @@ void MainWindow::onBatchRead32()
     uint32_t deviceType = getDeviceCodeFromString(device);
     uint16_t start = ui->sbBatch32Start ? ui->sbBatch32Start->value() : 100;
     uint16_t count = ui->sbBatch32Count ? ui->sbBatch32Count->value() : 4;
+
+    // Max count is 16 because each 32-bit value uses 2 registers
+    if (count > 16) {
+        count = 16;
+        if (ui->sbBatch32Count) ui->sbBatch32Count->setValue(16);
+    }
+
     uint32_t values[32];
 
-    if (count > 32) count = 32;
+    // Show info about spaced addresses
+    QString addressList;
+    for (int i = 0; i < count; i++) {
+        uint16_t addr = start + (i * 2);
+        addressList += QString("%1%2").arg(device).arg(addr);
+        if (i < count - 1) addressList += ", ";
+    }
 
-    if (plc_client_read_registers_32(m_client, deviceType, start, count, values) == 0) {
+    addLog(QString("ℹ️  32-bit registers use 2 consecutive 16-bit registers."), "INFO");
+
+    addLog(QString("   Reading spaced addresses: %1").arg(addressList), "INFO");
+
+    // Read each spaced address individually using the 32-bit read function
+    int success = 1;
+    for (int i = 0; i < count; i++) {
+        uint16_t addr = start + (i * 2);
+        if (plc_client_read_register_32(m_client, deviceType, addr, &values[i]) != 0) {
+            addLog(QString("❌ Failed to read %1%2").arg(device).arg(addr), "ERROR");
+            success = 0;
+            break;
+        }
+        Sleep(10); // Small delay between reads
+    }
+
+    if (success) {
         if (ui->twRegResults) {
             for (int i = 0; i < count; i++) {
-                QString address = QString("%1%2").arg(device).arg(start + i);
+                uint16_t addr = start + (i * 2);
+                QString address = QString("%1%2").arg(device).arg(addr);
                 QString valueStr = QString("%1 (0x%2)").arg(values[i]).arg(values[i], 8, 16, QChar('0'));
-                updateRegResultsTable(address, "32-bit Batch", valueStr, true);
+                updateRegResultsTable(address, "32-bit Batch (Spaced)", valueStr, true);
             }
         }
-        addLog(QString("✅ Batch read 32-bit %1%2-%3 successful").arg(device).arg(start).arg(start + count - 1), "SUCCESS");
-        showStatusBarSuccess(QString("Batch read 32-bit %1%2-%3").arg(device).arg(start).arg(start + count - 1));
+        addLog(QString("✅ Batch read 32-bit %1%2-%3 (spaced by 2) successful")
+                   .arg(device).arg(start).arg(start + ((count - 1) * 2)), "SUCCESS");
+        showStatusBarSuccess(QString("Batch read 32-bit: %1").arg(addressList));
     } else {
-        addLog(QString("❌ Batch read 32-bit failed: %1").arg(plc_client_get_last_error_string(m_client)), "ERROR");
+        addLog(QString("❌ Batch read 32-bit failed"), "ERROR");
         showStatusBarError("Batch read 32-bit failed");
     }
 }
@@ -916,20 +947,42 @@ void MainWindow::onBatchWrite32()
     uint16_t start = ui->sbBatch32Start ? ui->sbBatch32Start->value() : 100;
     uint16_t count = ui->sbBatch32Count ? ui->sbBatch32Count->value() : 4;
 
-    if (count > 32) count = 32;
+    // Max count is 16 because each 32-bit value uses 2 registers
+    if (count > 16) {
+        count = 16;
+        if (ui->sbBatch32Count) ui->sbBatch32Count->setValue(16);
+    }
+
+    // Build address list for display
+    QString addressList;
+    for (int i = 0; i < count; i++) {
+        uint16_t addr = start + (i * 2);
+        addressList += QString("%1%2").arg(device).arg(addr);
+        if (i < count - 1) addressList += ", ";
+    }
 
     QDialog dialog(this);
-    dialog.setWindowTitle("Batch Write 32-bit Values");
+    dialog.setWindowTitle("Batch Write 32-bit Values (Spaced Addresses)");
     QVBoxLayout* layout = new QVBoxLayout(&dialog);
 
-    QLabel* label = new QLabel(QString("Enter %1 values for %2%3 to %2%4:")
-                                   .arg(count).arg(device).arg(start).arg(start + count - 1));
-    layout->addWidget(label);
+    // Info label about spaced addresses
+    QLabel* infoLabel = new QLabel(
+        QString("ℹ️  32-bit registers use 2 consecutive 16-bit registers.\n")
+        + QString("   Writing to spaced addresses: %1\n")
+              .arg(addressList)
+        + QString("\n   Addresses are spaced by 2 to avoid overlap.")
+        );
+    infoLabel->setStyleSheet("QLabel { color: #2196F3; font-weight: bold; }");
+    infoLabel->setWordWrap(true);
+    layout->addWidget(infoLabel);
 
     QTableWidget* table = new QTableWidget(count, 2);
     table->setHorizontalHeaderLabels({"Address", "Value (hex or decimal)"});
+    table->horizontalHeader()->setStretchLastSection(true);
+
     for (int i = 0; i < count; i++) {
-        table->setItem(i, 0, new QTableWidgetItem(QString("%1%2").arg(device).arg(start + i)));
+        uint16_t addr = start + (i * 2);
+        table->setItem(i, 0, new QTableWidgetItem(QString("%1%2").arg(device).arg(addr)));
         table->setItem(i, 1, new QTableWidgetItem("0x00000000"));
     }
     layout->addWidget(table);
@@ -960,6 +1013,7 @@ void MainWindow::onBatchWrite32()
                 values[i] = val;
             } else {
                 allValid = false;
+                addLog(QString("❌ Invalid value at row %1: %2").arg(i + 1).arg(text), "ERROR");
             }
         }
 
@@ -969,21 +1023,62 @@ void MainWindow::onBatchWrite32()
             return;
         }
 
-        if (plc_client_write_registers_32(m_client, deviceType, start, count, values) == 0) {
-            addLog(QString("✅ Batch write 32-bit to %1%2-%3 successful").arg(device).arg(start).arg(start + count - 1), "SUCCESS");
-            for (int i = 0; i < count; i++) {
-                QString address = QString("%1%2").arg(device).arg(start + i);
-                QString valueStr = QString("%1 (0x%2)").arg(values[i]).arg(values[i], 8, 16, QChar('0'));
-                updateRegResultsTable(address, "32-bit Batch", valueStr, true);
+        // Write each spaced address individually using 32-bit write
+        int success = 1;
+        for (int i = 0; i < count; i++) {
+            uint16_t addr = start + (i * 2);
+            if (plc_client_write_register_32(m_client, deviceType, addr, values[i]) != 0) {
+                addLog(QString("❌ Failed to write %1%2").arg(device).arg(addr), "ERROR");
+                success = 0;
+                break;
             }
-            showStatusBarSuccess(QString("Batch write 32-bit %1%2-%3").arg(device).arg(start).arg(start + count - 1));
+            Sleep(50); // Small delay between writes
+        }
+
+        if (success) {
+            addLog(QString("✅ Batch write 32-bit to %1%2-%3 (spaced by 2) successful")
+                       .arg(device).arg(start).arg(start + ((count - 1) * 2)), "SUCCESS");
+
+            // Update results table
+            for (int i = 0; i < count; i++) {
+                uint16_t addr = start + (i * 2);
+                QString address = QString("%1%2").arg(device).arg(addr);
+                QString valueStr = QString("%1 (0x%2)").arg(values[i]).arg(values[i], 8, 16, QChar('0'));
+                updateRegResultsTable(address, "32-bit Batch (Spaced)", valueStr, true);
+            }
+
+            // Verify
+            Sleep(100);
+            addLog("Verification:", "INFO");
+            int allMatch = 1;
+            for (int i = 0; i < count; i++) {
+                uint16_t addr = start + (i * 2);
+                uint32_t readBack;
+                if (plc_client_read_register_32(m_client, deviceType, addr, &readBack) == 0) {
+                    if (readBack == values[i]) {
+                        addLog(QString("  %1%2 = %3 (0x%4) ✅")
+                                   .arg(device).arg(addr).arg(readBack).arg(readBack, 8, 16, QChar('0')), "SUCCESS");
+                    } else {
+                        addLog(QString("  %1%2 = %3 (0x%4) ❌ (Expected %5)")
+                                   .arg(device).arg(addr).arg(readBack).arg(readBack, 8, 16, QChar('0')).arg(values[i]), "ERROR");
+                        allMatch = 0;
+                    }
+                } else {
+                    addLog(QString("  %1%2 = FAILED TO READ ❌").arg(device).arg(addr), "ERROR");
+                    allMatch = 0;
+                }
+            }
+            if (allMatch) {
+                showStatusBarSuccess(QString("Batch write 32-bit: %1 ✓").arg(addressList));
+            } else {
+                showStatusBarError("Batch write 32-bit verification failed");
+            }
         } else {
-            addLog(QString("❌ Batch write 32-bit failed: %1").arg(plc_client_get_last_error_string(m_client)), "ERROR");
+            addLog(QString("❌ Batch write 32-bit failed"), "ERROR");
             showStatusBarError("Batch write 32-bit failed");
         }
     }
 }
-
 // ==================== 32-bit Operations ====================
 
 void MainWindow::onReadRegister32()

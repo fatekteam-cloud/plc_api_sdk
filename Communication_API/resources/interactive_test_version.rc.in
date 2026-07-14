@@ -17,9 +17,9 @@ BEGIN
             VALUE "CompanyName", "Fatek Automation Corporation"
             VALUE "FileDescription", "M-PLC Interactive Test Utility"
             VALUE "FileVersion", "@PRODUCT_VERSION_STRING@"
-            VALUE "InternalName", "mplc_interactive_test"
+            VALUE "InternalName", "mplc_interactive_test_CLI"
             VALUE "LegalCopyright", "Copyright (C) 2026 Fatek Automation"
-            VALUE "OriginalFilename", "mplc_interactive_test.exe"
+            VALUE "OriginalFilename", "mplc_interactive_test_CLI.exe"
             VALUE "ProductName", "M-PLC SDK"
             VALUE "ProductVersion", "@PRODUCT_VERSION_STRING@"
         END

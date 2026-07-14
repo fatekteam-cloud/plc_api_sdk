@@ -1,7 +1,5 @@
 # **M-PLC Communication SDK**
-[![Version](https://img.shields.io/badge/version-1.0.6-blue)]()
-
-[![Version](https://img.shields.io/badge/version-1.0.6-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.7-blue)]()
 
 ## Overview
 
@@ -99,7 +97,7 @@ See [`DEBUG_TOOL.md`](DEBUG_TOOL.md) for complete documentation.
 
 A command-line utility to test all SDK functionality interactively.
 ```
-Location:  `C:\Program Files\MPlcSDK_V1.0.6\M_PLC_Debug_tools\mplc_interactive_test.exe`
+Location:  `C:\Program Files\MPlcSDK_V1.0.7\M_PLC_Debug_tools\mplc_interactive_test_CLI.exe`
 ```
 How to Launch: Start Menu → M-PLC SDK → Interactive Test
 ---
@@ -222,7 +220,7 @@ class Program {
 
 > **💡 Note:** All example source files are installed with the SDK.
 ```
-(C:\Program Files\MPlcSDK_V1.0.6\MPLC_examples\)
+(C:\Program Files\MPlcSDK_V1.0.7\MPLC_examples\)
 ```
 
 ### C Examples
@@ -236,7 +234,7 @@ class Program {
 | `plc_control.c`           | Control PLC execution                 |
 | `enable_status.c`         | Read enable/disable status            |
 | `loopback_test.c`         | Test communication                    |
-| `mplc_interactive_test.c` | Interactive test program              |
+| `mplc_interactive_test_CLI.c` | Interactive test program              |
 
 ### C++ Examples
 | File              | Purpose                                |
@@ -321,7 +319,7 @@ class Program {
 ## Installation
 1. Run `MPlcSDK_Setup.exe` as Administrator
 2. Follow installation wizard
-3. SDK installed to `C:\Program Files\MPlcSDK_V1.0.6`
+3. SDK installed to `C:\Program Files\MPlcSDK_V1.0.7`
 ---
 
 ## Building from Source [FOR DEVELOPERS]
@@ -341,5 +339,5 @@ ctest -C Release
 - Documentation: [`Full Documentation`](https://www.fatek.com/en/download.php)
 
 
-**Version:** 1.0.6 | **Last Updated:** 2026-07-09
+**Version:** 1.0.7 | **Last Updated:** 2026-07-14
 

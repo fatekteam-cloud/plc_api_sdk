@@ -1,6 +1,6 @@
 # **PLC_Client - Main C API**
 
-[![Version](https://img.shields.io/badge/version-1.0.6-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.7-blue)]()
 **File:** `plc_client.h` / `plc_client.c` | **Module:** [`client_lib`](client_lib.md)
 
 ## Overview
@@ -10,7 +10,7 @@ This is the **main C API** for M-PLC communication. It provides a complete inter
 ## Related Examples
 > **💡 Note:** All example source files are installed with the SDK.
 ```
-(C:/Program Files/MPlcSDK_V1.0.6/MPLC_examples/)
+(C:/Program Files/MPlcSDK_V1.0.7/MPLC_examples/)
 ```
 
 | Example | Description |
@@ -27,7 +27,7 @@ This is the **main C API** for M-PLC communication. It provides a complete inter
 | `register_write_verify.c` | Complete register write-verify |
 | `full_test.c` | Complete hardware test |
 | `test_real_plc.c` | Real PLC test suite |
-| `mplc_interactive_test.c`| Interactive test program |
+| `mplc_interactive_test_CLI.c`| Interactive test program |
 
 ## Opaque Handle
 
@@ -2379,4 +2379,4 @@ printf("Error: %s\n", error);
 
 ---
 ## Version 
-Version: 1.0.6 | Last Updated: 2026-07-09
+Version: 1.0.7 | Last Updated: 2026-07-14

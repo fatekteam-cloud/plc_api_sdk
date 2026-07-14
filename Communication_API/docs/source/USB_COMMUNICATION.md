@@ -1,5 +1,5 @@
 # **7. USB Communication Implementation**
-[![Version](https://img.shields.io/badge/version-1.0.6-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.7-blue)]()
 
 ## Overview
 
@@ -366,11 +366,11 @@ except mplc.PlcException as e:
 
 ---
 ## Testing USB Communication
-- Using `mplc_interactive_test`
+- Using `mplc_interactive_test_CLI`
 
 ```sh
 # Run the interactive test tool
-./mplc_interactive_test.exe
+./mplc_interactive_test_CLI.exe
 
 # Select connection type
 Connection Type:

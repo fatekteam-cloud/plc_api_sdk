@@ -1,19 +1,19 @@
 # **Installed SDK Folder Structure**
 
-[![Version](https://img.shields.io/badge/version-1.0.6-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.7-blue)]()
 
 SDK User Manual:[` User_Manual`](User_Manual.md)
 
 ## Overview
-- After installing the M-PLC SDK using `MPlcSDK_Setup_V1.0.6.exe`, the SDK is installed to: 
+- After installing the M-PLC SDK using `MPlcSDK_Setup_V1.0.7.exe`, the SDK is installed to: 
 
 ```
-C:\Program Files\MPlcSDK_V1.0.6\
+C:\Program Files\MPlcSDK_V1.0.7\
 ```
 
 > **💡 Note:** All example source files are installed with the SDK.
 ```
-(C:\Program Files\MPlcSDK_V1.0.6\MPLC_examples\)
+(C:\Program Files\MPlcSDK_V1.0.7\MPLC_examples\)
 ```
 
 **This document describes the complete folder structure and explains the purpose of each component.* 
@@ -21,18 +21,11 @@ C:\Program Files\MPlcSDK_V1.0.6\
 ## Folder Layout
 
 ```
-C:\Program Files\MPlcSDK_V1.0.6\
+C:\Program Files\MPlcSDK_V1.0.7\
 │\
 ├── bin\                                        # Runtime Binaries (DLLs)\
 │ ├── client_lib.dll                            # Core C client library\
 │ ├── packet_maker.dll                          # Protocol handling library\
-│ ├── Qt6Core.dll                               # Qt runtime dependencies\
-│ ├── Qt6Widgets.dll\
-│ ├── Qt6Gui.dll\
-│ ├── Qt6Network.dll\
-│ ├── Qt6SerialPort.dll\
-│ └── platforms\                                # Qt platform plugin\
-│ └── qwindows.dll\
 │\
 ├── library\                                    # Static Libraries (.lib)\
 │ ├── client_lib.lib                            # C client (dynamic import)\
@@ -49,8 +42,13 @@ C:\Program Files\MPlcSDK_V1.0.6\
 │ └── MPlcClient.hpp                            # C++ wrapper\
 │\
 ├── M_PLC_Debug_tools\                          # Executable Tools\
-│ ├── mplc_interactive_test.exe                 # Interactive test utility\
+│ ├── mplc_interactive_test_CLI.exe                 # Interactive test utility\
 │ ├── MPlcDebugTool.exe                         # Qt GUI Debug Tool\
+│ ├── Qt6Core.dll                               # Qt runtime dependencies\
+│ ├── Qt6Widgets.dll\
+│ ├── Qt6Gui.dll\
+│ ├── Qt6Network.dll\
+│ ├── Qt6SerialPort.dll\
 │ └── platforms\                                # Qt platform plugin\
 │ └── qwindows.dll\
 │\
@@ -73,7 +71,7 @@ C:\Program Files\MPlcSDK_V1.0.6\
 │ │ ├── enable_status.c\
 │ │ ├── full_test.c\
 │ │ ├── loopback_test.c\
-│ │ ├── mplc_interactive_test.c\
+│ │ ├── mplc_interactive_test_CLI.c\
 │ │ ├── plc_control.c\
 │ │ ├── random_access.c\
 │ │ ├── register_write_verify.c\
@@ -171,7 +169,7 @@ Purpose: Language bindings for Python and C#.
 **Usage:**
 ```python
 import sys
-sys.path.append(r"C:\Program Files\MPlcSDK_V1.0.6\python")
+sys.path.append(r"C:\Program Files\MPlcSDK_V1.0.7\python")
 import mplc
 ```
 
@@ -204,7 +202,7 @@ Purpose: End-user tools for testing and debugging.
 | File/Category        | Description                                | Documentation     |
 |----------------------|--------------------------------------------|-------------------|
 | `MPlcDebugTool.exe`  | Main debug tool with 7 tabs for all SDK functionality | [`DEBUG_TOOL`](DEBUG_TOOL.md)   |
-| `mplc_interactive_test.exe` | Command-line interactive test utility | [`CLIENT_LIB_TEST`](CLIENT_LIB_TEST.md) |
+| `mplc_interactive_test_CLI.exe` | Command-line interactive test utility | [`CLIENT_LIB_TEST`](CLIENT_LIB_TEST.md) |
 
 **Usage**: Run `MPlcDebugTool.exe` directly from this folder.
 
@@ -216,7 +214,7 @@ Purpose: Example code for all supported languages.
 
 > **💡 Note:** All example source files are installed with the SDK.
 ```
-(C:/Program Files/MPlcSDK_V1.0.6/MPLC_examples/)
+(C:/Program Files/MPlcSDK_V1.0.7/MPLC_examples/)
 ```
 
 | Category   | Description                          |
@@ -255,16 +253,16 @@ Purpose: Example code for all supported languages.
 ### Windows
 ```batch
 # Add to PATH
-set PATH=C:\Program Files\MPlcSDK_V1.0.6\bin;%PATH%
+set PATH=C:\Program Files\MPlcSDK_V1.0.7\bin;%PATH%
 
 # For Python
-set PYTHONPATH=C:\Program Files\MPlcSDK_V1.0.6\python;%PYTHONPATH%
+set PYTHONPATH=C:\Program Files\MPlcSDK_V1.0.7\python;%PYTHONPATH%
 ```
 
 ### CMake Integration
 ```cmake
 # In your CMakeLists.txt
-set(MPLC_SDK_PATH "C:/Program Files/MPlcSDK_V1.0.6")
+set(MPLC_SDK_PATH "C:/Program Files/MPlcSDK_V1.0.7")
 
 # Include directories
 include_directories(${MPLC_SDK_PATH}/include)
@@ -274,4 +272,4 @@ link_directories(${MPLC_SDK_PATH}/lib)
 target_link_libraries(your_target client_lib packet_maker)
 ```
 
-**Version:** 1.0.6 | Last Updated: 2026-07-09
+**Version:** 1.0.7 | Last Updated: 2026-07-14

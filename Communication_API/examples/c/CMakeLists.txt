@@ -16,8 +16,8 @@ if(CMAKE_SOURCE_DIR AND EXISTS "${CMAKE_SOURCE_DIR}/client_lib/include/plc_clien
     message(STATUS "Building examples from source - using ${MPLC_LIB_DIR}")
 else()
     # Installed SDK - use installed paths
-    if(EXISTS "C:/Program Files/MPlcSDK_V1.0.5/include")
-        set(MPLC_SDK_DIR "C:/Program Files/MPlcSDK_V1.0.5")
+    if(EXISTS "C:/Program Files/MPlcSDK_V1.0.7/include")
+        set(MPLC_SDK_DIR "C:/Program Files/MPlcSDK_V1.0.7")
     elseif(EXISTS "$ENV{MPLC_SDK_ROOT}/include")
         set(MPLC_SDK_DIR "$ENV{MPLC_SDK_ROOT}")
     else()
@@ -80,11 +80,11 @@ target_link_libraries(test_real_plc client_lib packet_maker)
 add_executable(test_system_status test_system_status.c)
 target_link_libraries(test_system_status client_lib packet_maker)
 
-add_executable(mplc_interactive_test 
-    mplc_interactive_test.c
+add_executable(mplc_interactive_test_CLI 
+    mplc_interactive_test_CLI.c
     ${CMAKE_BINARY_DIR}/interactive_test_version.rc
 )
-target_link_libraries(mplc_interactive_test client_lib packet_maker setupapi)
+target_link_libraries(mplc_interactive_test_CLI client_lib packet_maker setupapi)
 
 # ========================================
 # Optional: Set output directory

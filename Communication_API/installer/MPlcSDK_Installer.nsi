@@ -9,19 +9,19 @@ Unicode true
 ;--------------------------------
 ; General
 Name "M-PLC SDK"
-OutFile "MPlcSDK_Setup_V1.0.6.exe"
-InstallDir "$PROGRAMFILES64\MPlcSDK_V1.0.6"
+OutFile "MPlcSDK_Setup_V1.0.7.exe"
+InstallDir "$PROGRAMFILES64\MPlcSDK_V1.0.7"
 RequestExecutionLevel admin
 SetCompressor /SOLID lzma
 
 ;--------------------------------
 ; Version Information
-VIProductVersion "1.0.6.0"
+VIProductVersion "1.0.7.0"
 VIAddVersionKey "ProductName" "M-PLC Communication SDK"
 VIAddVersionKey "CompanyName" "Fatek Automation"
 VIAddVersionKey "FileDescription" "M-PLC SDK Installer"
-VIAddVersionKey "FileVersion" "1.0.6.0"
-VIAddVersionKey "ProductVersion" "1.0.6.0"
+VIAddVersionKey "FileVersion" "1.0.7.0"
+VIAddVersionKey "ProductVersion" "1.0.7.0"
 VIAddVersionKey "LegalCopyright" "Copyright (c) 2026 Fatek Automation"
 
 ;--------------------------------
@@ -52,10 +52,9 @@ Section "Core SDK (Required)" SecCore
     ; ========================================
     CreateDirectory "$INSTDIR"
     CreateDirectory "$INSTDIR\bin"
-    CreateDirectory "$INSTDIR\bin\platforms"
     CreateDirectory "$INSTDIR\library"
     CreateDirectory "$INSTDIR\include"
-    CreateDirectory "$INSTDIR\M_PLC_Debug_tools"
+    CreateDirectory "$INSTDIR\MPLC_Debug_tools"
     CreateDirectory "$INSTDIR\library_bindings"
     CreateDirectory "$INSTDIR\library_bindings\python"
     CreateDirectory "$INSTDIR\library_bindings\csharp"
@@ -96,8 +95,8 @@ Section "Core SDK (Required)" SecCore
     ; ========================================
     ; Copy Tools (tools folder - EXEs only)
     ; ========================================
-    SetOutPath "$INSTDIR\M_PLC_Debug_tools"
-    File "..\build\bin\mplc_interactive_test.exe"
+    SetOutPath "$INSTDIR\MPLC_Debug_tools"
+    File "..\build\bin\mplc_interactive_test_CLI.exe"
     File "..\tools\MPlcDebugTool\bin\MPlcDebugTool.exe"
 
     ; Qt DLLs - Adjust path based on your Qt installation
@@ -110,7 +109,7 @@ Section "Core SDK (Required)" SecCore
     File "${QT_PATH}\Qt6SerialPort.dll"
     
     ; Qt platform plugin
-    SetOutPath "$INSTDIR\M_PLC_Debug_tools\platforms"
+    SetOutPath "$INSTDIR\MPLC_Debug_tools\platforms"
     File "${QT_PATH}\..\plugins\platforms\qwindows.dll"
         
     ; ========================================
@@ -147,7 +146,7 @@ Section "Core SDK (Required)" SecCore
     File "..\examples\c\register_write_verify.c"
     File "..\examples\c\test_real_plc.c"
     File "..\examples\c\test_system_status.c"
-    File "..\examples\c\mplc_interactive_test.c"
+    File "..\examples\c\mplc_interactive_test_CLI.c"
     File "..\examples\c\CMakeLists.txt"
     
     ; ========================================
@@ -221,15 +220,15 @@ Section "Start Menu Shortcuts" SecShortcuts
     CreateDirectory "$SMPROGRAMS\M-PLC SDK"
     CreateShortcut "$SMPROGRAMS\M-PLC SDK\Documentation.lnk" "$INSTDIR\docs\index.html"
     CreateShortcut "$SMPROGRAMS\M-PLC SDK\Quick Start.lnk" "$INSTDIR\README.md"
-    CreateShortcut "$SMPROGRAMS\M-PLC SDK\Debug Tool.lnk" "$INSTDIR\M_PLC_Debug_tools\MPlcDebugTool.exe"
-    CreateShortcut "$SMPROGRAMS\M-PLC SDK\Interactive Test.lnk" "$INSTDIR\M_PLC_Debug_tools\mplc_interactive_test.exe"
+    CreateShortcut "$SMPROGRAMS\M-PLC SDK\Debug Tool.lnk" "$INSTDIR\MPLC_Debug_tools\MPlcDebugTool.exe"
+    CreateShortcut "$SMPROGRAMS\M-PLC SDK\Interactive Test.lnk" "$INSTDIR\MPLC_Debug_tools\mplc_interactive_test_CLI.exe"
     CreateShortcut "$SMPROGRAMS\M-PLC SDK\Examples.lnk" "$INSTDIR\MPLC_examples"
     CreateShortcut "$SMPROGRAMS\M-PLC SDK\Uninstall.lnk" "$INSTDIR\Uninstall.exe"
 SectionEnd
 
 Section "Desktop Shortcuts" SecDesktop
     CreateShortcut "$DESKTOP\M-PLC SDK Documentation.lnk" "$INSTDIR\docs\index.html"
-    CreateShortcut "$DESKTOP\M-PLC SDK Debug Tool.lnk" "$INSTDIR\tools\MPlcDebugTool.exe"
+    CreateShortcut "$DESKTOP\M-PLC SDK Debug Tool.lnk" "$INSTDIR\MPLC_Debug_tools\MPlcDebugTool.exe"
 SectionEnd
 
 ;--------------------------------

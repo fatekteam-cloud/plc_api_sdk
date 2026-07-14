@@ -1,5 +1,5 @@
 # **6. Serial Communication Guide**
-[![Version](https://img.shields.io/badge/version-1.0.6-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.7-blue)]()
 
 ## Overview
 
@@ -204,7 +204,7 @@ Console.WriteLine("Connected via Serial!");
 **Full documentation**: [`DEBUG_TOOL`](DEBUG_TOOL.md)
 ## Using the Interactive Test
 
-- 1. Run `mplc_interactive_test.exe`
+- 1. Run `mplc_interactive_test_CLI.exe`
 - 2. Select option 1 (Connect to PLC)
 - 3. Choose 2 (Serial)
 - 4. Enter COM port and parameters

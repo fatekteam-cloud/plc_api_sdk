@@ -1,6 +1,6 @@
 # **MPlcClient - Modern C++ Wrapper**
 
-[![Version](https://img.shields.io/badge/version-1.0.6-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.7-blue)]()
 **File:** `MPlcClient.hpp` / `MPlcClient.cpp` | **Module:** cpp_wrapper
 
 ## Overview
@@ -18,7 +18,7 @@ The M-PLC C++ Wrapper provides a **modern, type-safe, RAII-based interface** for
 
 > **💡 Note:** All example source files are installed with the SDK.
 ```
-(C:/Program Files/MPlcSDK_V1.0.6/MPLC_examples/)
+(C:/Program Files/MPlcSDK_V1.0.7/MPLC_examples/)
 ```
 
 | Example | Description |
@@ -2186,4 +2186,4 @@ client.setRetryCount(5);  // 5 retry attempts
 ```
 
 
-Version: 1.0.6 | Last Updated: 2026-07-09
+Version: 1.0.7 | Last Updated: 2026-07-14
