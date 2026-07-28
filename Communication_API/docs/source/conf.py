@@ -1,17 +1,15 @@
-# M-PLC Communication SDK - Sphinx Configuration
-# https://www.sphinx-doc.org/en/master/usage/configuration.html
 
 import os
 import sys
 
 # -- Project information -----------------------------------------------------
-project = 'M-PLC Communication SDK - V1.0.7'
+project = 'M-PLC Communication SDK - V1.0.8'
 copyright = '2026, Fatek Automation Corp.'
 author = 'Fatek Automation Corp.'
 
 # The full version, including alpha/beta/rc tags
-version = '1.0.7'
-release = '1.0.7'
+version = '1.0.8'
+release = '1.0.8'
 
 # -- General configuration ---------------------------------------------------
 extensions = [
@@ -60,7 +58,7 @@ html_css_files = [
     'custom.css',
 ]
 
-# Use a custom template for the index page
+# No sidebar on index page
 html_sidebars = {
     '**': [
         'sidebar/brand.html',
@@ -70,13 +68,13 @@ html_sidebars = {
         'sidebar/scroll-end.html',
         'sidebar/variant-selector.html',
     ],
-    'index': [],
+    'index': [],  # No sidebar on index page
 }
 
 html_copy_source = False
 html_show_sourcelink = False
 
-html_title = 'M-PLC SDK Documentation - V1.0.7'
+html_title = 'M-PLC SDK Documentation - V1.0.8'
 html_short_title = 'M-PLC SDK'
 
 # Theme options
@@ -100,6 +98,6 @@ todo_include_todos = True
 
 # -- Custom variables --------------------------------------------------------
 rst_epilog = """
-.. |version| replace:: 1.0.7
+.. |version| replace:: 1.0.8
 .. |year| replace:: 2026
 """

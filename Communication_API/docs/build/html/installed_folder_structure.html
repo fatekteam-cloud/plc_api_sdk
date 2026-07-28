@@ -3,10 +3,10 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="1. M-PLC Communication API - Design Specification" href="API_DESIGN.html"><link rel="prev" title="M-PLC Communication SDK" href="mainpage.html">
+<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="3. Using DLLs Dynamically" href="DLL_EXPORTS.html"><link rel="prev" title="M-PLC Communication SDK" href="mainpage.html">
 
     <!-- Generated with Sphinx 9.1.0 and Furo 2025.12.19 -->
-        <title>Installed SDK Folder Structure - M-PLC SDK Documentation - V1.0.7</title>
+        <title>Installed SDK Folder Structure - M-PLC SDK Documentation - V1.0.8</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -162,7 +162,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="index.html"><div class="brand">M-PLC SDK Documentation - V1.0.7</div></a>
+      <a href="index.html"><div class="brand">M-PLC SDK Documentation - V1.0.8</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -183,7 +183,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="index.html">
   
-  <span class="sidebar-brand-text">M-PLC SDK Documentation - V1.0.7</span>
+  <span class="sidebar-brand-text">M-PLC SDK Documentation - V1.0.8</span>
   
 </a><form class="sidebar-search-container" method="get" action="search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -195,6 +195,9 @@
 <li class="toctree-l1"><a class="reference internal" href="User_Manual.html"><strong>M-PLC SDK User Manual</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="mainpage.html"><strong>M-PLC Communication SDK</strong></a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#"><strong>Installed SDK Folder Structure</strong></a></li>
+<li class="toctree-l1"><a class="reference internal" href="DLL_EXPORTS.html">3. Using DLLs Dynamically</a></li>
+<li class="toctree-l1"><a class="reference internal" href="DLL_EXPORTS.html#compiling-dynamic-loading-examples">Compiling Dynamic Loading Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="DLL_EXPORTS.html#summary-of-what-the-customer-needs">Summary of What the Customer Needs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="API_DESIGN.html"><strong>1. M-PLC Communication API - Design Specification</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="CLIENT_LIB_TEST.html"><strong>2. Client Library Overview Documentation</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="CPP_WRAPPER_TEST.html"><strong>3. C++ Wrapper Overview Documentation</strong></a></li>
@@ -248,27 +251,27 @@
         <article role="main" id="furo-main-content">
           <section id="installed-sdk-folder-structure">
 <h1><strong>Installed SDK Folder Structure</strong><a class="headerlink" href="#installed-sdk-folder-structure" title="Link to this heading">¶</a></h1>
-<p><a class="reference internal" href="#"><span class="xref myst"><img alt="Version" src="https://img.shields.io/badge/version-1.0.7-blue" /></span></a></p>
+<p><a class="reference internal" href="#"><span class="xref myst"><img alt="Version" src="https://img.shields.io/badge/version-1.0.8-blue" /></span></a></p>
 <p>SDK User Manual:<a class="reference internal" href="User_Manual.html"><span class="std std-doc"><code class="docutils literal notranslate"> <span class="pre">User_Manual</span></code></span></a></p>
 <section id="overview">
 <h2>Overview<a class="headerlink" href="#overview" title="Link to this heading">¶</a></h2>
 <ul class="simple">
-<li><p>After installing the M-PLC SDK using <code class="docutils literal notranslate"><span class="pre">MPlcSDK_Setup_V1.0.7.exe</span></code>, the SDK is installed to:</p></li>
+<li><p>After installing the M-PLC SDK using <code class="docutils literal notranslate"><span class="pre">MPlcSDK_Setup_V1.0.8.exe</span></code>, the SDK is installed to:</p></li>
 </ul>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">C</span><span class="p">:</span>\<span class="n">Program</span> <span class="n">Files</span>\<span class="n">MPlcSDK_V1</span><span class="mf">.0.7</span>\
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">C</span><span class="p">:</span>\<span class="n">Program</span> <span class="n">Files</span>\<span class="n">MPlcSDK_V1</span><span class="mf">.0.8</span>\
 </pre></div>
 </div>
 <blockquote>
 <div><p><strong>💡 Note:</strong> All example source files are installed with the SDK.</p>
 </div></blockquote>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">(</span><span class="n">C</span><span class="p">:</span>\<span class="n">Program</span> <span class="n">Files</span>\<span class="n">MPlcSDK_V1</span><span class="mf">.0.7</span>\<span class="n">MPLC_examples</span>\<span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">(</span><span class="n">C</span><span class="p">:</span>\<span class="n">Program</span> <span class="n">Files</span>\<span class="n">MPlcSDK_V1</span><span class="mf">.0.8</span>\<span class="n">MPLC_examples</span>\<span class="p">)</span>
 </pre></div>
 </div>
 <p>*<em>This document describes the complete folder structure and explains the purpose of each component.</em></p>
 </section>
 <section id="folder-layout">
 <h2>Folder Layout<a class="headerlink" href="#folder-layout" title="Link to this heading">¶</a></h2>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>C:\Program Files\MPlcSDK_V1.0.7\
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>C:\Program Files\MPlcSDK_V1.0.8\
 │\
 ├── bin\                                        # Runtime Binaries (DLLs)\
 │ ├── client_lib.dll                            # Core C client library\
@@ -493,7 +496,7 @@
 </div>
 <p><strong>Usage:</strong></p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
-<span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;C:\Program Files\MPlcSDK_V1.0.7\python&quot;</span><span class="p">)</span>
+<span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;C:\Program Files\MPlcSDK_V1.0.8\python&quot;</span><span class="p">)</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">mplc</span>
 </pre></div>
 </div>
@@ -581,7 +584,7 @@
 <blockquote>
 <div><p><strong>💡 Note:</strong> All example source files are installed with the SDK.</p>
 </div></blockquote>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">(</span><span class="n">C</span><span class="p">:</span><span class="o">/</span><span class="n">Program</span> <span class="n">Files</span><span class="o">/</span><span class="n">MPlcSDK_V1</span><span class="mf">.0.7</span><span class="o">/</span><span class="n">MPLC_examples</span><span class="o">/</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">(</span><span class="n">C</span><span class="p">:</span><span class="o">/</span><span class="n">Program</span> <span class="n">Files</span><span class="o">/</span><span class="n">MPlcSDK_V1</span><span class="mf">.0.8</span><span class="o">/</span><span class="n">MPLC_examples</span><span class="o">/</span><span class="p">)</span>
 </pre></div>
 </div>
 <div class="table-wrapper colwidths-auto docutils container">
@@ -672,17 +675,17 @@
 <section id="windows">
 <h3>Windows<a class="headerlink" href="#windows" title="Link to this heading">¶</a></h3>
 <div class="highlight-batch notranslate"><div class="highlight"><pre><span></span># Add to PATH
-<span class="k">set</span> <span class="nv">PATH</span><span class="p">=</span>C:\Program Files\MPlcSDK_V1.0.7\bin;<span class="nv">%PATH%</span>
+<span class="k">set</span> <span class="nv">PATH</span><span class="p">=</span>C:\Program Files\MPlcSDK_V1.0.8\bin;<span class="nv">%PATH%</span>
 
 # For Python
-<span class="k">set</span> <span class="nv">PYTHONPATH</span><span class="p">=</span>C:\Program Files\MPlcSDK_V1.0.7\python;<span class="nv">%PYTHONPATH%</span>
+<span class="k">set</span> <span class="nv">PYTHONPATH</span><span class="p">=</span>C:\Program Files\MPlcSDK_V1.0.8\python;<span class="nv">%PYTHONPATH%</span>
 </pre></div>
 </div>
 </section>
 <section id="cmake-integration">
 <h3>CMake Integration<a class="headerlink" href="#cmake-integration" title="Link to this heading">¶</a></h3>
 <div class="highlight-cmake notranslate"><div class="highlight"><pre><span></span><span class="c"># In your CMakeLists.txt</span>
-<span class="nb">set</span><span class="p">(</span><span class="s">MPLC_SDK_PATH</span><span class="w"> </span><span class="s2">&quot;C:/Program Files/MPlcSDK_V1.0.7&quot;</span><span class="p">)</span>
+<span class="nb">set</span><span class="p">(</span><span class="s">MPLC_SDK_PATH</span><span class="w"> </span><span class="s2">&quot;C:/Program Files/MPlcSDK_V1.0.8&quot;</span><span class="p">)</span>
 
 <span class="c"># Include directories</span>
 <span class="nb">include_directories</span><span class="p">(</span><span class="o">${</span><span class="nv">MPLC_SDK_PATH</span><span class="o">}</span><span class="s">/include</span><span class="p">)</span>
@@ -692,7 +695,7 @@
 <span class="nb">target_link_libraries</span><span class="p">(</span><span class="s">your_target</span><span class="w"> </span><span class="s">client_lib</span><span class="w"> </span><span class="s">packet_maker</span><span class="p">)</span>
 </pre></div>
 </div>
-<p><strong>Version:</strong> 1.0.7 | Last Updated: 2026-07-14</p>
+<p><strong>Version:</strong> 1.0.8 | Last Updated: 2026-07-28</p>
 </section>
 </section>
 </section>
@@ -702,12 +705,12 @@
       <footer>
         
         <div class="related-pages">
-          <a class="next-page" href="API_DESIGN.html">
+          <a class="next-page" href="DLL_EXPORTS.html">
               <div class="page-info">
                 <div class="context">
                   <span>Next</span>
                 </div>
-                <div class="title"><strong>1. M-PLC Communication API - Design Specification</strong></div>
+                <div class="title">3. Using DLLs Dynamically</div>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
@@ -785,7 +788,7 @@
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=443002aa"></script>
+</div><script src="_static/documentation_options.js?v=31b2bb95"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>

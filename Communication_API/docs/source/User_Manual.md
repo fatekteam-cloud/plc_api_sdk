@@ -1,8 +1,8 @@
 # **M-PLC SDK User Manual**
 
-**Version:** 1.0.7  
+**Version:** 1.0.8  
 **Company:** Fatek Automation Corporation  
-**Last Updated:** 2026-07-14
+**Last Updated:** 2026-07-28
 
 ---
 
@@ -92,7 +92,7 @@ The M-PLC SDK is a professional-grade software development kit that allows you t
 ### Installer Setup
 
 #### Step 1: Run the Installer
-Double-click `MPlcSDK_Setup_V1.0.7.exe` and click **Yes** if prompted by User Account Control.
+Double-click `MPlcSDK_Setup_V1.0.8.exe` and click **Yes** if prompted by User Account Control.
 
 **Tip:** Right-click and select "Run as Administrator" if you have permission issues.
 
@@ -108,7 +108,7 @@ Read the license agreement and click **I Agree**.
 ```
 
 #### Step 4: Choose Installation Directory
-Default location: `C:\Program Files\MPlcSDK_V1.0.7`
+Default location: `C:\Program Files\MPlcSDK_V1.0.8`
 
 **Tip:** You can change this if needed, but the default is recommended.
 #### Step 5: Install
@@ -123,7 +123,7 @@ If you prefer to install manually:
 
 ```bash
 # Extract the SDK to your preferred location
-# Example: C:\Program Files\MPlcSDK_V1.0.7
+# Example: C:\Program Files\MPlcSDK_V1.0.8
 
 # Add bin folder to PATH
 # Windows: Set Environment Variables
@@ -136,12 +136,12 @@ The installer automatically sets these environment variables:
 
 | Variable | Value | Purpose |
 |----------|-------|---------|
-| **MPLC_SDK_ROOT** | `C:\Program Files\MPlcSDK_V1.0.7` | SDK root directory |
-| **MPLC_SDK_BIN** | `C:\Program Files\MPlcSDK_V1.0.7\bin` | Runtime DLLs |
-| **MPLC_SDK_LIB** | `C:\Program Files\MPlcSDK_V1.0.7\library` | Static libraries |
-| **MPLC_SDK_INCLUDE** | `C:\Program Files\MPlcSDK_V1.0.7\include` | Header files |
-| **MPLC_SDK_TOOLS** | `C:\Program Files\MPlcSDK_V1.0.7\M_PLC_Debug_tools` | Executable tools |
-| **MPLC_SDK_BINDINGS** | `C:\Program Files\MPlcSDK_V1.0.7\library_bindings` | Language bindings |
+| **MPLC_SDK_ROOT** | `C:\Program Files\MPlcSDK_V1.0.8` | SDK root directory |
+| **MPLC_SDK_BIN** | `C:\Program Files\MPlcSDK_V1.0.8\bin` | Runtime DLLs |
+| **MPLC_SDK_LIB** | `C:\Program Files\MPlcSDK_V1.0.8\library` | Static libraries |
+| **MPLC_SDK_INCLUDE** | `C:\Program Files\MPlcSDK_V1.0.8\include` | Header files |
+| **MPLC_SDK_TOOLS** | `C:\Program Files\MPlcSDK_V1.0.8\M_PLC_Debug_tools` | Executable tools |
+| **MPLC_SDK_BINDINGS** | `C:\Program Files\MPlcSDK_V1.0.8\library_bindings` | Language bindings |
 
 **Manual Setup:**
 
@@ -149,7 +149,7 @@ The installer automatically sets these environment variables:
 Windows:
   System Properties → Advanced → Environment Variables → System Variables
   Add:
-    MPLC_SDK_ROOT = C:\Program Files\MPlcSDK_V1.0.7
+    MPLC_SDK_ROOT = C:\Program Files\MPlcSDK_V1.0.8
 
 Linux:
   export MPLC_SDK_ROOT=/opt/mplc
@@ -163,7 +163,7 @@ Linux:
 After installation, you will see this folder structure:
 
 ```
-C:\Program Files\MPlcSDK_V1.0.7\
+C:\Program Files\MPlcSDK_V1.0.8\
 │\
 ├── bin\                                        # Runtime Binaries (DLLs)\
 │ ├── client_lib.dll                            # Core C client library\
@@ -519,9 +519,9 @@ You want to read the value of register **D100** from the PLC at IP **192.168.2.4
 **Visual Studio (Windows):**
 1. Create a new C++ Console Application
 2. Project → Properties → C/C++ → General → Additional Include Directories
-   - Add: `C:\Program Files\MPlcSDK_V1.0.7\include`
+   - Add: `C:\Program Files\MPlcSDK_V1.0.8\include`
 3. Project → Properties → Linker → General → Additional Library Directories
-   - Add: `C:\Program Files\MPlcSDK_V1.0.7\library`
+   - Add: `C:\Program Files\MPlcSDK_V1.0.8\library`
 4. Project → Properties → Linker → Input → Additional Dependencies
    - Add: `client_lib.lib`
 
@@ -838,7 +838,7 @@ plc_client_random_read(client, items, 3, results);
 
 The Interactive Test Tool (`mplc_interactive_test_CLI.exe`) is a command-line utility that lets you test all SDK functionality interactively.
 
-**Location:** `C:\Program Files\MPlcSDK_V1.0.7\M_PLC_Debug_tools\mplc_interactive_test_CLI.exe`
+**Location:** `C:\Program Files\MPlcSDK_V1.0.8\M_PLC_Debug_tools\mplc_interactive_test_CLI.exe`
 
 #### How to Use
 
@@ -880,7 +880,7 @@ The Interactive Test Tool (`mplc_interactive_test_CLI.exe`) is a command-line ut
 
 The Qt Debug Tool `(`MPlcDebugTool.exe`)` is a graphical utility with 7 tabs for testing all SDK functionality.
 
-**Location:** `C:\Program Files\MPlcSDK_V1.0.7\M_PLC_Debug_tools\MPlcDebugTool.exe`
+**Location:** `C:\Program Files\MPlcSDK_V1.0.8\M_PLC_Debug_tools\MPlcDebugTool.exe`
 
 **Launch via:** Start Menu → M-PLC SDK → Debug Tool
 
@@ -920,7 +920,7 @@ The Qt Debug Tool `(`MPlcDebugTool.exe`)` is a graphical utility with 7 tabs for
 
 > **💡 Note:** All example source files are installed with the SDK.
 ```
-(C:/Program Files/MPlcSDK_V1.0.7/MPLC_examples/)
+(C:/Program Files/MPlcSDK_V1.0.8/MPLC_examples/)
 ```
 
 ### C Examples
@@ -1096,7 +1096,7 @@ float value = client.readFloat("DR100");    // Interpreted as float
 **A:** All examples are installed to:
 
 ```
-C:\Program Files\MPlcSDK_V1.0.7\MPLC_examples\
+C:\Program Files\MPlcSDK_V1.0.8\MPLC_examples\
 ```
 
 ---
@@ -1107,7 +1107,7 @@ C:\Program Files\MPlcSDK_V1.0.7\MPLC_examples\
 
 Full documentation is available at:
 ```
-- `C:\Program Files\MPlcSDK_V1.0.7\docs\index.html`
+- `C:\Program Files\MPlcSDK_V1.0.8\docs\index.html`
 - Start Menu → M-PLC SDK → Documentation
 ```
 
@@ -1123,6 +1123,7 @@ Full documentation is available at:
 
 | Version | Date | Changes |
 |---------|------|---------|
+| **1.0.8** | 2026-07-28 |Full range device testing for all 28 device types, Boundary/error condition tests, Error code verification, DLL exports documentation, Comprehensive test coverage expanded to 162 test cases|
 | **1.0.7** | 2026-07-14 |Multi-thread test suite added, Auto-spaced 32-bit batch operations, USB COM port enumeration, Test reports folder, Documentation updates|
 | **1.0.6** | 2026-07-09 | pattern limit, Enhanced error handling, Cleaner folder structure, Updated documentation |
 | **1.0.5** | 2026-06-26 | Complete API cleanup, removed ambiguous APIs, updated examples, added version info to all binaries |
@@ -1133,8 +1134,8 @@ Full documentation is available at:
 
 ## Copyright & License
 
-**M-PLC Communication SDK - Version 1.0.7**
+**M-PLC Communication SDK - Version 1.0.8**
 
-**Last Updated:** 2026-07-14 
+**Last Updated:** 2026-07-28 
 
 Copyright © 2026 Fatek Automation Corporation. All rights reserved.

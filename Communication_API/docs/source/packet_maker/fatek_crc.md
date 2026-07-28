@@ -1,6 +1,6 @@
 # **Fatek_CRC - CRC16-Modbus Calculation**
 
-[![Version](https://img.shields.io/badge/version-1.0.7-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.8-blue)]()
 **File:** `fatek_crc.h` / `fatek_crc.c` | **Module:** [`packet_maker`](packet_maker.md)
 
 ## Overview
@@ -11,7 +11,7 @@ This module provides CRC16-Modbus checksum calculation for M-PLC protocol frames
 
 > **💡 Note:** All example source files are installed with the SDK.
 ```
-(C:/Program Files/MPlcSDK_V1.0.7/MPLC_examples/)
+(C:/Program Files/MPlcSDK_V1.0.8/MPLC_examples/)
 ```
 
 | Example | Description |
@@ -129,4 +129,4 @@ Expected Output: `0xA184` (internal) → Frame order: 0xA1 (High), 0x84 (Low)
 - [fatek_build_query()](fatek_protocol.md/#fatek_build_query) - Automatically calls this function
 
 ## Version 
-Version: 1.0.7 | Last Updated: 2026-07-14
+Version: 1.0.8 | Last Updated: 2026-07-28

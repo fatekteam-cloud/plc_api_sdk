@@ -6,7 +6,7 @@
 <link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="M-PLC SDK User Manual" href="User_Manual.html">
 
     <!-- Generated with Sphinx 9.1.0 and Furo 2025.12.19 -->
-        <title>M-PLC SDK Documentation - V1.0.7</title>
+        <title>M-PLC SDK Documentation - V1.0.8</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -162,7 +162,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="#"><div class="brand">M-PLC SDK Documentation - V1.0.7</div></a>
+      <a href="#"><div class="brand">M-PLC SDK Documentation - V1.0.8</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -212,58 +212,190 @@
         </div>
         <article role="main" id="furo-main-content">
           <style>
+  /* ============================================================
+     M-PLC SDK Landing Page - Inline Styles
+     Full Width + Dark/Light Mode Support
+     ============================================================ */
 
-  /* ---------- Landing Container ---------- */
+  /* ---------- CSS Variables for Theme Support ---------- */
+  :root {
+    --bg-color: #f8fafc;
+    --card-bg: #ffffff;
+    --text-color: #1e293b;
+    --text-secondary: #475569;
+    --border-color: #eef2f6;
+    --border-hover: #3b82f6;
+    --link-color: #2563eb;
+    --link-hover: #1d4ed8;
+    --badge-bg: #dbeafe;
+    --badge-color: #1d4ed8;
+    --tag-core-bg: #dbeafe;
+    --tag-core-color: #1d4ed8;
+    --tag-binding-bg: #fce7f3;
+    --tag-binding-color: #be185d;
+    --tag-tool-bg: #dcfce7;
+    --tag-tool-color: #15803d;
+    --path-bg: #f1f5f9;
+    --path-color: #334155;
+    --path-border: #e2e8f0;
+    --path-hover-bg: #dbeafe;
+    --path-hover-color: #1d4ed8;
+    --path-hover-border: #3b82f6;
+    --gradient-start: #0f172a;
+    --gradient-end: #3b82f6;
+    --footer-text: #94a3b8;
+    --footer-link: #64748b;
+  }
+
+  /* ---------- Dark Mode (System Preference) ---------- */
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg-color: #0f172a;
+      --card-bg: #1e293b;
+      --text-color: #e2e8f0;
+      --text-secondary: #94a3b8;
+      --border-color: #334155;
+      --border-hover: #60a5fa;
+      --link-color: #60a5fa;
+      --link-hover: #93bbfc;
+      --badge-bg: #1e3a5f;
+      --badge-color: #60a5fa;
+      --tag-core-bg: #1e3a5f;
+      --tag-core-color: #60a5fa;
+      --tag-binding-bg: #4a1942;
+      --tag-binding-color: #f472b6;
+      --tag-tool-bg: #14532d;
+      --tag-tool-color: #34d399;
+      --path-bg: #334155;
+      --path-color: #cbd5e1;
+      --path-border: #475569;
+      --path-hover-bg: #1e3a5f;
+      --path-hover-color: #60a5fa;
+      --path-hover-border: #60a5fa;
+      --gradient-start: #38bdf8;
+      --gradient-end: #818cf8;
+      --footer-text: #64748b;
+      --footer-link: #94a3b8;
+    }
+  }
+
+  /* ---------- Dark Mode (Manual Toggle - Furo Theme) ---------- */
+  body[data-theme="dark"] {
+    --bg-color: #0f172a;
+    --card-bg: #1e293b;
+    --text-color: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --border-color: #334155;
+    --border-hover: #60a5fa;
+    --link-color: #60a5fa;
+    --link-hover: #93bbfc;
+    --badge-bg: #1e3a5f;
+    --badge-color: #60a5fa;
+    --tag-core-bg: #1e3a5f;
+    --tag-core-color: #60a5fa;
+    --tag-binding-bg: #4a1942;
+    --tag-binding-color: #f472b6;
+    --tag-tool-bg: #14532d;
+    --tag-tool-color: #34d399;
+    --path-bg: #334155;
+    --path-color: #cbd5e1;
+    --path-border: #475569;
+    --path-hover-bg: #1e3a5f;
+    --path-hover-color: #60a5fa;
+    --path-hover-border: #60a5fa;
+    --gradient-start: #38bdf8;
+    --gradient-end: #818cf8;
+    --footer-text: #64748b;
+    --footer-link: #94a3b8;
+  }
+
+  body[data-theme="light"] {
+    --bg-color: #f8fafc;
+    --card-bg: #ffffff;
+    --text-color: #1e293b;
+    --text-secondary: #475569;
+    --border-color: #eef2f6;
+    --border-hover: #3b82f6;
+    --link-color: #2563eb;
+    --link-hover: #1d4ed8;
+    --badge-bg: #dbeafe;
+    --badge-color: #1d4ed8;
+    --tag-core-bg: #dbeafe;
+    --tag-core-color: #1d4ed8;
+    --tag-binding-bg: #fce7f3;
+    --tag-binding-color: #be185d;
+    --tag-tool-bg: #dcfce7;
+    --tag-tool-color: #15803d;
+    --path-bg: #f1f5f9;
+    --path-color: #334155;
+    --path-border: #e2e8f0;
+    --path-hover-bg: #dbeafe;
+    --path-hover-color: #1d4ed8;
+    --path-hover-border: #3b82f6;
+    --gradient-start: #0f172a;
+    --gradient-end: #3b82f6;
+    --footer-text: #94a3b8;
+    --footer-link: #64748b;
+  }
+
+  /* ---------- Landing Container - Full Width ---------- */
   .landing-container {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 2rem 1.5rem;
+    max-width: 100% !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 2rem 3rem !important;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
         "Helvetica Neue", Arial, sans-serif;
-    color: #1e293b;
+    color: var(--text-color);
     line-height: 1.6;
-    background: #f8fafc;
+    background: var(--bg-color);
     min-height: 100vh;
+    box-sizing: border-box;
+    transition: background 0.3s ease, color 0.3s ease;
   }
 
   /* ---------- Header ---------- */
   .landing-header {
     text-align: center;
     padding: 3rem 1rem 2rem;
-    border-bottom: 1px solid #e2e8f0;
+    border-bottom: 1px solid var(--border-color);
     margin-bottom: 2.5rem;
     background: transparent;
+    transition: border-color 0.3s ease;
   }
 
   .landing-header h1 {
     font-size: 2.8rem;
     font-weight: 700;
     letter-spacing: -0.02em;
-    background: linear-gradient(135deg, #0f172a, #3b82f6);
+    background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
     margin: 0 0 0.5rem 0;
+    transition: background 0.3s ease;
   }
 
   .landing-header .badge {
     display: inline-block;
-    background: #dbeafe;
-    color: #1d4ed8;
+    background: var(--badge-bg);
+    color: var(--badge-color);
     font-size: 0.85rem;
     font-weight: 600;
     padding: 0.25rem 1.2rem;
     border-radius: 20px;
     margin-top: 0.25rem;
+    transition: background 0.3s ease, color 0.3s ease;
   }
 
   .landing-header p {
     margin-top: 0.75rem;
-    color: #475569;
+    color: var(--text-secondary);
     font-size: 1.15rem;
-    max-width: 600px;
+    max-width: 700px;
     margin-left: auto;
     margin-right: auto;
+    transition: color 0.3s ease;
   }
 
   /* ---------- Quick Start Grid ---------- */
@@ -272,23 +404,25 @@
     grid-template-columns: 1fr 1fr;
     gap: 1.5rem;
     margin-bottom: 3rem;
+    max-width: 100%;
   }
 
   .quick-card {
-    background: #ffffff;
+    background: var(--card-bg);
     border-radius: 16px;
     padding: 2rem 1.8rem;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-    border: 1px solid #eef2f6;
+    border: 1px solid var(--border-color);
     transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
                 box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-                border-color 0.3s ease;
+                border-color 0.3s ease,
+                background 0.3s ease;
   }
 
   .quick-card:hover {
     transform: translateY(-6px);
     box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12);
-    border-color: #3b82f6;
+    border-color: var(--border-hover);
   }
 
   .quick-card .icon {
@@ -301,13 +435,15 @@
     font-size: 1.3rem;
     font-weight: 600;
     margin: 0 0 0.5rem 0;
-    color: #0f172a;
+    color: var(--text-color);
+    transition: color 0.3s ease;
   }
 
   .quick-card p {
-    color: #475569;
+    color: var(--text-secondary);
     font-size: 0.95rem;
     margin: 0 0 1rem 0;
+    transition: color 0.3s ease;
   }
 
   .quick-card ul {
@@ -324,11 +460,11 @@
   }
 
   .quick-card ul li:hover {
-    border-bottom-color: #dbeafe;
+    border-bottom-color: var(--border-hover);
   }
 
   .quick-card ul li a {
-    color: #2563eb;
+    color: var(--link-color);
     text-decoration: none;
     font-weight: 500;
     font-size: 0.95rem;
@@ -339,7 +475,7 @@
   }
 
   .quick-card ul li a:hover {
-    color: #1d4ed8;
+    color: var(--link-hover);
     transform: translateX(4px);
     text-decoration: underline;
   }
@@ -360,23 +496,25 @@
     font-size: 1.6rem;
     font-weight: 600;
     margin: 2.5rem 0 1.2rem;
-    color: #0f172a;
+    color: var(--text-color);
     letter-spacing: -0.01em;
-    border-left: 5px solid #3b82f6;
+    border-left: 5px solid var(--border-hover);
     padding-left: 1rem;
+    transition: color 0.3s ease, border-color 0.3s ease;
   }
 
   .module-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 1.2rem;
+    max-width: 100%;
   }
 
   .module-card {
-    background: #ffffff;
+    background: var(--card-bg);
     border-radius: 12px;
     padding: 1.2rem 1.4rem;
-    border: 1px solid #eef2f6;
+    border: 1px solid var(--border-color);
     transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
                 box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1),
                 border-color 0.3s ease,
@@ -384,8 +522,8 @@
   }
 
   .module-card:hover {
-    background: #fafcff;
-    border-color: #3b82f6;
+    background: var(--card-bg);
+    border-color: var(--border-hover);
     transform: translateY(-4px);
     box-shadow: 0 8px 28px rgba(59, 130, 246, 0.12);
   }
@@ -399,21 +537,22 @@
     padding: 0.15rem 0.7rem;
     border-radius: 12px;
     margin-bottom: 0.4rem;
+    transition: background 0.3s ease, color 0.3s ease;
   }
 
   .module-card .tag.core {
-    background: #dbeafe;
-    color: #1d4ed8;
+    background: var(--tag-core-bg);
+    color: var(--tag-core-color);
   }
 
   .module-card .tag.binding {
-    background: #fce7f3;
-    color: #be185d;
+    background: var(--tag-binding-bg);
+    color: var(--tag-binding-color);
   }
 
   .module-card .tag.tool {
-    background: #dcfce7;
-    color: #15803d;
+    background: var(--tag-tool-bg);
+    color: var(--tag-tool-color);
   }
 
   .module-card h3 {
@@ -423,58 +562,61 @@
   }
 
   .module-card h3 a {
-    color: #0f172a;
+    color: var(--text-color);
     text-decoration: none;
     transition: color 0.2s ease;
   }
 
   .module-card h3 a:hover {
-    color: #2563eb;
+    color: var(--link-color);
   }
 
   .module-card p {
     font-size: 0.9rem;
-    color: #475569;
+    color: var(--text-secondary);
     margin: 0.3rem 0 0.5rem;
+    transition: color 0.3s ease;
   }
 
   /* ---------- Path Span ---------- */
   .module-card .path {
     font-size: 0.75rem;
-    color: #334155;
+    color: var(--path-color);
     font-family: "SF Mono", "Fira Code", "Consolas", monospace;
-    background: #f1f5f9;
+    background: var(--path-bg);
     padding: 0.2rem 0.7rem;
     border-radius: 8px;
     display: inline-block;
-    border: 1px solid #e2e8f0;
-    transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+    border: 1px solid var(--path-border);
+    transition: background 0.25s ease, border-color 0.25s ease,
+                color 0.25s ease;
   }
 
   .module-card:hover .path {
-    background: #dbeafe;
-    border-color: #3b82f6;
-    color: #1d4ed8;
+    background: var(--path-hover-bg);
+    border-color: var(--path-hover-border);
+    color: var(--path-hover-color);
   }
 
   /* ---------- Footer ---------- */
   .landing-footer {
     margin-top: 3.5rem;
     padding-top: 1.8rem;
-    border-top: 1px solid #e2e8f0;
+    border-top: 1px solid var(--border-color);
     text-align: center;
     font-size: 0.85rem;
-    color: #94a3b8;
+    color: var(--footer-text);
+    transition: border-color 0.3s ease, color 0.3s ease;
   }
 
   .landing-footer a {
-    color: #64748b;
+    color: var(--footer-link);
     text-decoration: none;
     transition: color 0.2s ease;
   }
 
   .landing-footer a:hover {
-    color: #2563eb;
+    color: var(--link-color);
     text-decoration: underline;
   }
 
@@ -482,6 +624,10 @@
   @media (max-width: 1024px) {
     .module-grid {
       grid-template-columns: repeat(2, 1fr);
+    }
+
+    .landing-container {
+      padding: 1.5rem 2rem !important;
     }
   }
 
@@ -499,7 +645,7 @@
     }
 
     .landing-container {
-      padding: 1rem 0.8rem;
+      padding: 1rem !important;
     }
 
     .landing-header {
@@ -512,8 +658,12 @@
 
   <!-- ===== Header ===== -->
   <header class="landing-header">
-    <h1> M-PLC Communication SDK  V1.0.7</h1>
-    <div class="badge">Version 1.0.7</div>
+    <h1>📡 M-PLC Communication SDK</h1>
+    <div class="badge">Version 1.0.8</div>
+    <p>
+      Complete Fatek M-Series PLC Communication Solution<br />
+      Supports C, C++, Python, C# with Graphical Debug Tool
+    </p>
   </header>
 
   <!-- ===== Quick Start Grid ===== -->
@@ -536,7 +686,7 @@
     <!-- Advanced Development Card -->
     <div class="quick-card">
       <h2>Advanced Development</h2>
-      <p>Design specs, tests, and module builds</p>
+      <p>For SDK maintainers and deep integrators — design specs, tests, and module builds</p>
       <ul>
         <li><a href="API_DESIGN.html">API Design Specification <span class="arrow">→</span></a></li>
         <li><a href="CLIENT_LIB_TEST.html">Client Library Tests <span class="arrow">→</span></a></li>
@@ -595,22 +745,28 @@
     <!-- GUI Debug Tool -->
     <div class="module-card">
       <span class="tag tool">Tool</span>
-      <h3><a href="DEBUG_TOOL.html">Debug Tool</a></h3>
+      <h3><a href="DEBUG_TOOL.html">GUI Debug Tool</a></h3>
       <p>Qt-based application with 7 tabs for all SDK functionality</p>
       <span class="path">📁 MPLC_Debug_tools/</span>
     </div>
 
   </div>
 
+  <div class="module-card">
+   <span class="tag tool">DLL Exports</span>
+   <h3><a href="DLL_EXPORTS.html">DLL Exports Reference</a></h3>
+   <p>Complete list of exported functions from client_lib.dll and packet_maker.dll</p>
+   <span class="path">📁 BIN</span>
+  </div>
+
   <!-- ===== Footer ===== -->
   <footer class="landing-footer">
     <p>
       © 2026 Fatek Automation Corp. &nbsp;·&nbsp;
-      <a href="https://fatek.com" target="_blank">fatek.com</a> &nbsp;·&nbsp;
-      <a href="mailto:support@fatek.com">support@fatek.com</a>
+      <a href="https://www.fatek.com/en" target="_blank">fatek.com</a> &nbsp;·&nbsp;
     </p>
     <p style="margin-top: 0.3rem; font-size: 0.8rem;">
-      Version 1.0.7 · Last Updated 2026-07-14
+      Version 1.0.8 · Last Updated 2026-07-28
     </p>
   </footer>
 
@@ -656,7 +812,7 @@
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=443002aa"></script>
+</div><script src="_static/documentation_options.js?v=31b2bb95"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>

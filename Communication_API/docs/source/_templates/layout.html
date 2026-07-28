@@ -1,31 +1,14 @@
-{# layout.html - Override Furo layout for index page #}
+{# layout.html - Properly override Furo layout for index page #}
 {% extends "!layout.html" %}
-
-{% block content %}
-  {% if pagename == 'index' %}
-    <!-- For index page: render only the body without Furo wrapper -->
-    <div class="landing-page-wrapper">
-      {{ body }}
-    </div>
-  {% else %}
-    <!-- For other pages: use normal Furo layout -->
-    {{ super() }}
-  {% endif %}
-{% endblock %}
 
 {% block body %}
   {% if pagename == 'index' %}
-    <!-- For index page: raw body only -->
-    {{ body }}
+    {# Index page: Use custom layout without sidebar #}
+    <div class="index-page-container">
+      {{ super() }}
+    </div>
   {% else %}
-    <!-- For other pages: normal Furo body -->
-    {{ super() }}
-  {% endif %}
-{% endblock %}
-
-{# Override footer to remove Sphinx/Furo attribution on index #}
-{% block footer %}
-  {% if pagename != 'index' %}
+    {# Other pages: Normal Furo layout #}
     {{ super() }}
   {% endif %}
 {% endblock %}

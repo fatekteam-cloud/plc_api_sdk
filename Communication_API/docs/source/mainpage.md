@@ -1,5 +1,5 @@
 # **M-PLC Communication SDK**
-[![Version](https://img.shields.io/badge/version-1.0.7-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.8-blue)]()
 
 ## Overview
 
@@ -19,6 +19,7 @@ SDK User Manual:[` User_Manual`](User_Manual.md)
 | **C++ Wrapper** | [`MPlcClient`](cpp_wrapper/MPlcClient.md) | Modern C++ interface |
 | **Python Bindings** | [`mplc`](python_binding/mplc_bindings.md) | Python interface |
 | **C# Bindings** | [`MPlcClient`](csharp_binding/csharp_MPlcClient.md) | C# interface |
+| **DLL Exports** | [`DLL_EXPORTS`](DLL_EXPORTS.md) | **NEW: DLL export reference** |
 
 ## Features
 
@@ -97,7 +98,7 @@ See [`DEBUG_TOOL.md`](DEBUG_TOOL.md) for complete documentation.
 
 A command-line utility to test all SDK functionality interactively.
 ```
-Location:  `C:\Program Files\MPlcSDK_V1.0.7\M_PLC_Debug_tools\mplc_interactive_test_CLI.exe`
+Location:  `C:\Program Files\MPlcSDK_V1.0.8\M_PLC_Debug_tools\mplc_interactive_test_CLI.exe`
 ```
 How to Launch: Start Menu → M-PLC SDK → Interactive Test
 ---
@@ -220,7 +221,7 @@ class Program {
 
 > **💡 Note:** All example source files are installed with the SDK.
 ```
-(C:\Program Files\MPlcSDK_V1.0.7\MPLC_examples\)
+(C:\Program Files\MPlcSDK_V1.0.8\MPLC_examples\)
 ```
 
 ### C Examples
@@ -319,7 +320,7 @@ class Program {
 ## Installation
 1. Run `MPlcSDK_Setup.exe` as Administrator
 2. Follow installation wizard
-3. SDK installed to `C:\Program Files\MPlcSDK_V1.0.7`
+3. SDK installed to `C:\Program Files\MPlcSDK_V1.0.8`
 ---
 
 ## Building from Source [FOR DEVELOPERS]
@@ -339,5 +340,5 @@ ctest -C Release
 - Documentation: [`Full Documentation`](https://www.fatek.com/en/download.php)
 
 
-**Version:** 1.0.7 | **Last Updated:** 2026-07-14
+**Version:** 1.0.8 | **Last Updated:** 2026-07-28
 

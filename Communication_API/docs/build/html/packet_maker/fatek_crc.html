@@ -6,7 +6,7 @@
 <link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Fatek_Protocol - Protocol Frame Builder/Parser" href="fatek_protocol.html"><link rel="prev" title="Packet Maker Library" href="packet_maker.html">
 
     <!-- Generated with Sphinx 9.1.0 and Furo 2025.12.19 -->
-        <title>Fatek_CRC - CRC16-Modbus Calculation - M-PLC SDK Documentation - V1.0.7</title>
+        <title>Fatek_CRC - CRC16-Modbus Calculation - M-PLC SDK Documentation - V1.0.8</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -162,7 +162,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">M-PLC SDK Documentation - V1.0.7</div></a>
+      <a href="../index.html"><div class="brand">M-PLC SDK Documentation - V1.0.8</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -183,7 +183,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
   
-  <span class="sidebar-brand-text">M-PLC SDK Documentation - V1.0.7</span>
+  <span class="sidebar-brand-text">M-PLC SDK Documentation - V1.0.8</span>
   
 </a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -195,6 +195,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../User_Manual.html"><strong>M-PLC SDK User Manual</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="../mainpage.html"><strong>M-PLC Communication SDK</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="../installed_folder_structure.html"><strong>Installed SDK Folder Structure</strong></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../DLL_EXPORTS.html">3. Using DLLs Dynamically</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../DLL_EXPORTS.html#compiling-dynamic-loading-examples">Compiling Dynamic Loading Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../DLL_EXPORTS.html#summary-of-what-the-customer-needs">Summary of What the Customer Needs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../API_DESIGN.html"><strong>1. M-PLC Communication API - Design Specification</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="../CLIENT_LIB_TEST.html"><strong>2. Client Library Overview Documentation</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="../CPP_WRAPPER_TEST.html"><strong>3. C++ Wrapper Overview Documentation</strong></a></li>
@@ -248,7 +251,7 @@
         <article role="main" id="furo-main-content">
           <section id="fatek-crc-crc16-modbus-calculation">
 <h1><strong>Fatek_CRC - CRC16-Modbus Calculation</strong><a class="headerlink" href="#fatek-crc-crc16-modbus-calculation" title="Link to this heading">¶</a></h1>
-<p><a class="reference internal" href="#"><span class="xref myst"><img alt="Version" src="https://img.shields.io/badge/version-1.0.7-blue" /></span></a>
+<p><a class="reference internal" href="#"><span class="xref myst"><img alt="Version" src="https://img.shields.io/badge/version-1.0.8-blue" /></span></a>
 <strong>File:</strong> <code class="docutils literal notranslate"><span class="pre">fatek_crc.h</span></code> / <code class="docutils literal notranslate"><span class="pre">fatek_crc.c</span></code> | <strong>Module:</strong> <a class="reference internal" href="packet_maker.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">packet_maker</span></code></span></a></p>
 <section id="overview">
 <h2>Overview<a class="headerlink" href="#overview" title="Link to this heading">¶</a></h2>
@@ -259,7 +262,7 @@
 <blockquote>
 <div><p><strong>💡 Note:</strong> All example source files are installed with the SDK.</p>
 </div></blockquote>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">(</span><span class="n">C</span><span class="p">:</span><span class="o">/</span><span class="n">Program</span> <span class="n">Files</span><span class="o">/</span><span class="n">MPlcSDK_V1</span><span class="mf">.0.7</span><span class="o">/</span><span class="n">MPLC_examples</span><span class="o">/</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">(</span><span class="n">C</span><span class="p">:</span><span class="o">/</span><span class="n">Program</span> <span class="n">Files</span><span class="o">/</span><span class="n">MPlcSDK_V1</span><span class="mf">.0.8</span><span class="o">/</span><span class="n">MPLC_examples</span><span class="o">/</span><span class="p">)</span>
 </pre></div>
 </div>
 <div class="table-wrapper colwidths-auto docutils container">
@@ -464,7 +467,7 @@ Expected Output: `0xA184` (internal) → Frame order: 0xA1 (High), 0x84 (Low)
 </section>
 <section id="version">
 <h2>Version<a class="headerlink" href="#version" title="Link to this heading">¶</a></h2>
-<p>Version: 1.0.7 | Last Updated: 2026-07-14</p>
+<p>Version: 1.0.8 | Last Updated: 2026-07-28</p>
 </section>
 </section>
 
@@ -559,7 +562,7 @@ Expected Output: `0xA184` (internal) → Frame order: 0xA1 (High), 0x84 (Low)
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=443002aa"></script>
+</div><script src="../_static/documentation_options.js?v=31b2bb95"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

@@ -1,6 +1,6 @@
 # **Client Library**
 
-[![Version](https://img.shields.io/badge/version-1.0.7-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.8-blue)]()
 **Module:** `client_lib` | **Language:** C
 
 ## Overview
@@ -19,7 +19,7 @@ The Client Library provides the main C API for M-PLC communication. It implement
 
 > **💡 Note:** All example source files are installed with the SDK.
 ```
-(C:/Program Files/MPlcSDK_V1.0.7/MPLC_examples/)
+(C:/Program Files/MPlcSDK_V1.0.8/MPLC_examples/)
 ```
 
 | Example | Description |
@@ -107,4 +107,4 @@ The client automatically selects the appropriate transport based on connection t
 - [Python Bindings](../python_binding/mplc_bindings.md) - Python interface
 
 ## Version
-Version: 1.0.7 | Last Updated: 2026-07-14
+Version: 1.0.8 | Last Updated: 2026-07-28

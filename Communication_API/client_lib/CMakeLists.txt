@@ -1,5 +1,5 @@
 # Client Communication Library
-project(client_lib VERSION 1.0.7 LANGUAGES C)
+project(client_lib VERSION 1.0.8 LANGUAGES C)
 
 find_package(Threads REQUIRED)
 

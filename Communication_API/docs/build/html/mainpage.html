@@ -6,7 +6,7 @@
 <link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="Installed SDK Folder Structure" href="installed_folder_structure.html"><link rel="prev" title="M-PLC SDK User Manual" href="User_Manual.html">
 
     <!-- Generated with Sphinx 9.1.0 and Furo 2025.12.19 -->
-        <title>M-PLC Communication SDK - M-PLC SDK Documentation - V1.0.7</title>
+        <title>M-PLC Communication SDK - M-PLC SDK Documentation - V1.0.8</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -162,7 +162,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="index.html"><div class="brand">M-PLC SDK Documentation - V1.0.7</div></a>
+      <a href="index.html"><div class="brand">M-PLC SDK Documentation - V1.0.8</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -183,7 +183,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="index.html">
   
-  <span class="sidebar-brand-text">M-PLC SDK Documentation - V1.0.7</span>
+  <span class="sidebar-brand-text">M-PLC SDK Documentation - V1.0.8</span>
   
 </a><form class="sidebar-search-container" method="get" action="search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -195,6 +195,9 @@
 <li class="toctree-l1"><a class="reference internal" href="User_Manual.html"><strong>M-PLC SDK User Manual</strong></a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#"><strong>M-PLC Communication SDK</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="installed_folder_structure.html"><strong>Installed SDK Folder Structure</strong></a></li>
+<li class="toctree-l1"><a class="reference internal" href="DLL_EXPORTS.html">3. Using DLLs Dynamically</a></li>
+<li class="toctree-l1"><a class="reference internal" href="DLL_EXPORTS.html#compiling-dynamic-loading-examples">Compiling Dynamic Loading Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="DLL_EXPORTS.html#summary-of-what-the-customer-needs">Summary of What the Customer Needs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="API_DESIGN.html"><strong>1. M-PLC Communication API - Design Specification</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="CLIENT_LIB_TEST.html"><strong>2. Client Library Overview Documentation</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="CPP_WRAPPER_TEST.html"><strong>3. C++ Wrapper Overview Documentation</strong></a></li>
@@ -248,7 +251,7 @@
         <article role="main" id="furo-main-content">
           <section id="m-plc-communication-sdk">
 <h1><strong>M-PLC Communication SDK</strong><a class="headerlink" href="#m-plc-communication-sdk" title="Link to this heading">¶</a></h1>
-<p><a class="reference internal" href="#"><span class="xref myst"><img alt="Version" src="https://img.shields.io/badge/version-1.0.7-blue" /></span></a></p>
+<p><a class="reference internal" href="#"><span class="xref myst"><img alt="Version" src="https://img.shields.io/badge/version-1.0.8-blue" /></span></a></p>
 <section id="overview">
 <h2>Overview<a class="headerlink" href="#overview" title="Link to this heading">¶</a></h2>
 <p>The <strong>M-PLC Communication SDK</strong> is a professional-grade software development kit for communicating with Fatek M-Series PLCs. It provides a complete solution for industrial automation applications.</p>
@@ -286,6 +289,10 @@
 <tr class="row-even"><td><p><strong>C# Bindings</strong></p></td>
 <td><p><a class="reference internal" href="csharp_binding/csharp_MPlcClient.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">MPlcClient</span></code></span></a></p></td>
 <td><p>C# interface</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>DLL Exports</strong></p></td>
+<td><p><a class="reference internal" href="DLL_EXPORTS.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">DLL_EXPORTS</span></code></span></a></p></td>
+<td><p><strong>NEW: DLL export reference</strong></p></td>
 </tr>
 </tbody>
 </table>
@@ -462,7 +469,7 @@
 <section id="interactive-test-tool-cli">
 <h3>Interactive Test Tool (CLI)<a class="headerlink" href="#interactive-test-tool-cli" title="Link to this heading">¶</a></h3>
 <p>A command-line utility to test all SDK functionality interactively.</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Location:  `C:\Program Files\MPlcSDK_V1.0.7\M_PLC_Debug_tools\mplc_interactive_test_CLI.exe`
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Location:  `C:\Program Files\MPlcSDK_V1.0.8\M_PLC_Debug_tools\mplc_interactive_test_CLI.exe`
 </pre></div>
 </div>
 </section>
@@ -634,7 +641,7 @@
 <blockquote>
 <div><p><strong>💡 Note:</strong> All example source files are installed with the SDK.</p>
 </div></blockquote>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">(</span><span class="n">C</span><span class="p">:</span>\<span class="n">Program</span> <span class="n">Files</span>\<span class="n">MPlcSDK_V1</span><span class="mf">.0.7</span>\<span class="n">MPLC_examples</span>\<span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">(</span><span class="n">C</span><span class="p">:</span>\<span class="n">Program</span> <span class="n">Files</span>\<span class="n">MPlcSDK_V1</span><span class="mf">.0.8</span>\<span class="n">MPLC_examples</span>\<span class="p">)</span>
 </pre></div>
 </div>
 <section id="c-examples">
@@ -853,7 +860,7 @@
 <ol class="arabic simple">
 <li><p>Run <code class="docutils literal notranslate"><span class="pre">MPlcSDK_Setup.exe</span></code> as Administrator</p></li>
 <li><p>Follow installation wizard</p></li>
-<li><p>SDK installed to <code class="docutils literal notranslate"><span class="pre">C:\Program</span> <span class="pre">Files\MPlcSDK_V1.0.7</span></code></p></li>
+<li><p>SDK installed to <code class="docutils literal notranslate"><span class="pre">C:\Program</span> <span class="pre">Files\MPlcSDK_V1.0.8</span></code></p></li>
 </ol>
 </section>
 <hr class="docutils" />
@@ -879,7 +886,7 @@ ctest<span class="w"> </span>-C<span class="w"> </span>Release
 <li><p>Website: https://fatek.com</p></li>
 <li><p>Documentation: <a class="reference external" href="https://www.fatek.com/en/download.php"><code class="docutils literal notranslate"><span class="pre">Full</span> <span class="pre">Documentation</span></code></a></p></li>
 </ul>
-<p><strong>Version:</strong> 1.0.7 | <strong>Last Updated:</strong> 2026-07-14</p>
+<p><strong>Version:</strong> 1.0.8 | <strong>Last Updated:</strong> 2026-07-28</p>
 </section>
 </section>
 
@@ -1006,7 +1013,7 @@ ctest<span class="w"> </span>-C<span class="w"> </span>Release
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=443002aa"></script>
+</div><script src="_static/documentation_options.js?v=31b2bb95"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>
