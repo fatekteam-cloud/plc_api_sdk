@@ -3,10 +3,10 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="1. M-PLC Communication API - Design Specification" href="API_DESIGN.html"><link rel="prev" title="Installed SDK Folder Structure" href="installed_folder_structure.html">
+<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="Packet Maker Library" href="packet_maker/packet_maker.html"><link rel="prev" title="7. USB Communication Implementation" href="USB_COMMUNICATION.html">
 
     <!-- Generated with Sphinx 9.1.0 and Furo 2025.12.19 -->
-        <title>3. Using DLLs Dynamically - M-PLC SDK Documentation - V1.0.8</title>
+        <title>8. Using DLLs Dynamically - M-PLC SDK Documentation - V1.0.8</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -195,9 +195,6 @@
 <li class="toctree-l1"><a class="reference internal" href="User_Manual.html"><strong>M-PLC SDK User Manual</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="mainpage.html"><strong>M-PLC Communication SDK</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="installed_folder_structure.html"><strong>Installed SDK Folder Structure</strong></a></li>
-<li class="toctree-l1 current current-page"><a class="current reference internal" href="#">3. Using DLLs Dynamically</a></li>
-<li class="toctree-l1"><a class="reference internal" href="#compiling-dynamic-loading-examples">Compiling Dynamic Loading Examples</a></li>
-<li class="toctree-l1"><a class="reference internal" href="#summary-of-what-the-customer-needs">Summary of What the Customer Needs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="API_DESIGN.html"><strong>1. M-PLC Communication API - Design Specification</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="CLIENT_LIB_TEST.html"><strong>2. Client Library Overview Documentation</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="CPP_WRAPPER_TEST.html"><strong>3. C++ Wrapper Overview Documentation</strong></a></li>
@@ -205,6 +202,7 @@
 <li class="toctree-l1"><a class="reference internal" href="DEBUG_TOOL.html"><strong>5. M-PLC Debug Tool - GUI Application</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="SERIAL_COMMUNICATION.html"><strong>6. Serial Communication Guide</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="USB_COMMUNICATION.html"><strong>7. USB Communication Implementation</strong></a></li>
+<li class="toctree-l1 current current-page"><a class="current reference internal" href="#"><strong>8. Using DLLs Dynamically</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="packet_maker/packet_maker.html"><strong>Packet Maker Library</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="packet_maker/fatek_crc.html"><strong>Fatek_CRC - CRC16-Modbus Calculation</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="packet_maker/fatek_protocol.html"><strong>Fatek_Protocol - Protocol Frame Builder/Parser</strong></a></li>
@@ -250,7 +248,8 @@
         </div>
         <article role="main" id="furo-main-content">
           <section id="using-dlls-dynamically">
-<h1>3. Using DLLs Dynamically<a class="headerlink" href="#using-dlls-dynamically" title="Link to this heading">¶</a></h1>
+<h1><strong>8. Using DLLs Dynamically</strong><a class="headerlink" href="#using-dlls-dynamically" title="Link to this heading">¶</a></h1>
+<p><a class="reference internal" href="#"><span class="xref myst"><img alt="Version" src="https://img.shields.io/badge/version-1.0.8-blue" /></span></a></p>
 <section id="understanding-dynamic-loading">
 <h2>Understanding Dynamic Loading<a class="headerlink" href="#understanding-dynamic-loading" title="Link to this heading">¶</a></h2>
 <p>When using the <strong>SDK</strong> dynamically, you have two options:</p>
@@ -310,9 +309,8 @@ packet_maker.lib
 </pre></div>
 </div>
 </section>
-</section>
 <section id="linux-gcc">
-<h2>Linux (<strong>GCC</strong>)<a class="headerlink" href="#linux-gcc" title="Link to this heading">¶</a></h2>
+<h3>Linux (<strong>GCC</strong>)<a class="headerlink" href="#linux-gcc" title="Link to this heading">¶</a></h3>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Compile with static linking</span>
 gcc<span class="w"> </span>-o<span class="w"> </span>myapp<span class="w"> </span>myapp.c<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>-I/opt/mplc/include<span class="w"> </span><span class="se">\</span>
@@ -330,6 +328,7 @@ gcc<span class="w"> </span>-o<span class="w"> </span>myapp<span class="w"> </spa
 </div>
 <hr class="docutils" />
 </section>
+</section>
 <hr class="docutils" />
 <section id="option-2-dynamic-loading-for-advanced-users">
 <h2>Option 2: Dynamic Loading (For advanced users)<a class="headerlink" href="#option-2-dynamic-loading-for-advanced-users" title="Link to this heading">¶</a></h2>
@@ -346,9 +345,8 @@ gcc<span class="w"> </span>-o<span class="w"> </span>myapp<span class="w"> </spa
 <div><p>Note: You only need the header file, <strong>NOT</strong> the import library (.lib) for dynamic loading.</p>
 </div></blockquote>
 </section>
-</section>
 <section id="windows-example-loadlibrary-getprocaddress">
-<h2>Windows Example (LoadLibrary / GetProcAddress)<a class="headerlink" href="#windows-example-loadlibrary-getprocaddress" title="Link to this heading">¶</a></h2>
+<h3>Windows Example (LoadLibrary / GetProcAddress)<a class="headerlink" href="#windows-example-loadlibrary-getprocaddress" title="Link to this heading">¶</a></h3>
 <div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;windows.h&gt;</span><span class="c1"> </span>
 <span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdio.h&gt;</span><span class="c1"> </span>
 <span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdlib.h&gt;</span><span class="c1"> </span>
@@ -663,7 +661,7 @@ gcc<span class="w"> </span>-o<span class="w"> </span>myapp<span class="w"> </spa
 </div>
 </section>
 <section id="linux-example">
-<h2>Linux Example<a class="headerlink" href="#linux-example" title="Link to this heading">¶</a></h2>
+<h3>Linux Example<a class="headerlink" href="#linux-example" title="Link to this heading">¶</a></h3>
 <div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;dlfcn.h&gt;</span>
 <span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdio.h&gt;</span>
 <span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdlib.h&gt;</span>
@@ -750,9 +748,9 @@ gcc<span class="w"> </span>-o<span class="w"> </span>myapp<span class="w"> </spa
 </section>
 <hr class="docutils" />
 <section id="compiling-dynamic-loading-examples">
-<h1>Compiling Dynamic Loading Examples<a class="headerlink" href="#compiling-dynamic-loading-examples" title="Link to this heading">¶</a></h1>
+<h2>Compiling Dynamic Loading Examples<a class="headerlink" href="#compiling-dynamic-loading-examples" title="Link to this heading">¶</a></h2>
 <section id="windows">
-<h2>Windows<a class="headerlink" href="#windows" title="Link to this heading">¶</a></h2>
+<h3>Windows<a class="headerlink" href="#windows" title="Link to this heading">¶</a></h3>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Compile with header only (no .lib linking required)</span>
 cl<span class="w"> </span>/I*C:<span class="se">\P</span>rogram<span class="w"> </span>Files<span class="se">\M</span>PlcSDK_V1.0.8<span class="se">\i</span>nclude*<span class="w"> </span>dynamic_load_example.c
 
@@ -762,14 +760,14 @@ gcc<span class="w"> </span>-o<span class="w"> </span>dynamic_load_example.exe<sp
 </div>
 </section>
 <section id="linux">
-<h2>Linux<a class="headerlink" href="#linux" title="Link to this heading">¶</a></h2>
+<h3>Linux<a class="headerlink" href="#linux" title="Link to this heading">¶</a></h3>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Compile with header only (no .so linking required)</span>
 gcc<span class="w"> </span>-o<span class="w"> </span>dynamic_load_example<span class="w"> </span>dynamic_load_example.c<span class="w"> </span>-I/opt/mplc/include<span class="w"> </span>-ldl
 </pre></div>
 </div>
 </section>
 <section id="compilation-summary">
-<h2>Compilation Summary<a class="headerlink" href="#compilation-summary" title="Link to this heading">¶</a></h2>
+<h3>Compilation Summary<a class="headerlink" href="#compilation-summary" title="Link to this heading">¶</a></h3>
 <div class="table-wrapper colwidths-auto docutils container">
 <table class="docutils align-default">
 <thead>
@@ -794,7 +792,7 @@ gcc<span class="w"> </span>-o<span class="w"> </span>dynamic_load_example<span c
 </section>
 <hr class="docutils" />
 <section id="summary-of-what-the-customer-needs">
-<h1>Summary of What the Customer Needs<a class="headerlink" href="#summary-of-what-the-customer-needs" title="Link to this heading">¶</a></h1>
+<h2>Summary of What the Customer Needs<a class="headerlink" href="#summary-of-what-the-customer-needs" title="Link to this heading">¶</a></h2>
 <div class="table-wrapper colwidths-auto docutils container">
 <table class="docutils align-default">
 <thead>
@@ -822,29 +820,30 @@ gcc<span class="w"> </span>-o<span class="w"> </span>dynamic_load_example<span c
 <div><p><strong>The key insight:</strong> For dynamic loading, the customer only needs the <strong>header files</strong> (for type definitions) and the <strong>DLLs</strong> (for runtime loading). No import libraries are required!</p>
 </div></blockquote>
 </section>
+</section>
 
         </article>
       </div>
       <footer>
         
         <div class="related-pages">
-          <a class="next-page" href="API_DESIGN.html">
+          <a class="next-page" href="packet_maker/packet_maker.html">
               <div class="page-info">
                 <div class="context">
                   <span>Next</span>
                 </div>
-                <div class="title"><strong>1. M-PLC Communication API - Design Specification</strong></div>
+                <div class="title"><strong>Packet Maker Library</strong></div>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
-          <a class="prev-page" href="installed_folder_structure.html">
+          <a class="prev-page" href="USB_COMMUNICATION.html">
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
               <div class="page-info">
                 <div class="context">
                   <span>Previous</span>
                 </div>
                 
-                <div class="title"><strong>Installed SDK Folder Structure</strong></div>
+                <div class="title"><strong>7. USB Communication Implementation</strong></div>
                 
               </div>
             </a>
@@ -878,17 +877,15 @@ gcc<span class="w"> </span>-o<span class="w"> </span>dynamic_load_example<span c
         <div class="toc-tree-container">
           <div class="toc-tree">
             <ul>
-<li><a class="reference internal" href="#">3. Using DLLs Dynamically</a><ul>
+<li><a class="reference internal" href="#"><strong>8. Using DLLs Dynamically</strong></a><ul>
 <li><a class="reference internal" href="#understanding-dynamic-loading">Understanding Dynamic Loading</a></li>
 <li><a class="reference internal" href="#option-1-static-linking-recommended-for-most-users">Option 1: Static Linking (Recommended for most users)</a><ul>
 <li><a class="reference internal" href="#windows-visual-studio">Windows (Visual Studio)</a></li>
+<li><a class="reference internal" href="#linux-gcc">Linux (<strong>GCC</strong>)</a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#linux-gcc">Linux (<strong>GCC</strong>)</a></li>
 <li><a class="reference internal" href="#option-2-dynamic-loading-for-advanced-users">Option 2: Dynamic Loading (For advanced users)</a><ul>
 <li><a class="reference internal" href="#prerequisites">Prerequisites</a></li>
-</ul>
-</li>
 <li><a class="reference internal" href="#windows-example-loadlibrary-getprocaddress">Windows Example (LoadLibrary / GetProcAddress)</a></li>
 <li><a class="reference internal" href="#linux-example">Linux Example</a></li>
 </ul>
@@ -900,6 +897,8 @@ gcc<span class="w"> </span>-o<span class="w"> </span>dynamic_load_example<span c
 </ul>
 </li>
 <li><a class="reference internal" href="#summary-of-what-the-customer-needs">Summary of What the Customer Needs</a></li>
+</ul>
+</li>
 </ul>
 
           </div>

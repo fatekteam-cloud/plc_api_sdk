@@ -572,7 +572,6 @@
    User_Manual
    mainpage
    installed_folder_structure
-   DLL_EXPORTS
    API_DESIGN
    CLIENT_LIB_TEST
    CPP_WRAPPER_TEST
@@ -580,6 +579,7 @@
    DEBUG_TOOL
    SERIAL_COMMUNICATION
    USB_COMMUNICATION
+   DLL_EXPORTS
    packet_maker/packet_maker
    packet_maker/fatek_crc
    packet_maker/fatek_protocol

@@ -1,6 +1,7 @@
-## 3. Using DLLs Dynamically
+# **8. Using DLLs Dynamically**
+[![Version](https://img.shields.io/badge/version-1.0.8-blue)]()
 
-### Understanding Dynamic Loading
+## Understanding Dynamic Loading
 
 When using the **SDK** dynamically, you have two options:
 
@@ -9,7 +10,7 @@ When using the **SDK** dynamically, you have two options:
 | **Static Linking** | Link with `.lib` files at build time | Most common, simpler to use |
 | **Dynamic Loading** | Load `.dll` at runtime with `LoadLibrary`/`GetProcAddress` | Plugins, runtime selection, reduced dependencies |
 
-### Option 1: Static Linking (Recommended for most users)
+## Option 1: Static Linking (Recommended for most users)
 
 #### Windows (Visual Studio)
 ```
@@ -47,7 +48,7 @@ packet_maker.lib
 5. Copy DLLs to Output: Ensure client_lib.dll and packet_maker.dll are in your executable directory or **PATH**.
 ```
 
-### Linux (**GCC**)
+#### Linux (**GCC**)
 
 ```bash
 # Compile with static linking
@@ -68,9 +69,8 @@ gcc -o myapp myapp.c \
 ---
 ---
 
-### Option 2: Dynamic Loading (For advanced users)
-
-#### Prerequisites
+## Option 2: Dynamic Loading (For advanced users)
+### Prerequisites
 - Before using dynamic loading, you need the header file to define the function types:
 
 ```c 
