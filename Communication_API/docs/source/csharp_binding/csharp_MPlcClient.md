@@ -318,8 +318,8 @@ public struct SystemStatus
     }
 }
 ```
-----
-----
+---
+
 ## Helper Class: AddressHelper
 ### `BuildAddress()`
 
@@ -461,7 +461,6 @@ if (AddressHelper.IsWordDevice(ExtendedDeviceType.WS))
 ```
 
 ---
----
 
 ## Random Access Structures
 
@@ -492,7 +491,6 @@ public struct RandomReadResult
 }
 ```
 
----
 ---
 
 ## Class: PlcClient
@@ -615,7 +613,6 @@ public struct RandomReadResult
 | [`SetTimeout()`](#settimeout) | Set timeout |
 | [`SetRetryCount()`](#setretrycount) | Set retry count |
 
-----
 ----
 ## Detailed Function Documentation
 ### Connection Management
@@ -792,7 +789,6 @@ else
 - [`ConnectEx()`](#connectex) - Extended connect
 
 ---
----
 
 ## Legacy Register Operations (D only)
 ### `ReadRegister()`
@@ -951,7 +947,6 @@ Console.WriteLine("D200-D202 written");
 - [`ReadRegisters()`](#readregisters) - Batch read
 
 ---
----
 ## Word Device Operations (16-bit)
 ### `ReadWordDevice()`
 
@@ -1041,7 +1036,6 @@ Console.WriteLine("RT50 = 1234 written");
 - [`ReadWordDevice()`](#readworddevice) - Read word device
 
 ---
----
 ## Batch 16-bit Operations
 ### `ReadRegistersEx()`
 
@@ -1129,7 +1123,6 @@ Console.WriteLine("RT50-RT52 written");
 
 - [`ReadRegistersEx()`](#readregistersex) - Batch read 16-bit
 
----
 ---
 
 ## Batch 32-bit Operations
@@ -1221,7 +1214,6 @@ Console.WriteLine("DD200-DD202 written");
 - [`ReadRegisters32()`](#readregisters32) - Batch read 32-bit
 
 ---
----
 
 ## Batch Discrete Operations
 ### `ReadDiscreteBatch()`
@@ -1312,7 +1304,7 @@ Console.WriteLine("Pattern written to Y0-Y7");
 - [`ReadDiscreteBatch()`](#readdiscretebatch) - Batch read bits
 
 ---
----
+
 ### Discrete Operations
 ### `ReadBit()`
 
@@ -1395,7 +1387,6 @@ client.WriteBit(ExtendedDeviceType.M, 100, false);  // M100 = OFF
 ### Related Functions
 - [`ReadBit()`](#readbit) - Read bit
 
----
 ---
 
 ## Typed Operations (Device Type + Address)
@@ -1770,7 +1761,6 @@ client.WriteFloat(ExtendedDeviceType.DD, 300, 3.14159f);
 - [`ReadFloat()`](#readfloat) - Read float
 
 ----
-----
 
 ## Typed Operations (Marshal)
 
@@ -2035,7 +2025,7 @@ client.WriteBitTyped("M100", false);  // M100 = OFF
 - [`ReadBitTyped()`](#readbittyped) - Read bit via typed API
 
 ---
----
+
 ## String Address Operations
 ### ReadUInt16()_str
 ```csharp
@@ -2319,7 +2309,7 @@ client.WriteBit("M100", false);  // M100 = OFF
 - [`ReadBit()_str`](#readbit_str) - Read bit via string
 
 ---
----
+
 ## PLC Control
 ### `GetSystemStatus()`
 
@@ -2502,7 +2492,6 @@ for (int i = 0; i < 8; i++)
 - [`ControlDiscrete()`](#controldiscrete) - Control enable/disable
 
 ---
----
 ## Random Access
 ### `RandomRead()`
 
@@ -2598,7 +2587,6 @@ Console.WriteLine("All items written in ONE request!");
 
 - [`RandomRead()`](#randomread) - Random mixed read
 
-----
 ----
 
 ## Diagnostics & Configuration
@@ -2806,4 +2794,4 @@ class Program
     }
 }
 ```
-Version: 1.0.8 | Last Updated: 2026-07-28
+Version: 1.0.8 | Last Updated: 2026-07-30

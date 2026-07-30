@@ -5,7 +5,7 @@
 
 Validate language bindings for Python and C# to ensure the SDK works across different programming environments.
 
-SDK User Manual:[` User_Manual`](User_Manual.md)
+SDK User Manual:[` User_Manual`](user_manual/User_Manual.md)
 ---
 
 ## Part 1: Python Bindings

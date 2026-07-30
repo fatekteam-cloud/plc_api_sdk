@@ -338,7 +338,6 @@ if (client.isConnected()) {
 - [`disconnect()`](#disconnect) - Disconnect
 
 ---
----
 
 ## Legacy Register Operations
 
@@ -490,7 +489,7 @@ std::cout << "D200-D202 written" << std::endl;
 - [`writeRegister()`](#writeregister) - Single write
 
 ---
----
+
 
 ## Word Device Operations
 ### `readWordDevice()`
@@ -579,7 +578,6 @@ std::cout << "RT50 = 1234 written" << std::endl;
 - [`writeUInt16()`](#writeuint16) - Typed write
 
 ---
----
 
 ## Batch 16-bit Operations
 ### readRegistersEx()
@@ -655,7 +653,6 @@ std::cout << "RT50-RT52 written" << std::endl;
 - [`writeRegisters()`](#writeregisters) - Batch write D only
 
 ---
----
 
 ## Batch 32-bit Operations
 ###  `readRegisters32()`
@@ -728,7 +725,7 @@ std::cout << "DD200-DD202 written" << std::endl;
 - [`writeRegistersEx()`](#writeregistersex) - Batch write 16-bit
 
 ---
----
+
 ## Discrete Operations
 ### `readDiscrete()`
 ```cpp
@@ -806,7 +803,7 @@ client.writeDiscrete(0x4D, 100, false); // M100 = OFF
 - [`writeBit()`](#writebit) - Typed write bit
 
 ---
----
+
 ## PLC Control
 ### `getSystemStatus()`
 ```cpp
@@ -975,7 +972,7 @@ for (int i = 0; i < 8; i++) {
 - [`controlDiscrete()`](#controldiscrete) - Control enable/disable
 
 ---
----
+
 ## Typed Operations
 ### `readBit()`
 ```cpp
@@ -1079,7 +1076,6 @@ uint16_t rt50 = client.readUInt16(MPlc::ExtendedDeviceType::RT, 50);
 
 ### Related Functions
 - [`writeUInt16()`](#writeuint16) - Write 16-bit
-- [`readInt16()`](#readint16) - Read signed
 - [`readWordDevice()`](#readworddevice) - Word device read
 
 ---
@@ -1116,7 +1112,6 @@ client.writeUInt16(MPlc::ExtendedDeviceType::RT, 50, 1234);
 
 ### Related Functions
 - [`readUInt16()`](#readuint16) - Read 16-bit
-- [`writeInt16()`](#writeint16) - Write signed
 
 ---
 
@@ -1266,7 +1261,7 @@ client.writeFloat(MPlc::ExtendedDeviceType::DD, 300, 3.14159f);
 - [`writeUInt32()`](#writeuint32) - Write raw 32-bit
 
 ---
----
+
 ## Type-Safe Operations
 ### `readTyped()`
 ```cpp
@@ -1371,7 +1366,6 @@ client.writeTyped("Y10", bitVal);
 ### Related Functions
 - [`readTyped()`](#readtyped) - Read PlcValue
 
----
 ---
 
 ## String Address Operations
@@ -1529,7 +1523,7 @@ std::cout << "All values written!" << std::endl;
 - [`write()`](#write) - Single write
 
 ---
----
+
 
 ## Convenience String Methods
 ### `readUInt16()_str`
@@ -1800,7 +1794,6 @@ client.writeBit("M100", false); // M100 = OFF
 - [`readBit()_str`](#readbit_str) - Read bit via string
 
 ---
----
 
 ## Subscriptions
 ### `subscribeRegister()`
@@ -2009,7 +2002,6 @@ client.unsubscribeAll();  // Clean up all subscriptions
 - [`unsubscribe()`](#unsubscribe) - Unsubscribe single
 
 ---
----
 
 ## Callbacks
 ### `setConnectionCallback()`
@@ -2067,7 +2059,6 @@ client.setErrorCallback([](int errorCode, const std::string& msg) {
 ### Related Functions
 - [`setConnectionCallback()`](#setconnectioncallback) - Set connection callback
 
----
 ---
 
 ## Diagnostics & Configuration
@@ -2186,4 +2177,4 @@ client.setRetryCount(5);  // 5 retry attempts
 ```
 
 
-Version: 1.0.8 | Last Updated: 2026-07-28
+Version: 1.0.8 | Last Updated: 2026-07-30

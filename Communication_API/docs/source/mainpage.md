@@ -9,7 +9,7 @@ In simple terms: This SDK lets your software talk to Fatek PLCs.
 
 | **Installed Structure** | [`installed_folder_structure`](installed_folder_structure.md) | SDK installation layout |
 
-SDK User Manual:[` User_Manual`](User_Manual.md)
+SDK User Manual:[` User_Manual`](user_manual/User_Manual.md)
 ## Documentation Navigation
 
 | Module | Documentation | Description |
@@ -268,7 +268,6 @@ class Program {
 | `MPlcClient.hpp`  | Modern C++ wrapper with RAII and callbacks      | [`MPlcClient`](cpp_wrapper/MPlcClient.md)   |
 
 ---
----
 ## Classes (C++)
 ### `MPlc::Client`
 - Main client class for PLC communication. Implements RAII pattern.
@@ -340,5 +339,5 @@ ctest -C Release
 - Documentation: [`Full Documentation`](https://www.fatek.com/en/download.php)
 
 
-**Version:** 1.0.8 | **Last Updated:** 2026-07-28
+**Version:** 1.0.8 | **Last Updated:** 2026-07-30
 

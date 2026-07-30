@@ -1,4 +1,4 @@
-# **Fatek_Protocol - Protocol Frame Builder/Parser**
+# Fatek_Protocol - Protocol Frame Builder/Parser
 
 [![Version](https://img.shields.io/badge/version-1.0.8-blue)]()
 **File:** `fatek_protocol.h` / `fatek_protocol.c` |  **Module:** [`packet_maker`](packet_maker.md)
@@ -127,7 +127,7 @@ uint16_t fatek_calculate_crc(const uint8_t* data, size_t len);
 |------------|------------|
 | `uint16_t` | CRC16-Modbus checksum|
 
-**Note**: **This is a wrapper around [`fatek_crc16_modbus()`](fatek_crc.md#implementation) for protocol use.*
+**Note**: **This is a wrapper around [`fatek_crc16_modbus()`](fatek_crc.md#fatek_crc16_modbus-1) for protocol use.*
 
 [`fatek_verify_crc()`](fatek_protocol.md#)
 ```c
@@ -410,7 +410,7 @@ if (data) {
 ### `fatek_calculate_crc()`
 
 ### Purpose
-- Public wrapper around [`fatek_crc16_modbus()`](fatek_crc.md#implementation) for protocol use. Provides the same CRC16-Modbus calculation.
+- Public wrapper around [`fatek_crc16_modbus()`](fatek_crc.md#fatek_crc16_modbus-1) for protocol use. Provides the same CRC16-Modbus calculation.
 
 ### Implementation
 ```c
@@ -427,7 +427,7 @@ uint16_t crc = fatek_calculate_crc(buffer, sizeof(buffer));
 ```
 
 ### See Also
-[`fatek_crc16_modbus()`](fatek_crc.md#implementation) - Core implementation
+[`fatek_crc16_modbus()`](fatek_crc.md#fatek_crc16_modbus-1) - Core implementation
 
 ---
 ### `fatek_verify_crc()`
@@ -520,4 +520,4 @@ if (errorCode != ERR_NO_ERROR) {
 ```
 
 ## Version 
-Version: 1.0.8 | Last Updated: 2026-07-28
+Version: 1.0.8 | Last Updated: 2026-07-30

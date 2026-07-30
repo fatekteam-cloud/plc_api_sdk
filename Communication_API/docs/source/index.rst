@@ -468,7 +468,7 @@
          <h2>Getting Started</h2>
          <p>For application engineers — quick start, connection setup, and API reference examples</p>
          <ul>
-           <li><a href="User_Manual.html">User Manual <span class="arrow">→</span></a></li>
+           <li><a href="user_manual/User_Manual.html">User Manual <span class="arrow">→</span></a></li>
            <li><a href="mainpage.html">SDK Overview <span class="arrow">→</span></a></li>
            <li><a href="installed_folder_structure.html">Folder Structure <span class="arrow">→</span></a></li>
            <li><a href="DEBUG_TOOL.html">GUI Debug Tool <span class="arrow">→</span></a></li>
@@ -560,7 +560,7 @@
          <a href="https://www.fatek.com/en" target="_blank">fatek.com</a> &nbsp;·&nbsp;
        </p>
        <p style="margin-top: 0.3rem; font-size: 0.8rem;">
-         Version 1.0.8 · Last Updated 2026-07-28
+         Version 1.0.8 · Last Updated 2026-07-30
        </p>
      </footer>
 
@@ -569,7 +569,9 @@
 .. toctree::
    :hidden:
 
-   User_Manual
+   user_manual/User_Manual
+   user_manual/User_Manual_QuickStart
+   user_manual/User_Manual_Reference
    mainpage
    installed_folder_structure
    API_DESIGN

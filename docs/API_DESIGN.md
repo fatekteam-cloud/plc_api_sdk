@@ -4,7 +4,7 @@
 ## 1. Project Objective
 Building a professional-grade communication SDK for Fatek M-Series PLCs that can be packaged as a complete solution (DLLs + Headers + Documentation + Examples).
 
-SDK User Manual:[` User_Manual`](User_Manual.md)
+SDK User Manual:[` User_Manual`](user_manual/User_Manual.md)
 
 ## 2. Core Design Principles
 - **Simple API** - Easy to learn and use
@@ -616,5 +616,5 @@ See [`DEBUG_TOOL.md`](DEBUG_TOOL.md) for complete documentation.
 
 ### Version
 **Version:** 1.0.8
-**Last Updated:** 2026-07-28
+**Last Updated:** 2026-07-30
 **Status:** Ready

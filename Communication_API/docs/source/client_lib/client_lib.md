@@ -102,9 +102,9 @@ The client automatically selects the appropriate transport based on connection t
 
 ## Related Modules
 
-- [Packet Maker](../packer_maker/packet_maker.md) - Protocol frame building
+- [Packet Maker](../packet_maker/packet_maker.md) - Protocol frame building
 - [C++ Wrapper](../cpp_wrapper/MPlcClient.md) - Modern C++ interface
 - [Python Bindings](../python_binding/mplc_bindings.md) - Python interface
 
 ## Version
-Version: 1.0.8 | Last Updated: 2026-07-28
+Version: 1.0.8 | Last Updated: 2026-07-30

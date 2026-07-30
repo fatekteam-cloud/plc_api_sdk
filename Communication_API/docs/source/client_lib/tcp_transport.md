@@ -1,4 +1,4 @@
-# **TCP_Transport - Cross-Platform TCP/IP Communication**
+# TCP_Transport - Cross-Platform TCP/IP Communication
 
 [![Version](https://img.shields.io/badge/version-1.0.8-blue)]()
 **File:** `tcp_transport.h` / `tcp_transport.c` | **Module:** [`client_lib`](client_lib.md)
@@ -102,8 +102,8 @@ if (tcp_connect(&conn, "192.168.2.4", 501, 3000) == 0) {
 - [`Serial Transport`](serial_transport.md) - Serial communication
 - [`Client Library`](plc_client.md) - High-level C API
 
-----
 ---
+
 ## Detailed Function Documentation -ALL
 ### `tcp_connect()`
 
@@ -591,4 +591,4 @@ if (tcp_connect(&conn, "192.168.2.4", 501, 3000) == 0) {
 
 ---
 ## Version 
-Version: 1.0.8 | Last Updated: 2026-07-28
+Version: 1.0.8 | Last Updated: 2026-07-30

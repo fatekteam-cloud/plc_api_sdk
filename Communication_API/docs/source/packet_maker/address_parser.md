@@ -1,4 +1,4 @@
-# **Address_Parser - PLC Address String Parser**
+# Address_Parser - PLC Address String Parser
 
 [![Version](https://img.shields.io/badge/version-1.0.8-blue)]()
 **File:** `address_parser.h` / `address_parser.c` | **Module:** [`packet_maker`](packet_maker.md)
@@ -388,7 +388,7 @@ void log_read(const ParsedAddress* addr, uint32_t value) {
 ## Test Validation
 - All 28 device types are tested in `test_address_parser.c`:
 
-```c
+```markdown
 // Expected output from test
 ✅ Bit device parsing tests passed
 ✅ Register device parsing tests passed
@@ -401,4 +401,4 @@ void log_read(const ParsedAddress* addr, uint32_t value) {
 ```
 
 ## Version 
-Version: 1.0.8 | Last Updated: 2026-07-28
+Version: 1.0.8 | Last Updated: 2026-07-30

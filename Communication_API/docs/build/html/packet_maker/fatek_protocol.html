@@ -192,7 +192,9 @@
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
   <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="../User_Manual.html"><strong>M-PLC SDK User Manual</strong></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../user_manual/User_Manual.html"><strong>M-PLC SDK User Manual</strong></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../user_manual/User_Manual_QuickStart.html"><strong>M-PLC SDK User Manual - Quick Start Guide</strong></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../user_manual/User_Manual_Reference.html"><strong>M-PLC SDK User Manual - Reference Guide</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="../mainpage.html"><strong>M-PLC Communication SDK</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="../installed_folder_structure.html"><strong>Installed SDK Folder Structure</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="../API_DESIGN.html"><strong>1. M-PLC Communication API - Design Specification</strong></a></li>
@@ -204,13 +206,13 @@
 <li class="toctree-l1"><a class="reference internal" href="../USB_COMMUNICATION.html"><strong>7. USB Communication Implementation</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="../DLL_EXPORTS.html"><strong>8. Using DLLs Dynamically</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="packet_maker.html"><strong>Packet Maker Library</strong></a></li>
-<li class="toctree-l1"><a class="reference internal" href="fatek_crc.html"><strong>Fatek_CRC - CRC16-Modbus Calculation</strong></a></li>
-<li class="toctree-l1 current current-page"><a class="current reference internal" href="#"><strong>Fatek_Protocol - Protocol Frame Builder/Parser</strong></a></li>
-<li class="toctree-l1"><a class="reference internal" href="address_parser.html"><strong>Address_Parser - PLC Address String Parser</strong></a></li>
+<li class="toctree-l1"><a class="reference internal" href="fatek_crc.html">Fatek_CRC - CRC16-Modbus Calculation</a></li>
+<li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Fatek_Protocol - Protocol Frame Builder/Parser</a></li>
+<li class="toctree-l1"><a class="reference internal" href="address_parser.html">Address_Parser - PLC Address String Parser</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../client_lib/client_lib.html"><strong>Client Library</strong></a></li>
-<li class="toctree-l1"><a class="reference internal" href="../client_lib/plc_client.html"><strong>PLC_Client - Main C API</strong></a></li>
-<li class="toctree-l1"><a class="reference internal" href="../client_lib/serial_transport.html"><strong>Serial_Transport - Cross-Platform Serial Communication</strong></a></li>
-<li class="toctree-l1"><a class="reference internal" href="../client_lib/tcp_transport.html"><strong>TCP_Transport - Cross-Platform TCP/IP Communication</strong></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../client_lib/plc_client.html">PLC_Client - Main C API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../client_lib/serial_transport.html">Serial_Transport - Cross-Platform Serial Communication</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../client_lib/tcp_transport.html">TCP_Transport - Cross-Platform TCP/IP Communication</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../cpp_wrapper/MPlcClient.html"><strong>MPlcClient - Modern C++ Wrapper</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="../python_binding/mplc_bindings.html"><strong>Python Bindings - mplc Module</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="../csharp_binding/csharp_MPlcClient.html"><strong>C# Bindings - MPlcClient</strong></a></li>
@@ -248,7 +250,7 @@
         </div>
         <article role="main" id="furo-main-content">
           <section id="fatek-protocol-protocol-frame-builder-parser">
-<h1><strong>Fatek_Protocol - Protocol Frame Builder/Parser</strong><a class="headerlink" href="#fatek-protocol-protocol-frame-builder-parser" title="Link to this heading">¶</a></h1>
+<h1>Fatek_Protocol - Protocol Frame Builder/Parser<a class="headerlink" href="#fatek-protocol-protocol-frame-builder-parser" title="Link to this heading">¶</a></h1>
 <p><a class="reference internal" href="#"><span class="xref myst"><img alt="Version" src="https://img.shields.io/badge/version-1.0.8-blue" /></span></a>
 <strong>File:</strong> <code class="docutils literal notranslate"><span class="pre">fatek_protocol.h</span></code> / <code class="docutils literal notranslate"><span class="pre">fatek_protocol.c</span></code> |  <strong>Module:</strong> <a class="reference internal" href="packet_maker.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">packet_maker</span></code></span></a></p>
 <section id="overview">
@@ -498,7 +500,7 @@
 </tbody>
 </table>
 </div>
-<p><strong>Note</strong>: *<em>This is a wrapper around <a class="reference internal" href="fatek_crc.html#implementation"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">fatek_crc16_modbus()</span></code></span></a> for protocol use.</em></p>
+<p><strong>Note</strong>: *<em>This is a wrapper around <a class="reference internal" href="fatek_crc.html#id1"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">fatek_crc16_modbus()</span></code></span></a> for protocol use.</em></p>
 <p><a class="reference internal" href="#"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">fatek_verify_crc()</span></code></span></a></p>
 <div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">int</span><span class="w"> </span><span class="nf">fatek_verify_crc</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">uint8_t</span><span class="o">*</span><span class="w"> </span><span class="n">frame</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">frameLen</span><span class="p">);</span>
 </pre></div>
@@ -1067,7 +1069,7 @@
 <section id="id6">
 <h3>Purpose<a class="headerlink" href="#id6" title="Link to this heading">¶</a></h3>
 <ul class="simple">
-<li><p>Public wrapper around <a class="reference internal" href="fatek_crc.html#implementation"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">fatek_crc16_modbus()</span></code></span></a> for protocol use. Provides the same CRC16-Modbus calculation.</p></li>
+<li><p>Public wrapper around <a class="reference internal" href="fatek_crc.html#id1"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">fatek_crc16_modbus()</span></code></span></a> for protocol use. Provides the same CRC16-Modbus calculation.</p></li>
 </ul>
 </section>
 <section id="implementation">
@@ -1088,7 +1090,7 @@
 </section>
 <section id="id7">
 <h3>See Also<a class="headerlink" href="#id7" title="Link to this heading">¶</a></h3>
-<p><a class="reference internal" href="fatek_crc.html#implementation"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">fatek_crc16_modbus()</span></code></span></a> - Core implementation</p>
+<p><a class="reference internal" href="fatek_crc.html#id1"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">fatek_crc16_modbus()</span></code></span></a> - Core implementation</p>
 </section>
 <hr class="docutils" />
 <section id="fatek-verify-crc">
@@ -1255,7 +1257,7 @@
 </section>
 <section id="version">
 <h2>Version<a class="headerlink" href="#version" title="Link to this heading">¶</a></h2>
-<p>Version: 1.0.8 | Last Updated: 2026-07-28</p>
+<p>Version: 1.0.8 | Last Updated: 2026-07-30</p>
 </section>
 </section>
 
@@ -1269,7 +1271,7 @@
                 <div class="context">
                   <span>Next</span>
                 </div>
-                <div class="title"><strong>Address_Parser - PLC Address String Parser</strong></div>
+                <div class="title">Address_Parser - PLC Address String Parser</div>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
@@ -1280,7 +1282,7 @@
                   <span>Previous</span>
                 </div>
                 
-                <div class="title"><strong>Fatek_CRC - CRC16-Modbus Calculation</strong></div>
+                <div class="title">Fatek_CRC - CRC16-Modbus Calculation</div>
                 
               </div>
             </a>
@@ -1314,7 +1316,7 @@
         <div class="toc-tree-container">
           <div class="toc-tree">
             <ul>
-<li><a class="reference internal" href="#"><strong>Fatek_Protocol - Protocol Frame Builder/Parser</strong></a><ul>
+<li><a class="reference internal" href="#">Fatek_Protocol - Protocol Frame Builder/Parser</a><ul>
 <li><a class="reference internal" href="#overview">Overview</a></li>
 <li><a class="reference internal" href="#related-examples">Related Examples</a></li>
 <li><a class="reference internal" href="#protocol-constants">Protocol Constants</a></li>

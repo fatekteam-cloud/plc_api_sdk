@@ -192,7 +192,9 @@
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
   <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="../User_Manual.html"><strong>M-PLC SDK User Manual</strong></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../user_manual/User_Manual.html"><strong>M-PLC SDK User Manual</strong></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../user_manual/User_Manual_QuickStart.html"><strong>M-PLC SDK User Manual - Quick Start Guide</strong></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../user_manual/User_Manual_Reference.html"><strong>M-PLC SDK User Manual - Reference Guide</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="../mainpage.html"><strong>M-PLC Communication SDK</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="../installed_folder_structure.html"><strong>Installed SDK Folder Structure</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="../API_DESIGN.html"><strong>1. M-PLC Communication API - Design Specification</strong></a></li>
@@ -204,13 +206,13 @@
 <li class="toctree-l1"><a class="reference internal" href="../USB_COMMUNICATION.html"><strong>7. USB Communication Implementation</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="../DLL_EXPORTS.html"><strong>8. Using DLLs Dynamically</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="../packet_maker/packet_maker.html"><strong>Packet Maker Library</strong></a></li>
-<li class="toctree-l1"><a class="reference internal" href="../packet_maker/fatek_crc.html"><strong>Fatek_CRC - CRC16-Modbus Calculation</strong></a></li>
-<li class="toctree-l1"><a class="reference internal" href="../packet_maker/fatek_protocol.html"><strong>Fatek_Protocol - Protocol Frame Builder/Parser</strong></a></li>
-<li class="toctree-l1"><a class="reference internal" href="../packet_maker/address_parser.html"><strong>Address_Parser - PLC Address String Parser</strong></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../packet_maker/fatek_crc.html">Fatek_CRC - CRC16-Modbus Calculation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../packet_maker/fatek_protocol.html">Fatek_Protocol - Protocol Frame Builder/Parser</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../packet_maker/address_parser.html">Address_Parser - PLC Address String Parser</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../client_lib/client_lib.html"><strong>Client Library</strong></a></li>
-<li class="toctree-l1"><a class="reference internal" href="../client_lib/plc_client.html"><strong>PLC_Client - Main C API</strong></a></li>
-<li class="toctree-l1"><a class="reference internal" href="../client_lib/serial_transport.html"><strong>Serial_Transport - Cross-Platform Serial Communication</strong></a></li>
-<li class="toctree-l1"><a class="reference internal" href="../client_lib/tcp_transport.html"><strong>TCP_Transport - Cross-Platform TCP/IP Communication</strong></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../client_lib/plc_client.html">PLC_Client - Main C API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../client_lib/serial_transport.html">Serial_Transport - Cross-Platform Serial Communication</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../client_lib/tcp_transport.html">TCP_Transport - Cross-Platform TCP/IP Communication</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../cpp_wrapper/MPlcClient.html"><strong>MPlcClient - Modern C++ Wrapper</strong></a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#"><strong>Python Bindings - mplc Module</strong></a></li>
 <li class="toctree-l1"><a class="reference internal" href="../csharp_binding/csharp_MPlcClient.html"><strong>C# Bindings - MPlcClient</strong></a></li>
@@ -560,7 +562,6 @@
     <span class="n">USB</span> <span class="o">=</span> <span class="mi">2</span>
 </pre></div>
 </div>
-<hr class="docutils" />
 </section>
 </section>
 <hr class="docutils" />
@@ -639,7 +640,6 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">as_float</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span> <span class="o">...</span>
 </pre></div>
 </div>
-<hr class="docutils" />
 </section>
 </section>
 <hr class="docutils" />
@@ -778,8 +778,6 @@
 <span class="nb">print</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>  <span class="c1"># &quot;D&quot;</span>
 </pre></div>
 </div>
-<hr class="docutils" />
-<hr class="docutils" />
 </section>
 </section>
 <hr class="docutils" />
@@ -1454,7 +1452,6 @@
 <li><p><a class="reference internal" href="#connect"><code class="docutils literal notranslate"><span class="pre">connect()</span></code></a> - Connect</p></li>
 <li><p><a class="reference internal" href="#connect-ex"><code class="docutils literal notranslate"><span class="pre">connect_ex()</span></code></a> - Extended connect</p></li>
 </ul>
-<hr class="docutils" />
 </section>
 </section>
 <hr class="docutils" />
@@ -1690,7 +1687,6 @@
 <li><p><a class="reference internal" href="#read-registers"><code class="docutils literal notranslate"><span class="pre">read_registers()</span></code></a> - Batch read</p></li>
 <li><p><a class="reference internal" href="#write-register"><code class="docutils literal notranslate"><span class="pre">write_register()</span></code></a> - Single write</p></li>
 </ul>
-<hr class="docutils" />
 </section>
 </section>
 <hr class="docutils" />
@@ -1824,7 +1820,6 @@
 <ul class="simple">
 <li><p><a class="reference internal" href="#read-word-device"><code class="docutils literal notranslate"><span class="pre">read_word_device()</span></code></a> - Read word device</p></li>
 </ul>
-<hr class="docutils" />
 </section>
 </section>
 <hr class="docutils" />
@@ -1956,7 +1951,6 @@
 <ul class="simple">
 <li><p><a class="reference internal" href="#read-registers-ex"><code class="docutils literal notranslate"><span class="pre">read_registers_ex()</span></code></a> - Batch read 16-bit</p></li>
 </ul>
-<hr class="docutils" />
 </section>
 </section>
 <hr class="docutils" />
@@ -2088,7 +2082,6 @@
 <ul class="simple">
 <li><p><a class="reference internal" href="#read-registers-32"><code class="docutils literal notranslate"><span class="pre">read_registers_32()</span></code></a> - Batch read 32-bit</p></li>
 </ul>
-<hr class="docutils" />
 </section>
 </section>
 <hr class="docutils" />
@@ -2215,7 +2208,6 @@
 <ul class="simple">
 <li><p><a class="reference internal" href="#read-discrete"><code class="docutils literal notranslate"><span class="pre">read_discrete()</span></code></a> - Read bit</p></li>
 </ul>
-<hr class="docutils" />
 </section>
 </section>
 <hr class="docutils" />
@@ -2460,7 +2452,6 @@
 <ul class="simple">
 <li><p><a class="reference internal" href="#control-discrete"><code class="docutils literal notranslate"><span class="pre">control_discrete()</span></code></a> - Control enable/disable</p></li>
 </ul>
-<hr class="docutils" />
 </section>
 </section>
 <hr class="docutils" />
@@ -2946,7 +2937,6 @@
 <ul class="simple">
 <li><p><a class="reference internal" href="#read-float"><code class="docutils literal notranslate"><span class="pre">read_float()</span></code></a> - Read float</p></li>
 </ul>
-<hr class="docutils" />
 </section>
 </section>
 <hr class="docutils" />
@@ -3073,7 +3063,6 @@
 <ul class="simple">
 <li><p><a class="reference internal" href="#read-typed"><code class="docutils literal notranslate"><span class="pre">read_typed()</span></code></a> - Read PlcValue</p></li>
 </ul>
-<hr class="docutils" />
 </section>
 </section>
 <hr class="docutils" />
@@ -3308,7 +3297,6 @@
 <ul class="simple">
 <li><p><a class="reference internal" href="#read-multiple"><code class="docutils literal notranslate"><span class="pre">read_multiple()</span></code></a> - Batch read</p></li>
 </ul>
-<hr class="docutils" />
 </section>
 </section>
 <hr class="docutils" />
@@ -3767,7 +3755,6 @@
 <ul class="simple">
 <li><p><a class="reference internal" href="#read-bit-str"><code class="docutils literal notranslate"><span class="pre">read_bit_str()</span></code></a> - Read bit via string</p></li>
 </ul>
-<hr class="docutils" />
 </section>
 </section>
 <hr class="docutils" />
@@ -3986,7 +3973,6 @@
 <ul class="simple">
 <li><p><a class="reference internal" href="#unsubscribe"><code class="docutils literal notranslate"><span class="pre">unsubscribe()</span></code></a> - Unsubscribe single</p></li>
 </ul>
-<hr class="docutils" />
 </section>
 </section>
 <hr class="docutils" />
@@ -4085,7 +4071,6 @@
 <ul class="simple">
 <li><p><a class="reference internal" href="#set-connection-callback"><code class="docutils literal notranslate"><span class="pre">set_connection_callback()</span></code></a> - Set connection callback</p></li>
 </ul>
-<hr class="docutils" />
 </section>
 </section>
 <hr class="docutils" />
@@ -4297,7 +4282,6 @@
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;PLC Error: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
 </pre></div>
 </div>
-<hr class="docutils" />
 </section>
 </section>
 <hr class="docutils" />
@@ -4316,7 +4300,7 @@
 <hr class="docutils" />
 <section id="version">
 <h2>Version<a class="headerlink" href="#version" title="Link to this heading">¶</a></h2>
-<p>Version: 1.0.8 | Last Updated: 2026-07-28</p>
+<p>Version: 1.0.8 | Last Updated: 2026-07-30</p>
 </section>
 </section>
 

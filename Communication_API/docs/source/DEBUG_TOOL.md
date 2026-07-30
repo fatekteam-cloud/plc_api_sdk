@@ -5,7 +5,7 @@
 
 The M-PLC Debug Tool is a Qt-based graphical application that provides a user-friendly interface for testing and debugging all SDK functionality with actual PLC hardware.
 
-SDK User Manual:[` User_Manual`](User_Manual.md)
+SDK User Manual:[` User_Manual`](user_manual/User_Manual.md)
 
 **Related Documentation:**
 - [Client Library API](client_lib/plc_client.md)
@@ -80,7 +80,7 @@ Item 5: WS100 (16-bit word device)
 ```
 
 #### **Supported Device Types:**
-**Full documentation** :[`Packet_maker`](address_parser.md)
+**Full documentation** :[`Packet_maker`](packet_maker/address_parser.md)
 | Type | Code | Size | Description |
 |------|------|------|-------------|
 | D | 0x44 | 2 bytes | 16-bit Data Register |
@@ -194,7 +194,7 @@ C:\Program Files\MPlcSDK\tools\debug_tool\MPlcDebugTool.exe
 3. Enter Port (e.g., 501)
 4. Click **Connect**
 
-**Documentation**: [`Client_library`](plc_client.md#plc_client_connect)
+**Documentation**: [`Client_library`](client_lib/plc_client.md#plc_client_connect)
 
 #### Serial Connection:
 1. Select **Serial/COM** radio button

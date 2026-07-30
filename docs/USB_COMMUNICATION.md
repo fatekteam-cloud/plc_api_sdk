@@ -5,7 +5,7 @@
 
 The M-PLC SDK supports USB connectivity for Fatek PLCs that have USB ports or use USB-to-Serial converters. USB communication is treated as a specialized form of serial communication over USB, providing plug-and-play connectivity with automatic device detection.
 
-SDK User Manual:[` User_Manual`](User_Manual.md)
+SDK User Manual:[` User_Manual`](user_manual/User_Manual.md)
 
 
 **Related Documentation:**

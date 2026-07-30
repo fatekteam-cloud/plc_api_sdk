@@ -5,7 +5,7 @@
 
 The M-PLC SDK supports USB connectivity for Fatek PLCs that have USB ports or use USB-to-Serial converters. USB communication is treated as a specialized form of serial communication over USB, providing plug-and-play connectivity with automatic device detection.
 
-SDK User Manual:[` User_Manual`](User_Manual.md)
+SDK User Manual:[` User_Manual`](user_manual/User_Manual.md)
 
 
 **Related Documentation:**
@@ -112,7 +112,7 @@ void connectEx(const ExtendedConnectionParams& params);
 ---
 
 ### C# API
-**Full documentation:** [`Csharp_bindings`](csharp_binding/csharp_MPlcClient.md#csharp_connect_ex)
+**Full documentation:** [`Csharp_bindings`](csharp_binding/csharp_MPlcClient.md#connectex)
 
 ```csharp
 // Connection type enum
@@ -151,7 +151,7 @@ public void ConnectEx(ExtendedConnectionParams parameters);
 ---
 
 ### Python API
-**Full documentation:** [`Python_bindings`](python_binding/mplc_bindings.md#python_connect_ex)
+**Full documentation:** [`Python_bindings`](python_binding/mplc_bindings.md#connect_ex)
 
 ```py
 # Connection type enum
@@ -264,7 +264,7 @@ int main() {
 ---
 
 ### C# Example - USB Connection
-**Full documentation:** [`Csharp_bindings`](csharp_binding/csharp_MPlcClient.md#csharp_connect_ex)
+**Full documentation:** [`Csharp_bindings`](csharp_binding/csharp_MPlcClient.md#connectex)
 ```csharp
 using MPlc;
 
@@ -302,7 +302,7 @@ class Program {
 ---
 
 ### Python Example - USB Connection
-**Full documentation:** [`Python_bindings`](python_binding/mplc_bindings.md#python_connect_ex)
+**Full documentation:** [`Python_bindings`](python_binding/mplc_bindings.md#connect_ex)
 ```py
 import mplc
 

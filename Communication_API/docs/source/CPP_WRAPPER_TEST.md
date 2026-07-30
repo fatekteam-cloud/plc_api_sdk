@@ -4,7 +4,7 @@
 ## Purpose
 Validate the modern C++ wrapper functionality including RAII pattern, exception handling, type-safe interfaces, and lambda callbacks.
 
-SDK User Manual:[` User_Manual`](User_Manual.md)
+SDK User Manual:[` User_Manual`](user_manual/User_Manual.md)
 
 **Full Documentation:** [`C++ Wrapper`](cpp_wrapper/MPlcClient.md)
 

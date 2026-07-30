@@ -286,7 +286,7 @@ class ConnectionType(Enum):
     USB = 2
 ```
 ---
----
+
 
 ## Data Structures
 ### `ConnectionParams`
@@ -358,7 +358,6 @@ class PlcValue:
     def as_float(self) -> float: ...
 ```
 ---
----
 
 ## Helper Functions
 ### `is_32bit_device()`
@@ -429,8 +428,7 @@ name = mplc.device_type_to_string(mplc.ExtendedDeviceType.D)
 print(name)  # "D"
 ```
 ---
----
----
+
 
 ## Class: `Client`
 ## [`Function Reference`](#architecture)
@@ -702,7 +700,7 @@ else:
 - [`connect_ex()`](#connect_ex) - Extended connect
 
 ---
----
+
 ## Legacy Register Operations (D only)
 ### `read_register()`
 ```python
@@ -824,7 +822,7 @@ print("D200-D202 written")
 - [`write_register()`](#write_register) - Single write
 
 ---
----
+
 ## Word Device Operations (16-bit)
 ### `read_word_device()`
 ```python
@@ -894,7 +892,6 @@ print("RT50 = 1234 written")
 - [`read_word_device()`](#read_word_device) - Read word device
 
 ---
----
 
 ## Batch 16-bit Operations
 ### `read_registers_ex()`
@@ -961,7 +958,7 @@ print("RT50-RT52 written")
 - [`read_registers_ex()`](#read_registers_ex) - Batch read 16-bit
 
 ---
----
+
 ## Batch 32-bit Operations
 ### `read_registers_32()`
 ```python
@@ -1026,7 +1023,6 @@ print("DD200-DD202 written")
 - [`read_registers_32()`](#read_registers_32) - Batch read 32-bit
 
 --- 
----
 
 ## Discrete Operations
 ### `read_discrete()`
@@ -1089,7 +1085,6 @@ client.write_discrete(0x4D, 100, False)  # M100 = OFF
 ### Related Functions
 - [`read_discrete()`](#read_discrete) - Read bit
 
----
 ---
 ## PLC Control
 ### `get_system_status()`
@@ -1224,7 +1219,6 @@ for i, en in enumerate(enabled):
 ### Related Functions
 - [`control_discrete()`](#control_discrete) - Control enable/disable
 
----
 ---
 
 ## Typed Operations (Device Type + Address)
@@ -1468,7 +1462,6 @@ client.write_float(mplc.ExtendedDeviceType.DD, 300, 3.14159)
 - [`read_float()`](#read_float) - Read float
 
 ---
----
 
 ## Type-Safe Operations (PlcValue)
 ### `read_typed()`
@@ -1537,7 +1530,6 @@ client.write_typed("Y10", mplc.PlcValue(True))
 ### Related Functions
 - [`read_typed()`](#read_typed) - Read PlcValue
 
-----
 ---
 
 ## String Address Operations
@@ -1665,7 +1657,7 @@ print("All values written!")
 - [`read_multiple()`](#read_multiple) - Batch read
 
 ---
----
+
 ## Convenience String Methods
 ### `read_uint16_str()`
 ```python
@@ -1901,7 +1893,6 @@ client.write_bit_str("M100", False)  # M100 = OFF
 - [`read_bit_str()`](#read_bit_str) - Read bit via string
 
 ---
----
 
 ## Subscriptions
 ### `subscribe_register()`
@@ -2015,7 +2006,6 @@ client.unsubscribe_all()  # Clean up all subscriptions
 - [`unsubscribe()`](#unsubscribe) - Unsubscribe single
 
 ---
----
 
 ## Callbacks
 ### `set_connection_callback()`
@@ -2069,7 +2059,6 @@ client.set_error_callback(on_error)
 ### Related Functions
 - [`set_connection_callback()`](#set_connection_callback) - Set connection callback
 
----
 ---
 
 ## Diagnostics & Configuration
@@ -2206,7 +2195,6 @@ except mplc.PlcException as e:
     print(f"PLC Error: {e}")
 ```
 ---
----
 
 ## Exceptions
 ### `PlcException`
@@ -2219,4 +2207,4 @@ except mplc.PlcException as e:
 ---
 
 ## Version 
-Version: 1.0.8 | Last Updated: 2026-07-28
+Version: 1.0.8 | Last Updated: 2026-07-30

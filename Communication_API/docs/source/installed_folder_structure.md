@@ -2,7 +2,7 @@
 
 [![Version](https://img.shields.io/badge/version-1.0.8-blue)]()
 
-SDK User Manual:[` User_Manual`](User_Manual.md)
+SDK User Manual:[` User_Manual`](user_manual/User_Manual.md)
 
 ## Overview
 - After installing the M-PLC SDK using `MPlcSDK_Setup_V1.0.8.exe`, the SDK is installed to: 
@@ -179,7 +179,7 @@ import mplc
 | File              | Description                        | Documentation            |
 |-------------------|------------------------------------|--------------------------|
 | `MPlcSDK.dll`     | C# wrapper assembly                | [`csharp_MPlcClient`](csharp_binding/csharp_MPlcClient.md)   |
-| `MPlcSDK.exe`     | C# example executable              | [`examples`](examples)            |
+| `MPlcSDK.exe`     | C# example executable              | `examples`            |
 | `MPlcClient.cs`   | C# source file for the wrapper     | [`csharp_MPlcClient`](csharp_binding/csharp_MPlcClient.md) |
 | `MPlcSDK.proj`    | C# project file                    | [`csharp_MPlcClient`](csharp_binding/csharp_MPlcClient.md) |
 | `Program.cs`      | C# example source                  | `examples`      |
@@ -272,4 +272,4 @@ link_directories(${MPLC_SDK_PATH}/lib)
 target_link_libraries(your_target client_lib packet_maker)
 ```
 
-**Version:** 1.0.8 | Last Updated: 2026-07-28
+**Version:** 1.0.8 | Last Updated: 2026-07-30

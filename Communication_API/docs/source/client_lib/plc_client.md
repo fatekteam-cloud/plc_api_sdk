@@ -1,4 +1,4 @@
-# **PLC_Client - Main C API**
+# PLC_Client - Main C API
 
 [![Version](https://img.shields.io/badge/version-1.0.8-blue)]()
 **File:** `plc_client.h` / `plc_client.c` | **Module:** [`client_lib`](client_lib.md)
@@ -2379,4 +2379,4 @@ printf("Error: %s\n", error);
 
 ---
 ## Version 
-Version: 1.0.8 | Last Updated: 2026-07-28
+Version: 1.0.8 | Last Updated: 2026-07-30

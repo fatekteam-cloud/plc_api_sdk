@@ -533,5 +533,5 @@ dotnet build
 ---
 
 **Version:** 1.0.8  
-**Last Updated:** 2026-07-28
+**Last Updated:** 2026-07-30
 **Status:** Ready

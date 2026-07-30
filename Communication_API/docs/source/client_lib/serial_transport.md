@@ -1,4 +1,4 @@
-# **Serial_Transport - Cross-Platform Serial Communication**
+# Serial_Transport - Cross-Platform Serial Communication
 
 [![Version](https://img.shields.io/badge/version-1.0.8-blue)]()
 **File:** `serial_transport.h` / `serial_transport.c` | **Module:** [`client_lib`](client_lib.md)
@@ -99,7 +99,6 @@ if (serial_open(&conn, "COM3", 9600) == 0) {
 ### See Also
 - [`TCP Transport`](tcp_transport.md) - TCP/IP communication
 - [`Client Library`](plc_client.md) - High-level C API
----
 ---
 
 ## Detailed Function Documentation - ALL
@@ -550,4 +549,4 @@ serial_close(&conn);
 ```
 
 ## Version
-Version: 1.0.8 | Last Updated: 2026-07-28
+Version: 1.0.8 | Last Updated: 2026-07-30

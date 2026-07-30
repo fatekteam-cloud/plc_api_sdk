@@ -5,7 +5,7 @@
 
 The M-PLC SDK supports serial (RS-232/RS-485) communication in addition to Ethernet. This guide explains how to configure and use serial communication with M-PLC devices.
 
-SDK User Manual:[` User_Manual`](User_Manual.md)
+SDK User Manual:[` User_Manual`](user_manual/User_Manual.md)
 
 **Related Documentation:**
 - [Serial Transport API](client_lib/serial_transport.md)
