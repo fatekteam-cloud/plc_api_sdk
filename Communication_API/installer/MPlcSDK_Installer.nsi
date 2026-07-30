@@ -186,6 +186,8 @@ Section "Core SDK (Required)" SecCore
     File /r "..\docs\build\html\cpp_wrapper"
     File /r "..\docs\build\html\python_binding"
     File /r "..\docs\build\html\csharp_binding"
+    File /r "..\docs\build\html\user_manual"
+    
     
     ; ========================================
     ; Registry & Environment
