@@ -1,5 +1,5 @@
 # **M-PLC Communication SDK**
-[![Version](https://img.shields.io/badge/version-1.0.8-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.10-blue)]()
 
 ## Overview
 
@@ -98,7 +98,7 @@ See [`DEBUG_TOOL.md`](DEBUG_TOOL.md) for complete documentation.
 
 A command-line utility to test all SDK functionality interactively.
 ```
-Location:  `C:\Program Files\MPlcSDK_V1.0.8\M_PLC_Debug_tools\mplc_interactive_test_CLI.exe`
+Location:  `C:\Program Files\MPlcSDK_V1.0.10\M_PLC_Debug_tools\mplc_interactive_test_CLI.exe`
 ```
 How to Launch: Start Menu → M-PLC SDK → Interactive Test
 ---
@@ -221,7 +221,7 @@ class Program {
 
 > **💡 Note:** All example source files are installed with the SDK.
 ```
-(C:\Program Files\MPlcSDK_V1.0.8\MPLC_examples\)
+(C:\Program Files\MPlcSDK_V1.0.10\MPLC_examples\)
 ```
 
 ### C Examples
@@ -267,6 +267,7 @@ class Program {
 |-------------------|-------------------------------------------------|-------------------|
 | `MPlcClient.hpp`  | Modern C++ wrapper with RAII and callbacks      | [`MPlcClient`](cpp_wrapper/MPlcClient.md)   |
 
+---
 ---
 ## Classes (C++)
 ### `MPlc::Client`
@@ -319,7 +320,7 @@ class Program {
 ## Installation
 1. Run `MPlcSDK_Setup.exe` as Administrator
 2. Follow installation wizard
-3. SDK installed to `C:\Program Files\MPlcSDK_V1.0.8`
+3. SDK installed to `C:\Program Files\MPlcSDK_V1.0.10`
 ---
 
 ## Building from Source [FOR DEVELOPERS]
@@ -339,5 +340,5 @@ ctest -C Release
 - Documentation: [`Full Documentation`](https://www.fatek.com/en/download.php)
 
 
-**Version:** 1.0.8 | **Last Updated:** 2026-07-30
+**Version:** 1.0.10 | **Last Updated:** 2026-08-12
 

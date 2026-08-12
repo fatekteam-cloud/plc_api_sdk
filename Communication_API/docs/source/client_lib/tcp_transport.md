@@ -1,6 +1,6 @@
-# TCP_Transport - Cross-Platform TCP/IP Communication
+# Cross-Platform TCP/IP Communication
 
-[![Version](https://img.shields.io/badge/version-1.0.8-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.10-blue)]()
 **File:** `tcp_transport.h` / `tcp_transport.c` | **Module:** [`client_lib`](client_lib.md)
 
 ## Overview
@@ -11,7 +11,7 @@ This module provides cross-platform TCP/IP socket communication for Windows and 
 
 > **💡 Note:** All example source files are installed with the SDK.
 ```
-(C:/Program Files/MPlcSDK_V1.0.8/MPLC_examples/)
+(C:/Program Files/MPlcSDK_V1.0.10/MPLC_examples/)
 ```
 
 | Example | Description |
@@ -591,4 +591,4 @@ if (tcp_connect(&conn, "192.168.2.4", 501, 3000) == 0) {
 
 ---
 ## Version 
-Version: 1.0.8 | Last Updated: 2026-07-30
+Version: 1.0.10 | Last Updated: 2026-08-12

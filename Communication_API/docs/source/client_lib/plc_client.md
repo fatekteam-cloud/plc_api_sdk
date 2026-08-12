@@ -1,6 +1,6 @@
-# PLC_Client - Main C API
+# Main C API
 
-[![Version](https://img.shields.io/badge/version-1.0.8-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.10-blue)]()
 **File:** `plc_client.h` / `plc_client.c` | **Module:** [`client_lib`](client_lib.md)
 
 ## Overview
@@ -10,7 +10,7 @@ This is the **main C API** for M-PLC communication. It provides a complete inter
 ## Related Examples
 > **💡 Note:** All example source files are installed with the SDK.
 ```
-(C:/Program Files/MPlcSDK_V1.0.8/MPLC_examples/)
+(C:/Program Files/MPlcSDK_V1.0.10/MPLC_examples/)
 ```
 
 | Example | Description |
@@ -2379,4 +2379,4 @@ printf("Error: %s\n", error);
 
 ---
 ## Version 
-Version: 1.0.8 | Last Updated: 2026-07-30
+Version: 1.0.10 | Last Updated: 2026-08-12

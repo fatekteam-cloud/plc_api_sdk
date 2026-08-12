@@ -1,0 +1,17 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <CustomBuild Include="C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\tests_full_coverage\build\CMakeFiles\fa7799e3ca15cf2610bd1082686a618e\run_tests.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\tests_full_coverage\CMakeLists.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\tests_full_coverage\build\CMakeFiles\run_tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="CMake Rules">
+      <UniqueIdentifier>{5D5FC011-852B-3F07-A871-F31FE1122D0E}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>

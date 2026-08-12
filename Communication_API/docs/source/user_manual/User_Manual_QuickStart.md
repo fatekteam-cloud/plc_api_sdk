@@ -1,8 +1,8 @@
-# **M-PLC SDK User Manual - Quick Start Guide**
+# Quick Start Guide
 
-**Version:** 1.0.8  
+**Version:** 1.0.10  
 **Company:** Fatek Automation Corporation  
-**Last Updated:** 2026-07-30
+**Last Updated:** 2026-08-12
 
 ## Table of Contents
 
@@ -289,9 +289,9 @@ You want to read the value of register **D100** from the PLC at IP **192.168.2.4
 **Visual Studio (Windows):**
 1. Create a new C++ Console Application
 2. Project → Properties → C/C++ → General → Additional Include Directories
-   - Add: `C:\Program Files\MPlcSDK_V1.0.8\include`
+   - Add: `C:\Program Files\MPlcSDK_V1.0.10\include`
 3. Project → Properties → Linker → General → Additional Library Directories
-   - Add: `C:\Program Files\MPlcSDK_V1.0.8\library`
+   - Add: `C:\Program Files\MPlcSDK_V1.0.10\library`
 4. Project → Properties → Linker → Input → Additional Dependencies
    - Add: `client_lib.lib`
 

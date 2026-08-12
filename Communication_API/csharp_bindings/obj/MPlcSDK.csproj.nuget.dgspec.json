@@ -5,7 +5,7 @@
   },
   "projects": {
     "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\csharp_bindings\\MPlcSDK.csproj": {
-      "version": "1.0.8",
+      "version": "1.0.10",
       "restore": {
         "projectUniqueName": "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\csharp_bindings\\MPlcSDK.csproj",
         "projectName": "MPlcSDK",

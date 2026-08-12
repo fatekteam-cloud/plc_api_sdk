@@ -1,0 +1,10 @@
+^C:\USERS\FATEK\DESKTOP\VS_PROJ\FATEK_COM_API\COMMUNICATION_API\TESTS_FULL_COVERAGE\BUILD\CMAKEFILES\FA7799E3CA15CF2610BD1082686A618E\GENERATE.STAMP.RULE
+setlocal
+"C:\Program Files\CMake\bin\cmake.exe" -SC:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage -BC:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build --check-stamp-list CMakeFiles/generate.stamp.list --vs-solution-file C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build/MPlcFullCoverageTest.sln
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd

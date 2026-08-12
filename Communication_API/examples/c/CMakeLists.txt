@@ -16,8 +16,8 @@ if(CMAKE_SOURCE_DIR AND EXISTS "${CMAKE_SOURCE_DIR}/client_lib/include/plc_clien
     message(STATUS "Building examples from source - using ${MPLC_LIB_DIR}")
 else()
     # Installed SDK - use installed paths
-    if(EXISTS "C:/Program Files/MPlcSDK_V1.0.8/include")
-        set(MPLC_SDK_DIR "C:/Program Files/MPlcSDK_V1.0.8")
+    if(EXISTS "C:/Program Files/MPlcSDK_V1.0.10/include")
+        set(MPLC_SDK_DIR "C:/Program Files/MPlcSDK_V1.0.10")
     elseif(EXISTS "$ENV{MPLC_SDK_ROOT}/include")
         set(MPLC_SDK_DIR "$ENV{MPLC_SDK_ROOT}")
     else()

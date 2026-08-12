@@ -1,24 +1,18 @@
-
 import os
 import sys
+import shutil
 
-# -- Project information -----------------------------------------------------
-project = 'M-PLC Communication SDK - V1.0.8'
-copyright = '2026, Fatek Automation Corp.'
-author = 'Fatek Automation Corp.'
+project = 'M-PLC Communication SDK - V1.0.10'
 
-# The full version, including alpha/beta/rc tags
-version = '1.0.8'
-release = '1.0.8'
+version = '1.0.10'
+release = '1.0.10'
 
-# -- General configuration ---------------------------------------------------
 extensions = [
     'myst_parser',
     'sphinx.ext.todo',
     'sphinx.ext.autosectionlabel',
 ]
 
-# Myst parser configuration
 myst_heading_anchors = 3
 myst_enable_extensions = [
     "colon_fence",
@@ -29,13 +23,11 @@ myst_enable_extensions = [
     "smartquotes",
 ]
 
-# Source file suffixes
 source_suffix = {
     '.rst': 'restructuredtext',
     '.md': 'markdown',
 }
 
-# Exclude patterns
 exclude_patterns = [
     '_build',
     'Thumbs.db',
@@ -43,22 +35,25 @@ exclude_patterns = [
     'README.md',
 ]
 
-# Suppress warnings
 suppress_warnings = [
     'toc.not_readable',
     'myst.header',
     'autosectionlabel.*',
 ]
 
-# -- Options for HTML output -------------------------------------------------
 html_theme = 'furo'
 
-# Custom CSS
+# ✅ CRITICAL: Tell Sphinx where static files are
+html_static_path = ['_static']
+
 html_css_files = [
     'custom.css',
 ]
 
-# No sidebar on index page
+html_js_files = [
+    'custom.js',
+]
+
 html_sidebars = {
     '**': [
         'sidebar/brand.html',
@@ -68,36 +63,69 @@ html_sidebars = {
         'sidebar/scroll-end.html',
         'sidebar/variant-selector.html',
     ],
-    'index': [],  # No sidebar on index page
+    'index': [],
 }
 
 html_copy_source = False
 html_show_sourcelink = False
 
-html_title = 'M-PLC SDK Documentation - V1.0.8'
+html_title = 'M-PLC SDK Documentation - V1.0.10'
 html_short_title = 'M-PLC SDK'
 
-# Theme options
 html_theme_options = {
     'sidebar_width': '220px',
     'page_width': '100%',
     'body_max_width': '100%',
     'logo_only': False,
-    'display_version': True,
+    'display_version': False,
     'prev_next_buttons_location': 'both',
     'style_external_links': False,
-    'vcs_pageview_mode': '',
-    'style_nav_header_background': '#2980B9',
-    'flyout_display': 'attached',
-    'version_selector': True,
-    'language_selector': True,
+    'footer_theme_attribution': False,
 }
 
-# -- Options for todo extension ----------------------------------------------
+html_show_copyright = False
+
 todo_include_todos = True
 
-# -- Custom variables --------------------------------------------------------
 rst_epilog = """
-.. |version| replace:: 1.0.8
+.. |version| replace:: 1.0.10
 .. |year| replace:: 2026
 """
+
+# ============================================================
+# ✅ SETUP HOOK - FORCE COPY CUSTOM FILES TO BUILD
+# ============================================================
+
+def copy_custom_files(app, exception):
+    """Copy custom.css and custom.js to build/_static if they don't exist"""
+    if exception is not None:
+        return
+    
+    # Get paths
+    source_static = os.path.join(app.srcdir, '_static')
+    build_static = os.path.join(app.outdir, '_static')
+    
+    # Ensure build/_static exists
+    os.makedirs(build_static, exist_ok=True)
+    
+    # Copy custom.css
+    src_css = os.path.join(source_static, 'custom.css')
+    dst_css = os.path.join(build_static, 'custom.css')
+    if os.path.exists(src_css):
+        shutil.copy2(src_css, dst_css)
+        print(f"✓ Copied custom.css to {dst_css}")
+    else:
+        print(f"✗ WARNING: custom.css not found at {src_css}")
+    
+    # Copy custom.js
+    src_js = os.path.join(source_static, 'custom.js')
+    dst_js = os.path.join(build_static, 'custom.js')
+    if os.path.exists(src_js):
+        shutil.copy2(src_js, dst_js)
+        print(f"✓ Copied custom.js to {dst_js}")
+    else:
+        print(f"✗ WARNING: custom.js not found at {src_js}")
+
+def setup(app):
+    """Register Sphinx hook"""
+    app.connect('build-finished', copy_custom_files)

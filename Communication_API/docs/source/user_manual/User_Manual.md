@@ -1,8 +1,8 @@
 # **M-PLC SDK User Manual**
 
-**Version:** 1.0.8  
+**Version:** 1.0.10  
 **Company:** Fatek Automation Corporation  
-**Last Updated:** 2026-07-30
+**Last Updated:** 2026-08-12
 
 ---
 
@@ -69,7 +69,7 @@ The M-PLC SDK is a professional-grade software development kit that allows you t
 ### Installer Setup
 
 #### Step 1: Run the Installer
-Double-click `MPlcSDK_Setup_V1.0.8.exe` and click **Yes** if prompted by User Account Control.
+Double-click `MPlcSDK_Setup_V1.0.10.exe` and click **Yes** if prompted by User Account Control.
 
 **Tip:** Right-click and select "Run as Administrator" if you have permission issues.
 
@@ -85,7 +85,7 @@ Read the license agreement and click **I Agree**.
 ```
 
 #### Step 4: Choose Installation Directory
-Default location: `C:\Program Files\MPlcSDK_V1.0.8`
+Default location: `C:\Program Files\MPlcSDK_V1.0.10`
 
 **Tip:** You can change this if needed, but the default is recommended.
 #### Step 5: Install
@@ -100,7 +100,7 @@ If you prefer to install manually:
 
 ```bash
 # Extract the SDK to your preferred location
-# Example: C:\Program Files\MPlcSDK_V1.0.8
+# Example: C:\Program Files\MPlcSDK_V1.0.10
 
 # Add bin folder to PATH
 # Windows: Set Environment Variables
@@ -113,12 +113,12 @@ The installer automatically sets these environment variables:
 
 | Variable | Value | Purpose |
 |----------|-------|---------|
-| **MPLC_SDK_ROOT** | `C:\Program Files\MPlcSDK_V1.0.8` | SDK root directory |
-| **MPLC_SDK_BIN** | `C:\Program Files\MPlcSDK_V1.0.8\bin` | Runtime DLLs |
-| **MPLC_SDK_LIB** | `C:\Program Files\MPlcSDK_V1.0.8\library` | Static libraries |
-| **MPLC_SDK_INCLUDE** | `C:\Program Files\MPlcSDK_V1.0.8\include` | Header files |
-| **MPLC_SDK_TOOLS** | `C:\Program Files\MPlcSDK_V1.0.8\M_PLC_Debug_tools` | Executable tools |
-| **MPLC_SDK_BINDINGS** | `C:\Program Files\MPlcSDK_V1.0.8\library_bindings` | Language bindings |
+| **MPLC_SDK_ROOT** | `C:\Program Files\MPlcSDK_V1.0.10` | SDK root directory |
+| **MPLC_SDK_BIN** | `C:\Program Files\MPlcSDK_V1.0.10\bin` | Runtime DLLs |
+| **MPLC_SDK_LIB** | `C:\Program Files\MPlcSDK_V1.0.10\library` | Static libraries |
+| **MPLC_SDK_INCLUDE** | `C:\Program Files\MPlcSDK_V1.0.10\include` | Header files |
+| **MPLC_SDK_TOOLS** | `C:\Program Files\MPlcSDK_V1.0.10\M_PLC_Debug_tools` | Executable tools |
+| **MPLC_SDK_BINDINGS** | `C:\Program Files\MPlcSDK_V1.0.10\library_bindings` | Language bindings |
 
 **Manual Setup:**
 
@@ -126,7 +126,7 @@ The installer automatically sets these environment variables:
 Windows:
   System Properties → Advanced → Environment Variables → System Variables
   Add:
-    MPLC_SDK_ROOT = C:\Program Files\MPlcSDK_V1.0.8
+    MPLC_SDK_ROOT = C:\Program Files\MPlcSDK_V1.0.10
 
 Linux:
   export MPLC_SDK_ROOT=/opt/mplc
@@ -140,7 +140,7 @@ Linux:
 After installation, you will see this folder structure:
 
 ```
-C:\Program Files\MPlcSDK_V1.0.8\
+C:\Program Files\MPlcSDK_V1.0.10\
 │\
 ├── bin\                                        # Runtime Binaries (DLLs)\
 │ ├── client_lib.dll                            # Core C client library\

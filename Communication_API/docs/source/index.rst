@@ -1,5 +1,5 @@
 ..
-   M-PLC Communication SDK Documentation - V1.0.8
+   M-PLC Communication SDK Documentation - V1.0.10
    ================================================
    Main index page with inline CSS for guaranteed rendering
 
@@ -313,6 +313,10 @@
                    box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1),
                    border-color 0.3s ease,
                    background 0.3s ease;
+       /* Force all cards to be the same height */
+       display: flex;
+       flex-direction: column;
+       min-height: 160px;
      }
 
      .module-card:hover {
@@ -332,6 +336,7 @@
        border-radius: 12px;
        margin-bottom: 0.4rem;
        transition: background 0.3s ease, color 0.3s ease;
+       align-self: flex-start;
      }
 
      .module-card .tag.core {
@@ -370,6 +375,7 @@
        color: var(--text-secondary);
        margin: 0.3rem 0 0.5rem;
        transition: color 0.3s ease;
+       flex: 1;
      }
 
      /* ---------- Path Span ---------- */
@@ -384,6 +390,8 @@
        border: 1px solid var(--path-border);
        transition: background 0.25s ease, border-color 0.25s ease,
                    color 0.25s ease;
+       align-self: flex-start;
+       margin-top: auto;
      }
 
      .module-card:hover .path {
@@ -412,6 +420,11 @@
      .landing-footer a:hover {
        color: var(--link-color);
        text-decoration: underline;
+     }
+
+     .landing-footer .footer-version {
+       margin-top: 0.3rem;
+       font-size: 0.8rem;
      }
 
      /* ---------- Responsive ---------- */
@@ -445,7 +458,27 @@
        .landing-header {
          padding: 2rem 0.5rem 1.5rem;
        }
+
+       .module-card {
+         min-height: 140px;
+       }
      }
+
+     /* ---------- Hide Sphinx Footer Elements ---------- */
+     html footer,
+    .footer {
+      display: none !important;
+      visibility: hidden !important;
+    }
+
+    footer[role="contentinfo"] {
+      display: none !important;
+    }
+
+    .related-pages,
+    .prev-next {
+      display: none !important;
+    }
    </style>
 
    <div class="landing-container">
@@ -453,7 +486,7 @@
      <!-- ===== Header ===== -->
      <header class="landing-header">
        <h1>📡 M-PLC Communication SDK</h1>
-       <div class="badge">Version 1.0.8</div>
+       <div class="badge">Version 1.0.10</div>
        <p>
          Complete Fatek M-Series PLC Communication Solution<br />
          Supports C, C++, Python, C# with Graphical Debug Tool
@@ -544,23 +577,24 @@
          <span class="path">📁 MPLC_Debug_tools/</span>
        </div>
 
-     </div>
+       <!-- DLL Exports (now in the grid with same size) -->
+       <div class="module-card">
+         <span class="tag tool">DLL Exports</span>
+         <h3><a href="DLL_EXPORTS.html">DLL Exports Reference</a></h3>
+         <p>Complete list of exported functions from client_lib.dll and packet_maker.dll</p>
+         <span class="path">📁 BIN</span>
+       </div>
 
-     <div class="module-card">
-      <span class="tag tool">DLL Exports</span>
-      <h3><a href="DLL_EXPORTS.html">DLL Exports Reference</a></h3>
-      <p>Complete list of exported functions from client_lib.dll and packet_maker.dll</p>
-      <span class="path">📁 BIN</span>
      </div>
 
      <!-- ===== Footer ===== -->
      <footer class="landing-footer">
        <p>
          © 2026 Fatek Automation Corp. &nbsp;·&nbsp;
-         <a href="https://www.fatek.com/en" target="_blank">fatek.com</a> &nbsp;·&nbsp;
+         <a href="https://www.fatek.com/en" target="_blank">fatek.com</a>
        </p>
-       <p style="margin-top: 0.3rem; font-size: 0.8rem;">
-         Version 1.0.8 · Last Updated 2026-07-30
+       <p class="footer-version">
+         Version 1.0.10 · Last Updated 2026-08-12
        </p>
      </footer>
 

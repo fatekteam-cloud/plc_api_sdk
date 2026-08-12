@@ -1,5 +1,5 @@
 # **7. USB Communication Implementation**
-[![Version](https://img.shields.io/badge/version-1.0.8-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.10-blue)]()
 
 ## Overview
 
@@ -112,7 +112,7 @@ void connectEx(const ExtendedConnectionParams& params);
 ---
 
 ### C# API
-**Full documentation:** [`Csharp_bindings`](csharp_binding/csharp_MPlcClient.md#connectex)
+**Full documentation:** [`Csharp_bindings`](csharp_binding/csharp_MPlcClient.md#csharp_connect_ex)
 
 ```csharp
 // Connection type enum
@@ -151,7 +151,7 @@ public void ConnectEx(ExtendedConnectionParams parameters);
 ---
 
 ### Python API
-**Full documentation:** [`Python_bindings`](python_binding/mplc_bindings.md#connect_ex)
+**Full documentation:** [`Python_bindings`](python_binding/mplc_bindings.md#python_connect_ex)
 
 ```py
 # Connection type enum
@@ -264,7 +264,7 @@ int main() {
 ---
 
 ### C# Example - USB Connection
-**Full documentation:** [`Csharp_bindings`](csharp_binding/csharp_MPlcClient.md#connectex)
+**Full documentation:** [`Csharp_bindings`](csharp_binding/csharp_MPlcClient.md#csharp_connect_ex)
 ```csharp
 using MPlc;
 
@@ -302,7 +302,7 @@ class Program {
 ---
 
 ### Python Example - USB Connection
-**Full documentation:** [`Python_bindings`](python_binding/mplc_bindings.md#connect_ex)
+**Full documentation:** [`Python_bindings`](python_binding/mplc_bindings.md#python_connect_ex)
 ```py
 import mplc
 

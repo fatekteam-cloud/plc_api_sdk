@@ -1,8 +1,8 @@
-# **M-PLC SDK User Manual - Reference Guide**
+# Reference Guide
 
-**Version:** 1.0.8  
+**Version:** 1.0.10  
 **Company:** Fatek Automation Corporation  
-**Last Updated:** 2026-07-30
+**Last Updated:** 2026-08-12
 
 ## Table of Contents
 
@@ -223,7 +223,7 @@ plc_client_random_read(client, items, 3, results);
 
 The Interactive Test Tool (`mplc_interactive_test_CLI.exe`) is a command-line utility that lets you test all SDK functionality interactively.
 
-**Location:** `C:\Program Files\MPlcSDK_V1.0.8\M_PLC_Debug_tools\mplc_interactive_test_CLI.exe`
+**Location:** `C:\Program Files\MPlcSDK_V1.0.10\M_PLC_Debug_tools\mplc_interactive_test_CLI.exe`
 
 #### How to Use
 
@@ -265,7 +265,7 @@ The Interactive Test Tool (`mplc_interactive_test_CLI.exe`) is a command-line ut
 
 The Qt Debug Tool `(`MPlcDebugTool.exe`)` is a graphical utility with 7 tabs for testing all SDK functionality.
 
-**Location:** `C:\Program Files\MPlcSDK_V1.0.8\M_PLC_Debug_tools\MPlcDebugTool.exe`
+**Location:** `C:\Program Files\MPlcSDK_V1.0.10\M_PLC_Debug_tools\MPlcDebugTool.exe`
 
 **Launch via:** Start Menu → M-PLC SDK → Debug Tool
 
@@ -305,7 +305,7 @@ The Qt Debug Tool `(`MPlcDebugTool.exe`)` is a graphical utility with 7 tabs for
 
 > **💡 Note:** All example source files are installed with the SDK.
 ```
-(C:/Program Files/MPlcSDK_V1.0.8/MPLC_examples/)
+(C:/Program Files/MPlcSDK_V1.0.10/MPLC_examples/)
 ```
 
 ### C Examples
@@ -481,7 +481,7 @@ float value = client.readFloat("DR100");    // Interpreted as float
 **A:** All examples are installed to:
 
 ```
-C:\Program Files\MPlcSDK_V1.0.8\MPLC_examples\
+C:\Program Files\MPlcSDK_V1.0.10\MPLC_examples\
 ```
 
 ---
@@ -492,7 +492,7 @@ C:\Program Files\MPlcSDK_V1.0.8\MPLC_examples\
 
 Full documentation is available at:
 ```
-- `C:\Program Files\MPlcSDK_V1.0.8\docs\index.html`
+- `C:\Program Files\MPlcSDK_V1.0.10\docs\index.html`
 - Start Menu → M-PLC SDK → Documentation
 ```
 
@@ -508,6 +508,8 @@ Full documentation is available at:
 
 | Version | Date | Changes |
 |---------|------|---------|
+| **1.0.10** | 2026-08-12 | Added FULL RANGE testing for all 28 device types | ✅ |
+| **1.0.9** | 2026-08-06 |updated the documentation|
 | **1.0.8** | 2026-07-30 |Full range device testing for all 28 device types, Boundary/error condition tests, Error code verification, DLL exports documentation, Comprehensive test coverage expanded to 162 test cases|
 | **1.0.7** | 2026-07-14 |Multi-thread test suite added, Auto-spaced 32-bit batch operations, USB COM port enumeration, Test reports folder, Documentation updates|
 | **1.0.6** | 2026-07-09 | pattern limit, Enhanced error handling, Cleaner folder structure, Updated documentation |
@@ -519,8 +521,8 @@ Full documentation is available at:
 
 ## Copyright & License
 
-**M-PLC Communication SDK - Version 1.0.8**
+**M-PLC Communication SDK - Version 1.0.10**
 
-**Last Updated:** 2026-07-30 
+**Last Updated:** 2026-08-12 
 
 Copyright © 2026 Fatek Automation Corporation. All rights reserved.

@@ -1,5 +1,5 @@
 /* ============================================================
-   M-PLC SDK Documentation - Custom Styles
+   M-PLC SDK Documentation - Custom Styles (AGGRESSIVE VERSION)
    ============================================================ */
 
 /* ---------- CSS Variables for Theme Support ---------- */
@@ -32,7 +32,6 @@
     --footer-link: #64748b;
 }
 
-/* ---------- Dark Mode (System Preference) ---------- */
 @media (prefers-color-scheme: dark) {
     :root {
         --bg-color: #0f172a;
@@ -64,7 +63,6 @@
     }
 }
 
-/* ---------- Dark Mode (Manual Toggle - Furo Theme) ---------- */
 body[data-theme="dark"] {
     --bg-color: #0f172a;
     --card-bg: #1e293b;
@@ -124,69 +122,90 @@ body[data-theme="light"] {
 }
 
 /* ============================================================
-   INDEX PAGE - SIDEBAR REMOVAL (CRITICAL)
+   ⚡⚡⚡ INDEX PAGE - SUPER AGGRESSIVE FULL WIDTH FIX ⚡⚡⚡
    ============================================================ */
 
-/* 1. HIDE SIDEBAR COMPLETELY */
+/* NUCLEAR OPTION: Hide sidebar at ROOT body level */
+body.index-page {
+    display: flex;
+    flex-direction: row;
+}
+
+/* DESTROY sidebar-drawer completely */
 body.index-page .sidebar-drawer {
     display: none !important;
     visibility: hidden !important;
     width: 0 !important;
+    height: 0 !important;
     max-width: 0 !important;
     min-width: 0 !important;
-    flex: 0 0 0 !important;
-    position: fixed !important;
+    flex: 0 0 0px !important;
+    overflow: hidden !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    position: absolute !important;
     left: -9999px !important;
+    top: -9999px !important;
     pointer-events: none !important;
+}
+
+/* DESTROY all sidebar child elements */
+body.index-page .sidebar-drawer * {
+    display: none !important;
+    visibility: hidden !important;
 }
 
 body.index-page .sidebar-container {
     display: none !important;
     visibility: hidden !important;
     width: 0 !important;
-    max-width: 0 !important;
+    flex: 0 0 0 !important;
 }
 
-body.index-page .sidebar-drawer-container {
+body.index-page .sidebar-scroll {
     display: none !important;
+    visibility: hidden !important;
+}
+
+body.index-page .toc-drawer {
+    display: none !important;
+    visibility: hidden !important;
     width: 0 !important;
-    max-width: 0 !important;
+    height: 0 !important;
+    flex: 0 0 0 !important;
 }
 
-/* 2. FIX PAGE LAYOUT - CRITICAL FOR FULL WIDTH */
-body.index-page .page {
-    display: flex !important;
-    flex-direction: row !important;
+/* OVERRIDE main container - TAKE FULL WIDTH */
+body.index-page .main {
+    flex: 1 1 100% !important;
     width: 100% !important;
     max-width: 100% !important;
-}
-
-/* 3. REMOVE MARGIN/PADDING FROM MAIN CONTAINER */
-body.index-page main {
-    width: 100% !important;
-    max-width: 100% !important;
+    min-width: 100vw !important;
     margin: 0 !important;
     padding: 0 !important;
     margin-left: 0 !important;
-    flex: 1 1 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
 }
 
-body.index-page .content-container {
-    width: 100% !important;
-    max-width: 100% !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    flex: 1 1 100% !important;
-}
-
+/* OVERRIDE content - FULL WIDTH */
 body.index-page .content {
+    flex: 1 1 100% !important;
     width: 100% !important;
     max-width: 100% !important;
     margin: 0 !important;
     padding: 0 !important;
 }
 
-/* 4. HIDE EXTRA ELEMENTS ON INDEX */
+body.index-page .article-container {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+/* Hide footer elements */
 body.index-page .related-pages {
     display: none !important;
 }
@@ -195,21 +214,9 @@ body.index-page .prev-next {
     display: none !important;
 }
 
-body.index-page footer {
+body.index-page footer[role="contentinfo"] {
     display: none !important;
-}
-
-body.index-page .sidebar-toggle {
-    display: none !important;
-}
-
-/* 5. FIX FURO'S GRID LAYOUT */
-body.index-page {
-    --furo-sidebar-width: 0 !important;
-}
-
-body.index-page .page {
-    grid-template-columns: 1fr !important;
+    visibility: hidden !important;
 }
 
 /* ============================================================
@@ -231,14 +238,12 @@ body.index-page .page {
     transition: background 0.3s ease, color 0.3s ease;
 }
 
-/* ---------- Header ---------- */
 .landing-header {
     text-align: center;
     padding: 3rem 1rem 2rem;
     border-bottom: 1px solid var(--border-color);
     margin-bottom: 2.5rem;
     background: transparent;
-    transition: border-color 0.3s ease;
 }
 
 .landing-header h1 {
@@ -261,7 +266,6 @@ body.index-page .page {
     padding: 0.25rem 1.2rem;
     border-radius: 20px;
     margin-top: 0.25rem;
-    transition: background 0.3s ease, color 0.3s ease;
 }
 
 .landing-header p {
@@ -273,7 +277,6 @@ body.index-page .page {
     margin-right: auto;
 }
 
-/* ---------- Quick Start Grid ---------- */
 .quick-start-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -337,7 +340,6 @@ body.index-page .page {
 .quick-card ul li a .arrow {
     font-size: 0.7rem;
     opacity: 0.5;
-    transition: transform 0.2s ease;
 }
 
 .quick-card ul li a:hover .arrow {
@@ -345,7 +347,6 @@ body.index-page .page {
     opacity: 1;
 }
 
-/* ---------- Module Section ---------- */
 .section-title {
     font-size: 1.6rem;
     font-weight: 600;
@@ -370,6 +371,8 @@ body.index-page .page {
     transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
                 box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1),
                 border-color 0.3s ease;
+    display: flex;
+    flex-direction: column;
 }
 
 .module-card:hover {
@@ -387,6 +390,7 @@ body.index-page .page {
     padding: 0.15rem 0.7rem;
     border-radius: 12px;
     margin-bottom: 0.4rem;
+    width: fit-content;
 }
 
 .module-card .tag.core {
@@ -408,6 +412,7 @@ body.index-page .page {
     font-size: 1.05rem;
     font-weight: 600;
     margin: 0 0 0.2rem 0;
+    flex-grow: 1;
 }
 
 .module-card h3 a {
@@ -424,6 +429,7 @@ body.index-page .page {
     font-size: 0.9rem;
     color: var(--text-secondary);
     margin: 0.3rem 0 0.5rem;
+    flex-grow: 1;
 }
 
 .module-card .path {
@@ -436,6 +442,8 @@ body.index-page .page {
     display: inline-block;
     border: 1px solid var(--path-border);
     transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+    align-self: flex-start;
+    margin-top: auto;
 }
 
 .module-card:hover .path {
@@ -444,7 +452,6 @@ body.index-page .page {
     color: var(--path-hover-color);
 }
 
-/* ---------- Footer ---------- */
 .landing-footer {
     margin-top: 3.5rem;
     padding-top: 1.8rem;
@@ -463,6 +470,11 @@ body.index-page .page {
 .landing-footer a:hover {
     color: var(--link-color);
     text-decoration: underline;
+}
+
+.landing-footer .footer-version {
+    margin-top: 0.3rem;
+    font-size: 0.8rem;
 }
 
 /* ============================================================
@@ -498,5 +510,9 @@ body.index-page .page {
 
     .landing-header {
         padding: 2rem 0.5rem 1.5rem;
+    }
+
+    .module-card {
+        min-height: 140px;
     }
 }

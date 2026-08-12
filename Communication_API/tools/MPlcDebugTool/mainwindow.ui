@@ -26,7 +26,7 @@
    </size>
   </property>
   <property name="windowTitle">
-   <string>M-PLC Debug Tool - 1.0.8</string>
+   <string>M-PLC Debug Tool - 1.0.10</string>
   </property>
   <property name="styleSheet">
    <string notr="true">QGroupBox {
@@ -73,7 +73,7 @@ QPlainTextEdit {
     <item>
      <widget class="QTabWidget" name="tabWidget">
       <property name="currentIndex">
-       <number>1</number>
+       <number>0</number>
       </property>
       <widget class="QWidget" name="Connection">
        <attribute name="title">

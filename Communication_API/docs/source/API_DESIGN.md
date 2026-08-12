@@ -1,5 +1,5 @@
-# **1. M-PLC Communication API - Design Specification**
-[![Version](https://img.shields.io/badge/version-1.0.8-blue)]()
+# **1. API - Design Overview**
+[![Version](https://img.shields.io/badge/version-1.0.10-blue)]()
 
 ## 1. Project Objective
 Building a professional-grade communication SDK for Fatek M-Series PLCs that can be packaged as a complete solution (DLLs + Headers + Documentation + Examples).
@@ -426,8 +426,8 @@ Full documentation for each method: [`cpp_wrapper`](cpp_wrapper/MPlcClient.md)
         return 0;
     }
 ```
-### Example 8: Python
-Full documentation for each method: [`python_binding`](python_binding/mplc_bindings.md)
+### Example 5: Python
+Full documentation for each method: [`python_bindings`](python_bindings/mplc_bindings.md)
 ```python
         import mplc
     import time
@@ -461,7 +461,7 @@ Full documentation for each method: [`python_binding`](python_binding/mplc_bindi
     client.unsubscribe(handle)
     client.disconnect()
 ```
-### Example 9: C#
+### Example 6: C#
 Full documentation for each method: [`csharp_bindings`](csharp_binding/csharp_MPlcClient.md)
 ```csharp
         using MPlc;
@@ -501,7 +501,7 @@ Full documentation for each method: [`csharp_bindings`](csharp_binding/csharp_MP
 | 6 | [C# Bindings (P/Invoke)](csharp_binding/csharp_MPlcClient.md) | ✅ Complete |
 | 7 | [Qt GUI Debug Tool](DEBUG_TOOL.md) | ✅ Complete |
 | 8 | [USB Communication Support](USB_COMMUNICATION.md) | ✅ Complete |
-| 9 | [Documentation (Sphinx)](installed_folder_structure.md#docs\) | ✅ Complete |
+| 9 | [Documentation (Sphinx)](installed_folder_structure.md#docs) | ✅ Complete |
 
 
 ---
@@ -615,6 +615,6 @@ See [`DEBUG_TOOL.md`](DEBUG_TOOL.md) for complete documentation.
     - Logging integration
 
 ### Version
-**Version:** 1.0.8
-**Last Updated:** 2026-07-30
+**Version:** 1.0.10
+**Last Updated:** 2026-08-12
 **Status:** Ready

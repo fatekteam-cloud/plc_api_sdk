@@ -1,6 +1,6 @@
-# **C# Bindings - MPlcClient**
+# **C# Bindings Overview**
 
-[![Version](https://img.shields.io/badge/version-1.0.8-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.10-blue)]()
 **File:** `MPlcClient.cs` | **Language:** C# | **Framework:** .NET 8.0+
 
 ## Overview
@@ -17,7 +17,7 @@ The M-PLC C# bindings provide a complete interface to the M-PLC SDK using P/Invo
 
 > **💡 Note:** All example source files are installed with the SDK.
 ```
-(C:/Program Files/MPlcSDK_V1.0.8/MPLC_examples/)
+(C:/Program Files/MPlcSDK_V1.0.10/MPLC_examples/)
 ```
 
 | Example | Description |
@@ -2794,4 +2794,4 @@ class Program
     }
 }
 ```
-Version: 1.0.8 | Last Updated: 2026-07-30
+Version: 1.0.10 | Last Updated: 2026-08-12

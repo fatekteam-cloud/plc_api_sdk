@@ -1,5 +1,5 @@
-# **6. Serial Communication Guide**
-[![Version](https://img.shields.io/badge/version-1.0.8-blue)]()
+# **6. Serial Communication OverView**
+[![Version](https://img.shields.io/badge/version-1.0.10-blue)]()
 
 ## Overview
 

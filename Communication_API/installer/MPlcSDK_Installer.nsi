@@ -9,19 +9,19 @@ Unicode true
 ;--------------------------------
 ; General
 Name "M-PLC SDK"
-OutFile "MPlcSDK_Setup_V1.0.8.exe"
-InstallDir "$PROGRAMFILES64\MPlcSDK_V1.0.8"
+OutFile "MPlcSDK_Setup_V1.0.10.exe"
+InstallDir "$PROGRAMFILES64\MPlcSDK_V1.0.10"
 RequestExecutionLevel admin
 SetCompressor /SOLID lzma
 
 ;--------------------------------
 ; Version Information
-VIProductVersion "1.0.8.0"
+VIProductVersion "1.0.10.0"
 VIAddVersionKey "ProductName" "M-PLC Communication SDK"
 VIAddVersionKey "CompanyName" "Fatek Automation"
 VIAddVersionKey "FileDescription" "M-PLC SDK Installer"
-VIAddVersionKey "FileVersion" "1.0.8.0"
-VIAddVersionKey "ProductVersion" "1.0.8.0"
+VIAddVersionKey "FileVersion" "1.0.10.0"
+VIAddVersionKey "ProductVersion" "1.0.10.0"
 VIAddVersionKey "LegalCopyright" "Copyright (c) 2026 Fatek Automation"
 
 ;--------------------------------

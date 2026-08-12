@@ -1,5 +1,5 @@
-# **3. C++ Wrapper Overview Documentation**
-[![Version](https://img.shields.io/badge/version-1.0.8-blue)]()
+# **3. C++ Wrapper Overview**
+[![Version](https://img.shields.io/badge/version-1.0.10-blue)]()
 
 ## Purpose
 Validate the modern C++ wrapper functionality including RAII pattern, exception handling, type-safe interfaces, and lambda callbacks.

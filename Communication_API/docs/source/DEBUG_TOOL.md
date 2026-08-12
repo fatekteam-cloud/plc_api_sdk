@@ -1,5 +1,5 @@
-# **5. M-PLC Debug Tool - GUI Application**
-[![Version](https://img.shields.io/badge/version-1.0.8-blue)]()
+# **5. Debug Tool - GUI Application**
+[![Version](https://img.shields.io/badge/version-1.0.10-blue)]()
 
 ## Overview
 
@@ -80,7 +80,7 @@ Item 5: WS100 (16-bit word device)
 ```
 
 #### **Supported Device Types:**
-**Full documentation** :[`Packet_maker`](packet_maker/address_parser.md)
+**Full documentation** :[`Packet_maker`](address_parser.md)
 | Type | Code | Size | Description |
 |------|------|------|-------------|
 | D | 0x44 | 2 bytes | 16-bit Data Register |
@@ -194,7 +194,7 @@ C:\Program Files\MPlcSDK\tools\debug_tool\MPlcDebugTool.exe
 3. Enter Port (e.g., 501)
 4. Click **Connect**
 
-**Documentation**: [`Client_library`](client_lib/plc_client.md#plc_client_connect)
+**Documentation**: [`Client_library`](plc_client.md#plc_client_connect)
 
 #### Serial Connection:
 1. Select **Serial/COM** radio button
