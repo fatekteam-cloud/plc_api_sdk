@@ -272,4 +272,4 @@ link_directories(${MPLC_SDK_PATH}/lib)
 target_link_libraries(your_target client_lib packet_maker)
 ```
 
-**Version:** 1.0.10 | Last Updated: 2026-08-12
+**Version:** 1.0.10 | Last Updated: 2026-08-13

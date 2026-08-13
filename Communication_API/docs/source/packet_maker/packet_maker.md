@@ -90,4 +90,4 @@ The Packet Maker library handles the low-level protocol implementation for M-PLC
 - [C++ Wrapper (MPlcClient)](../cpp_wrapper/MPlcClient.md) - High-level interface
 
 ## Version 
-Version: 1.0.10 | Last Updated: 2026-08-12
+Version: 1.0.10 | Last Updated: 2026-08-13

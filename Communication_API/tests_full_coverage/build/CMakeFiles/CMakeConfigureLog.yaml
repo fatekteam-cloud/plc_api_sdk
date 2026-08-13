@@ -24,7 +24,7 @@ events:
       The output was:
       0
       MSBuild version 17.14.40+3e7442088 for .NET Framework
-      Build started 12-08-2026 17:14:36.
+      Build started 13-08-2026 08:13:58.
       
       Project "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\3.31.5\\CompilerIdC\\CompilerIdC.vcxproj" on node 1 (default targets).
       PrepareForBuild:
@@ -62,7 +62,7 @@ events:
           0 Warning(s)
           0 Error(s)
       
-      Time Elapsed 00:00:02.80
+      Time Elapsed 00:00:01.57
       
       
       Compilation of the C compiler identification source "CMakeCCompilerId.c" produced "CompilerIdC.exe"
@@ -88,7 +88,7 @@ events:
       The output was:
       0
       MSBuild version 17.14.40+3e7442088 for .NET Framework
-      Build started 12-08-2026 17:14:39.
+      Build started 13-08-2026 08:14:00.
       
       Project "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\3.31.5\\CompilerIdCXX\\CompilerIdCXX.vcxproj" on node 1 (default targets).
       PrepareForBuild:
@@ -126,7 +126,7 @@ events:
           0 Warning(s)
           0 Error(s)
       
-      Time Elapsed 00:00:02.64
+      Time Elapsed 00:00:01.05
       
       
       Compilation of the CXX compiler identification source "CMakeCXXCompilerId.cpp" produced "CompilerIdCXX.exe"
@@ -145,8 +145,8 @@ events:
     checks:
       - "Detecting C compiler ABI info"
     directories:
-      source: "C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build/CMakeFiles/CMakeScratch/TryCompile-n1na9u"
-      binary: "C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build/CMakeFiles/CMakeScratch/TryCompile-n1na9u"
+      source: "C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build/CMakeFiles/CMakeScratch/TryCompile-rvkmcg"
+      binary: "C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build/CMakeFiles/CMakeScratch/TryCompile-rvkmcg"
     cmakeVariables:
       CMAKE_C_FLAGS: "/DWIN32 /D_WINDOWS /W3"
       CMAKE_C_FLAGS_DEBUG: "/MDd /Zi /Ob0 /Od /RTC1"
@@ -155,49 +155,49 @@ events:
       variable: "CMAKE_C_ABI_COMPILED"
       cached: true
       stdout: |
-        Change Dir: 'C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build/CMakeFiles/CMakeScratch/TryCompile-n1na9u'
+        Change Dir: 'C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build/CMakeFiles/CMakeScratch/TryCompile-rvkmcg'
         
-        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/MSBuild/Current/Bin/amd64/MSBuild.exe" cmTC_9cbbc.vcxproj /p:Configuration=Debug /p:Platform=x64 /p:VisualStudioVersion=17.0 /v:n
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/MSBuild/Current/Bin/amd64/MSBuild.exe" cmTC_29d5b.vcxproj /p:Configuration=Debug /p:Platform=x64 /p:VisualStudioVersion=17.0 /v:n
         MSBuild version 17.14.40+3e7442088 for .NET Framework
-        Build started 12-08-2026 17:14:43.
+        Build started 13-08-2026 08:14:01.
         
-        Project "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-n1na9u\\cmTC_9cbbc.vcxproj" on node 1 (default targets).
+        Project "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-rvkmcg\\cmTC_29d5b.vcxproj" on node 1 (default targets).
         PrepareForBuild:
-          Creating directory "cmTC_9cbbc.dir\\Debug\\".
+          Creating directory "cmTC_29d5b.dir\\Debug\\".
           Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
-          Creating directory "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-n1na9u\\Debug\\".
-          Creating directory "cmTC_9cbbc.dir\\Debug\\cmTC_9cbbc.tlog\\".
+          Creating directory "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-rvkmcg\\Debug\\".
+          Creating directory "cmTC_29d5b.dir\\Debug\\cmTC_29d5b.tlog\\".
         InitializeBuildStatus:
-          Creating "cmTC_9cbbc.dir\\Debug\\cmTC_9cbbc.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
-          Touching "cmTC_9cbbc.dir\\Debug\\cmTC_9cbbc.tlog\\unsuccessfulbuild".
+          Creating "cmTC_29d5b.dir\\Debug\\cmTC_29d5b.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
+          Touching "cmTC_29d5b.dir\\Debug\\cmTC_29d5b.tlog\\unsuccessfulbuild".
         VcpkgTripletSelection:
           Using triplet "x64-windows" from "C:\\vcpkg\\installed\\x64-windows\\"
           Using normalized configuration "Debug"
         ClCompile:
-          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\CL.exe /c /I"C:\\vcpkg\\installed\\x64-windows\\include" /Zi /W3 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D WIN32 /D _WINDOWS /D "CMAKE_INTDIR=\\"Debug\\"" /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /Fo"cmTC_9cbbc.dir\\Debug\\\\" /Fd"cmTC_9cbbc.dir\\Debug\\vc143.pdb" /external:W3 /Gd /TC /errorReport:queue "C:\\Program Files\\CMake\\share\\cmake-3.31\\Modules\\CMakeCCompilerABI.c"
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\CL.exe /c /I"C:\\vcpkg\\installed\\x64-windows\\include" /Zi /W3 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D WIN32 /D _WINDOWS /D "CMAKE_INTDIR=\\"Debug\\"" /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /Fo"cmTC_29d5b.dir\\Debug\\\\" /Fd"cmTC_29d5b.dir\\Debug\\vc143.pdb" /external:W3 /Gd /TC /errorReport:queue "C:\\Program Files\\CMake\\share\\cmake-3.31\\Modules\\CMakeCCompilerABI.c"
           Microsoft (R) C/C++ Optimizing Compiler Version 19.44.35225 for x64
           Copyright (C) Microsoft Corporation.  All rights reserved.
-          cl /c /I"C:\\vcpkg\\installed\\x64-windows\\include" /Zi /W3 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D WIN32 /D _WINDOWS /D "CMAKE_INTDIR=\\"Debug\\"" /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /Fo"cmTC_9cbbc.dir\\Debug\\\\" /Fd"cmTC_9cbbc.dir\\Debug\\vc143.pdb" /external:W3 /Gd /TC /errorReport:queue "C:\\Program Files\\CMake\\share\\cmake-3.31\\Modules\\CMakeCCompilerABI.c"
+          cl /c /I"C:\\vcpkg\\installed\\x64-windows\\include" /Zi /W3 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D WIN32 /D _WINDOWS /D "CMAKE_INTDIR=\\"Debug\\"" /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /Fo"cmTC_29d5b.dir\\Debug\\\\" /Fd"cmTC_29d5b.dir\\Debug\\vc143.pdb" /external:W3 /Gd /TC /errorReport:queue "C:\\Program Files\\CMake\\share\\cmake-3.31\\Modules\\CMakeCCompilerABI.c"
           CMakeCCompilerABI.c
         Link:
-          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\link.exe /ERRORREPORT:QUEUE /OUT:"C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-n1na9u\\Debug\\cmTC_9cbbc.exe" /INCREMENTAL /ILK:"cmTC_9cbbc.dir\\Debug\\cmTC_9cbbc.ilk" /NOLOGO /LIBPATH:"C:\\vcpkg\\installed\\x64-windows\\debug\\lib" /LIBPATH:"C:\\vcpkg\\installed\\x64-windows\\debug\\lib\\manual-link" kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib "C:\\vcpkg\\installed\\x64-windows\\debug\\lib\\*.lib" /MANIFEST /MANIFESTUAC:"level='asInvoker' uiAccess='false'" /manifest:embed /DEBUG /PDB:"C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build/CMakeFiles/CMakeScratch/TryCompile-n1na9u/Debug/cmTC_9cbbc.pdb" /SUBSYSTEM:CONSOLE /TLBID:1 /DYNAMICBASE /NXCOMPAT /IMPLIB:"C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build/CMakeFiles/CMakeScratch/TryCompile-n1na9u/Debug/cmTC_9cbbc.lib" /MACHINE:X64  /machine:x64 cmTC_9cbbc.dir\\Debug\\CMakeCCompilerABI.obj
-          cmTC_9cbbc.vcxproj -> C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-n1na9u\\Debug\\cmTC_9cbbc.exe
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\link.exe /ERRORREPORT:QUEUE /OUT:"C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-rvkmcg\\Debug\\cmTC_29d5b.exe" /INCREMENTAL /ILK:"cmTC_29d5b.dir\\Debug\\cmTC_29d5b.ilk" /NOLOGO /LIBPATH:"C:\\vcpkg\\installed\\x64-windows\\debug\\lib" /LIBPATH:"C:\\vcpkg\\installed\\x64-windows\\debug\\lib\\manual-link" kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib "C:\\vcpkg\\installed\\x64-windows\\debug\\lib\\*.lib" /MANIFEST /MANIFESTUAC:"level='asInvoker' uiAccess='false'" /manifest:embed /DEBUG /PDB:"C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build/CMakeFiles/CMakeScratch/TryCompile-rvkmcg/Debug/cmTC_29d5b.pdb" /SUBSYSTEM:CONSOLE /TLBID:1 /DYNAMICBASE /NXCOMPAT /IMPLIB:"C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build/CMakeFiles/CMakeScratch/TryCompile-rvkmcg/Debug/cmTC_29d5b.lib" /MACHINE:X64  /machine:x64 cmTC_29d5b.dir\\Debug\\CMakeCCompilerABI.obj
+          cmTC_29d5b.vcxproj -> C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-rvkmcg\\Debug\\cmTC_29d5b.exe
         AppLocalFromInstalled:
-          pwsh.exe -ExecutionPolicy Bypass -noprofile -File "C:\\vcpkg\\scripts\\buildsystems\\msbuild\\applocal.ps1" "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-n1na9u\\Debug\\cmTC_9cbbc.exe" "C:\\vcpkg\\installed\\x64-windows\\debug\\bin" "cmTC_9cbbc.dir\\Debug\\cmTC_9cbbc.tlog\\cmTC_9cbbc.write.1u.tlog" "cmTC_9cbbc.dir\\Debug\\vcpkg.applocal.log"
+          pwsh.exe -ExecutionPolicy Bypass -noprofile -File "C:\\vcpkg\\scripts\\buildsystems\\msbuild\\applocal.ps1" "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-rvkmcg\\Debug\\cmTC_29d5b.exe" "C:\\vcpkg\\installed\\x64-windows\\debug\\bin" "cmTC_29d5b.dir\\Debug\\cmTC_29d5b.tlog\\cmTC_29d5b.write.1u.tlog" "cmTC_29d5b.dir\\Debug\\vcpkg.applocal.log"
           'pwsh.exe' is not recognized as an internal or external command,
           operable program or batch file.
-          The command "pwsh.exe -ExecutionPolicy Bypass -noprofile -File "C:\\vcpkg\\scripts\\buildsystems\\msbuild\\applocal.ps1" "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-n1na9u\\Debug\\cmTC_9cbbc.exe" "C:\\vcpkg\\installed\\x64-windows\\debug\\bin" "cmTC_9cbbc.dir\\Debug\\cmTC_9cbbc.tlog\\cmTC_9cbbc.write.1u.tlog" "cmTC_9cbbc.dir\\Debug\\vcpkg.applocal.log"" exited with code 9009.
-          "C:\\windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -ExecutionPolicy Bypass -noprofile -File "C:\\vcpkg\\scripts\\buildsystems\\msbuild\\applocal.ps1" "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-n1na9u\\Debug\\cmTC_9cbbc.exe" "C:\\vcpkg\\installed\\x64-windows\\debug\\bin" "cmTC_9cbbc.dir\\Debug\\cmTC_9cbbc.tlog\\cmTC_9cbbc.write.1u.tlog" "cmTC_9cbbc.dir\\Debug\\vcpkg.applocal.log"
+          The command "pwsh.exe -ExecutionPolicy Bypass -noprofile -File "C:\\vcpkg\\scripts\\buildsystems\\msbuild\\applocal.ps1" "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-rvkmcg\\Debug\\cmTC_29d5b.exe" "C:\\vcpkg\\installed\\x64-windows\\debug\\bin" "cmTC_29d5b.dir\\Debug\\cmTC_29d5b.tlog\\cmTC_29d5b.write.1u.tlog" "cmTC_29d5b.dir\\Debug\\vcpkg.applocal.log"" exited with code 9009.
+          "C:\\windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -ExecutionPolicy Bypass -noprofile -File "C:\\vcpkg\\scripts\\buildsystems\\msbuild\\applocal.ps1" "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-rvkmcg\\Debug\\cmTC_29d5b.exe" "C:\\vcpkg\\installed\\x64-windows\\debug\\bin" "cmTC_29d5b.dir\\Debug\\cmTC_29d5b.tlog\\cmTC_29d5b.write.1u.tlog" "cmTC_29d5b.dir\\Debug\\vcpkg.applocal.log"
         FinalizeBuildStatus:
-          Deleting file "cmTC_9cbbc.dir\\Debug\\cmTC_9cbbc.tlog\\unsuccessfulbuild".
-          Touching "cmTC_9cbbc.dir\\Debug\\cmTC_9cbbc.tlog\\cmTC_9cbbc.lastbuildstate".
-        Done Building Project "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-n1na9u\\cmTC_9cbbc.vcxproj" (default targets).
+          Deleting file "cmTC_29d5b.dir\\Debug\\cmTC_29d5b.tlog\\unsuccessfulbuild".
+          Touching "cmTC_29d5b.dir\\Debug\\cmTC_29d5b.tlog\\cmTC_29d5b.lastbuildstate".
+        Done Building Project "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-rvkmcg\\cmTC_29d5b.vcxproj" (default targets).
         
         Build succeeded.
             0 Warning(s)
             0 Error(s)
         
-        Time Elapsed 00:00:02.55
+        Time Elapsed 00:00:01.07
         
       exitCode: 0
   -
@@ -237,8 +237,8 @@ events:
     checks:
       - "Detecting CXX compiler ABI info"
     directories:
-      source: "C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build/CMakeFiles/CMakeScratch/TryCompile-ftfaym"
-      binary: "C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build/CMakeFiles/CMakeScratch/TryCompile-ftfaym"
+      source: "C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build/CMakeFiles/CMakeScratch/TryCompile-z3f2iu"
+      binary: "C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build/CMakeFiles/CMakeScratch/TryCompile-z3f2iu"
     cmakeVariables:
       CMAKE_CXX_FLAGS: "/DWIN32 /D_WINDOWS /W3 /GR /EHsc"
       CMAKE_CXX_FLAGS_DEBUG: "/MDd /Zi /Ob0 /Od /RTC1"
@@ -248,49 +248,49 @@ events:
       variable: "CMAKE_CXX_ABI_COMPILED"
       cached: true
       stdout: |
-        Change Dir: 'C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build/CMakeFiles/CMakeScratch/TryCompile-ftfaym'
+        Change Dir: 'C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build/CMakeFiles/CMakeScratch/TryCompile-z3f2iu'
         
-        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/MSBuild/Current/Bin/amd64/MSBuild.exe" cmTC_5c0cc.vcxproj /p:Configuration=Debug /p:Platform=x64 /p:VisualStudioVersion=17.0 /v:n
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/MSBuild/Current/Bin/amd64/MSBuild.exe" cmTC_17eda.vcxproj /p:Configuration=Debug /p:Platform=x64 /p:VisualStudioVersion=17.0 /v:n
         MSBuild version 17.14.40+3e7442088 for .NET Framework
-        Build started 12-08-2026 17:14:46.
+        Build started 13-08-2026 08:14:03.
         
-        Project "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-ftfaym\\cmTC_5c0cc.vcxproj" on node 1 (default targets).
+        Project "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-z3f2iu\\cmTC_17eda.vcxproj" on node 1 (default targets).
         PrepareForBuild:
-          Creating directory "cmTC_5c0cc.dir\\Debug\\".
+          Creating directory "cmTC_17eda.dir\\Debug\\".
           Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
-          Creating directory "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-ftfaym\\Debug\\".
-          Creating directory "cmTC_5c0cc.dir\\Debug\\cmTC_5c0cc.tlog\\".
+          Creating directory "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-z3f2iu\\Debug\\".
+          Creating directory "cmTC_17eda.dir\\Debug\\cmTC_17eda.tlog\\".
         InitializeBuildStatus:
-          Creating "cmTC_5c0cc.dir\\Debug\\cmTC_5c0cc.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
-          Touching "cmTC_5c0cc.dir\\Debug\\cmTC_5c0cc.tlog\\unsuccessfulbuild".
+          Creating "cmTC_17eda.dir\\Debug\\cmTC_17eda.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
+          Touching "cmTC_17eda.dir\\Debug\\cmTC_17eda.tlog\\unsuccessfulbuild".
         VcpkgTripletSelection:
           Using triplet "x64-windows" from "C:\\vcpkg\\installed\\x64-windows\\"
           Using normalized configuration "Debug"
         ClCompile:
-          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\CL.exe /c /I"C:\\vcpkg\\installed\\x64-windows\\include" /Zi /W3 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D WIN32 /D _WINDOWS /D "CMAKE_INTDIR=\\"Debug\\"" /EHsc /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /GR /Fo"cmTC_5c0cc.dir\\Debug\\\\" /Fd"cmTC_5c0cc.dir\\Debug\\vc143.pdb" /external:W3 /Gd /TP /errorReport:queue "C:\\Program Files\\CMake\\share\\cmake-3.31\\Modules\\CMakeCXXCompilerABI.cpp"
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\CL.exe /c /I"C:\\vcpkg\\installed\\x64-windows\\include" /Zi /W3 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D WIN32 /D _WINDOWS /D "CMAKE_INTDIR=\\"Debug\\"" /EHsc /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /GR /Fo"cmTC_17eda.dir\\Debug\\\\" /Fd"cmTC_17eda.dir\\Debug\\vc143.pdb" /external:W3 /Gd /TP /errorReport:queue "C:\\Program Files\\CMake\\share\\cmake-3.31\\Modules\\CMakeCXXCompilerABI.cpp"
           Microsoft (R) C/C++ Optimizing Compiler Version 19.44.35225 for x64
           Copyright (C) Microsoft Corporation.  All rights reserved.
-          cl /c /I"C:\\vcpkg\\installed\\x64-windows\\include" /Zi /W3 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D WIN32 /D _WINDOWS /D "CMAKE_INTDIR=\\"Debug\\"" /EHsc /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /GR /Fo"cmTC_5c0cc.dir\\Debug\\\\" /Fd"cmTC_5c0cc.dir\\Debug\\vc143.pdb" /external:W3 /Gd /TP /errorReport:queue "C:\\Program Files\\CMake\\share\\cmake-3.31\\Modules\\CMakeCXXCompilerABI.cpp"
+          cl /c /I"C:\\vcpkg\\installed\\x64-windows\\include" /Zi /W3 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D WIN32 /D _WINDOWS /D "CMAKE_INTDIR=\\"Debug\\"" /EHsc /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /GR /Fo"cmTC_17eda.dir\\Debug\\\\" /Fd"cmTC_17eda.dir\\Debug\\vc143.pdb" /external:W3 /Gd /TP /errorReport:queue "C:\\Program Files\\CMake\\share\\cmake-3.31\\Modules\\CMakeCXXCompilerABI.cpp"
           CMakeCXXCompilerABI.cpp
         Link:
-          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\link.exe /ERRORREPORT:QUEUE /OUT:"C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-ftfaym\\Debug\\cmTC_5c0cc.exe" /INCREMENTAL /ILK:"cmTC_5c0cc.dir\\Debug\\cmTC_5c0cc.ilk" /NOLOGO /LIBPATH:"C:\\vcpkg\\installed\\x64-windows\\debug\\lib" /LIBPATH:"C:\\vcpkg\\installed\\x64-windows\\debug\\lib\\manual-link" kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib "C:\\vcpkg\\installed\\x64-windows\\debug\\lib\\*.lib" /MANIFEST /MANIFESTUAC:"level='asInvoker' uiAccess='false'" /manifest:embed /DEBUG /PDB:"C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build/CMakeFiles/CMakeScratch/TryCompile-ftfaym/Debug/cmTC_5c0cc.pdb" /SUBSYSTEM:CONSOLE /TLBID:1 /DYNAMICBASE /NXCOMPAT /IMPLIB:"C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build/CMakeFiles/CMakeScratch/TryCompile-ftfaym/Debug/cmTC_5c0cc.lib" /MACHINE:X64  /machine:x64 cmTC_5c0cc.dir\\Debug\\CMakeCXXCompilerABI.obj
-          cmTC_5c0cc.vcxproj -> C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-ftfaym\\Debug\\cmTC_5c0cc.exe
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\link.exe /ERRORREPORT:QUEUE /OUT:"C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-z3f2iu\\Debug\\cmTC_17eda.exe" /INCREMENTAL /ILK:"cmTC_17eda.dir\\Debug\\cmTC_17eda.ilk" /NOLOGO /LIBPATH:"C:\\vcpkg\\installed\\x64-windows\\debug\\lib" /LIBPATH:"C:\\vcpkg\\installed\\x64-windows\\debug\\lib\\manual-link" kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib "C:\\vcpkg\\installed\\x64-windows\\debug\\lib\\*.lib" /MANIFEST /MANIFESTUAC:"level='asInvoker' uiAccess='false'" /manifest:embed /DEBUG /PDB:"C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build/CMakeFiles/CMakeScratch/TryCompile-z3f2iu/Debug/cmTC_17eda.pdb" /SUBSYSTEM:CONSOLE /TLBID:1 /DYNAMICBASE /NXCOMPAT /IMPLIB:"C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build/CMakeFiles/CMakeScratch/TryCompile-z3f2iu/Debug/cmTC_17eda.lib" /MACHINE:X64  /machine:x64 cmTC_17eda.dir\\Debug\\CMakeCXXCompilerABI.obj
+          cmTC_17eda.vcxproj -> C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-z3f2iu\\Debug\\cmTC_17eda.exe
         AppLocalFromInstalled:
-          pwsh.exe -ExecutionPolicy Bypass -noprofile -File "C:\\vcpkg\\scripts\\buildsystems\\msbuild\\applocal.ps1" "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-ftfaym\\Debug\\cmTC_5c0cc.exe" "C:\\vcpkg\\installed\\x64-windows\\debug\\bin" "cmTC_5c0cc.dir\\Debug\\cmTC_5c0cc.tlog\\cmTC_5c0cc.write.1u.tlog" "cmTC_5c0cc.dir\\Debug\\vcpkg.applocal.log"
+          pwsh.exe -ExecutionPolicy Bypass -noprofile -File "C:\\vcpkg\\scripts\\buildsystems\\msbuild\\applocal.ps1" "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-z3f2iu\\Debug\\cmTC_17eda.exe" "C:\\vcpkg\\installed\\x64-windows\\debug\\bin" "cmTC_17eda.dir\\Debug\\cmTC_17eda.tlog\\cmTC_17eda.write.1u.tlog" "cmTC_17eda.dir\\Debug\\vcpkg.applocal.log"
           'pwsh.exe' is not recognized as an internal or external command,
           operable program or batch file.
-          The command "pwsh.exe -ExecutionPolicy Bypass -noprofile -File "C:\\vcpkg\\scripts\\buildsystems\\msbuild\\applocal.ps1" "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-ftfaym\\Debug\\cmTC_5c0cc.exe" "C:\\vcpkg\\installed\\x64-windows\\debug\\bin" "cmTC_5c0cc.dir\\Debug\\cmTC_5c0cc.tlog\\cmTC_5c0cc.write.1u.tlog" "cmTC_5c0cc.dir\\Debug\\vcpkg.applocal.log"" exited with code 9009.
-          "C:\\windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -ExecutionPolicy Bypass -noprofile -File "C:\\vcpkg\\scripts\\buildsystems\\msbuild\\applocal.ps1" "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-ftfaym\\Debug\\cmTC_5c0cc.exe" "C:\\vcpkg\\installed\\x64-windows\\debug\\bin" "cmTC_5c0cc.dir\\Debug\\cmTC_5c0cc.tlog\\cmTC_5c0cc.write.1u.tlog" "cmTC_5c0cc.dir\\Debug\\vcpkg.applocal.log"
+          The command "pwsh.exe -ExecutionPolicy Bypass -noprofile -File "C:\\vcpkg\\scripts\\buildsystems\\msbuild\\applocal.ps1" "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-z3f2iu\\Debug\\cmTC_17eda.exe" "C:\\vcpkg\\installed\\x64-windows\\debug\\bin" "cmTC_17eda.dir\\Debug\\cmTC_17eda.tlog\\cmTC_17eda.write.1u.tlog" "cmTC_17eda.dir\\Debug\\vcpkg.applocal.log"" exited with code 9009.
+          "C:\\windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -ExecutionPolicy Bypass -noprofile -File "C:\\vcpkg\\scripts\\buildsystems\\msbuild\\applocal.ps1" "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-z3f2iu\\Debug\\cmTC_17eda.exe" "C:\\vcpkg\\installed\\x64-windows\\debug\\bin" "cmTC_17eda.dir\\Debug\\cmTC_17eda.tlog\\cmTC_17eda.write.1u.tlog" "cmTC_17eda.dir\\Debug\\vcpkg.applocal.log"
         FinalizeBuildStatus:
-          Deleting file "cmTC_5c0cc.dir\\Debug\\cmTC_5c0cc.tlog\\unsuccessfulbuild".
-          Touching "cmTC_5c0cc.dir\\Debug\\cmTC_5c0cc.tlog\\cmTC_5c0cc.lastbuildstate".
-        Done Building Project "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-ftfaym\\cmTC_5c0cc.vcxproj" (default targets).
+          Deleting file "cmTC_17eda.dir\\Debug\\cmTC_17eda.tlog\\unsuccessfulbuild".
+          Touching "cmTC_17eda.dir\\Debug\\cmTC_17eda.tlog\\cmTC_17eda.lastbuildstate".
+        Done Building Project "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-z3f2iu\\cmTC_17eda.vcxproj" (default targets).
         
         Build succeeded.
             0 Warning(s)
             0 Error(s)
         
-        Time Elapsed 00:00:02.65
+        Time Elapsed 00:00:00.97
         
       exitCode: 0
   -
@@ -332,8 +332,8 @@ events:
     checks:
       - "Performing Test CMAKE_HAVE_LIBC_PTHREAD"
     directories:
-      source: "C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build/CMakeFiles/CMakeScratch/TryCompile-xfj2dk"
-      binary: "C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build/CMakeFiles/CMakeScratch/TryCompile-xfj2dk"
+      source: "C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build/CMakeFiles/CMakeScratch/TryCompile-z3phbr"
+      binary: "C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build/CMakeFiles/CMakeScratch/TryCompile-z3phbr"
     cmakeVariables:
       CMAKE_C_FLAGS: "/DWIN32 /D_WINDOWS /W3"
       CMAKE_C_FLAGS_DEBUG: "/MDd /Zi /Ob0 /Od /RTC1"
@@ -342,43 +342,43 @@ events:
       variable: "CMAKE_HAVE_LIBC_PTHREAD"
       cached: true
       stdout: |
-        Change Dir: 'C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build/CMakeFiles/CMakeScratch/TryCompile-xfj2dk'
+        Change Dir: 'C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build/CMakeFiles/CMakeScratch/TryCompile-z3phbr'
         
-        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/MSBuild/Current/Bin/amd64/MSBuild.exe" cmTC_2448c.vcxproj /p:Configuration=Debug /p:Platform=x64 /p:VisualStudioVersion=17.0 /v:n
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/MSBuild/Current/Bin/amd64/MSBuild.exe" cmTC_1ab14.vcxproj /p:Configuration=Debug /p:Platform=x64 /p:VisualStudioVersion=17.0 /v:n
         MSBuild version 17.14.40+3e7442088 for .NET Framework
-        Build started 12-08-2026 17:14:49.
+        Build started 13-08-2026 08:14:04.
         
-        Project "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xfj2dk\\cmTC_2448c.vcxproj" on node 1 (default targets).
+        Project "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-z3phbr\\cmTC_1ab14.vcxproj" on node 1 (default targets).
         PrepareForBuild:
-          Creating directory "cmTC_2448c.dir\\Debug\\".
+          Creating directory "cmTC_1ab14.dir\\Debug\\".
           Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
-          Creating directory "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xfj2dk\\Debug\\".
-          Creating directory "cmTC_2448c.dir\\Debug\\cmTC_2448c.tlog\\".
+          Creating directory "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-z3phbr\\Debug\\".
+          Creating directory "cmTC_1ab14.dir\\Debug\\cmTC_1ab14.tlog\\".
         InitializeBuildStatus:
-          Creating "cmTC_2448c.dir\\Debug\\cmTC_2448c.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
-          Touching "cmTC_2448c.dir\\Debug\\cmTC_2448c.tlog\\unsuccessfulbuild".
+          Creating "cmTC_1ab14.dir\\Debug\\cmTC_1ab14.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
+          Touching "cmTC_1ab14.dir\\Debug\\cmTC_1ab14.tlog\\unsuccessfulbuild".
         VcpkgTripletSelection:
           Using triplet "x64-windows" from "C:\\vcpkg\\installed\\x64-windows\\"
           Using normalized configuration "Debug"
         ClCompile:
-          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\CL.exe /c /I"C:\\vcpkg\\installed\\x64-windows\\include" /Zi /W3 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D WIN32 /D _WINDOWS /D CMAKE_HAVE_LIBC_PTHREAD /D "CMAKE_INTDIR=\\"Debug\\"" /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /Fo"cmTC_2448c.dir\\Debug\\\\" /Fd"cmTC_2448c.dir\\Debug\\vc143.pdb" /external:W3 /Gd /TC /errorReport:queue "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xfj2dk\\src.c"
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\CL.exe /c /I"C:\\vcpkg\\installed\\x64-windows\\include" /Zi /W3 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D WIN32 /D _WINDOWS /D CMAKE_HAVE_LIBC_PTHREAD /D "CMAKE_INTDIR=\\"Debug\\"" /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /Fo"cmTC_1ab14.dir\\Debug\\\\" /Fd"cmTC_1ab14.dir\\Debug\\vc143.pdb" /external:W3 /Gd /TC /errorReport:queue "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-z3phbr\\src.c"
           Microsoft (R) C/C++ Optimizing Compiler Version 19.44.35225 for x64
           Copyright (C) Microsoft Corporation.  All rights reserved.
-          cl /c /I"C:\\vcpkg\\installed\\x64-windows\\include" /Zi /W3 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D WIN32 /D _WINDOWS /D CMAKE_HAVE_LIBC_PTHREAD /D "CMAKE_INTDIR=\\"Debug\\"" /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /Fo"cmTC_2448c.dir\\Debug\\\\" /Fd"cmTC_2448c.dir\\Debug\\vc143.pdb" /external:W3 /Gd /TC /errorReport:queue "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xfj2dk\\src.c"
+          cl /c /I"C:\\vcpkg\\installed\\x64-windows\\include" /Zi /W3 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D WIN32 /D _WINDOWS /D CMAKE_HAVE_LIBC_PTHREAD /D "CMAKE_INTDIR=\\"Debug\\"" /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /Fo"cmTC_1ab14.dir\\Debug\\\\" /Fd"cmTC_1ab14.dir\\Debug\\vc143.pdb" /external:W3 /Gd /TC /errorReport:queue "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-z3phbr\\src.c"
           src.c
-        C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xfj2dk\\src.c(1,10): error C1083: Cannot open include file: 'pthread.h': No such file or directory [C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xfj2dk\\cmTC_2448c.vcxproj]
-        Done Building Project "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xfj2dk\\cmTC_2448c.vcxproj" (default targets) -- FAILED.
+        C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-z3phbr\\src.c(1,10): error C1083: Cannot open include file: 'pthread.h': No such file or directory [C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-z3phbr\\cmTC_1ab14.vcxproj]
+        Done Building Project "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-z3phbr\\cmTC_1ab14.vcxproj" (default targets) -- FAILED.
         
         Build FAILED.
         
-        "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xfj2dk\\cmTC_2448c.vcxproj" (default target) (1) ->
+        "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-z3phbr\\cmTC_1ab14.vcxproj" (default target) (1) ->
         (ClCompile target) -> 
-          C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xfj2dk\\src.c(1,10): error C1083: Cannot open include file: 'pthread.h': No such file or directory [C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xfj2dk\\cmTC_2448c.vcxproj]
+          C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-z3phbr\\src.c(1,10): error C1083: Cannot open include file: 'pthread.h': No such file or directory [C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-z3phbr\\cmTC_1ab14.vcxproj]
         
             0 Warning(s)
             1 Error(s)
         
-        Time Elapsed 00:00:01.26
+        Time Elapsed 00:00:00.36
         
       exitCode: 1
   -
@@ -391,8 +391,8 @@ events:
     checks:
       - "Looking for pthread_create in pthreads"
     directories:
-      source: "C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build/CMakeFiles/CMakeScratch/TryCompile-gzzvcq"
-      binary: "C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build/CMakeFiles/CMakeScratch/TryCompile-gzzvcq"
+      source: "C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build/CMakeFiles/CMakeScratch/TryCompile-i06ouz"
+      binary: "C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build/CMakeFiles/CMakeScratch/TryCompile-i06ouz"
     cmakeVariables:
       CMAKE_C_FLAGS: "/DWIN32 /D_WINDOWS /W3"
       CMAKE_C_FLAGS_DEBUG: "/MDd /Zi /Ob0 /Od /RTC1"
@@ -401,45 +401,45 @@ events:
       variable: "CMAKE_HAVE_PTHREADS_CREATE"
       cached: true
       stdout: |
-        Change Dir: 'C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build/CMakeFiles/CMakeScratch/TryCompile-gzzvcq'
+        Change Dir: 'C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build/CMakeFiles/CMakeScratch/TryCompile-i06ouz'
         
-        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/MSBuild/Current/Bin/amd64/MSBuild.exe" cmTC_21c5a.vcxproj /p:Configuration=Debug /p:Platform=x64 /p:VisualStudioVersion=17.0 /v:n
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/MSBuild/Current/Bin/amd64/MSBuild.exe" cmTC_3853f.vcxproj /p:Configuration=Debug /p:Platform=x64 /p:VisualStudioVersion=17.0 /v:n
         MSBuild version 17.14.40+3e7442088 for .NET Framework
-        Build started 12-08-2026 17:14:51.
+        Build started 13-08-2026 08:14:05.
         
-        Project "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-gzzvcq\\cmTC_21c5a.vcxproj" on node 1 (default targets).
+        Project "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-i06ouz\\cmTC_3853f.vcxproj" on node 1 (default targets).
         PrepareForBuild:
-          Creating directory "cmTC_21c5a.dir\\Debug\\".
+          Creating directory "cmTC_3853f.dir\\Debug\\".
           Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
-          Creating directory "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-gzzvcq\\Debug\\".
-          Creating directory "cmTC_21c5a.dir\\Debug\\cmTC_21c5a.tlog\\".
+          Creating directory "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-i06ouz\\Debug\\".
+          Creating directory "cmTC_3853f.dir\\Debug\\cmTC_3853f.tlog\\".
         InitializeBuildStatus:
-          Creating "cmTC_21c5a.dir\\Debug\\cmTC_21c5a.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
-          Touching "cmTC_21c5a.dir\\Debug\\cmTC_21c5a.tlog\\unsuccessfulbuild".
+          Creating "cmTC_3853f.dir\\Debug\\cmTC_3853f.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
+          Touching "cmTC_3853f.dir\\Debug\\cmTC_3853f.tlog\\unsuccessfulbuild".
         VcpkgTripletSelection:
           Using triplet "x64-windows" from "C:\\vcpkg\\installed\\x64-windows\\"
           Using normalized configuration "Debug"
         ClCompile:
-          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\CL.exe /c /I"C:\\vcpkg\\installed\\x64-windows\\include" /Zi /W3 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D WIN32 /D _WINDOWS /D CHECK_FUNCTION_EXISTS=pthread_create /D "CMAKE_INTDIR=\\"Debug\\"" /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /Fo"cmTC_21c5a.dir\\Debug\\\\" /Fd"cmTC_21c5a.dir\\Debug\\vc143.pdb" /external:W3 /Gd /TC /errorReport:queue "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-gzzvcq\\CheckFunctionExists.c"
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\CL.exe /c /I"C:\\vcpkg\\installed\\x64-windows\\include" /Zi /W3 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D WIN32 /D _WINDOWS /D CHECK_FUNCTION_EXISTS=pthread_create /D "CMAKE_INTDIR=\\"Debug\\"" /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /Fo"cmTC_3853f.dir\\Debug\\\\" /Fd"cmTC_3853f.dir\\Debug\\vc143.pdb" /external:W3 /Gd /TC /errorReport:queue "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-i06ouz\\CheckFunctionExists.c"
           Microsoft (R) C/C++ Optimizing Compiler Version 19.44.35225 for x64
           Copyright (C) Microsoft Corporation.  All rights reserved.
-          cl /c /I"C:\\vcpkg\\installed\\x64-windows\\include" /Zi /W3 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D WIN32 /D _WINDOWS /D CHECK_FUNCTION_EXISTS=pthread_create /D "CMAKE_INTDIR=\\"Debug\\"" /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /Fo"cmTC_21c5a.dir\\Debug\\\\" /Fd"cmTC_21c5a.dir\\Debug\\vc143.pdb" /external:W3 /Gd /TC /errorReport:queue "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-gzzvcq\\CheckFunctionExists.c"
+          cl /c /I"C:\\vcpkg\\installed\\x64-windows\\include" /Zi /W3 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D WIN32 /D _WINDOWS /D CHECK_FUNCTION_EXISTS=pthread_create /D "CMAKE_INTDIR=\\"Debug\\"" /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /Fo"cmTC_3853f.dir\\Debug\\\\" /Fd"cmTC_3853f.dir\\Debug\\vc143.pdb" /external:W3 /Gd /TC /errorReport:queue "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-i06ouz\\CheckFunctionExists.c"
           CheckFunctionExists.c
         Link:
-          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\link.exe /ERRORREPORT:QUEUE /OUT:"C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-gzzvcq\\Debug\\cmTC_21c5a.exe" /INCREMENTAL /ILK:"cmTC_21c5a.dir\\Debug\\cmTC_21c5a.ilk" /NOLOGO /LIBPATH:"C:\\vcpkg\\installed\\x64-windows\\debug\\lib" /LIBPATH:"C:\\vcpkg\\installed\\x64-windows\\debug\\lib\\manual-link" pthreads.lib kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib "C:\\vcpkg\\installed\\x64-windows\\debug\\lib\\*.lib" /MANIFEST /MANIFESTUAC:"level='asInvoker' uiAccess='false'" /manifest:embed /DEBUG /PDB:"C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build/CMakeFiles/CMakeScratch/TryCompile-gzzvcq/Debug/cmTC_21c5a.pdb" /SUBSYSTEM:CONSOLE /TLBID:1 /DYNAMICBASE /NXCOMPAT /IMPLIB:"C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build/CMakeFiles/CMakeScratch/TryCompile-gzzvcq/Debug/cmTC_21c5a.lib" /MACHINE:X64  /machine:x64 cmTC_21c5a.dir\\Debug\\CheckFunctionExists.obj
-        LINK : fatal error LNK1104: cannot open file 'pthreads.lib' [C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-gzzvcq\\cmTC_21c5a.vcxproj]
-        Done Building Project "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-gzzvcq\\cmTC_21c5a.vcxproj" (default targets) -- FAILED.
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\link.exe /ERRORREPORT:QUEUE /OUT:"C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-i06ouz\\Debug\\cmTC_3853f.exe" /INCREMENTAL /ILK:"cmTC_3853f.dir\\Debug\\cmTC_3853f.ilk" /NOLOGO /LIBPATH:"C:\\vcpkg\\installed\\x64-windows\\debug\\lib" /LIBPATH:"C:\\vcpkg\\installed\\x64-windows\\debug\\lib\\manual-link" pthreads.lib kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib "C:\\vcpkg\\installed\\x64-windows\\debug\\lib\\*.lib" /MANIFEST /MANIFESTUAC:"level='asInvoker' uiAccess='false'" /manifest:embed /DEBUG /PDB:"C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build/CMakeFiles/CMakeScratch/TryCompile-i06ouz/Debug/cmTC_3853f.pdb" /SUBSYSTEM:CONSOLE /TLBID:1 /DYNAMICBASE /NXCOMPAT /IMPLIB:"C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build/CMakeFiles/CMakeScratch/TryCompile-i06ouz/Debug/cmTC_3853f.lib" /MACHINE:X64  /machine:x64 cmTC_3853f.dir\\Debug\\CheckFunctionExists.obj
+        LINK : fatal error LNK1104: cannot open file 'pthreads.lib' [C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-i06ouz\\cmTC_3853f.vcxproj]
+        Done Building Project "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-i06ouz\\cmTC_3853f.vcxproj" (default targets) -- FAILED.
         
         Build FAILED.
         
-        "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-gzzvcq\\cmTC_21c5a.vcxproj" (default target) (1) ->
+        "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-i06ouz\\cmTC_3853f.vcxproj" (default target) (1) ->
         (Link target) -> 
-          LINK : fatal error LNK1104: cannot open file 'pthreads.lib' [C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-gzzvcq\\cmTC_21c5a.vcxproj]
+          LINK : fatal error LNK1104: cannot open file 'pthreads.lib' [C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-i06ouz\\cmTC_3853f.vcxproj]
         
             0 Warning(s)
             1 Error(s)
         
-        Time Elapsed 00:00:01.20
+        Time Elapsed 00:00:00.38
         
       exitCode: 1
   -
@@ -452,8 +452,8 @@ events:
     checks:
       - "Looking for pthread_create in pthread"
     directories:
-      source: "C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build/CMakeFiles/CMakeScratch/TryCompile-exw45v"
-      binary: "C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build/CMakeFiles/CMakeScratch/TryCompile-exw45v"
+      source: "C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build/CMakeFiles/CMakeScratch/TryCompile-yhm3dm"
+      binary: "C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build/CMakeFiles/CMakeScratch/TryCompile-yhm3dm"
     cmakeVariables:
       CMAKE_C_FLAGS: "/DWIN32 /D_WINDOWS /W3"
       CMAKE_C_FLAGS_DEBUG: "/MDd /Zi /Ob0 /Od /RTC1"
@@ -462,45 +462,45 @@ events:
       variable: "CMAKE_HAVE_PTHREAD_CREATE"
       cached: true
       stdout: |
-        Change Dir: 'C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build/CMakeFiles/CMakeScratch/TryCompile-exw45v'
+        Change Dir: 'C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build/CMakeFiles/CMakeScratch/TryCompile-yhm3dm'
         
-        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/MSBuild/Current/Bin/amd64/MSBuild.exe" cmTC_f8a5d.vcxproj /p:Configuration=Debug /p:Platform=x64 /p:VisualStudioVersion=17.0 /v:n
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/MSBuild/Current/Bin/amd64/MSBuild.exe" cmTC_0c9f5.vcxproj /p:Configuration=Debug /p:Platform=x64 /p:VisualStudioVersion=17.0 /v:n
         MSBuild version 17.14.40+3e7442088 for .NET Framework
-        Build started 12-08-2026 17:14:52.
+        Build started 13-08-2026 08:14:05.
         
-        Project "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-exw45v\\cmTC_f8a5d.vcxproj" on node 1 (default targets).
+        Project "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-yhm3dm\\cmTC_0c9f5.vcxproj" on node 1 (default targets).
         PrepareForBuild:
-          Creating directory "cmTC_f8a5d.dir\\Debug\\".
+          Creating directory "cmTC_0c9f5.dir\\Debug\\".
           Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
-          Creating directory "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-exw45v\\Debug\\".
-          Creating directory "cmTC_f8a5d.dir\\Debug\\cmTC_f8a5d.tlog\\".
+          Creating directory "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-yhm3dm\\Debug\\".
+          Creating directory "cmTC_0c9f5.dir\\Debug\\cmTC_0c9f5.tlog\\".
         InitializeBuildStatus:
-          Creating "cmTC_f8a5d.dir\\Debug\\cmTC_f8a5d.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
-          Touching "cmTC_f8a5d.dir\\Debug\\cmTC_f8a5d.tlog\\unsuccessfulbuild".
+          Creating "cmTC_0c9f5.dir\\Debug\\cmTC_0c9f5.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
+          Touching "cmTC_0c9f5.dir\\Debug\\cmTC_0c9f5.tlog\\unsuccessfulbuild".
         VcpkgTripletSelection:
           Using triplet "x64-windows" from "C:\\vcpkg\\installed\\x64-windows\\"
           Using normalized configuration "Debug"
         ClCompile:
-          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\CL.exe /c /I"C:\\vcpkg\\installed\\x64-windows\\include" /Zi /W3 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D WIN32 /D _WINDOWS /D CHECK_FUNCTION_EXISTS=pthread_create /D "CMAKE_INTDIR=\\"Debug\\"" /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /Fo"cmTC_f8a5d.dir\\Debug\\\\" /Fd"cmTC_f8a5d.dir\\Debug\\vc143.pdb" /external:W3 /Gd /TC /errorReport:queue "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-exw45v\\CheckFunctionExists.c"
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\CL.exe /c /I"C:\\vcpkg\\installed\\x64-windows\\include" /Zi /W3 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D WIN32 /D _WINDOWS /D CHECK_FUNCTION_EXISTS=pthread_create /D "CMAKE_INTDIR=\\"Debug\\"" /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /Fo"cmTC_0c9f5.dir\\Debug\\\\" /Fd"cmTC_0c9f5.dir\\Debug\\vc143.pdb" /external:W3 /Gd /TC /errorReport:queue "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-yhm3dm\\CheckFunctionExists.c"
           Microsoft (R) C/C++ Optimizing Compiler Version 19.44.35225 for x64
           Copyright (C) Microsoft Corporation.  All rights reserved.
-          cl /c /I"C:\\vcpkg\\installed\\x64-windows\\include" /Zi /W3 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D WIN32 /D _WINDOWS /D CHECK_FUNCTION_EXISTS=pthread_create /D "CMAKE_INTDIR=\\"Debug\\"" /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /Fo"cmTC_f8a5d.dir\\Debug\\\\" /Fd"cmTC_f8a5d.dir\\Debug\\vc143.pdb" /external:W3 /Gd /TC /errorReport:queue "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-exw45v\\CheckFunctionExists.c"
+          cl /c /I"C:\\vcpkg\\installed\\x64-windows\\include" /Zi /W3 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D WIN32 /D _WINDOWS /D CHECK_FUNCTION_EXISTS=pthread_create /D "CMAKE_INTDIR=\\"Debug\\"" /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /Fo"cmTC_0c9f5.dir\\Debug\\\\" /Fd"cmTC_0c9f5.dir\\Debug\\vc143.pdb" /external:W3 /Gd /TC /errorReport:queue "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-yhm3dm\\CheckFunctionExists.c"
           CheckFunctionExists.c
         Link:
-          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\link.exe /ERRORREPORT:QUEUE /OUT:"C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-exw45v\\Debug\\cmTC_f8a5d.exe" /INCREMENTAL /ILK:"cmTC_f8a5d.dir\\Debug\\cmTC_f8a5d.ilk" /NOLOGO /LIBPATH:"C:\\vcpkg\\installed\\x64-windows\\debug\\lib" /LIBPATH:"C:\\vcpkg\\installed\\x64-windows\\debug\\lib\\manual-link" pthread.lib kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib "C:\\vcpkg\\installed\\x64-windows\\debug\\lib\\*.lib" /MANIFEST /MANIFESTUAC:"level='asInvoker' uiAccess='false'" /manifest:embed /DEBUG /PDB:"C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build/CMakeFiles/CMakeScratch/TryCompile-exw45v/Debug/cmTC_f8a5d.pdb" /SUBSYSTEM:CONSOLE /TLBID:1 /DYNAMICBASE /NXCOMPAT /IMPLIB:"C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build/CMakeFiles/CMakeScratch/TryCompile-exw45v/Debug/cmTC_f8a5d.lib" /MACHINE:X64  /machine:x64 cmTC_f8a5d.dir\\Debug\\CheckFunctionExists.obj
-        LINK : fatal error LNK1104: cannot open file 'pthread.lib' [C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-exw45v\\cmTC_f8a5d.vcxproj]
-        Done Building Project "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-exw45v\\cmTC_f8a5d.vcxproj" (default targets) -- FAILED.
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\link.exe /ERRORREPORT:QUEUE /OUT:"C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-yhm3dm\\Debug\\cmTC_0c9f5.exe" /INCREMENTAL /ILK:"cmTC_0c9f5.dir\\Debug\\cmTC_0c9f5.ilk" /NOLOGO /LIBPATH:"C:\\vcpkg\\installed\\x64-windows\\debug\\lib" /LIBPATH:"C:\\vcpkg\\installed\\x64-windows\\debug\\lib\\manual-link" pthread.lib kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib "C:\\vcpkg\\installed\\x64-windows\\debug\\lib\\*.lib" /MANIFEST /MANIFESTUAC:"level='asInvoker' uiAccess='false'" /manifest:embed /DEBUG /PDB:"C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build/CMakeFiles/CMakeScratch/TryCompile-yhm3dm/Debug/cmTC_0c9f5.pdb" /SUBSYSTEM:CONSOLE /TLBID:1 /DYNAMICBASE /NXCOMPAT /IMPLIB:"C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build/CMakeFiles/CMakeScratch/TryCompile-yhm3dm/Debug/cmTC_0c9f5.lib" /MACHINE:X64  /machine:x64 cmTC_0c9f5.dir\\Debug\\CheckFunctionExists.obj
+        LINK : fatal error LNK1104: cannot open file 'pthread.lib' [C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-yhm3dm\\cmTC_0c9f5.vcxproj]
+        Done Building Project "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-yhm3dm\\cmTC_0c9f5.vcxproj" (default targets) -- FAILED.
         
         Build FAILED.
         
-        "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-exw45v\\cmTC_f8a5d.vcxproj" (default target) (1) ->
+        "C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-yhm3dm\\cmTC_0c9f5.vcxproj" (default target) (1) ->
         (Link target) -> 
-          LINK : fatal error LNK1104: cannot open file 'pthread.lib' [C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-exw45v\\cmTC_f8a5d.vcxproj]
+          LINK : fatal error LNK1104: cannot open file 'pthread.lib' [C:\\Users\\Fatek\\Desktop\\VS_proj\\fatek_com_api\\Communication_API\\tests_full_coverage\\build\\CMakeFiles\\CMakeScratch\\TryCompile-yhm3dm\\cmTC_0c9f5.vcxproj]
         
             0 Warning(s)
             1 Error(s)
         
-        Time Elapsed 00:00:01.16
+        Time Elapsed 00:00:00.43
         
       exitCode: 1
 ...

@@ -594,7 +594,7 @@
          <a href="https://www.fatek.com/en" target="_blank">fatek.com</a>
        </p>
        <p class="footer-version">
-         Version 1.0.10 · Last Updated 2026-08-12
+         Version 1.0.10 · Last Updated 2026-08-13
        </p>
      </footer>
 

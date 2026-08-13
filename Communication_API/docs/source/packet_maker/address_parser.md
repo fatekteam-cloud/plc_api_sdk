@@ -401,4 +401,4 @@ void log_read(const ParsedAddress* addr, uint32_t value) {
 ```
 
 ## Version 
-Version: 1.0.10 | Last Updated: 2026-08-12
+Version: 1.0.10 | Last Updated: 2026-08-13

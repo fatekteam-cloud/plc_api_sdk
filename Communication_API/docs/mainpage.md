@@ -335,10 +335,9 @@ ctest -C Release
 ```
 
 ## Contact
-- Support: support@fatek.com
 - Website: https://fatek.com
 - Documentation: [`Full Documentation`](https://www.fatek.com/en/download.php)
 
 
-**Version:** 1.0.10 | **Last Updated:** 2026-08-12
+**Version:** 1.0.10 | **Last Updated:** 2026-08-13
 

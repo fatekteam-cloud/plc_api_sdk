@@ -107,4 +107,4 @@ The client automatically selects the appropriate transport based on connection t
 - [Python Bindings](../python_binding/mplc_bindings.md) - Python interface
 
 ## Version
-Version: 1.0.10 | Last Updated: 2026-08-12
+Version: 1.0.10 | Last Updated: 2026-08-13

@@ -129,4 +129,4 @@ Expected Output: `0xA184` (internal) → Frame order: 0xA1 (High), 0x84 (Low)
 - [fatek_build_query()](fatek_protocol.md/#fatek_build_query) - Automatically calls this function
 
 ## Version 
-Version: 1.0.10 | Last Updated: 2026-08-12
+Version: 1.0.10 | Last Updated: 2026-08-13

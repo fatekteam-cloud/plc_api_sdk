@@ -549,4 +549,4 @@ serial_close(&conn);
 ```
 
 ## Version
-Version: 1.0.10 | Last Updated: 2026-08-12
+Version: 1.0.10 | Last Updated: 2026-08-13
