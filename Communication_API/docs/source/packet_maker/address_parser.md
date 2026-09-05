@@ -1,6 +1,6 @@
 # PLC Address String Parser
 
-[![Version](https://img.shields.io/badge/version-1.0.10-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.11-blue)]()
 **File:** `address_parser.h` / `address_parser.c` | **Module:** [`packet_maker`](packet_maker.md)
 
 ## Overview
@@ -9,7 +9,7 @@ This module parses PLC address strings (e.g., "D100", "Y10", "DD200") into devic
 ## Related Examples
 > **💡 Note:** All example source files are installed with the SDK.
 ```
-(C:/Program Files/MPlcSDK_V1.0.10/MPLC_examples/)
+(C:/Program Files/MPlcSDK_V1.0.11/MPLC_examples/)
 ```
 
 | Example | Description |
@@ -401,4 +401,4 @@ void log_read(const ParsedAddress* addr, uint32_t value) {
 ```
 
 ## Version 
-Version: 1.0.10 | Last Updated: 2026-08-13
+Version: 1.0.11 | Last Updated: 2026-09-04

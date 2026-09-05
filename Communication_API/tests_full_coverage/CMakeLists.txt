@@ -32,6 +32,7 @@ endif()
 # ============================================================================
 include_directories(
     ${API_ROOT}/packet_maker/include
+    ${API_ROOT}/packet_maker/src
     ${API_ROOT}/client_lib/include
     ${API_ROOT}/client_lib/src
     ${API_ROOT}/cpp_wrapper/include

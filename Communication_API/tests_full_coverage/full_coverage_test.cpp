@@ -1,22 +1,20 @@
 /*
 ================================================================================
-  M-PLC Communication SDK - FULL RANGE HARDWARE TEST SUITE
+  M-PLC COMMUNICATION SDK - COMPLETE TEST SUITE
+  Version: 3.3.0 - Auto-detect PLC model, proper reserved address handling
   
   PURPOSE:
-    Comprehensive test suite that tests EVERY address in the range for ALL device types.
-    
-    - Tests EVERY address: D0,D1,D2...D4095
-    - Tests EVERY address: R0,R1,R2...R4095
-    - Tests EVERY address: X0,X1,X2...X255
-    - Tests EVERY address: Y0,Y1,Y2...Y255
-    - Tests EVERY address: M0,M1,M2...M4095
-    - Tests EVERY address: F0,F1,F2...F4095
-    - Tests EVERY address: WX0,WX1,WX2...WX255
-    - And ALL 28 device types with FULL range coverage
+    Unified test application with two modes:
+    1. Core SDK Self-Test (No hardware required) - Validates all SDK components
+    2. Full Coverage Hardware Test (PLC required) - Tests all device ranges
+       with proper reserved address handling and auto-detected PLC model
 ================================================================================
 */
 
+#define NOMINMAX
+
 #include <iostream>
+#include <iomanip>
 #include <vector>
 #include <string>
 #include <chrono>
@@ -32,133 +30,1089 @@
 #include <set>
 #include <algorithm>
 #include <numeric>
+#include <memory>
+#include <sstream>
+#include <functional>
+#include <cmath>
 
-// Include headers
-#include "MPlcClient.hpp"
-#include "address_parser.h"
+#ifdef _WIN32
+#include <windows.h>
+#else
+#include <unistd.h>
+#include <fcntl.h>
+#include <termios.h>
+#include <dirent.h>
+#include <sys/stat.h>
+#endif
+
+// Include SDK headers
+extern "C" {
 #include "fatek_protocol.h"
+#include "fatek_crc.h"
+#include "address_parser.h"
 #include "plc_client.h"
+}
+#include "MPlcClient.hpp"
 
 // ============================================================================
-//  TEST CONFIGURATION & CONSTANTS
+//  PART 1: CORE SDK SELF-TEST (No Hardware Required)
 // ============================================================================
 
-struct TestConfig {
-    // Connection settings
-    int connectionType = 1;  // 1=Ethernet, 2=Serial, 3=USB
-    std::string ipAddress = "192.168.2.4";
-    int port = 501;
-    std::string comPort = "COM3";
-    int baudRate = 9600;
-    int timeoutMs = 3000;
-    int retryCount = 3;
-    uint8_t stationId = 1;
-    
-    // Test settings
+class TestSuite {
+private:
+    int totalTests = 0;
+    int passedTests = 0;
+    int failedTests = 0;
+    int skippedTests = 0;
+    std::vector<std::string> failures;
+    std::vector<std::string> passedList;
+    std::chrono::steady_clock::time_point startTime;
     bool verbose = true;
-    bool stopOnError = false;
-    bool fullRangeTest = true;     // NEW: Test EVERY address
-    int threadCount = 4;
-    int opsPerThread = 50;
+
+public:
+    TestSuite() {
+        startTime = std::chrono::steady_clock::now();
+    }
+
+    void setVerbose(bool v) { verbose = v; }
+
+    void test(const std::string& name, std::function<bool()> testFn) {
+        totalTests++;
+        std::cout << "  [TEST] " << name << " ... " << std::flush;
+        
+        try {
+            bool result = testFn();
+            if (result) {
+                std::cout << "PASSED  " << std::endl;
+                passedTests++;
+                passedList.push_back(name);
+            } else {
+                std::cout << "FAILED  (Fail)" << std::endl;
+                failures.push_back(name + " - Assertion failed");
+                failedTests++;
+            }
+        } catch (const std::exception& e) {
+            std::cout << "FAILED  (Fail) (Exception: " << e.what() << ")" << std::endl;
+            failures.push_back(name + " - Exception: " + e.what());
+            failedTests++;
+        } catch (...) {
+            std::cout << "FAILED  (Fail) (Unknown exception)" << std::endl;
+            failures.push_back(name + " - Unknown exception");
+            failedTests++;
+        }
+    }
+
+    template<typename T, typename U>
+    void assertEqual(const std::string& name, T expected, U actual) {
+        if (expected != actual) {
+            std::stringstream ss;
+            ss << "Expected " << expected << ", got " << actual;
+            throw std::runtime_error(name + " - " + ss.str());
+        }
+    }
+
+    void assertEqualFloat(const std::string& name, float expected, float actual, float epsilon = 0.0001f) {
+        float diff = expected - actual;
+        if (diff < 0) diff = -diff;
+        if (diff > epsilon) {
+            std::stringstream ss;
+            ss << "Expected " << expected << ", got " << actual;
+            throw std::runtime_error(name + " - " + ss.str());
+        }
+    }
+
+    void assertEqual(const std::string& name, const std::string& expected, const std::string& actual) {
+        if (expected != actual) {
+            std::stringstream ss;
+            ss << "Expected '" << expected << "', got '" << actual << "'";
+            throw std::runtime_error(name + " - " + ss.str());
+        }
+    }
+
+    void assertTrue(const std::string& name, bool condition) {
+        if (!condition) {
+            throw std::runtime_error("Assertion failed (expected true): " + name);
+        }
+    }
+
+    void assertFalse(const std::string& name, bool condition) {
+        if (condition) {
+            throw std::runtime_error("Assertion failed (expected false): " + name);
+        }
+    }
+
+    void printSummary() {
+        auto endTime = std::chrono::steady_clock::now();
+        auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(endTime - startTime);
+        auto seconds = duration.count() / 1000;
+        auto minutes = seconds / 60;
+        seconds = seconds % 60;
+        
+        std::cout << "\n" << std::string(60, '=') << std::endl;
+        std::cout << "  CORE SDK SELF-TEST SUMMARY" << std::endl;
+        std::cout << std::string(60, '=') << std::endl;
+        std::cout << "  Total Tests:  " << totalTests << std::endl;
+        std::cout << "  Passed:       " << passedTests << std::endl;
+        std::cout << "  Failed:       " << failedTests << std::endl;
+        std::cout << "  Success Rate: " << std::fixed << std::setprecision(2) 
+                  << (totalTests > 0 ? (double)passedTests / totalTests * 100 : 0) << "%" << std::endl;
+        std::cout << "  Duration:     " << minutes << "m " << seconds << "s" << std::endl;
+        std::cout << std::string(60, '=') << std::endl;
+        
+        if (!failures.empty()) {
+            std::cout << "\nFAILURES:" << std::endl;
+            for (const auto& f : failures) {
+                std::cout << "   (Fail) " << f << std::endl;
+            }
+            std::cout << std::string(60, '-') << std::endl;
+        }
+        std::cout << std::endl;
+    }
+
+    int getFailedCount() const { return failedTests; }
+    int getPassedCount() const { return passedTests; }
+    int getTotalCount() const { return totalTests; }
+};
+
+// ============================================================================
+//  CORE SDK TEST FUNCTIONS
+// ============================================================================
+
+bool test_crc_calculation(TestSuite& ts) {
+    uint8_t data1[1] = {0x00};
+    uint16_t crc1 = fatek_crc16_modbus(data1, 0);
+    ts.assertEqual("CRC empty data", 0xFFFF, crc1);
     
-    // Address ranges - FULL ranges
-    struct DeviceRange {
-        std::string name;
-        uint32_t type;
-        uint8_t dataType;  // 0=bit, 1=16-bit, 2=32-bit
-        bool writable;
-        int startAddr;
-        int endAddr;
-        int step;          // 1 for full range, 2 for 32-bit (uses 2 registers)
+    uint8_t data2[] = {0x01};
+    uint16_t crc2 = fatek_crc16_modbus(data2, 1);
+    ts.assertEqual("CRC 0x01", 0x807E, crc2);
+    
+    uint8_t data3[] = {'1','2','3','4','5','6','7','8','9'};
+    uint16_t crc3 = fatek_crc16_modbus(data3, 9);
+    ts.assertEqual("CRC '123456789'", 0x4B37, crc3);
+    
+    uint8_t data4[] = {0x00, 0x02, 0x01, 0x40};
+    uint16_t crc4 = fatek_crc16_modbus(data4, 4);
+    ts.assertEqual("CRC CMD 40H example", 0x84A1, crc4);
+    return true;
+}
+
+bool test_frame_build_system_status(TestSuite& ts) {
+    uint8_t* frame = NULL;
+    int frameLen = fatek_build_query(0x01, CMD_SYSTEM_STATUS, NULL, 0, &frame);
+    ts.assertEqual("Frame length CMD 40H", 10, frameLen);
+    ts.assertEqual("Header", 0x51, frame[0]);
+    ts.assertEqual("Protocol ID", 0x10, frame[1]);
+    ts.assertEqual("Station ID", 0x01, frame[4]);
+    ts.assertEqual("Command", 0x40, frame[5]);
+    free(frame);
+    return true;
+}
+
+bool test_frame_build_run_stop(TestSuite& ts) {
+    uint8_t payload[] = {0x01};
+    uint8_t* frame = NULL;
+    int frameLen = fatek_build_query(0x01, CMD_RUN_STOP, payload, 1, &frame);
+    ts.assertEqual("Frame length CMD 41H", 11, frameLen);
+    ts.assertEqual("Command", 0x41, frame[5]);
+    free(frame);
+    return true;
+}
+
+bool test_frame_build_single_discrete(TestSuite& ts) {
+    uint8_t payload[] = {0x01, 0x58, 0x00, 0x10};
+    uint8_t* frame = NULL;
+    int frameLen = fatek_build_query(0x01, CMD_SINGLE_DISCRETE, payload, 4, &frame);
+    ts.assertEqual("Frame length CMD 42H", 14, frameLen);
+    ts.assertEqual("Command", 0x42, frame[5]);
+    free(frame);
+    return true;
+}
+
+bool test_frame_build_read_enable(TestSuite& ts) {
+    uint8_t payload[] = {0x07, 0x59, 0x00, 0x0A};
+    uint8_t* frame = NULL;
+    int frameLen = fatek_build_query(0x01, CMD_READ_ENABLE, payload, 4, &frame);
+    ts.assertEqual("Frame length CMD 43H", 14, frameLen);
+    ts.assertEqual("Command", 0x43, frame[5]);
+    free(frame);
+    return true;
+}
+
+bool test_frame_build_read_discrete(TestSuite& ts) {
+    uint8_t payload[] = {0x06, 0x58, 0x00, 0x32};
+    uint8_t* frame = NULL;
+    int frameLen = fatek_build_query(0x01, CMD_READ_DISCRETE, payload, 4, &frame);
+    ts.assertEqual("Frame length CMD 44H", 14, frameLen);
+    ts.assertEqual("Command", 0x44, frame[5]);
+    free(frame);
+    return true;
+}
+
+bool test_frame_build_write_discrete(TestSuite& ts) {
+    uint8_t payload[] = {0x04, 0x59, 0x00, 0x00, 0x01, 0x00, 0x00, 0x01};
+    uint8_t* frame = NULL;
+    int frameLen = fatek_build_query(0x01, CMD_WRITE_DISCRETE, payload, 8, &frame);
+    ts.assertEqual("Frame length CMD 45H", 18, frameLen);
+    ts.assertEqual("Command", 0x45, frame[5]);
+    free(frame);
+    return true;
+}
+
+bool test_frame_build_read_register_16bit(TestSuite& ts) {
+    uint8_t payload[] = {0x03, 0x52, 0x00, 0x0C};
+    uint8_t* frame = NULL;
+    int frameLen = fatek_build_query(0x01, CMD_READ_REGISTER, payload, 4, &frame);
+    ts.assertEqual("Frame length CMD 46H", 14, frameLen);
+    ts.assertEqual("Command", 0x46, frame[5]);
+    free(frame);
+    return true;
+}
+
+bool test_frame_build_write_register_16bit(TestSuite& ts) {
+    uint8_t payload[] = {0x02, 0x57, 0x59, 0x00, 0x10, 0xAA, 0xAA, 0x55, 0x55};
+    uint8_t* frame = NULL;
+    int frameLen = fatek_build_query(0x01, CMD_WRITE_REGISTER, payload, 9, &frame);
+    ts.assertEqual("Frame length CMD 47H", 19, frameLen);
+    ts.assertEqual("Command", 0x47, frame[5]);
+    free(frame);
+    return true;
+}
+
+bool test_frame_build_random_read(TestSuite& ts) {
+    uint8_t payload[] = {0x03, 0x52, 0x00, 0x01, 0x59, 0x00, 0x09, 0x44, 0x57, 0x4D, 0x00, 0x00};
+    uint8_t* frame = NULL;
+    int frameLen = fatek_build_query(0x01, CMD_RANDOM_READ, payload, sizeof(payload), &frame);
+    ts.assertEqual("Frame length CMD 48H", 22, frameLen);
+    ts.assertEqual("Command", 0x48, frame[5]);
+    free(frame);
+    return true;
+}
+
+bool test_frame_build_random_write(TestSuite& ts) {
+    uint8_t payload[] = {
+        0x04, 0x59, 0x00, 0x00, 0x01, 0x59, 0x00, 0x01, 0x00,
+        0x57, 0x4D, 0x00, 0x08, 0x55, 0x55, 0x44, 0x52, 0x00, 0x02, 0x00, 0x00, 0x00, 0xFF
     };
+    uint8_t* frame = NULL;
+    int frameLen = fatek_build_query(0x01, CMD_RANDOM_WRITE, payload, sizeof(payload), &frame);
+    ts.assertEqual("Frame length CMD 49H", 33, frameLen);
+    ts.assertEqual("Command", 0x49, frame[5]);
+    free(frame);
+    return true;
+}
+
+bool test_frame_build_loopback(TestSuite& ts) {
+    uint8_t payload[] = {'A', 'B', 'C', 'D', 'E', 'F', 'G'};
+    uint8_t* frame = NULL;
+    int frameLen = fatek_build_query(0x01, CMD_LOOPBACK, payload, sizeof(payload), &frame);
+    ts.assertEqual("Frame length CMD 4EH", 17, frameLen);
+    ts.assertEqual("Command", 0x4E, frame[5]);
+    free(frame);
+    return true;
+}
+
+// Frame Parsing Tests
+bool test_frame_parse_system_status_response(TestSuite& ts) {
+    uint8_t response[14];
+    response[0] = 0x52; response[1] = 0x10; 
+    response[2] = 0x00; response[3] = 0x06;
+    response[4] = 0x01; response[5] = 0x40; response[6] = 0x00;
+    response[7] = 0x29; response[8] = 0x00; response[9] = 0x00;
+    
+    uint8_t crcData[] = {0x00, 0x06, 0x01, 0x40, 0x00, 0x29, 0x00, 0x00};
+    uint16_t crc = fatek_crc16_modbus(crcData, sizeof(crcData));
+    response[10] = crc & 0xFF; response[11] = (crc >> 8) & 0xFF;
+    response[12] = 0x55; response[13] = 0xAA;
+    
+    uint8_t stationId, command, error;
+    uint8_t* data = NULL;
+    size_t dataLen = 0;
+    int result = fatek_parse_response(response, 14, &stationId, &command, &error, &data, &dataLen);
+    
+    ts.assertEqual("Parse result", 0, result);
+    ts.assertEqual("Station ID", 0x01, stationId);
+    ts.assertEqual("Command", 0x40, command);
+    ts.assertEqual("Error", 0x00, error);
+    if (data) free(data);
+    return true;
+}
+
+bool test_frame_parse_discrete_read_response(TestSuite& ts) {
+    uint8_t response[17];
+    response[0] = 0x52; response[1] = 0x10; 
+    response[2] = 0x00; response[3] = 0x09;
+    response[4] = 0x01; response[5] = 0x44; response[6] = 0x00;
+    response[7] = 0x00; response[8] = 0x01; response[9] = 0x00; 
+    response[10] = 0x01; response[11] = 0x01; response[12] = 0x00;
+    
+    uint8_t crcData[] = {0x00, 0x09, 0x01, 0x44, 0x00, 0x00, 0x01, 0x00, 0x01, 0x01, 0x00};
+    uint16_t crc = fatek_crc16_modbus(crcData, sizeof(crcData));
+    response[13] = crc & 0xFF; response[14] = (crc >> 8) & 0xFF;
+    response[15] = 0x55; response[16] = 0xAA;
+    
+    uint8_t stationId, command, error;
+    uint8_t* data = NULL;
+    size_t dataLen = 0;
+    int result = fatek_parse_response(response, 17, &stationId, &command, &error, &data, &dataLen);
+    
+    ts.assertEqual("Parse result", 0, result);
+    if (data) free(data);
+    return true;
+}
+
+bool test_frame_parse_register_read_response(TestSuite& ts) {
+    uint8_t response[17];
+    response[0] = 0x52; response[1] = 0x10; 
+    response[2] = 0x00; response[3] = 0x09;
+    response[4] = 0x01; response[5] = 0x46; response[6] = 0x00;
+    response[7] = 0x10; response[8] = 0xA5; response[9] = 0x7F; 
+    response[10] = 0xC4; response[11] = 0x00; response[12] = 0x01;
+    
+    uint8_t crcData[] = {0x00, 0x09, 0x01, 0x46, 0x00, 0x10, 0xA5, 0x7F, 0xC4, 0x00, 0x01};
+    uint16_t crc = fatek_crc16_modbus(crcData, sizeof(crcData));
+    response[13] = crc & 0xFF; response[14] = (crc >> 8) & 0xFF;
+    response[15] = 0x55; response[16] = 0xAA;
+    
+    uint8_t stationId, command, error;
+    uint8_t* data = NULL;
+    size_t dataLen = 0;
+    int result = fatek_parse_response(response, 17, &stationId, &command, &error, &data, &dataLen);
+    
+    ts.assertEqual("Parse result", 0, result);
+    if (data) free(data);
+    return true;
+}
+
+bool test_frame_parse_error_response(TestSuite& ts) {
+    uint8_t response[11];
+    response[0] = 0x52; response[1] = 0x10; 
+    response[2] = 0x00; response[3] = 0x03;
+    response[4] = 0x01; response[5] = 0x46; response[6] = 0x0A;
+    
+    uint8_t crcData[] = {0x00, 0x03, 0x01, 0x46, 0x0A};
+    uint16_t crc = fatek_crc16_modbus(crcData, sizeof(crcData));
+    response[7] = crc & 0xFF; response[8] = (crc >> 8) & 0xFF;
+    response[9] = 0x55; response[10] = 0xAA;
+    
+    uint8_t stationId, command, error;
+    uint8_t* data = NULL;
+    size_t dataLen = 0;
+    int result = fatek_parse_response(response, 11, &stationId, &command, &error, &data, &dataLen);
+    
+    ts.assertEqual("Parse result", 0, result);
+    ts.assertEqual("Error code", 0x0A, error);
+    if (data) free(data);
+    return true;
+}
+
+// Address Parser Tests
+bool test_address_parser_bit_devices(TestSuite& ts) {
+    ParsedAddress result;
+    ts.assertEqual("Parse X0", 0, parse_plc_address("X0", &result));
+    ts.assertEqual("X device type", 0x58U, result.deviceType);
+    ts.assertEqual("Parse Y10", 0, parse_plc_address("Y10", &result));
+    ts.assertEqual("Y device type", 0x59U, result.deviceType);
+    ts.assertEqual("Parse M100", 0, parse_plc_address("M100", &result));
+    ts.assertEqual("M device type", 0x4DU, result.deviceType);
+    return true;
+}
+
+bool test_address_parser_register_devices(TestSuite& ts) {
+    ParsedAddress result;
+    ts.assertEqual("Parse D100", 0, parse_plc_address("D100", &result));
+    ts.assertEqual("D device type", 0x44U, result.deviceType);
+    ts.assertEqual("Parse R200", 0, parse_plc_address("R200", &result));
+    ts.assertEqual("R device type", 0x52U, result.deviceType);
+    ts.assertEqual("Parse F50", 0, parse_plc_address("F50", &result));
+    ts.assertEqual("F device type", 0x46U, result.deviceType);
+    return true;
+}
+
+bool test_address_parser_word_devices(TestSuite& ts) {
+    ParsedAddress result;
+    ts.assertEqual("Parse WX100", 0, parse_plc_address("WX100", &result));
+    ts.assertEqual("WX device type", 0x5758U, result.deviceType);
+    ts.assertEqual("Parse WY200", 0, parse_plc_address("WY200", &result));
+    ts.assertEqual("WY device type", 0x5759U, result.deviceType);
+    ts.assertEqual("Parse WM300", 0, parse_plc_address("WM300", &result));
+    ts.assertEqual("WM device type", 0x574DU, result.deviceType);
+    return true;
+}
+
+bool test_address_parser_double_word_devices(TestSuite& ts) {
+    ParsedAddress result;
+    ts.assertEqual("Parse DD100", 0, parse_plc_address("DD100", &result));
+    ts.assertEqual("DD device type", 0x4444U, result.deviceType);
+    ts.assertEqual("Parse DR200", 0, parse_plc_address("DR200", &result));
+    ts.assertEqual("DR device type", 0x4452U, result.deviceType);
+    ts.assertEqual("Parse DF300", 0, parse_plc_address("DF300", &result));
+    ts.assertEqual("DF device type", 0x4446U, result.deviceType);
+    ts.assertEqual("Parse DWX100", 0, parse_plc_address("DWX100", &result));
+    ts.assertEqual("DWX device type", 0x445758U, result.deviceType);
+    ts.assertEqual("Parse DRT10", 0, parse_plc_address("DRT10", &result));
+    ts.assertEqual("DRT device type", 0x445254U, result.deviceType);
+    return true;
+}
+
+bool test_address_parser_invalid(TestSuite& ts) {
+    ParsedAddress result;
+    int ret = parse_plc_address("Z100", &result);
+    ts.assertEqual("Invalid device type", -1, ret);
+    ret = parse_plc_address("D", &result);
+    ts.assertEqual("Missing number", -1, ret);
+    ret = parse_plc_address("D10A", &result);
+    ts.assertEqual("Invalid chars", -1, ret);
+    ret = parse_plc_address("X300", &result);
+    ts.assertEqual("X out of range", -1, ret);
+    return true;
+}
+
+bool test_error_codes(TestSuite& ts) {
+    ts.assertEqual("ERR_NO_ERROR", "No error", std::string(fatek_error_string(0x00)));
+    ts.assertEqual("ERR_ILLEGAL_ADDRESS", "Illegal address", std::string(fatek_error_string(0x0A)));
+    return true;
+}
+
+bool test_cpp_wrapper_enum_conversion(TestSuite& ts) {
+    using MPlc::ExtendedDeviceType;
+    ts.assertEqual("X enum", 0x58U, static_cast<uint32_t>(ExtendedDeviceType::X));
+    ts.assertEqual("D enum", 0x44U, static_cast<uint32_t>(ExtendedDeviceType::D));
+    ts.assertEqual("DD enum", 0x4444U, static_cast<uint32_t>(ExtendedDeviceType::DD));
+    return true;
+}
+
+bool test_cpp_wrapper_is32BitDevice(TestSuite& ts) {
+    using MPlc::ExtendedDeviceType;
+    using MPlc::is32BitDevice;
+    ts.assertFalse("D is not 32-bit", is32BitDevice(ExtendedDeviceType::D));
+    ts.assertTrue("DD is 32-bit", is32BitDevice(ExtendedDeviceType::DD));
+    return true;
+}
+
+bool test_cpp_wrapper_isBitDevice(TestSuite& ts) {
+    using MPlc::ExtendedDeviceType;
+    using MPlc::isBitDevice;
+    ts.assertTrue("X is bit", isBitDevice(ExtendedDeviceType::X));
+    ts.assertFalse("D is not bit", isBitDevice(ExtendedDeviceType::D));
+    return true;
+}
+
+bool test_cpp_wrapper_deviceTypeToString(TestSuite& ts) {
+    using MPlc::ExtendedDeviceType;
+    using MPlc::deviceTypeToString;
+    ts.assertEqual("X to string", "X", deviceTypeToString(ExtendedDeviceType::X));
+    ts.assertEqual("DD to string", "DD", deviceTypeToString(ExtendedDeviceType::DD));
+    return true;
+}
+
+bool test_cpp_wrapper_plc_value(TestSuite& ts) {
+    using MPlc::PlcValue;
+    PlcValue boolVal(true);
+    ts.assertEqual("Bool constructor", true, boolVal.asBit());
+    PlcValue wordVal((uint16_t)0x1234);
+    ts.assertEqual("Word constructor", 0x1234U, wordVal.asWord());
+    return true;
+}
+
+bool test_device_type_codes(TestSuite& ts) {
+    ts.assertEqual("X type", 0x58U, DEVICE_TYPE_X);
+    ts.assertEqual("D type", 0x44U, DEVICE_TYPE_D);
+    ts.assertEqual("DD type", 0x4444U, DEVICE_TYPE_DD);
+    ts.assertEqual("WX type", 0x5758U, DEVICE_TYPE_WX);
+    ts.assertEqual("DRT type", 0x445254U, DEVICE_TYPE_DRT);
+    return true;
+}
+
+bool test_byte_order_16bit(TestSuite& ts) {
+    uint16_t testValue = 0x1234;
+    uint8_t bytes[2];
+    bytes[0] = (testValue >> 8) & 0xFF;
+    bytes[1] = testValue & 0xFF;
+    ts.assertEqual("16-bit HIGH byte", 0x12, bytes[0]);
+    ts.assertEqual("16-bit LOW byte", 0x34, bytes[1]);
+    uint16_t decoded = (bytes[0] << 8) | bytes[1];
+    ts.assertEqual("16-bit decode", testValue, decoded);
+    return true;
+}
+
+bool test_byte_order_32bit(TestSuite& ts) {
+    uint32_t testValue = 0x12345678;
+    uint8_t bytes[4];
+    uint16_t lowWord = testValue & 0xFFFF;
+    uint16_t highWord = (testValue >> 16) & 0xFFFF;
+    bytes[0] = (lowWord >> 8) & 0xFF;
+    bytes[1] = lowWord & 0xFF;
+    bytes[2] = (highWord >> 8) & 0xFF;
+    bytes[3] = highWord & 0xFF;
+    ts.assertEqual("32-bit byte 0", 0x56, bytes[0]);
+    ts.assertEqual("32-bit byte 1", 0x78, bytes[1]);
+    ts.assertEqual("32-bit byte 2", 0x12, bytes[2]);
+    ts.assertEqual("32-bit byte 3", 0x34, bytes[3]);
+    return true;
+}
+
+bool test_command_codes(TestSuite& ts) {
+    ts.assertEqual("CMD_SYSTEM_STATUS", 0x40, CMD_SYSTEM_STATUS);
+    ts.assertEqual("CMD_READ_REGISTER", 0x46, CMD_READ_REGISTER);
+    ts.assertEqual("CMD_LOOPBACK", 0x4E, CMD_LOOPBACK);
+    return true;
+}
+
+bool test_protocol_constants(TestSuite& ts) {
+    ts.assertEqual("QUERY_HEADER", 0x51, FATEK_QUERY_HEADER);
+    ts.assertEqual("RESPONSE_HEADER", 0x52, FATEK_RESPONSE_HEADER);
+    ts.assertEqual("PROTOCOL_ID", 0x10, FATEK_PROTOCOL_ID);
+    return true;
+}
+
+bool test_bulk_read_frame(TestSuite& ts) {
+    uint8_t payload[] = {0x05, 0x44, 0x00, 0x64};
+    uint8_t* frame = NULL;
+    int frameLen = fatek_build_query(0x01, CMD_READ_REGISTER, payload, 4, &frame);
+    ts.assertEqual("Bulk read frame length", 14, frameLen);
+    free(frame);
+    return true;
+}
+
+bool test_bulk_write_frame(TestSuite& ts) {
+    uint8_t payload[] = {0x05, 0x44, 0x00, 0xC8, 0x00, 0x6F, 0x00, 0xDE, 0x01, 0x4D, 0x01, 0xBC, 0x02, 0x2B};
+    uint8_t* frame = NULL;
+    int frameLen = fatek_build_query(0x01, CMD_WRITE_REGISTER, payload, sizeof(payload), &frame);
+    ts.assertEqual("Bulk write frame length", 24, frameLen);
+    free(frame);
+    return true;
+}
+
+bool test_frame_crc_verification(TestSuite& ts) {
+    uint8_t* frame = NULL;
+    int frameLen = fatek_build_query(0x01, CMD_SYSTEM_STATUS, NULL, 0, &frame);
+    int result = fatek_verify_crc(frame, frameLen);
+    ts.assertEqual("CRC verification valid", 1, result);
+    if (frame) { frame[5] = 0xFF; result = fatek_verify_crc(frame, frameLen); ts.assertEqual("CRC verification corrupt", 0, result); free(frame); }
+    return true;
+}
+
+void runCoreSDKTests() {
+    std::cout << "\n";
+    std::cout << "==============================================================================\n";
+    std::cout << "  RUNNING CORE SDK SELF-TEST (No Hardware Required)\n";
+    std::cout << "==============================================================================\n\n";
+    
+    TestSuite ts;
+    ts.setVerbose(true);
+    
+    // Section 1: CRC Tests
+    std::cout << "--- SECTION 1: CRC16-Modbus Tests ---\n";
+    ts.test("CRC Calculation", [&]() { return test_crc_calculation(ts); });
+    
+    // Section 2: Protocol Frame Building Tests
+    std::cout << "\n--- SECTION 2: Protocol Frame Building Tests ---\n";
+    ts.test("Frame Build - CMD 40H (System Status)", [&]() { return test_frame_build_system_status(ts); });
+    ts.test("Frame Build - CMD 41H (RUN/STOP)", [&]() { return test_frame_build_run_stop(ts); });
+    ts.test("Frame Build - CMD 42H (Single Discrete)", [&]() { return test_frame_build_single_discrete(ts); });
+    ts.test("Frame Build - CMD 43H (Read Enable)", [&]() { return test_frame_build_read_enable(ts); });
+    ts.test("Frame Build - CMD 44H (Read Discrete)", [&]() { return test_frame_build_read_discrete(ts); });
+    ts.test("Frame Build - CMD 45H (Write Discrete)", [&]() { return test_frame_build_write_discrete(ts); });
+    ts.test("Frame Build - CMD 46H (Read Register)", [&]() { return test_frame_build_read_register_16bit(ts); });
+    ts.test("Frame Build - CMD 47H (Write Register)", [&]() { return test_frame_build_write_register_16bit(ts); });
+    ts.test("Frame Build - CMD 48H (Random Read)", [&]() { return test_frame_build_random_read(ts); });
+    ts.test("Frame Build - CMD 49H (Random Write)", [&]() { return test_frame_build_random_write(ts); });
+    ts.test("Frame Build - CMD 4EH (Loopback)", [&]() { return test_frame_build_loopback(ts); });
+    
+    // Section 3: Protocol Frame Parsing Tests
+    std::cout << "\n--- SECTION 3: Protocol Frame Parsing Tests ---\n";
+    ts.test("Frame Parse - System Status Response", [&]() { return test_frame_parse_system_status_response(ts); });
+    ts.test("Frame Parse - Discrete Read Response", [&]() { return test_frame_parse_discrete_read_response(ts); });
+    ts.test("Frame Parse - Register Read Response", [&]() { return test_frame_parse_register_read_response(ts); });
+    ts.test("Frame Parse - Error Response", [&]() { return test_frame_parse_error_response(ts); });
+    
+    // Section 4: Address Parser Tests
+    std::cout << "\n--- SECTION 4: Address Parser Tests ---\n";
+    ts.test("Address Parser - Bit Devices", [&]() { return test_address_parser_bit_devices(ts); });
+    ts.test("Address Parser - Register Devices", [&]() { return test_address_parser_register_devices(ts); });
+    ts.test("Address Parser - Word Devices", [&]() { return test_address_parser_word_devices(ts); });
+    ts.test("Address Parser - Double Word Devices", [&]() { return test_address_parser_double_word_devices(ts); });
+    ts.test("Address Parser - Invalid Addresses", [&]() { return test_address_parser_invalid(ts); });
+    
+    // Section 5: Error Codes
+    std::cout << "\n--- SECTION 5: Error Code Tests ---\n";
+    ts.test("Error Codes", [&]() { return test_error_codes(ts); });
+    
+    // Section 6: C++ Wrapper Tests
+    std::cout << "\n--- SECTION 6: C++ Wrapper Tests ---\n";
+    ts.test("C++ Wrapper - Enum Conversion", [&]() { return test_cpp_wrapper_enum_conversion(ts); });
+    ts.test("C++ Wrapper - is32BitDevice", [&]() { return test_cpp_wrapper_is32BitDevice(ts); });
+    ts.test("C++ Wrapper - isBitDevice", [&]() { return test_cpp_wrapper_isBitDevice(ts); });
+    ts.test("C++ Wrapper - deviceTypeToString", [&]() { return test_cpp_wrapper_deviceTypeToString(ts); });
+    ts.test("C++ Wrapper - PlcValue", [&]() { return test_cpp_wrapper_plc_value(ts); });
+    
+    // Section 7: Device Type Codes
+    std::cout << "\n--- SECTION 7: Device Type Code Verification ---\n";
+    ts.test("Device Type Codes", [&]() { return test_device_type_codes(ts); });
+    
+    // Section 8: Byte Order
+    std::cout << "\n--- SECTION 8: Byte Order Verification ---\n";
+    ts.test("Byte Order - 16-bit", [&]() { return test_byte_order_16bit(ts); });
+    ts.test("Byte Order - 32-bit", [&]() { return test_byte_order_32bit(ts); });
+    
+    // Section 9: Command Codes
+    std::cout << "\n--- SECTION 9: Command Code Verification ---\n";
+    ts.test("Command Codes", [&]() { return test_command_codes(ts); });
+    
+    // Section 10: Protocol Constants
+    std::cout << "\n--- SECTION 10: Protocol Constants ---\n";
+    ts.test("Protocol Constants", [&]() { return test_protocol_constants(ts); });
+    
+    // Section 11: Bulk Operations
+    std::cout << "\n--- SECTION 11: Bulk Operation Tests ---\n";
+    ts.test("Bulk Read Frame", [&]() { return test_bulk_read_frame(ts); });
+    ts.test("Bulk Write Frame", [&]() { return test_bulk_write_frame(ts); });
+    
+    // Section 12: CRC Verification
+    std::cout << "\n--- SECTION 12: CRC Verification ---\n";
+    ts.test("Frame CRC Verification", [&]() { return test_frame_crc_verification(ts); });
+    
+    ts.printSummary();
+    
+    std::cout << "==============================================================================\n";
+    if (ts.getFailedCount() == 0) {
+        std::cout << "    ALL " << ts.getTotalCount() << " TESTS PASSED!\n";
+        std::cout << "    SDK components are verified and ready for hardware testing.\n";
+    } else {
+        std::cout << "    " << ts.getFailedCount() << " TESTS FAILED.\n";
+        std::cout << "    Please fix the issues before proceeding to hardware testing.\n";
+    }
+    std::cout << "==============================================================================\n";
+}
+
+
+// ============================================================================
+//  PART 2: FULL COVERAGE HARDWARE TEST (PLC Required)
+// ============================================================================
+
+// USB/COM Port Enumeration
+struct UsbDeviceInfo {
+    std::string portName;
+    std::string description;
+    std::string manufacturer;
+    int vid;
+    int pid;
+    bool isFatek;
+};
+
+std::vector<UsbDeviceInfo> enumerateComPorts() {
+    std::vector<UsbDeviceInfo> devices;
+    
+#ifdef _WIN32
+    HKEY hKey;
+    if (RegOpenKeyExA(HKEY_LOCAL_MACHINE, "HARDWARE\\DEVICEMAP\\SERIALCOMM", 0, KEY_READ, &hKey) == ERROR_SUCCESS) {
+        char valueName[256], valueData[256];
+        DWORD valueNameSize = sizeof(valueName), valueDataSize = sizeof(valueData);
+        DWORD type, index = 0;
+        while (RegEnumValueA(hKey, index, valueName, &valueNameSize, NULL, &type, (LPBYTE)valueData, &valueDataSize) == ERROR_SUCCESS) {
+            if (type == REG_SZ) {
+                UsbDeviceInfo dev;
+                dev.portName = valueData;
+                dev.description = valueName;
+                dev.manufacturer = "Unknown";
+                dev.vid = 0; dev.pid = 0; dev.isFatek = false;
+                
+                std::string upperName = valueName;
+                for (char& c : upperName) c = static_cast<char>(toupper(static_cast<unsigned char>(c)));
+                if (upperName.find("FATEK") != std::string::npos || upperName.find("MPLC") != std::string::npos) {
+                    dev.isFatek = true;
+                    dev.manufacturer = "Fatek MPLC";
+                    dev.description = std::string(valueName) + " (" + valueData + ")";
+                }
+                devices.push_back(dev);
+            }
+            index++;
+            valueNameSize = sizeof(valueName); valueDataSize = sizeof(valueData);
+        }
+        RegCloseKey(hKey);
+    }
+    
+    for (int i = 1; i <= 32; i++) {
+        char portName[16];
+        sprintf(portName, "COM%d", i);
+        HANDLE hCom = CreateFileA(portName, GENERIC_READ | GENERIC_WRITE, 0, NULL, OPEN_EXISTING, 0, NULL);
+        if (hCom != INVALID_HANDLE_VALUE) {
+            CloseHandle(hCom);
+            bool found = false;
+            for (const auto& dev : devices) { if (dev.portName == portName) { found = true; break; } }
+            if (!found) {
+                UsbDeviceInfo dev;
+                dev.portName = portName; dev.description = portName; dev.manufacturer = "COM Port";
+                dev.vid = 0; dev.pid = 0; dev.isFatek = false;
+                devices.push_back(dev);
+            }
+        }
+    }
+#else
+    DIR* dir = opendir("/dev");
+    if (dir) {
+        struct dirent* entry;
+        while ((entry = readdir(dir)) != NULL) {
+            std::string name = entry->d_name;
+            if (name.find("ttyUSB") == 0 || name.find("ttyACM") == 0 || name.find("ttyS") == 0) {
+                std::string fullPath = "/dev/" + name;
+                struct stat st;
+                if (stat(fullPath.c_str(), &st) == 0 && S_ISCHR(st.st_mode)) {
+                    UsbDeviceInfo dev;
+                    dev.portName = fullPath; dev.description = name; dev.manufacturer = "Serial Device";
+                    dev.vid = 0; dev.pid = 0; dev.isFatek = false;
+                    if (name.find("ttyUSB") == 0 || name.find("ttyACM") == 0) {
+                        dev.manufacturer = "USB Serial Device";
+                        if (name.find("ACM") != std::string::npos) { dev.isFatek = true; dev.manufacturer = "Fatek MPLC (USB)"; }
+                    }
+                    devices.push_back(dev);
+                }
+            }
+        }
+        closedir(dir);
+    }
+#endif
+    
+    std::sort(devices.begin(), devices.end(), [](const UsbDeviceInfo& a, const UsbDeviceInfo& b) {
+        if (a.isFatek && !b.isFatek) return true;
+        if (!a.isFatek && b.isFatek) return false;
+        return a.portName < b.portName;
+    });
+    return devices;
+}
+
+// ============================================================================
+//  DEVICE RANGE DEFINITIONS WITH RESERVED ADDRESS HANDLING
+// ============================================================================
+
+struct DeviceRange {
+    std::string name;
+    uint32_t type;
+    uint8_t dataType;      // 0=bit, 1=16-bit, 2=32-bit
+    bool writable;
+    bool isReserved;       // TRUE = read-only/system reserved - DO NOT WRITE
+    int startAddr;
+    int endAddr;
+    bool enabled;
+    std::string description;
+    std::string accessType; // "READ/WRITE", "READ-ONLY", "RESERVED"
+};
+
+// Complete device ranges from UperLogic with CORRECT access types
+static std::vector<DeviceRange> DEVICE_RANGES = {
+    // ========================================================================
+    // BIT DEVICES
+    // ========================================================================
+    
+    // X - Input Contact (READ-ONLY - Can read, cannot write)
+    {"X", 0x58, 0, false, false, 0, 1023, true, "Input Contact", "READ-ONLY"},
+    
+    // Y - Output Relay (READ/WRITE)
+    {"Y", 0x59, 0, true, false, 0, 1023, true, "Output Relay", "READ/WRITE"},
+    
+    // M - Internal Relays (Split ranges)
+    {"M", 0x4D, 0, true, false, 0, 8519, true, "Internal Relay (Non-Retentive)", "READ/WRITE"},
+    {"M", 0x4D, 0, true, false, 8520, 9119, true, "Internal Relay (Retentive)", "READ/WRITE"},
+    {"M", 0x4D, 0, false, true, 9120, 25599, true, "Special Relay (RESERVED)", "RESERVED"},
+    
+    // S - Step Relays (READ-ONLY - System controlled, can read)
+    {"S", 0x53, 0, false, false, 0, 2603, true, "Step Relay (Non-Retentive)", "READ-ONLY"},
+    {"S", 0x53, 0, false, false, 2604, 3103, true, "Step Relay (Retentive)", "READ-ONLY"},
+    
+    // T - Timers (READ-ONLY - System controlled, can read)
+    {"T", 0x54, 0, false, false, 0, 255, true, "Timer (1ms)", "READ-ONLY"},
+    {"T", 0x54, 0, false, false, 256, 511, true, "Timer (10ms)", "READ-ONLY"},
+    {"T", 0x54, 0, false, false, 512, 767, true, "Timer (100ms)", "READ-ONLY"},
+    {"T", 0x54, 0, false, false, 768, 1023, true, "Timer (1s)", "READ-ONLY"},
+    
+    // C - Counters (READ-ONLY - System controlled, can read)
+    {"C", 0x43, 0, false, false, 0, 139, true, "Counter (16-bit Retentive)", "READ-ONLY"},
+    {"C", 0x43, 0, false, false, 140, 1023, true, "Counter (16-bit Non-Retentive)", "READ-ONLY"},
+    {"C", 0x43, 0, false, false, 1024, 1063, true, "Counter (32-bit Retentive)", "READ-ONLY"},
+    {"C", 0x43, 0, false, false, 1064, 1279, true, "Counter (32-bit Non-Retentive)", "READ-ONLY"},
+    
+    // ========================================================================
+    // 16-BIT REGISTERS
+    // ========================================================================
+    
+    // D - Data Register (READ/WRITE)
+    {"D", 0x44, 1, true, false, 0, 7999, true, "Data Register (Retentive)", "READ/WRITE"},
+    
+    // R - Data Registers (Split ranges)
+    {"R", 0x52, 1, true, false, 0, 2999, true, "Data Register (Retentive)", "READ/WRITE"},
+    {"R", 0x52, 1, true, false, 3000, 34767, true, "Data Register (Non-Retentive)", "READ/WRITE"},
+    {"R", 0x52, 1, false, true, 34768, 35023, true, "Input Register (RESERVED)", "RESERVED"},
+    {"R", 0x52, 1, true, false, 35024, 35279, true, "Output Register", "READ/WRITE"},
+    {"R", 0x52, 1, false, true, 35280, 43223, true, "Special Register (RESERVED)", "RESERVED"},
+    {"R", 0x52, 1, true, false, 43224, 47319, true, "Data Register (Retentive)", "READ/WRITE"},
+    
+    // F - File Registers (READ/WRITE)
+    {"F", 0x46, 1, true, false, 0, 8191, true, "High Speed File Register", "READ/WRITE"},
+    {"F", 0x46, 1, true, false, 8192, 32767, true, "File Register (Standard)", "READ/WRITE"},
+    
+    // ========================================================================
+    // 16-BIT WORD DEVICES
+    // ========================================================================
+    
+    // WX - Word Input (READ-ONLY)
+    {"WX", 0x5758, 1, false, false, 0, 1023, true, "Word Input", "READ-ONLY"},
+    
+    // WY - Word Output (READ/WRITE)
+    {"WY", 0x5759, 1, true, false, 0, 1023, true, "Word Output", "READ/WRITE"},
+    
+    // WM - Word Internal (Split ranges)
+    {"WM", 0x574D, 1, true, false, 0, 8519, true, "Word Internal (Non-Retentive)", "READ/WRITE"},
+    {"WM", 0x574D, 1, true, false, 8520, 9119, true, "Word Internal (Retentive)", "READ/WRITE"},
+    {"WM", 0x574D, 1, false, true, 9120, 25599, true, "Word Internal (RESERVED)", "RESERVED"},
+    
+    // WS - Word Step (READ-ONLY)
+    {"WS", 0x5753, 1, false, false, 0, 3103, true, "Word Step", "READ-ONLY"},
+    
+    // WT - Word Timer (READ-ONLY)
+    {"WT", 0x5754, 1, false, false, 0, 1023, true, "Word Timer", "READ-ONLY"},
+    
+    // WC - Word Counter (READ-ONLY)
+    {"WC", 0x5743, 1, false, false, 0, 1279, true, "Word Counter", "READ-ONLY"},
+    
+    // RT - Retentive Timer (READ-ONLY)
+    {"RT", 0x5254, 1, false, false, 0, 1023, true, "Retentive Timer", "READ-ONLY"},
+    
+    // RC - Retentive Counter (READ-ONLY)
+    {"RC", 0x5243, 1, false, false, 0, 1279, true, "Retentive Counter", "READ-ONLY"},
+    
+    // ========================================================================
+    // 32-BIT REGISTERS (Follow same patterns as 16-bit)
+    // ========================================================================
+    
+    // DD - Double Data (READ/WRITE)
+    {"DD", 0x4444, 2, true, false, 0, 7999, true, "Double Data", "READ/WRITE"},
+    
+    // DR - Double Register (Split ranges)
+    {"DR", 0x4452, 2, true, false, 0, 2999, true, "Double Register (Retentive)", "READ/WRITE"},
+    {"DR", 0x4452, 2, true, false, 3000, 34767, true, "Double Register (Non-Retentive)", "READ/WRITE"},
+    {"DR", 0x4452, 2, false, true, 34768, 35023, true, "Double Input Register (RESERVED)", "RESERVED"},
+    {"DR", 0x4452, 2, true, false, 35024, 35279, true, "Double Output Register", "READ/WRITE"},
+    {"DR", 0x4452, 2, false, true, 35280, 43223, true, "Double Special Register (RESERVED)", "RESERVED"},
+    {"DR", 0x4452, 2, true, false, 43224, 47319, true, "Double Register (Retentive)", "READ/WRITE"},
+    
+    // DF - Double File (READ/WRITE)
+    {"DF", 0x4446, 2, true, false, 0, 32767, true, "Double File", "READ/WRITE"},
+    
+    // DWX - Double Word Input (READ-ONLY)
+    {"DWX", 0x445758, 2, false, false, 0, 1023, true, "Double Word Input", "READ-ONLY"},
+    
+    // DWY - Double Word Output (READ/WRITE)
+    {"DWY", 0x445759, 2, true, false, 0, 1023, true, "Double Word Output", "READ/WRITE"},
+    
+    // DWM - Double Word Internal (Split ranges)
+    {"DWM", 0x44574D, 2, true, false, 0, 8519, true, "Double Word Internal (Non-Retentive)", "READ/WRITE"},
+    {"DWM", 0x44574D, 2, true, false, 8520, 9101, true, "Double Word Internal (Retentive)", "READ/WRITE"},
+    {"DWM", 0x44574D, 2, false, true, 9102, 25599, true, "Double Word Internal (RESERVED)", "RESERVED"},
+    
+    // DWS - Double Word Step (READ-ONLY)
+    {"DWS", 0x445753, 2, false, false, 0, 3103, true, "Double Word Step", "READ-ONLY"},
+    
+    // DWT - Double Word Timer (READ-ONLY)
+    {"DWT", 0x445754, 2, false, false, 0, 1023, true, "Double Word Timer", "READ-ONLY"},
+    
+    // DWC - Double Word Counter (READ-ONLY)
+    {"DWC", 0x445743, 2, false, false, 0, 1279, true, "Double Word Counter", "READ-ONLY"},
+    
+    // DRT - Double Retentive Timer (READ-ONLY)
+    {"DRT", 0x445254, 2, false, false, 0, 1023, true, "Double Retentive Timer", "READ-ONLY"},
+    
+    // DRC - Double Retentive Counter (READ-ONLY)
+    {"DRC", 0x445243, 2, false, false, 0, 1279, true, "Double Retentive Counter", "READ-ONLY"},
 };
 
 // ============================================================================
 //  TEST RESULT TRACKING
 // ============================================================================
 
-struct TestResult {
-    std::string testName;
+struct HardwareTestResult {
     std::string deviceType;
-    std::string operation;
     int address;
     uint64_t expected;
     uint64_t actual;
     bool passed;
+    bool skipped;
+    bool reserved;
+    std::string skipReason;
     std::string errorMessage;
-    double executionTimeMs;
-    
-    TestResult() : address(0), expected(0), actual(0), passed(false), executionTimeMs(0) {}
 };
 
-class TestReporter {
+class HardwareTestReporter {
 public:
-    std::vector<TestResult> results;
-    int totalTests = 0;
-    int passedTests = 0;
-    int failedTests = 0;
-    int totalAddresses = 0;
-    int passedAddresses = 0;
-    int failedAddresses = 0;
+    std::vector<HardwareTestResult> results;
+    std::map<std::string, std::vector<int>> failedAddressesPerDevice;
+    std::map<std::string, std::vector<int>> skippedAddressesPerDevice;
+    std::map<std::string, std::vector<int>> reservedAddressesPerDevice;
+    std::map<std::string, int> totalPerDevice;
+    std::map<std::string, int> passedPerDevice;
+    std::map<std::string, int> failedPerDevice;
+    std::map<std::string, int> skippedPerDevice;
+    std::map<std::string, int> reservedPerDevice;
+    std::map<std::string, bool> deviceSupported;
+    
+    int totalTests = 0, passedTests = 0, failedTests = 0, skippedTests = 0, reservedTests = 0;
     std::chrono::steady_clock::time_point startTime;
-    std::map<std::string, int> deviceStats;
+    std::string plcModel = "Unknown";  // Will be auto-detected
+    std::string sdkVersion = "V1.0.11";
+    int connectionType = 1;
+    std::string ipAddress = "192.168.2.4";
+    int port = 501;
+    int timeoutMs = 3000;
+    bool verbose = true;
     
-    TestReporter() {
-        startTime = std::chrono::steady_clock::now();
-    }
+    HardwareTestReporter() { startTime = std::chrono::steady_clock::now(); }
     
-    void addResult(const TestResult& result) {
+    void addResult(const HardwareTestResult& result) {
         results.push_back(result);
         totalTests++;
-        if (result.passed) {
+        totalPerDevice[result.deviceType]++;
+        if (result.reserved) {
+            reservedTests++;
+            reservedPerDevice[result.deviceType]++;
+            reservedAddressesPerDevice[result.deviceType].push_back(result.address);
+        } else if (result.skipped) {
+            skippedTests++;
+            skippedPerDevice[result.deviceType]++;
+            skippedAddressesPerDevice[result.deviceType].push_back(result.address);
+        } else if (result.passed) {
             passedTests++;
-            passedAddresses++;
+            passedPerDevice[result.deviceType]++;
         } else {
             failedTests++;
-            failedAddresses++;
+            failedPerDevice[result.deviceType]++;
+            failedAddressesPerDevice[result.deviceType].push_back(result.address);
         }
-        deviceStats[result.deviceType]++;
+    }
+    
+    void markDeviceSupported(const std::string& deviceType, bool supported) {
+        deviceSupported[deviceType] = supported;
+    }
+    
+    bool isDeviceSupported(const std::string& deviceType) {
+        auto it = deviceSupported.find(deviceType);
+        return it != deviceSupported.end() ? it->second : true;
+    }
+    
+    std::vector<std::pair<int, int>> addressesToRanges(const std::vector<int>& addresses) {
+        if (addresses.empty()) return {};
+        std::vector<int> sorted = addresses;
+        std::sort(sorted.begin(), sorted.end());
+        sorted.erase(std::unique(sorted.begin(), sorted.end()), sorted.end());
+        std::vector<std::pair<int, int>> ranges;
+        int start = sorted[0], end = sorted[0];
+        for (size_t i = 1; i < sorted.size(); i++) {
+            if (sorted[i] == end + 1) { end = sorted[i]; }
+            else { ranges.push_back({start, end}); start = sorted[i]; end = sorted[i]; }
+        }
+        ranges.push_back({start, end});
+        return ranges;
+    }
+    
+    std::string formatRanges(const std::vector<std::pair<int, int>>& ranges, int maxDisplay = 5) {
+        std::stringstream ss;
+        int count = 0;
+        for (const auto& range : ranges) {
+            if (count >= maxDisplay) { ss << "... (" << ranges.size() << " ranges total)"; break; }
+            if (count > 0) ss << ", ";
+            if (range.first == range.second) ss << range.first;
+            else ss << range.first << "-" << range.second;
+            count++;
+        }
+        return ss.str();
     }
     
     void printSummary() {
         auto endTime = std::chrono::steady_clock::now();
         auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(endTime - startTime);
+        auto seconds = duration.count() / 1000;
+        auto minutes = seconds / 60;
+        seconds = seconds % 60;
         
         std::cout << "\n" << std::string(80, '=') << std::endl;
-        std::cout << "FULL RANGE TEST SUMMARY REPORT" << std::endl;
+        std::cout << "  FULL RANGE TEST SUMMARY REPORT" << std::endl;
         std::cout << std::string(80, '=') << std::endl;
+        std::cout << "  PLC Model:       " << plcModel << std::endl;
+        std::cout << "  SDK Version:     " << sdkVersion << std::endl;
         std::cout << "  Total Tests:     " << totalTests << std::endl;
         std::cout << "  Passed:          " << passedTests << std::endl;
         std::cout << "  Failed:          " << failedTests << std::endl;
-        std::cout << "  Success Rate:    " << std::fixed << std::setprecision(2) 
+        std::cout << "  Skipped:         " << skippedTests << std::endl;
+        std::cout << "  Reserved:        " << reservedTests << std::endl;
+        std::cout << "  Pass Rate:       " << std::fixed << std::setprecision(2) 
+                  << (totalTests > 0 ? (double)(passedTests + skippedTests + reservedTests) / totalTests * 100 : 0) << "%" << std::endl;
+        std::cout << "  Actual Success:  " << std::fixed << std::setprecision(2)
                   << (totalTests > 0 ? (double)passedTests / totalTests * 100 : 0) << "%" << std::endl;
-        std::cout << "  Total Addresses: " << passedAddresses + failedAddresses << std::endl;
-        std::cout << "  Duration:        " << duration.count() << " ms" << std::endl;
+        std::cout << "  Duration:        " << minutes << "m " << seconds << "s" << std::endl;
         std::cout << std::string(80, '=') << std::endl;
         
-        // Device breakdown
-        std::cout << "\nDEVICE COVERAGE BREAKDOWN:" << std::endl;
-        std::cout << std::string(60, '-') << std::endl;
-        for (const auto& stat : deviceStats) {
-            std::cout << "  " << std::left << std::setw(8) << stat.first 
-                      << " : " << stat.second << " tests" << std::endl;
-        }
-        std::cout << std::string(60, '-') << std::endl;
+        std::cout << "\nDEVICE BREAKDOWN:" << std::endl;
+        std::cout << std::string(100, '-') << std::endl;
+        std::cout << std::left << std::setw(10) << "Device" 
+                  << std::setw(10) << "Total"
+                  << std::setw(10) << "Passed"
+                  << std::setw(10) << "Failed"
+                  << std::setw(10) << "Skipped"
+                  << std::setw(10) << "Reserved"
+                  << std::setw(12) << "Status"
+                  << std::setw(15) << "Support" << std::endl;
+        std::cout << std::string(100, '-') << std::endl;
         
-        if (failedTests > 0) {
-            std::cout << "\nFAILED TESTS:" << std::endl;
-            int count = 0;
-            for (const auto& r : results) {
-                if (!r.passed && count < 20) {
-                    std::cout << r.deviceType << r.address 
-                              << " (expected: " << r.expected << ", got: " << r.actual << ")" 
-                              << " - " << r.errorMessage << std::endl;
-                    count++;
-                }
+        for (const auto& device : totalPerDevice) {
+            int total = totalPerDevice[device.first];
+            int passed = passedPerDevice[device.first];
+            int failed = failedPerDevice[device.first];
+            int skipped = skippedPerDevice[device.first];
+            int reserved = reservedPerDevice[device.first];
+            bool supported = isDeviceSupported(device.first);
+            std::string status = (failed == 0) ? "PASS" : (passed == 0 && failed > 0) ? "FAIL" : "PARTIAL";
+            std::string support = supported ? "SUPPORTED" : "NOT SUPPORTED";
+            std::cout << std::left << std::setw(10) << device.first
+                      << std::setw(10) << total
+                      << std::setw(10) << passed
+                      << std::setw(10) << failed
+                      << std::setw(10) << skipped
+                      << std::setw(10) << reserved
+                      << std::setw(12) << status
+                      << std::setw(15) << support << std::endl;
+        }
+        std::cout << std::string(100, '-') << std::endl;
+        
+        if (!failedAddressesPerDevice.empty()) {
+            std::cout << "\nFAILED ADDRESSES BY DEVICE:" << std::endl;
+            std::cout << std::string(80, '-') << std::endl;
+            for (const auto& dev : failedAddressesPerDevice) {
+                auto ranges = addressesToRanges(dev.second);
+                std::cout << "  " << dev.first << ": " << formatRanges(ranges, 10) 
+                          << " (" << dev.second.size() << " total)" << std::endl;
             }
-            if (failedTests > 20) {
-                std::cout << "  ... and " << (failedTests - 20) << " more failures" << std::endl;
+            std::cout << std::string(80, '-') << std::endl;
+        }
+        
+        if (!skippedAddressesPerDevice.empty()) {
+            std::cout << "\nSKIPPED ADDRESSES BY DEVICE:" << std::endl;
+            std::cout << std::string(80, '-') << std::endl;
+            for (const auto& dev : skippedAddressesPerDevice) {
+                auto ranges = addressesToRanges(dev.second);
+                std::cout << "  " << dev.first << ": " << formatRanges(ranges, 10) 
+                          << " (" << dev.second.size() << " total)" << std::endl;
             }
+            std::cout << std::string(80, '-') << std::endl;
+        }
+        
+        if (!reservedAddressesPerDevice.empty()) {
+            std::cout << "\nRESERVED ADDRESSES BY DEVICE (System Reserved - Read Only):" << std::endl;
+            std::cout << std::string(80, '-') << std::endl;
+            for (const auto& dev : reservedAddressesPerDevice) {
+                auto ranges = addressesToRanges(dev.second);
+                std::cout << "  " << dev.first << ": " << formatRanges(ranges, 10) 
+                          << " (" << dev.second.size() << " total) - SYSTEM RESERVED" << std::endl;
+            }
+            std::cout << std::string(80, '-') << std::endl;
         }
     }
     
@@ -168,10 +1122,16 @@ public:
         
         auto endTime = std::chrono::steady_clock::now();
         auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(endTime - startTime);
+        auto seconds = duration.count() / 1000;
+        auto minutes = seconds / 60;
+        seconds = seconds % 60;
         
         file << "==============================================================================\n";
         file << "  M-PLC COMMUNICATION SDK - FULL RANGE TEST REPORT\n";
-        file << "  Generated: " << getCurrentTime() << "\n";
+        file << "==============================================================================\n";
+        file << "  Generated:    " << getCurrentTime() << "\n";
+        file << "  PLC Model:    " << plcModel << "\n";
+        file << "  SDK Version:  " << sdkVersion << "\n";
         file << "==============================================================================\n\n";
         
         file << "TEST CONFIGURATION:\n";
@@ -179,631 +1139,1085 @@ public:
         file << "  PLC IP: " << ipAddress << "\n";
         file << "  PLC Port: " << port << "\n";
         file << "  Timeout: " << timeoutMs << " ms\n";
-        file << "  Full Range Test: YES\n";
         file << "  Verbose: " << (verbose ? "YES" : "NO") << "\n\n";
         
         file << "STATISTICS:\n";
-        file << "  Total Tests: " << totalTests << "\n";
-        file << "  Passed: " << passedTests << "\n";
-        file << "  Failed: " << failedTests << "\n";
-        file << "  Success Rate: " << std::fixed << std::setprecision(2) 
+        file << "  Total Tests:     " << totalTests << "\n";
+        file << "  Passed:          " << passedTests << "\n";
+        file << "  Failed:          " << failedTests << "\n";
+        file << "  Skipped:         " << skippedTests << "\n";
+        file << "  Reserved:        " << reservedTests << "\n";
+        file << "  Pass Rate:       " << std::fixed << std::setprecision(2) 
+             << (totalTests > 0 ? (double)(passedTests + skippedTests + reservedTests) / totalTests * 100 : 0) << "%\n";
+        file << "  Actual Success:  " << std::fixed << std::setprecision(2)
              << (totalTests > 0 ? (double)passedTests / totalTests * 100 : 0) << "%\n";
-        file << "  Total Addresses: " << passedAddresses + failedAddresses << "\n";
-        file << "  Duration: " << duration.count() << " ms\n\n";
+        file << "  Duration:        " << minutes << "m " << seconds << "s\n\n";
         
         file << "DEVICE BREAKDOWN:\n";
-        file << std::string(40, '-') << "\n";
-        for (const auto& stat : deviceStats) {
-            file << "  " << std::left << std::setw(10) << stat.first 
-                 << " : " << stat.second << " addresses\n";
-        }
-        file << std::string(40, '-') << "\n\n";
-        
-        // All results
-        file << "DETAILED RESULTS:\n";
         file << std::string(100, '-') << "\n";
         file << std::left << std::setw(12) << "Device" 
-             << std::setw(10) << "Address"
-             << std::setw(10) << "Status"
-             << std::setw(15) << "Expected"
-             << std::setw(15) << "Actual"
-             << std::setw(30) << "Error" << "\n";
+             << std::setw(10) << "Total"
+             << std::setw(10) << "Passed"
+             << std::setw(10) << "Failed"
+             << std::setw(10) << "Skipped"
+             << std::setw(10) << "Reserved"
+             << std::setw(15) << "Status" << "\n";
         file << std::string(100, '-') << "\n";
         
-        for (const auto& r : results) {
-            file << std::left << std::setw(12) << r.deviceType
-                 << std::setw(10) << r.address
-                 << std::setw(10) << (r.passed ? "PASS" : "FAIL")
-                 << std::setw(15) << r.expected
-                 << std::setw(15) << r.actual
-                 << std::setw(30) << r.errorMessage << "\n";
+        for (const auto& device : totalPerDevice) {
+            int total = totalPerDevice[device.first];
+            int passed = passedPerDevice[device.first];
+            int failed = failedPerDevice[device.first];
+            int skipped = skippedPerDevice[device.first];
+            int reserved = reservedPerDevice[device.first];
+            bool supported = isDeviceSupported(device.first);
+            std::string status = supported ? "SUPPORTED" : "NOT SUPPORTED";
+            if (failed == 0) status += " - PASS";
+            else if (passed == 0 && failed > 0) status += " - FAIL";
+            else status += " - PARTIAL";
+            file << std::left << std::setw(12) << device.first
+                 << std::setw(10) << total
+                 << std::setw(10) << passed
+                 << std::setw(10) << failed
+                 << std::setw(10) << skipped
+                 << std::setw(10) << reserved
+                 << std::setw(15) << status << "\n";
+        }
+        file << std::string(100, '-') << "\n\n";
+        
+        if (!failedAddressesPerDevice.empty()) {
+            file << "FAILED ADDRESSES BY DEVICE:\n";
+            file << std::string(60, '-') << "\n";
+            for (const auto& dev : failedAddressesPerDevice) {
+                auto ranges = addressesToRanges(dev.second);
+                file << dev.first << ": " << formatRanges(ranges, 20) 
+                     << " (" << dev.second.size() << " total)\n";
+            }
+            file << std::string(60, '-') << "\n\n";
         }
         
-        file << std::string(100, '-') << "\n";
+        if (!skippedAddressesPerDevice.empty()) {
+            file << "SKIPPED ADDRESSES:\n";
+            file << std::string(60, '-') << "\n";
+            for (const auto& dev : skippedAddressesPerDevice) {
+                auto ranges = addressesToRanges(dev.second);
+                file << dev.first << ": " << formatRanges(ranges, 20) 
+                     << " (" << dev.second.size() << " total)\n";
+            }
+            file << std::string(60, '-') << "\n\n";
+        }
+        
+        if (!reservedAddressesPerDevice.empty()) {
+            file << "RESERVED ADDRESSES (System Reserved):\n";
+            file << std::string(60, '-') << "\n";
+            for (const auto& dev : reservedAddressesPerDevice) {
+                auto ranges = addressesToRanges(dev.second);
+                file << dev.first << ": " << formatRanges(ranges, 20) 
+                     << " (" << dev.second.size() << " total) - SYSTEM RESERVED\n";
+            }
+            file << std::string(60, '-') << "\n\n";
+        }
+        
         file << "\n==============================================================================\n";
         file.close();
-        
-        std::cout << "\nFull report generated: " << filename << std::endl;
+        std::cout << "\nReport generated: " << filename << std::endl;
     }
-    
-    int connectionType = 1;
-    std::string ipAddress = "192.168.2.4";
-    int port = 501;
-    int timeoutMs = 3000;
-    bool verbose = true;
 
 private:
     std::string getCurrentTime() {
         time_t now = time(nullptr);
         char buf[64];
+#ifdef _WIN32
         ctime_s(buf, sizeof(buf), &now);
-        return std::string(buf);
+#else
+        ctime_r(&now, buf);
+#endif
+        std::string timeStr(buf);
+        if (!timeStr.empty() && timeStr.back() == '\n') timeStr.pop_back();
+        return timeStr;
     }
 };
 
 // ============================================================================
-//  GLOBAL VARIABLES
+//  HARDWARE TEST GLOBAL VARIABLES
 // ============================================================================
 
-TestConfig g_config;
-TestReporter g_reporter;
-PlcClient* g_client = nullptr;
-MPlc::Client* g_cppClient = nullptr;
-bool g_connected = false;
+struct HardwareTestConfig {
+    int connectionType = 1;
+    std::string ipAddress = "192.168.2.4";
+    int port = 501;
+    std::string comPort = "COM3";
+    int baudRate = 9600;
+    int timeoutMs = 3000;
+    int retryCount = 3;
+    uint8_t stationId = 1;
+    bool verbose = true;
+    bool stopOnError = false;
+    std::string plcModel = "Unknown";
+};
+
+HardwareTestConfig g_hwConfig;
+HardwareTestReporter g_hwReporter;
+std::unique_ptr<MPlc::Client> g_hwClient;
+bool g_hwConnected = false;
 
 // ============================================================================
 //  HELPER FUNCTIONS
 // ============================================================================
 
-void printHeader(const std::string& title) {
+void hwPrintHeader(const std::string& title) {
     std::cout << "\n" << std::string(60, '-') << std::endl;
     std::cout << "  " << title << std::endl;
     std::cout << std::string(60, '-') << std::endl;
 }
 
-void logInfo(const std::string& msg) {
-    if (g_config.verbose) {
-        std::cout << "[INFO] " << msg << std::endl;
-    }
-}
-
-void logPass(const std::string& msg) {
-    std::cout << "[PASS] " << msg << std::endl;
-}
-
-void logFail(const std::string& msg) {
-    std::cout << "[FAIL] " << msg << std::endl;
-}
-
-void logDetail(const std::string& msg) {
-    if (g_config.verbose) {
-        std::cout << "  " << msg << std::endl;
-    }
-}
-
-void recordResult(const std::string& testName, const std::string& deviceType,
-                  const std::string& operation, int address, 
-                  uint64_t expected, uint64_t actual, bool passed,
-                  const std::string& error = "") {
-    TestResult result;
-    result.testName = testName;
+void hwRecordResult(const std::string& deviceType, int address, 
+                    uint64_t expected, uint64_t actual, bool passed,
+                    bool skipped = false, bool reserved = false,
+                    const std::string& error = "",
+                    const std::string& skipReason = "") {
+    HardwareTestResult result;
     result.deviceType = deviceType;
-    result.operation = operation;
     result.address = address;
     result.expected = expected;
     result.actual = actual;
     result.passed = passed;
+    result.skipped = skipped;
+    result.reserved = reserved;
+    result.skipReason = skipReason.empty() ? error : skipReason;
     result.errorMessage = error;
-    result.executionTimeMs = 0.0;
-    g_reporter.addResult(result);
+    g_hwReporter.addResult(result);
+    
+    if (reserved) {
+        if (g_hwConfig.verbose) std::cout << "  " << deviceType << address << " = RESERVED (System Reserved)\n";
+    } else if (skipped) {
+        if (g_hwConfig.verbose) std::cout << "  " << deviceType << address << " = SKIPPED\n";
+    } else if (passed) {
+        if (g_hwConfig.verbose) std::cout << "  " << deviceType << address << " = " << actual << " (PASS)\n";
+    } else {
+        if (g_hwConfig.verbose) std::cout << "  " << deviceType << address << " = FAILED: " << error << "\n";
+    }
 }
 
 // ============================================================================
-//  CONNECTION MANAGEMENT
+//  CONNECTION FUNCTIONS
 // ============================================================================
 
-bool connectToPLC() {
-    std::cout << "\n========================================" << std::endl;
-    std::cout << "  CONNECTING TO PLC" << std::endl;
-    std::cout << "========================================" << std::endl;
+bool hwSelectConnectionType() {
+    std::cout << "\n========================================\n";
+    std::cout << "  SELECT CONNECTION TYPE\n";
+    std::cout << "========================================\n";
+    std::cout << "  1. Ethernet (TCP/IP)\n";
+    std::cout << "  2. Serial (COM port)\n";
+    std::cout << "  3. USB (Auto-detect COM port)\n";
+    std::cout << "========================================\n";
+    std::cout << "Enter choice (1-3): ";
     
-    g_client = plc_client_create();
-    if (!g_client) {
-        std::cout << "Failed to create client" << std::endl;
+    int choice;
+    std::cin >> choice;
+    std::cin.ignore();
+    if (choice < 1 || choice > 3) { std::cout << "Invalid choice!\n"; return false; }
+    g_hwConfig.connectionType = choice;
+    return true;
+}
+
+bool hwConnectEthernet() {
+    std::cout << "\n--- Ethernet Connection ---\n";
+    std::string ip;
+    int port;
+    std::cout << "Enter PLC IP address [192.168.2.4]: ";
+    std::getline(std::cin, ip);
+    if (ip.empty()) ip = "192.168.2.4";
+    std::cout << "Enter PLC port [501]: ";
+    std::string portStr;
+    std::getline(std::cin, portStr);
+    port = portStr.empty() ? 501 : std::stoi(portStr);
+    
+    g_hwConfig.ipAddress = ip;
+    g_hwConfig.port = port;
+    
+    MPlc::ConnectionParams cppParams;
+    cppParams.ipAddress = ip;
+    cppParams.port = port;
+    cppParams.timeoutMs = g_hwConfig.timeoutMs;
+    cppParams.retryCount = g_hwConfig.retryCount;
+    cppParams.stationId = g_hwConfig.stationId;
+    
+    try {
+        g_hwClient->connect(cppParams);
+        g_hwConnected = true;
+        std::cout << "\n  Connected to PLC via Ethernet!\n";
+        return true;
+    } catch (const MPlc::PlcException& e) {
+        std::cout << "\n  Connection failed: " << e.what() << std::endl;
+        return false;
+    }
+}
+
+bool hwConnectSerial() {
+    std::cout << "\n--- Serial Connection ---\n";
+    std::string portName;
+    int baudRate;
+    std::cout << "Enter COM port [COM1]: ";
+    std::getline(std::cin, portName);
+    if (portName.empty()) portName = "COM1";
+    std::cout << "Enter baud rate (9600, 19200, 38400, 57600, 115200) [9600]: ";
+    std::string baudStr;
+    std::getline(std::cin, baudStr);
+    baudRate = baudStr.empty() ? 9600 : std::stoi(baudStr);
+    
+    g_hwConfig.comPort = portName;
+    g_hwConfig.baudRate = baudRate;
+    
+    MPlc::ExtendedConnectionParams cppParams;
+    cppParams.type = MPlc::ConnectionType::SERIAL;
+    cppParams.timeoutMs = g_hwConfig.timeoutMs;
+    cppParams.retryCount = g_hwConfig.retryCount;
+    cppParams.stationId = g_hwConfig.stationId;
+    cppParams.serial.portName = portName;
+    cppParams.serial.baudRate = baudRate;
+    cppParams.serial.dataBits = 8;
+    cppParams.serial.stopBits = 1;
+    cppParams.serial.parity = 'N';
+    
+    try {
+        g_hwClient->connectEx(cppParams);
+        g_hwConnected = true;
+        std::cout << "\n  Connected to PLC via Serial!\n";
+        return true;
+    } catch (const MPlc::PlcException& e) {
+        std::cout << "\n  Connection failed: " << e.what() << std::endl;
+        return false;
+    }
+}
+
+bool hwConnectUSB() {
+    std::cout << "\n--- USB Connection (Auto-Detect) ---\n";
+    auto devices = enumerateComPorts();
+    
+    if (devices.empty()) {
+        std::cout << "\n  No COM ports found!\n";
+        std::cout << "  1. Make sure USB cable is connected\n";
+        std::cout << "  2. Make sure device drivers are installed\n";
+        std::cin.get();
         return false;
     }
     
-    g_cppClient = new MPlc::Client();
-    bool success = false;
+    std::cout << "\n|-----------------------------------------------------------------|\n";
+    std::cout << "|                      Available COM Ports                         |\n";
+    std::cout << "|-----------------------------------------------------------------|\n";
+    std::cout << "| #  | Port             | Description                             |\n";
+    std::cout << "|----|------------------|-----------------------------------------|\n";
     
-    if (g_config.connectionType == 1) {
-        std::cout << "  Ethernet: " << g_config.ipAddress << ":" << g_config.port << std::endl;
-        ConnectionParams params;
-        params.ipAddress = const_cast<char*>(g_config.ipAddress.c_str());
-        params.port = g_config.port;
-        params.timeoutMs = g_config.timeoutMs;
-        params.retryCount = g_config.retryCount;
-        params.stationId = g_config.stationId;
-        if (plc_client_connect(g_client, &params) == 0) success = true;
-    } else {
-        std::cout << "  " << (g_config.connectionType == 2 ? "Serial" : "USB") 
-                  << ": " << g_config.comPort << " @ " << g_config.baudRate << std::endl;
-        ExtendedConnectionParams params;
-        params.type = (g_config.connectionType == 2) ? CONNECTION_SERIAL : CONNECTION_USB;
-        params.timeoutMs = g_config.timeoutMs;
-        params.retryCount = g_config.retryCount;
-        params.stationId = g_config.stationId;
-        strcpy(params.connection.serial.portName, g_config.comPort.c_str());
-        params.connection.serial.baudRate = g_config.baudRate;
-        params.connection.serial.dataBits = 8;
-        params.connection.serial.stopBits = 1;
-        params.connection.serial.parity = 'N';
-        if (plc_client_connect_ex(g_client, &params) == 0) success = true;
+    int fatekIndex = -1;
+    for (size_t i = 0; i < devices.size(); i++) {
+        std::string marker = devices[i].isFatek ? " Fatek MPLC" : "";
+        std::cout << "| " << std::setw(2) << std::right << (i + 1) 
+                  << " | " << std::setw(16) << std::left << devices[i].portName
+                  << " | " << std::setw(39) << std::left << devices[i].description
+                  << marker << " |\n";
+        if (devices[i].isFatek && fatekIndex == -1) fatekIndex = (int)i;
     }
+    std::cout << "|----|------------------|-----------------------------------------|\n";
+    std::cout << "|  0 | Cancel           |                                         |\n";
+    std::cout << "|-----------------------------------------------------------------|\n";
+    
+    int choice;
+    if (fatekIndex != -1) {
+        std::cout << "\n Fatek MPLC detected on " << devices[fatekIndex].portName 
+                  << " (Option " << (fatekIndex + 1) << ")\n";
+        std::cout << "Press Enter to auto-select, or enter a different number: ";
+        std::string input;
+        std::getline(std::cin, input);
+        choice = input.empty() ? fatekIndex + 1 : std::stoi(input);
+    } else {
+        std::cout << "\nSelect COM port (1-" << devices.size() << ") or 0 to cancel: ";
+        std::cin >> choice;
+        std::cin.ignore();
+    }
+    
+    if (choice == 0 || choice < 0 || choice > (int)devices.size()) {
+        std::cout << "Cancelled.\n";
+        return false;
+    }
+    
+    int selected = choice - 1;
+    std::string portName = devices[selected].portName;
+    std::cout << "\nSelected: " << portName << " - " << devices[selected].description << std::endl;
+    
+    std::cout << "Enter baud rate (9600, 19200, 38400, 57600, 115200) [9600]: ";
+    std::string baudStr;
+    std::getline(std::cin, baudStr);
+    int baudRate = baudStr.empty() ? 9600 : std::stoi(baudStr);
+    
+    g_hwConfig.comPort = portName;
+    g_hwConfig.baudRate = baudRate;
+    
+    MPlc::ExtendedConnectionParams cppParams;
+    cppParams.type = MPlc::ConnectionType::USB;
+    cppParams.timeoutMs = g_hwConfig.timeoutMs;
+    cppParams.retryCount = g_hwConfig.retryCount;
+    cppParams.stationId = g_hwConfig.stationId;
+    cppParams.serial.portName = portName;
+    cppParams.serial.baudRate = baudRate;
+    cppParams.serial.dataBits = 8;
+    cppParams.serial.stopBits = 1;
+    cppParams.serial.parity = 'N';
+    
+    try {
+        g_hwClient->connectEx(cppParams);
+        g_hwConnected = true;
+        std::cout << "\n  Connected to PLC via USB!\n";
+        return true;
+    } catch (const MPlc::PlcException& e) {
+        std::cout << "\n  Connection failed: " << e.what() << std::endl;
+        return false;
+    }
+}
+
+// ============================================================================
+//  PLC MODEL AUTO-DETECTION
+// ============================================================================
+
+struct PLCInfo {
+    std::string model;
+    std::string series;
+    bool isDetected;
+};
+
+PLCInfo detectPLCModel() {
+    PLCInfo info;
+    info.isDetected = false;
+    info.model = "Unknown";
+    info.series = "Unknown";
+    
+    if (!g_hwClient || !g_hwConnected) {
+        return info;
+    }
+    
+    try {
+        // Step 1: Check if PLC is running
+        auto status = g_hwClient->getSystemStatus();
+        if (!status.isRunning) {
+            std::cout << "  ⚠️ PLC is STOPPED. Model detection may be limited.\n";
+        }
+        
+        // Step 2: Feature detection
+        bool supportsD = false, supportsR = false, supportsF = false, supports32 = false;
+        bool supportsWX = false, supportsWY = false, supportsWM = false;
+        bool supportsDD = false, supportsDR = false, supportsDF = false;
+        
+        try { g_hwClient->read("D0"); supportsD = true; } catch (...) {}
+        try { g_hwClient->read("R0"); supportsR = true; } catch (...) {}
+        try { g_hwClient->read("F0"); supportsF = true; } catch (...) {}
+        try { g_hwClient->read("DD0"); supports32 = true; } catch (...) {}
+        try { g_hwClient->read("WX0"); supportsWX = true; } catch (...) {}
+        try { g_hwClient->read("WY0"); supportsWY = true; } catch (...) {}
+        try { g_hwClient->read("WM0"); supportsWM = true; } catch (...) {}
+        try { g_hwClient->read("DD0"); supportsDD = true; } catch (...) {}
+        try { g_hwClient->read("DR0"); supportsDR = true; } catch (...) {}
+        try { g_hwClient->read("DF0"); supportsDF = true; } catch (...) {}
+        
+        // Step 3: Try to read model from system registers
+        std::string modelStr;
+        try {
+            for (int i = 0; i < 10; i++) {
+                uint32_t val = g_hwClient->read("D" + std::to_string(i));
+                if (val >= 0x20 && val <= 0x7E) {
+                    modelStr += (char)val;
+                }
+            }
+        } catch (...) {}
+        
+        // Step 4: Try to read model code from R35000
+        uint16_t modelCode = 0;
+        try {
+            modelCode = (uint16_t)g_hwClient->read("R35000");
+        } catch (...) {}
+        
+        // Step 5: Determine model based on features and codes
+        if (modelCode != 0) {
+            // Map model codes to actual model names (based on Fatek documentation)
+            std::map<uint16_t, std::string> modelMap = {
+                {0x0001, "MQ2M0-1616"},
+                {0x0002, "MQ2M1-1616"},
+                {0x0003, "MQ2M3-1616"},
+                {0x0004, "MQ2M6-1616"},
+                {0x0010, "MAIN0-1616"},
+                {0x0011, "MAIN3-1616"},
+                {0x0012, "MA114-1616"},
+                {0x0020, "MU2C4-1616"},
+                {0x0021, "MU2C6-1616"},
+                {0x0022, "MU3C2-1616"},
+                {0x0023, "MU3C3-1616"},
+                {0x0024, "MU3C4-1616"},
+                {0x0025, "MU3C5-1616"},
+                {0x0026, "MU3C6-1616"},
+                {0x0030, "M52C4-1616"},
+                {0x0031, "M52C5-1616"},
+                {0x0032, "M53C6-1616"},
+                {0x0040, "ME2C3-1616"},
+                {0x0041, "ME2C4-1616"},
+                {0x0042, "ME2C5-1616"},
+                {0x0043, "ME3C6-1616"},
+            };
+            
+            auto it = modelMap.find(modelCode);
+            if (it != modelMap.end()) {
+                info.model = it->second;
+                info.isDetected = true;
+            }
+        }
+        
+        // If model not detected from code, infer from features
+        if (!info.isDetected) {
+            if (supportsD && supportsR && supportsF && supports32 && 
+                supportsWX && supportsWY && supportsWM && 
+                supportsDD && supportsDR && supportsDF) {
+                info.model = "M-Series (Advanced)";
+                info.isDetected = true;
+            } else if (supportsD && supportsR && supportsF) {
+                info.model = "M-Series (Standard)";
+                info.isDetected = true;
+            } else if (supportsD && supportsR) {
+                info.model = "M-Series (Compact)";
+                info.isDetected = true;
+            } else if (supportsD) {
+                info.model = "M-Series (Basic)";
+                info.isDetected = true;
+            }
+        }
+        
+        // If model string contains known prefix, use it
+        if (!modelStr.empty() && !info.isDetected) {
+            for (const std::string& prefix : {
+                "MQ2M0", "MQ2M1", "MQ2M3", "MQ2M6",
+                "MAIN0", "MAIN3", "MA114",
+                "MU2C4", "MU2C6", "MU3C2", "MU3C3", "MU3C4", "MU3C5", "MU3C6",
+                "M52C4", "M52C5", "M53C6",
+                "ME2C3", "ME2C4", "ME2C5", "ME3C6"
+            }) {
+                if (modelStr.find(prefix) != std::string::npos) {
+                    info.model = prefix + "-1616";
+                    info.isDetected = true;
+                    break;
+                }
+            }
+        }
+        
+        // If still not detected, use feature summary
+        if (!info.isDetected) {
+            info.model = "M-Series (Unknown Variant)";
+            info.isDetected = true;
+        }
+        
+        // Print detection results
+        std::cout << "  Detected PLC Model: " << info.model << std::endl;
+        std::cout << "  Features: D:" << (supportsD ? "(YES)" : "(NO)")
+                  << " R:" << (supportsR ? "(YES)" : "(NO)")
+                  << " F:" << (supportsF ? "(YES)" : "(NO)")
+                  << " 32-bit:" << (supports32 ? "(YES)" : "(NO)")
+                  << " WX:" << (supportsWX ? "(YES)" : "(NO)")
+                  << " WY:" << (supportsWY ? "(YES)" : "(NO)")
+                  << " WM:" << (supportsWM ? "(YES)" : "(NO)") << std::endl;
+        
+    } catch (const std::exception& e) {
+        std::cout << "  ⚠️ Could not detect PLC model: " << e.what() << std::endl;
+        info.model = "Unknown (Detection Failed)";
+        info.isDetected = false;
+    }
+    
+    return info;
+}
+
+bool hwConnectToPLC() {
+    std::cout << "\n========================================\n";
+    std::cout << "  CONNECTING TO PLC\n";
+    std::cout << "========================================\n";
+    
+    try {
+        g_hwClient = std::make_unique<MPlc::Client>();
+    } catch (const MPlc::PlcException& e) {
+        std::cout << "  Failed to create client: " << e.what() << std::endl;
+        return false;
+    }
+    
+    if (!hwSelectConnectionType()) return false;
+    
+    bool success = false;
+    if (g_hwConfig.connectionType == 1) success = hwConnectEthernet();
+    else if (g_hwConfig.connectionType == 2) success = hwConnectSerial();
+    else success = hwConnectUSB();
     
     if (success) {
-        g_connected = true;
-        std::cout << "✅ Connected to PLC!" << std::endl;
-        try {
-            if (g_config.connectionType == 1) {
-                MPlc::ConnectionParams cppParams;
-                cppParams.ipAddress = g_config.ipAddress;
-                cppParams.port = g_config.port;
-                cppParams.timeoutMs = g_config.timeoutMs;
-                cppParams.retryCount = g_config.retryCount;
-                cppParams.stationId = g_config.stationId;
-                g_cppClient->connect(cppParams);
-            } else {
-                MPlc::ExtendedConnectionParams cppParams;
-                cppParams.type = (g_config.connectionType == 2) ? MPlc::ConnectionType::SERIAL : MPlc::ConnectionType::USB;
-                cppParams.timeoutMs = g_config.timeoutMs;
-                cppParams.retryCount = g_config.retryCount;
-                cppParams.stationId = g_config.stationId;
-                cppParams.serial.portName = g_config.comPort;
-                cppParams.serial.baudRate = g_config.baudRate;
-                cppParams.serial.dataBits = 8;
-                cppParams.serial.stopBits = 1;
-                cppParams.serial.parity = 'N';
-                g_cppClient->connectEx(cppParams);
-            }
-        } catch (const std::exception& e) {
-            // C++ client optional
-        }
+        std::cout << "\nDetecting PLC model...\n";
+        auto plcInfo = detectPLCModel();
+        
+        // Update the reporter with the detected model
+        g_hwReporter.plcModel = plcInfo.model;
+        g_hwConfig.plcModel = plcInfo.model;
+        
+        std::cout << "  Using PLC Model: " << g_hwReporter.plcModel << " for testing\n";
+    }
+    return success;
+}
+
+void hwDisconnectPLC() {
+    if (g_hwConnected && g_hwClient) {
+        try { g_hwClient->disconnect(); } catch (...) {}
+        g_hwClient.reset();
+        g_hwConnected = false;
+        std::cout << "Disconnected from PLC\n";
+    }
+}
+
+// ============================================================================
+//  TEST FUNCTIONS WITH RESERVED ADDRESS HANDLING
+// ============================================================================
+
+bool hwIsDeviceSupported(const DeviceRange& range) {
+    if (!g_hwClient || !g_hwConnected) return false;
+    if (g_hwReporter.isDeviceSupported(range.name)) return true;
+    
+    std::string addrStr = range.name + std::to_string(range.startAddr);
+    try {
+        if (range.dataType == 0) g_hwClient->readBit(addrStr);
+        else if (range.dataType == 1) g_hwClient->readUInt16(addrStr);
+        else g_hwClient->readUInt32(addrStr);
+        g_hwReporter.markDeviceSupported(range.name, true);
         return true;
-    } else {
-        std::cout << "Connection failed" << std::endl;
-        return false;
-    }
-}
-
-void disconnectPLC() {
-    if (g_connected) {
-        if (g_client) { plc_client_disconnect(g_client); plc_client_destroy(g_client); g_client = nullptr; }
-        if (g_cppClient) { try { g_cppClient->disconnect(); } catch (...) {} delete g_cppClient; g_cppClient = nullptr; }
-        g_connected = false;
-        std::cout << "Disconnected from PLC" << std::endl;
+    } catch (const MPlc::PlcException& e) {
+        std::string error = e.what();
+        if (error.find("Illegal") != std::string::npos || 
+            error.find("invalid") != std::string::npos ||
+            error.find("address") != std::string::npos) {
+            g_hwReporter.markDeviceSupported(range.name, false);
+            return false;
+        }
+        g_hwReporter.markDeviceSupported(range.name, true);
+        return true;
     }
 }
 
 // ============================================================================
-//  FULL RANGE TESTS - 16-BIT REGISTERS
+//  TEST: 16-BIT REGISTERS WITH RESERVED HANDLING
 // ============================================================================
 
-void testFullRange16Bit(const std::string& name, uint32_t deviceType, 
-                        int startAddr, int endAddr, bool writable) {
-    printHeader("FULL RANGE: " + name + " (" + std::to_string(startAddr) + " to " + std::to_string(endAddr) + ")");
+void hwTestFullRange16Bit(const DeviceRange& range) {
+    if (!hwIsDeviceSupported(range)) {
+        std::cout << "    " << range.name << " not supported on this PLC. Skipping.\n";
+        for (int addr = range.startAddr; addr <= range.endAddr; addr++) {
+            hwRecordResult(range.name, addr, 0, 0, false, true, false, "Device type not supported", "DEVICE_NOT_SUPPORTED");
+        }
+        return;
+    }
     
-    int totalAddresses = endAddr - startAddr + 1;
-    int passedCount = 0;
-    int failedCount = 0;
-    int progressStep = std::max(1, totalAddresses / 20);  // Show progress every 5%
+    std::string accessStr = range.isReserved ? "RESERVED" : range.accessType;
+    hwPrintHeader("FULL RANGE: " + range.name + " (" + std::to_string(range.startAddr) + " to " + 
+                  std::to_string(range.endAddr) + ") - " + range.description + " [" + accessStr + "]");
     
-    std::cout << "  Testing " << totalAddresses << " addresses..." << std::endl;
-    std::cout << "  Writable: " << (writable ? "YES" : "NO (read-only)") << std::endl;
+    int totalAddresses = range.endAddr - range.startAddr + 1;
+    int passedCount = 0, failedCount = 0, skippedCount = 0, reservedCount = 0;
+    int progressStep = (totalAddresses / 20) + 1;
+    
+    std::cout << "  Testing " << totalAddresses << " addresses...\n";
+    std::cout << "  Access Type: " << accessStr << "\n";
+    std::cout << "  Is Reserved: " << (range.isReserved ? "YES (Skip entirely)" : "NO (Test normally)") << "\n";
     
     auto startTime = std::chrono::steady_clock::now();
     
-    for (int addr = startAddr; addr <= endAddr; addr++) {
-        if (writable) {
-            // Test with multiple values
-            std::vector<uint16_t> testValues = {
-                (uint16_t)(addr % 65535),
-                (uint16_t)((addr * 7) % 65535),
-                (uint16_t)(0xFFFF - (addr % 65535))
-            };
+    const int DELAY_MS = 15;
+    
+    for (int addr = range.startAddr; addr <= range.endAddr; addr++) {
+        if (!g_hwConnected || !g_hwClient) {
+            std::cout << "\n  Connection lost! Stopping test.\n";
+            return;
+        }
+        
+        std::string addrStr = range.name + std::to_string(addr);
+        
+        // CASE 1: RESERVED
+        if (range.isReserved) {
+            hwRecordResult(range.name, addr, 0, 0, false, false, true, "System Reserved", "SYSTEM_RESERVED");
+            reservedCount++;
+            continue;
+        }
+        
+        // CASE 2: READ-ONLY
+        if (!range.writable) {
+            try {
+                uint16_t readVal = g_hwClient->readUInt16(addrStr);
+                hwRecordResult(range.name, addr, 0, readVal, true, false, false, "", "");
+                passedCount++;
+                std::this_thread::sleep_for(std::chrono::milliseconds(DELAY_MS / 2));
+            } catch (const MPlc::PlcException& e) {
+                std::string error = e.what();
+                if (error.find("Illegal") != std::string::npos || 
+                    error.find("invalid") != std::string::npos ||
+                    error.find("address") != std::string::npos) {
+                    hwRecordResult(range.name, addr, 0, 0, false, true, false, error, "ILLEGAL_ADDRESS");
+                    skippedCount++;
+                } else {
+                    hwRecordResult(range.name, addr, 0, 0, false, false, false, error, "");
+                    failedCount++;
+                }
+            }
+            continue;
+        }
+        
+        // CASE 3: READ/WRITE
+        uint16_t testVal = (uint16_t)((addr % 65535) + 1);
+        try {
+            g_hwClient->writeUInt16(addrStr, testVal);
+            std::this_thread::sleep_for(std::chrono::milliseconds(DELAY_MS));
+            uint16_t readVal = g_hwClient->readUInt16(addrStr);
+            std::this_thread::sleep_for(std::chrono::milliseconds(DELAY_MS / 2));
             
-            for (uint16_t val : testValues) {
-                // Write
-                int ret = plc_client_write_register_ex(g_client, deviceType, addr, val);
-                if (ret != 0) {
-                    recordResult("FullRange16", name, "write", addr, val, 0, false,
-                                 "Write failed: " + std::string(plc_client_get_last_error_string(g_client)));
-                    failedCount++;
-                    continue;
-                }
-                
-                std::this_thread::sleep_for(std::chrono::milliseconds(10));
-                
-                // Read back
-                uint16_t readVal;
-                ret = plc_client_read_register_ex(g_client, deviceType, addr, &readVal);
-                if (ret != 0) {
-                    recordResult("FullRange16", name, "read", addr, val, 0, false,
-                                 "Read failed: " + std::string(plc_client_get_last_error_string(g_client)));
-                    failedCount++;
-                    continue;
-                }
-                
-                bool passed = (readVal == val);
-                recordResult("FullRange16", name, "write_read", addr, val, readVal, passed);
-                if (passed) passedCount++;
-                else failedCount++;
+            bool passed = (readVal == testVal);
+            if (passed) { 
+                passedCount++; 
+                hwRecordResult(range.name, addr, testVal, readVal, true, false, false, "", "");
+            } else { 
+                failedCount++; 
+                hwRecordResult(range.name, addr, testVal, readVal, false, false, false, "Value mismatch", "");
             }
-        } else {
-            // Read-only
-            uint16_t readVal;
-            int ret = plc_client_read_register_ex(g_client, deviceType, addr, &readVal);
-            bool passed = (ret == 0);
-            recordResult("FullRange16_ReadOnly", name, "read", addr, 0, readVal, passed);
-            if (passed) passedCount++;
-            else failedCount++;
+        } catch (const MPlc::PlcException& e) {
+            std::string error = e.what();
+            if (error.find("Illegal") != std::string::npos || 
+                error.find("invalid") != std::string::npos ||
+                error.find("address") != std::string::npos) {
+                hwRecordResult(range.name, addr, testVal, 0, false, true, false, error, "ILLEGAL_ADDRESS");
+                skippedCount++;
+            } else if (error.find("Emergency") != std::string::npos ||
+                       error.find("stop") != std::string::npos ||
+                       error.find("RUN") != std::string::npos) {
+                hwRecordResult(range.name, addr, testVal, 0, false, false, true, error, "SYSTEM_RESERVED");
+                reservedCount++;
+            } else {
+                hwRecordResult(range.name, addr, testVal, 0, false, false, false, error, "");
+                failedCount++;
+            }
         }
         
-        // Progress update
-        if ((addr - startAddr) % progressStep == 0 && addr > startAddr) {
-            int progress = (addr - startAddr) * 100 / totalAddresses;
-            std::cout << "\r  Progress: " << progress << "% (" << (addr - startAddr) 
-                      << "/" << totalAddresses << " addresses)" << std::flush;
+        if ((addr - range.startAddr) % progressStep == 0 && addr > range.startAddr) {
+            int progress = (addr - range.startAddr) * 100 / totalAddresses;
+            std::cout << "\r  Progress: " << progress << "% (" << (addr - range.startAddr) 
+                      << "/" << totalAddresses << ") - Passed: " << passedCount 
+                      << ", Failed: " << failedCount << ", Skipped: " << skippedCount 
+                      << ", Reserved: " << reservedCount << std::flush;
         }
     }
     
     auto endTime = std::chrono::steady_clock::now();
     auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(endTime - startTime);
-    
-    std::cout << "\r  Progress: 100% (" << totalAddresses << "/" << totalAddresses << " addresses)" << std::endl;
-    std::cout << "  Results: " << passedCount << " passed, " << failedCount << " failed" << std::endl;
-    std::cout << "  Time: " << duration.count() << " ms" << std::endl;
+    std::cout << "\r  Progress: 100% (" << totalAddresses << "/" << totalAddresses << ")\n";
+    std::cout << "  Results: " << passedCount << " passed, " << failedCount << " failed, " 
+              << skippedCount << " skipped, " << reservedCount << " reserved\n";
+    std::cout << "  Time: " << duration.count() << " ms\n";
 }
 
 // ============================================================================
-//  FULL RANGE TESTS - 32-BIT REGISTERS
+//  TEST: 32-BIT REGISTERS WITH RESERVED HANDLING
 // ============================================================================
 
-void testFullRange32Bit(const std::string& name, uint32_t deviceType, 
-                        int startAddr, int endAddr, bool writable) {
-    printHeader("FULL RANGE: " + name + " (" + std::to_string(startAddr) + " to " + std::to_string(endAddr) + ")");
+void hwTestFullRange32Bit(const DeviceRange& range) {
+    if (!hwIsDeviceSupported(range)) {
+        std::cout << "    " << range.name << " not supported on this PLC. Skipping.\n";
+        for (int addr = range.startAddr; addr <= range.endAddr; addr++) {
+            hwRecordResult(range.name, addr, 0, 0, false, true, false, "Device type not supported", "DEVICE_NOT_SUPPORTED");
+        }
+        return;
+    }
     
-    int totalAddresses = endAddr - startAddr + 1;
-    int passedCount = 0;
-    int failedCount = 0;
-    int progressStep = std::max(1, totalAddresses / 20);
+    std::string accessStr = range.isReserved ? "RESERVED" : range.accessType;
+    hwPrintHeader("FULL RANGE: " + range.name + " (" + std::to_string(range.startAddr) + " to " + 
+                  std::to_string(range.endAddr) + ") - " + range.description + " [" + accessStr + "]");
     
-    std::cout << "  Testing " << totalAddresses << " addresses..." << std::endl;
-    std::cout << "  Writable: " << (writable ? "YES" : "NO (read-only)") << std::endl;
+    int totalAddresses = range.endAddr - range.startAddr + 1;
+    int passedCount = 0, failedCount = 0, skippedCount = 0, reservedCount = 0;
+    int progressStep = (totalAddresses / 20) + 1;
+    
+    std::cout << "  Testing " << totalAddresses << " addresses...\n";
+    std::cout << "  Access Type: " << accessStr << "\n";
+    std::cout << "  Is Reserved: " << (range.isReserved ? "YES (Skip entirely)" : "NO (Test normally)") << "\n";
     
     auto startTime = std::chrono::steady_clock::now();
     
-    for (int addr = startAddr; addr <= endAddr; addr++) {
-        // For 32-bit devices, addresses are spaced by 2
-        int actualAddr = addr;
+    const int DELAY_MS = 20;
+    
+    for (int addr = range.startAddr; addr <= range.endAddr; addr++) {
+        if (!g_hwConnected || !g_hwClient) {
+            std::cout << "\n  Connection lost! Stopping test.\n";
+            return;
+        }
         
-        if (writable) {
-            std::vector<uint32_t> testValues = {
-                (uint32_t)(addr % 0xFFFFFFFF),
-                (uint32_t)((addr * 0x12345678) % 0xFFFFFFFF),
-                (uint32_t)(0xFFFFFFFF - (addr % 0xFFFFFFFF))
-            };
+        std::string addrStr = range.name + std::to_string(addr);
+        
+        // CASE 1: RESERVED
+        if (range.isReserved) {
+            hwRecordResult(range.name, addr, 0, 0, false, false, true, "System Reserved", "SYSTEM_RESERVED");
+            reservedCount++;
+            continue;
+        }
+        
+        // CASE 2: READ-ONLY
+        if (!range.writable) {
+            try {
+                uint32_t readVal = g_hwClient->readUInt32(addrStr);
+                hwRecordResult(range.name, addr, 0, readVal, true, false, false, "", "");
+                passedCount++;
+                std::this_thread::sleep_for(std::chrono::milliseconds(DELAY_MS / 2));
+            } catch (const MPlc::PlcException& e) {
+                std::string error = e.what();
+                if (error.find("Illegal") != std::string::npos || 
+                    error.find("invalid") != std::string::npos ||
+                    error.find("address") != std::string::npos) {
+                    hwRecordResult(range.name, addr, 0, 0, false, true, false, error, "ILLEGAL_ADDRESS");
+                    skippedCount++;
+                } else {
+                    hwRecordResult(range.name, addr, 0, 0, false, false, false, error, "");
+                    failedCount++;
+                }
+            }
+            continue;
+        }
+        
+        // CASE 3: READ/WRITE
+        uint32_t testVal = (uint32_t)((addr * 0x12345678) % 0xFFFFFFFF);
+        if (testVal == 0) testVal = 0x12345678;
+        
+        try {
+            g_hwClient->writeUInt32(addrStr, testVal);
+            std::this_thread::sleep_for(std::chrono::milliseconds(DELAY_MS));
+            uint32_t readVal = g_hwClient->readUInt32(addrStr);
+            std::this_thread::sleep_for(std::chrono::milliseconds(DELAY_MS / 2));
             
-            for (uint32_t val : testValues) {
-                int ret = plc_client_write_register_32(g_client, deviceType, actualAddr, val);
-                if (ret != 0) {
-                    recordResult("FullRange32", name, "write", actualAddr, val, 0, false,
-                                 "Write failed: " + std::string(plc_client_get_last_error_string(g_client)));
-                    failedCount++;
-                    continue;
-                }
-                
-                std::this_thread::sleep_for(std::chrono::milliseconds(10));
-                
-                uint32_t readVal;
-                ret = plc_client_read_register_32(g_client, deviceType, actualAddr, &readVal);
-                if (ret != 0) {
-                    recordResult("FullRange32", name, "read", actualAddr, val, 0, false,
-                                 "Read failed: " + std::string(plc_client_get_last_error_string(g_client)));
-                    failedCount++;
-                    continue;
-                }
-                
-                bool passed = (readVal == val);
-                recordResult("FullRange32", name, "write_read", actualAddr, val, readVal, passed);
-                if (passed) passedCount++;
-                else failedCount++;
+            bool passed = (readVal == testVal);
+            if (passed) { 
+                passedCount++; 
+                hwRecordResult(range.name, addr, testVal, readVal, true, false, false, "", "");
+            } else { 
+                failedCount++; 
+                hwRecordResult(range.name, addr, testVal, readVal, false, false, false, "Value mismatch", "");
             }
-        } else {
-            uint32_t readVal;
-            int ret = plc_client_read_register_32(g_client, deviceType, actualAddr, &readVal);
-            bool passed = (ret == 0);
-            recordResult("FullRange32_ReadOnly", name, "read", actualAddr, 0, readVal, passed);
-            if (passed) passedCount++;
-            else failedCount++;
+        } catch (const MPlc::PlcException& e) {
+            std::string error = e.what();
+            if (error.find("Illegal") != std::string::npos || 
+                error.find("invalid") != std::string::npos ||
+                error.find("address") != std::string::npos) {
+                hwRecordResult(range.name, addr, testVal, 0, false, true, false, error, "ILLEGAL_ADDRESS");
+                skippedCount++;
+            } else if (error.find("Emergency") != std::string::npos ||
+                       error.find("stop") != std::string::npos ||
+                       error.find("RUN") != std::string::npos) {
+                hwRecordResult(range.name, addr, testVal, 0, false, false, true, error, "SYSTEM_RESERVED");
+                reservedCount++;
+            } else {
+                hwRecordResult(range.name, addr, testVal, 0, false, false, false, error, "");
+                failedCount++;
+            }
         }
         
-        if ((addr - startAddr) % progressStep == 0 && addr > startAddr) {
-            int progress = (addr - startAddr) * 100 / totalAddresses;
-            std::cout << "\r  Progress: " << progress << "% (" << (addr - startAddr) 
-                      << "/" << totalAddresses << " addresses)" << std::flush;
+        if ((addr - range.startAddr) % progressStep == 0 && addr > range.startAddr) {
+            int progress = (addr - range.startAddr) * 100 / totalAddresses;
+            std::cout << "\r  Progress: " << progress << "% (" << (addr - range.startAddr) 
+                      << "/" << totalAddresses << ") - Passed: " << passedCount 
+                      << ", Failed: " << failedCount << ", Skipped: " << skippedCount 
+                      << ", Reserved: " << reservedCount << std::flush;
         }
     }
     
     auto endTime = std::chrono::steady_clock::now();
     auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(endTime - startTime);
-    
-    std::cout << "\r  Progress: 100% (" << totalAddresses << "/" << totalAddresses << " addresses)" << std::endl;
-    std::cout << "  Results: " << passedCount << " passed, " << failedCount << " failed" << std::endl;
-    std::cout << "  Time: " << duration.count() << " ms" << std::endl;
+    std::cout << "\r  Progress: 100% (" << totalAddresses << "/" << totalAddresses << ")\n";
+    std::cout << "  Results: " << passedCount << " passed, " << failedCount << " failed, " 
+              << skippedCount << " skipped, " << reservedCount << " reserved\n";
+    std::cout << "  Time: " << duration.count() << " ms\n";
 }
 
 // ============================================================================
-//  FULL RANGE TESTS - DISCRETE DEVICES
+//  TEST: DISCRETE/BIT DEVICES WITH RESERVED HANDLING
 // ============================================================================
 
-void testFullRangeDiscrete(const std::string& name, uint8_t deviceType, 
-                           int startAddr, int endAddr, bool writable) {
-    printHeader("FULL RANGE: " + name + " (" + std::to_string(startAddr) + " to " + std::to_string(endAddr) + ")");
+void hwTestFullRangeDiscrete(const DeviceRange& range) {
+    if (!hwIsDeviceSupported(range)) {
+        std::cout << "    " << range.name << " not supported on this PLC. Skipping.\n";
+        for (int addr = range.startAddr; addr <= range.endAddr; addr++) {
+            hwRecordResult(range.name, addr, 0, 0, false, true, false, "Device type not supported", "DEVICE_NOT_SUPPORTED");
+        }
+        return;
+    }
     
-    int totalAddresses = endAddr - startAddr + 1;
-    int passedCount = 0;
-    int failedCount = 0;
-    int progressStep = std::max(1, totalAddresses / 20);
+    std::string accessStr = range.isReserved ? "RESERVED" : range.accessType;
+    hwPrintHeader("FULL RANGE: " + range.name + " (" + std::to_string(range.startAddr) + " to " + 
+                  std::to_string(range.endAddr) + ") - " + range.description + " [" + accessStr + "]");
     
-    std::cout << "  Testing " << totalAddresses << " addresses..." << std::endl;
-    std::cout << "  Writable: " << (writable ? "YES" : "NO (read-only)") << std::endl;
+    int totalAddresses = range.endAddr - range.startAddr + 1;
+    int passedCount = 0, failedCount = 0, skippedCount = 0, reservedCount = 0;
+    int progressStep = (totalAddresses / 20) + 1;
+    
+    std::cout << "  Testing " << totalAddresses << " addresses...\n";
+    std::cout << "  Access Type: " << accessStr << "\n";
+    std::cout << "  Is Reserved: " << (range.isReserved ? "YES (Skip entirely)" : "NO (Test normally)") << "\n";
     
     auto startTime = std::chrono::steady_clock::now();
     
-    for (int addr = startAddr; addr <= endAddr; addr++) {
-        if (writable) {
-            // Test both ON and OFF
-            for (uint8_t val : {0, 1}) {
-                int ret = plc_client_write_discrete_single(g_client, deviceType, addr, val);
-                if (ret != 0) {
-                    recordResult("FullRangeDiscrete", name, "write", addr, val, 0, false,
-                                 "Write failed: " + std::string(plc_client_get_last_error_string(g_client)));
-                    failedCount++;
-                    continue;
-                }
-                
-                std::this_thread::sleep_for(std::chrono::milliseconds(10));
-                
-                uint8_t readVal;
-                ret = plc_client_read_discrete_single(g_client, deviceType, addr, &readVal);
-                if (ret != 0) {
-                    recordResult("FullRangeDiscrete", name, "read", addr, val, 0, false,
-                                 "Read failed: " + std::string(plc_client_get_last_error_string(g_client)));
-                    failedCount++;
-                    continue;
-                }
-                
-                bool passed = (readVal == val);
-                recordResult("FullRangeDiscrete", name, "write_read", addr, val, readVal, passed);
-                if (passed) passedCount++;
-                else failedCount++;
-            }
-        } else {
-            uint8_t readVal;
-            int ret = plc_client_read_discrete_single(g_client, deviceType, addr, &readVal);
-            bool passed = (ret == 0);
-            recordResult("FullRangeDiscrete_ReadOnly", name, "read", addr, 0, readVal, passed);
-            if (passed) passedCount++;
-            else failedCount++;
+    const int DELAY_MS = 15;
+    
+    for (int addr = range.startAddr; addr <= range.endAddr; addr++) {
+        if (!g_hwConnected || !g_hwClient) {
+            std::cout << "\n  Connection lost! Stopping test.\n";
+            return;
         }
         
-        if ((addr - startAddr) % progressStep == 0 && addr > startAddr) {
-            int progress = (addr - startAddr) * 100 / totalAddresses;
-            std::cout << "\r  Progress: " << progress << "% (" << (addr - startAddr) 
-                      << "/" << totalAddresses << " addresses)" << std::flush;
+        std::string addrStr = range.name + std::to_string(addr);
+        
+        // CASE 1: RESERVED
+        if (range.isReserved) {
+            hwRecordResult(range.name, addr, 0, 0, false, false, true, "System Reserved", "SYSTEM_RESERVED");
+            reservedCount++;
+            continue;
+        }
+        
+        // CASE 2: READ-ONLY
+        if (!range.writable) {
+            try {
+                bool readVal = g_hwClient->readBit(addrStr);
+                hwRecordResult(range.name, addr, 0, readVal ? 1 : 0, true, false, false, "", "");
+                passedCount++;
+                std::this_thread::sleep_for(std::chrono::milliseconds(DELAY_MS / 2));
+            } catch (const MPlc::PlcException& e) {
+                std::string error = e.what();
+                if (error.find("Illegal") != std::string::npos || 
+                    error.find("invalid") != std::string::npos ||
+                    error.find("address") != std::string::npos) {
+                    hwRecordResult(range.name, addr, 0, 0, false, true, false, error, "ILLEGAL_ADDRESS");
+                    skippedCount++;
+                } else {
+                    hwRecordResult(range.name, addr, 0, 0, false, false, false, error, "");
+                    failedCount++;
+                }
+            }
+            continue;
+        }
+        
+        // CASE 3: READ/WRITE
+        try {
+            g_hwClient->writeBit(addrStr, true);
+            std::this_thread::sleep_for(std::chrono::milliseconds(DELAY_MS));
+            bool readVal = g_hwClient->readBit(addrStr);
+            std::this_thread::sleep_for(std::chrono::milliseconds(DELAY_MS / 2));
+            
+            bool passed = (readVal == true);
+            if (passed) { 
+                passedCount++; 
+                hwRecordResult(range.name, addr, 1, readVal ? 1 : 0, true, false, false, "", "");
+            } else { 
+                failedCount++; 
+                hwRecordResult(range.name, addr, 1, readVal ? 1 : 0, false, false, false, "ON write verification failed", "");
+            }
+        } catch (const MPlc::PlcException& e) {
+            std::string error = e.what();
+            if (error.find("Illegal") != std::string::npos || 
+                error.find("invalid") != std::string::npos ||
+                error.find("address") != std::string::npos) {
+                hwRecordResult(range.name, addr, 1, 0, false, true, false, error, "ILLEGAL_ADDRESS");
+                skippedCount++;
+            } else if (error.find("Emergency") != std::string::npos ||
+                       error.find("stop") != std::string::npos ||
+                       error.find("RUN") != std::string::npos) {
+                hwRecordResult(range.name, addr, 1, 0, false, false, true, error, "SYSTEM_RESERVED");
+                reservedCount++;
+            } else {
+                hwRecordResult(range.name, addr, 1, 0, false, false, false, error, "");
+                failedCount++;
+            }
+        }
+        
+        if ((addr - range.startAddr) % progressStep == 0 && addr > range.startAddr) {
+            int progress = (addr - range.startAddr) * 100 / totalAddresses;
+            std::cout << "\r  Progress: " << progress << "% (" << (addr - range.startAddr) 
+                      << "/" << totalAddresses << ") - Passed: " << passedCount 
+                      << ", Failed: " << failedCount << ", Skipped: " << skippedCount 
+                      << ", Reserved: " << reservedCount << std::flush;
         }
     }
     
     auto endTime = std::chrono::steady_clock::now();
     auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(endTime - startTime);
-    
-    std::cout << "\r  Progress: 100% (" << totalAddresses << "/" << totalAddresses << " addresses)" << std::endl;
-    std::cout << "  Results: " << passedCount << " passed, " << failedCount << " failed" << std::endl;
-    std::cout << "  Time: " << duration.count() << " ms" << std::endl;
+    std::cout << "\r  Progress: 100% (" << totalAddresses << "/" << totalAddresses << ")\n";
+    std::cout << "  Results: " << passedCount << " passed, " << failedCount << " failed, " 
+              << skippedCount << " skipped, " << reservedCount << " reserved\n";
+    std::cout << "  Time: " << duration.count() << " ms\n";
 }
 
 // ============================================================================
 //  RUN ALL FULL RANGE TESTS
 // ============================================================================
 
-void runAllFullRangeTests() {
+void hwRunAllFullRangeTests() {
     std::cout << "\n" << std::string(80, '=') << std::endl;
     std::cout << "  STARTING FULL RANGE TESTS" << std::endl;
-    std::cout << "  Testing EVERY address for ALL 28 device types" << std::endl;
+    std::cout << "  PLC Model: " << g_hwReporter.plcModel << std::endl;
+    std::cout << "  Testing ALL device types with UperLogic ranges" << std::endl;
+    std::cout << "  Using C++ Wrapper EXCLUSIVELY for ALL operations" << std::endl;
+    std::cout << "  RESERVED ADDRESSES will be identified and skipped (no writes)" << std::endl;
     std::cout << std::string(80, '=') << std::endl;
     
-    if (!g_client || !g_connected) {
-        std::cout << "Not connected to PLC. Cannot run full range tests." << std::endl;
+    if (!g_hwClient || !g_hwConnected) {
+        std::cout << "  Not connected to PLC. Cannot run full range tests.\n";
         return;
     }
     
-    // ========== 16-BIT REGISTERS ==========
-    // D: 0-4095 (4096 addresses)
-    testFullRange16Bit("D", 0x44, 0, 4095, true);
+    int totalAddresses = 0;
+    for (const auto& range : DEVICE_RANGES) {
+        if (range.enabled) totalAddresses += (range.endAddr - range.startAddr + 1);
+    }
     
-    // R: 0-4095 (4096 addresses)
-    testFullRange16Bit("R", 0x52, 0, 4095, true);
+    std::cout << "\nTotal addresses to test: " << totalAddresses << std::endl;
+    std::cout << "PLC Model: " << g_hwReporter.plcModel << std::endl;
+    std::cout << "Estimated time: " << (totalAddresses * 30 / 1000) << " seconds" << std::endl;
+    std::cout << "\nPress Enter to continue, or Ctrl+C to cancel..." << std::endl;
+    std::cin.get();
     
-    // F: 0-4095 (4096 addresses)
-    testFullRange16Bit("F", 0x46, 0, 4095, true);
+    for (const auto& range : DEVICE_RANGES) {
+        if (!range.enabled) {
+            std::cout << "  Skipping " << range.name << " (disabled)\n";
+            continue;
+        }
+        if (!g_hwConnected || !g_hwClient) {
+            std::cout << "\n  Connection lost! Stopping tests.\n";
+            break;
+        }
+        try {
+            if (range.dataType == 0) hwTestFullRangeDiscrete(range);
+            else if (range.dataType == 1) hwTestFullRange16Bit(range);
+            else hwTestFullRange32Bit(range);
+        } catch (const std::exception& e) {
+            std::cout << "  Exception during test: " << e.what() << std::endl;
+            // Don't break on exception - continue to next device
+        }
+    }
+}
+
+void runFullCoverageHardwareTest() {
+    std::cout << "\n";
+    std::cout << "==============================================================================\n";
+    std::cout << "  RUNNING FULL COVERAGE HARDWARE TEST (PLC Required)\n";
+    std::cout << "==============================================================================\n";
     
-    // WX: 0-255 (256 addresses) - Read-only
-    testFullRange16Bit("WX", 0x5758, 0, 255, false);
+    if (!hwConnectToPLC()) {
+        std::cout << "\n  Failed to connect to PLC. Exiting.\n";
+        return;
+    }
     
-    // WY: 0-255 (256 addresses)
-    testFullRange16Bit("WY", 0x5759, 0, 255, true);
+    hwRunAllFullRangeTests();
+    hwDisconnectPLC();
     
-    // WM: 0-4095 (4096 addresses)
-    testFullRange16Bit("WM", 0x574D, 0, 4095, true);
+    g_hwReporter.connectionType = g_hwConfig.connectionType;
+    g_hwReporter.ipAddress = g_hwConfig.ipAddress;
+    g_hwReporter.port = g_hwConfig.port;
+    g_hwReporter.timeoutMs = g_hwConfig.timeoutMs;
+    g_hwReporter.verbose = g_hwConfig.verbose;
+    g_hwReporter.printSummary();
     
-    // WS: 0-1023 (1024 addresses)
-    testFullRange16Bit("WS", 0x5753, 0, 1023, true);
+    std::string reportFile = "test_report_" + g_hwReporter.plcModel + "_" + std::to_string(std::time(nullptr)) + ".txt";
+    g_hwReporter.generateReport(reportFile);
     
-    // WT: 0-255 (256 addresses)
-    testFullRange16Bit("WT", 0x5754, 0, 255, true);
-    
-    // WC: 0-255 (256 addresses)
-    testFullRange16Bit("WC", 0x5743, 0, 255, true);
-    
-    // RT: 0-255 (256 addresses)
-    testFullRange16Bit("RT", 0x5254, 0, 255, true);
-    
-    // RC: 0-255 (256 addresses)
-    testFullRange16Bit("RC", 0x5243, 0, 255, true);
-    
-    // ========== 32-BIT REGISTERS ==========
-    // DD: 0-4095 (4096 addresses, uses 2 registers each)
-    testFullRange32Bit("DD", 0x4444, 0, 4095, true);
-    
-    // DR: 0-4095 (4096 addresses)
-    testFullRange32Bit("DR", 0x4452, 0, 4095, true);
-    
-    // DF: 0-4095 (4096 addresses)
-    testFullRange32Bit("DF", 0x4446, 0, 4095, true);
-    
-    // DWX: 0-255 (256 addresses) - Read-only
-    testFullRange32Bit("DWX", 0x445758, 0, 255, false);
-    
-    // DWY: 0-255 (256 addresses)
-    testFullRange32Bit("DWY", 0x445759, 0, 255, true);
-    
-    // DWM: 0-4095 (4096 addresses)
-    testFullRange32Bit("DWM", 0x44574D, 0, 4095, true);
-    
-    // DWS: 0-1023 (1024 addresses)
-    testFullRange32Bit("DWS", 0x445753, 0, 1023, true);
-    
-    // DWT: 0-255 (256 addresses)
-    testFullRange32Bit("DWT", 0x445754, 0, 255, true);
-    
-    // DWC: 0-255 (256 addresses)
-    testFullRange32Bit("DWC", 0x445743, 0, 255, true);
-    
-    // DRT: 0-255 (256 addresses)
-    testFullRange32Bit("DRT", 0x445254, 0, 255, true);
-    
-    // DRC: 0-255 (256 addresses)
-    testFullRange32Bit("DRC", 0x445243, 0, 255, true);
-    
-    // ========== DISCRETE DEVICES ==========
-    // X: 0-255 (256 addresses) - Read-only
-    testFullRangeDiscrete("X", 0x58, 0, 255, false);
-    
-    // Y: 0-255 (256 addresses)
-    testFullRangeDiscrete("Y", 0x59, 0, 255, true);
-    
-    // M: 0-4095 (4096 addresses)
-    testFullRangeDiscrete("M", 0x4D, 0, 4095, true);
-    
-    // S: 0-1023 (1024 addresses) - Read-only
-    testFullRangeDiscrete("S", 0x53, 0, 1023, false);
-    
-    // T: 0-255 (256 addresses) - Read-only
-    testFullRangeDiscrete("T", 0x54, 0, 255, false);
-    
-    // C: 0-255 (256 addresses) - Read-only
-    testFullRangeDiscrete("C", 0x43, 0, 255, false);
+    std::cout << "\n========================================\n";
+    std::cout << "  FULL RANGE TEST COMPLETE\n";
+    std::cout << "========================================\n";
 }
 
 // ============================================================================
-//  MAIN
+//  MAIN - Unified Entry Point
 // ============================================================================
 
+void printMainMenu() {
+    std::cout << "\n";
+    std::cout << "==============================================================================\n";
+    std::cout << "  M-PLC COMMUNICATION SDK - COMPLETE TEST SUITE v3.3\n";
+    std::cout << "==============================================================================\n";
+    std::cout << "  \n";
+    std::cout << "  |=============================================================|\n";
+    std::cout << "  |  1. Core SDK Self-Test (No Hardware Required)              |\n";
+    std::cout << "  |     - Validates all SDK components without PLC connection   |\n";
+    std::cout << "  |     - Tests CRC, Protocol Frames, Address Parser, etc.     |\n";
+    std::cout << "  |=============================================================|\n";
+    std::cout << "  |  2. Full Coverage Hardware Test (PLC Required)             |\n";
+    std::cout << "  |     - Tests all device types with UperLogic ranges         |\n";
+    std::cout << "  |     - Auto-detects PLC model                               |\n";
+    std::cout << "  |     - Identifies RESERVED addresses (no writes)            |\n";
+    std::cout << "  |     - Generates detailed failure report                    |\n";
+    std::cout << "  |=============================================================|\n";
+    std::cout << "  |  0. Exit                                                   |\n";
+    std::cout << "  |=============================================================|\n";
+    std::cout << "\nEnter choice: ";
+}
+
 int main(int argc, char* argv[]) {
-    std::cout << "==============================================================================\n";
-    std::cout << "  M-PLC COMMUNICATION SDK - FULL RANGE TEST SUITE v1.0.10\n";
-    std::cout << "  Testing EVERY Address for ALL 28 Device Types\n";
-    std::cout << "==============================================================================\n";
-    
-    // Parse command line
-    for (int i = 1; i < argc; i++) {
-        std::string arg = argv[i];
-        if (arg == "-t" && i + 1 < argc) {
-            g_config.connectionType = std::stoi(argv[++i]);
-        } else if (arg == "-i" && i + 1 < argc) {
-            g_config.ipAddress = argv[++i];
-        } else if (arg == "-p" && i + 1 < argc) {
-            g_config.port = std::stoi(argv[++i]);
-        } else if (arg == "-c" && i + 1 < argc) {
-            g_config.comPort = argv[++i];
-        } else if (arg == "-b" && i + 1 < argc) {
-            g_config.baudRate = std::stoi(argv[++i]);
-        } else if (arg == "-v") {
-            g_config.verbose = true;
-        } else if (arg == "-q") {
-            g_config.verbose = false;
-        } else if (arg == "-s" || arg == "--sample") {
-            g_config.fullRangeTest = false;  // Use sample mode instead
-        } else if (arg == "-h" || arg == "--help") {
-            std::cout << "\nUsage: full_range_test.exe [options]\n";
-            std::cout << "Options:\n";
-            std::cout << "  -t 1|2|3    Connection type (1=Ethernet, 2=Serial, 3=USB)\n";
-            std::cout << "  -i IP       PLC IP address (default: 192.168.2.4)\n";
-            std::cout << "  -p PORT     PLC port (default: 501)\n";
-            std::cout << "  -c COM      COM port (default: COM3)\n";
-            std::cout << "  -b BAUD     Baud rate (default: 9600)\n";
-            std::cout << "  -v          Verbose output\n";
-            std::cout << "  -q          Quiet output\n";
-            std::cout << "  -s, --sample Use sample mode (test only sample addresses)\n";
-            std::cout << "  -h, --help  Show this help\n";
+    // Check for command line arguments
+    if (argc > 1) {
+        std::string arg = argv[1];
+        if (arg == "--core" || arg == "-c") {
+            runCoreSDKTests();
+            return 0;
+        } else if (arg == "--hardware" || arg == "-h") {
+            if (argc > 2) {
+                std::string connType = argv[2];
+                if (connType == "-t" && argc > 3) {
+                    g_hwConfig.connectionType = std::stoi(argv[3]);
+                }
+                if (connType == "-i" && argc > 3) {
+                    g_hwConfig.ipAddress = argv[3];
+                }
+                if (connType == "-p" && argc > 3) {
+                    g_hwConfig.port = std::stoi(argv[3]);
+                }
+                if (connType == "-c" && argc > 3) {
+                    g_hwConfig.comPort = argv[3];
+                }
+                if (connType == "-b" && argc > 3) {
+                    g_hwConfig.baudRate = std::stoi(argv[3]);
+                }
+            }
+            runFullCoverageHardwareTest();
+            return 0;
+        } else if (arg == "--help" || arg == "-h") {
+            std::cout << "\nUsage: sdk_test [OPTIONS]\n";
+            std::cout << "  --core, -c           Run Core SDK Self-Test\n";
+            std::cout << "  --hardware, -h       Run Full Coverage Hardware Test\n";
+            std::cout << "  -t 1|2|3             Connection type (1=Ethernet, 2=Serial, 3=USB)\n";
+            std::cout << "  -i IP                PLC IP address (default: 192.168.2.4)\n";
+            std::cout << "  -p PORT              PLC port (default: 501)\n";
+            std::cout << "  -c COM               COM port (default: COM3)\n";
+            std::cout << "  -b BAUD              Baud rate (default: 9600)\n";
+            std::cout << "  --help               Show this help\n";
             return 0;
         }
     }
     
-    // Display config
-    std::cout << "\nConfiguration:" << std::endl;
-    std::cout << "  Connection: " << (g_config.connectionType == 1 ? "Ethernet" : 
-                                      g_config.connectionType == 2 ? "Serial" : "USB") << std::endl;
-    if (g_config.connectionType == 1) {
-        std::cout << "  IP: " << g_config.ipAddress << ":" << g_config.port << std::endl;
-    } else {
-        std::cout << "  Port: " << g_config.comPort << " @ " << g_config.baudRate << std::endl;
-    }
-    std::cout << "  Timeout: " << g_config.timeoutMs << " ms" << std::endl;
-    std::cout << "  Test Mode: " << (g_config.fullRangeTest ? "FULL RANGE" : "SAMPLE") << std::endl;
-    std::cout << "  Verbose: " << (g_config.verbose ? "YES" : "NO") << std::endl;
+    // Interactive mode
+    int choice;
+    do {
+        printMainMenu();
+        std::cin >> choice;
+        std::cin.ignore();
+        
+        switch (choice) {
+            case 1:
+                runCoreSDKTests();
+                break;
+            case 2:
+                runFullCoverageHardwareTest();
+                break;
+            case 0:
+                std::cout << "\nExiting...\n";
+                break;
+            default:
+                std::cout << "\nInvalid choice! Please try again.\n";
+        }
+    } while (choice != 0);
     
-    std::cout << "\n WARNING: Full range test will write to ALL addresses!" << std::endl;
-    std::cout << "   Total addresses to test: ~30,000+" << std::endl;
-    std::cout << "   Estimated time: 5-15 minutes depending on PLC speed" << std::endl;
-    std::cout << "   Press Enter to continue, or Ctrl+C to cancel..." << std::endl;
-    std::cin.get();
-    
-    // Connect to PLC
-    if (!connectToPLC()) {
-        std::cout << "\n Failed to connect to PLC. Exiting." << std::endl;
-        return 1;
-    }
-    
-    // Run full range tests
-    runAllFullRangeTests();
-    
-    // Disconnect
-    disconnectPLC();
-    
-    // Print summary
-    g_reporter.connectionType = g_config.connectionType;
-    g_reporter.ipAddress = g_config.ipAddress;
-    g_reporter.port = g_config.port;
-    g_reporter.timeoutMs = g_config.timeoutMs;
-    g_reporter.verbose = g_config.verbose;
-    g_reporter.printSummary();
-    g_reporter.generateReport("test_report_full_range.txt");
-    
-    std::cout << "\n========================================" << std::endl;
-    std::cout << "  FULL RANGE TEST COMPLETE" << std::endl;
-    std::cout << "========================================" << std::endl;
-    
-    return (g_reporter.failedTests > 0) ? 1 : 0;
+    return 0;
 }

@@ -1,19 +1,19 @@
 # **Installed SDK Folder Structure**
 
-[![Version](https://img.shields.io/badge/version-1.0.10-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.11-blue)]()
 
 SDK User Manual:[` User_Manual`](user_manual/User_Manual.md)
 
 ## Overview
-- After installing the M-PLC SDK using `MPlcSDK_Setup_V1.0.10.exe`, the SDK is installed to: 
+- After installing the M-PLC SDK using `MPlcSDK_Setup_V1.0.11.exe`, the SDK is installed to: 
 
 ```
-C:\Program Files\MPlcSDK_V1.0.10\
+C:\Program Files\MPlcSDK_V1.0.11\
 ```
 
 > **💡 Note:** All example source files are installed with the SDK.
 ```
-(C:\Program Files\MPlcSDK_V1.0.10\MPLC_examples\)
+(C:\Program Files\MPlcSDK_V1.0.11\MPLC_examples\)
 ```
 
 **This document describes the complete folder structure and explains the purpose of each component.* 
@@ -21,7 +21,7 @@ C:\Program Files\MPlcSDK_V1.0.10\
 ## Folder Layout
 
 ```
-C:\Program Files\MPlcSDK_V1.0.10\
+C:\Program Files\MPlcSDK_V1.0.11\
 │\
 ├── bin\                                        # Runtime Binaries (DLLs)\
 │ ├── client_lib.dll                            # Core C client library\
@@ -169,7 +169,7 @@ Purpose: Language bindings for Python and C#.
 **Usage:**
 ```python
 import sys
-sys.path.append(r"C:\Program Files\MPlcSDK_V1.0.10\python")
+sys.path.append(r"C:\Program Files\MPlcSDK_V1.0.11\python")
 import mplc
 ```
 
@@ -214,7 +214,7 @@ Purpose: Example code for all supported languages.
 
 > **💡 Note:** All example source files are installed with the SDK.
 ```
-(C:/Program Files/MPlcSDK_V1.0.10/MPLC_examples/)
+(C:/Program Files/MPlcSDK_V1.0.11/MPLC_examples/)
 ```
 
 | Category   | Description                          |
@@ -253,16 +253,16 @@ Purpose: Example code for all supported languages.
 ### Windows
 ```batch
 # Add to PATH
-set PATH=C:\Program Files\MPlcSDK_V1.0.10\bin;%PATH%
+set PATH=C:\Program Files\MPlcSDK_V1.0.11\bin;%PATH%
 
 # For Python
-set PYTHONPATH=C:\Program Files\MPlcSDK_V1.0.10\python;%PYTHONPATH%
+set PYTHONPATH=C:\Program Files\MPlcSDK_V1.0.11\python;%PYTHONPATH%
 ```
 
 ### CMake Integration
 ```cmake
 # In your CMakeLists.txt
-set(MPLC_SDK_PATH "C:/Program Files/MPlcSDK_V1.0.10")
+set(MPLC_SDK_PATH "C:/Program Files/MPlcSDK_V1.0.11")
 
 # Include directories
 include_directories(${MPLC_SDK_PATH}/include)
@@ -272,4 +272,4 @@ link_directories(${MPLC_SDK_PATH}/lib)
 target_link_libraries(your_target client_lib packet_maker)
 ```
 
-**Version:** 1.0.10 | Last Updated: 2026-08-13
+**Version:** 1.0.11 | Last Updated: 2026-09-04

@@ -1,7 +1,7 @@
 # M-PLC Communication SDK
 
 [![Tests](https://img.shields.io/badge/tests-8%2F8-brightgreen)]()
-[![Version](https://img.shields.io/badge/version-1.0.10-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.11-blue)]()
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-lightgrey)]()
 [![C++](https://img.shields.io/badge/C%2B%2B-17-blue)]()
 [![Qt](https://img.shields.io/badge/Qt-6.8.3-brightgreen)]()
@@ -106,10 +106,10 @@ print(f"D100 = {value}")
 
 ### Option 1: Installer (Recommended)
 
-1. Download `MPlcSDK_Setup_V1.0.10.exe`
+1. Download `MPlcSDK_Setup_V1.0.11.exe`
 2. Run as Administrator
 3. Follow installation wizard
-4. SDK installs to `C:\Program Files\MPlcSDK_V1.0.10`
+4. SDK installs to `C:\Program Files\MPlcSDK_V1.0.11`
 
 Installer includes:
 
@@ -135,13 +135,13 @@ cmake --build . --config Release
 
 After installation, the installer automatically:
 
-- Adds `C:\Program Files\MPlcSDK_V1.0.10\bin` to system PATH
+- Adds `C:\Program Files\MPlcSDK_V1.0.11\bin` to system PATH
 - Sets `MPLC_SDK_ROOT`, `MPLC_SDK_BIN`, `MPLC_SDK_TOOLS`, `MPLC_SDK_BINDINGS` environment variables
 
 If Debug Tool doesn't open:
 
 - Restart your computer (to refresh PATH)
-- Or manually add `C:\Program Files\MPlcSDK_V1.0.10\bin` to PATH
+- Or manually add `C:\Program Files\MPlcSDK_V1.0.11\bin` to PATH
 - Or copy `client_lib.dll` and `packet_maker.dll` to the debug tool folder
 
 ---
@@ -151,7 +151,7 @@ If Debug Tool doesn't open:
 ### [`Installed Directory Structure`](./Communication_API/docs/source/installed_folder_structure.md)
 
 ```
-C:\Program Files\MPlcSDK_V1.0.10\
+C:\Program Files\MPlcSDK_V1.0.11\
 │\
 ├── bin\                                        # Runtime Binaries (DLLs)\
 │ ├── client_lib.dll                            # Core C client library\
@@ -257,7 +257,7 @@ The Debug Tool is a complete Qt-based GUI application for testing all SDK functi
 **Method 3:** Command line:
 
 ```bash
-cd "C:\Program Files\MPlcSDK_V1.0.10\tools"
+cd "C:\Program Files\MPlcSDK_V1.0.11\tools"
 .\MPlcDebugTool.exe
 ```
 
@@ -540,24 +540,24 @@ dotnet run --no-build -c Release
 
 | Issue | Solution |
 |-------|----------|
-| DLL not found | Restart PC or add `C:\Program Files\MPlcSDK_V1.0.10\bin` to PATH |
+| DLL not found | Restart PC or add `C:\Program Files\MPlcSDK_V1.0.11\bin` to PATH |
 | Platform plugin error | Ensure `platforms\qwindows.dll` exists |
 
 ### Python Import Error
 
 ```bash
 # Add python folder to PYTHONPATH
-set PYTHONPATH=%PYTHONPATH%;C:\Program Files\MPlcSDK_V1.0.10\bindings\python
+set PYTHONPATH=%PYTHONPATH%;C:\Program Files\MPlcSDK_V1.0.11\bindings\python
 
 # Or copy .pyd to your project folder
-copy "C:\Program Files\MPlcSDK_V1.0.10\bindings\python\mplc.pyd" .
+copy "C:\Program Files\MPlcSDK_V1.0.11\bindings\python\mplc.pyd" .
 ```
 
 ### C# Build Error
 
 ```bash
 # Copy DLLs to project folder
-copy "C:\Program Files\MPlcSDK_V1.0.10\bin\*.dll" .
+copy "C:\Program Files\MPlcSDK_V1.0.11\bin\*.dll" .
 dotnet build
 ```
 
@@ -580,6 +580,6 @@ dotnet build
 
 ---
 
-**Version:** 1.0.10  
-**Last Updated:** 2026-08-13
+**Version:** 1.0.11  
+**Last Updated:** 2026-09-04
 **Status:** Ready

@@ -1,6 +1,6 @@
 # **Packet Maker Library**
 
-[![Version](https://img.shields.io/badge/version-1.0.10-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.11-blue)]()
 **Module:** `packet_maker` | **Language:** C
 
 ## Overview
@@ -16,7 +16,7 @@ The Packet Maker library handles the low-level protocol implementation for M-PLC
 
 > **💡 Note:** All example source files are installed with the SDK.
 ```
-(C:/Program Files/MPlcSDK_V1.0.10/MPLC_examples/)
+(C:/Program Files/MPlcSDK_V1.0.11/MPLC_examples/)
 ```
 
 | Example | Description |
@@ -90,4 +90,4 @@ The Packet Maker library handles the low-level protocol implementation for M-PLC
 - [C++ Wrapper (MPlcClient)](../cpp_wrapper/MPlcClient.md) - High-level interface
 
 ## Version 
-Version: 1.0.10 | Last Updated: 2026-08-13
+Version: 1.0.11 | Last Updated: 2026-09-04

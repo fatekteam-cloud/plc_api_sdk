@@ -5,7 +5,7 @@ int main(int argc, char *argv[])
 {
     QApplication a(argc, argv);
     a.setApplicationName("M-PLC Debug Tool");
-    a.setApplicationVersion("1.0.10");
+    a.setApplicationVersion("1.0.11");
     a.setOrganizationName("Fatek Automation");
 
     MainWindow w;

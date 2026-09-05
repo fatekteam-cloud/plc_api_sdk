@@ -1,5 +1,5 @@
 ..
-   M-PLC Communication SDK Documentation - V1.0.10
+   M-PLC Communication SDK Documentation - V1.0.11
    ================================================
    Main index page with inline CSS for guaranteed rendering
 
@@ -486,7 +486,7 @@
      <!-- ===== Header ===== -->
      <header class="landing-header">
        <h1>📡 M-PLC Communication SDK</h1>
-       <div class="badge">Version 1.0.10</div>
+       <div class="badge">Version 1.0.11</div>
        <p>
          Complete Fatek M-Series PLC Communication Solution<br />
          Supports C, C++, Python, C# with Graphical Debug Tool
@@ -594,7 +594,7 @@
          <a href="https://www.fatek.com/en" target="_blank">fatek.com</a>
        </p>
        <p class="footer-version">
-         Version 1.0.10 · Last Updated 2026-08-13
+         Version 1.0.11 · Last Updated 2026-09-04
        </p>
      </footer>
 

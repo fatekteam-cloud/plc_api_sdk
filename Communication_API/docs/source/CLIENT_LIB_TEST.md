@@ -1,5 +1,5 @@
 # **2. Client Library Overview**
-[![Version](https://img.shields.io/badge/version-1.0.10-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.11-blue)]()
 
 ## Purpose
 
@@ -278,4 +278,4 @@ DataTypeTestCase tests[] = {
     #9: test_multi_thread............. Passed
 ```
 
-Version: 1.0.10 | Last Updated: 2026-08-13
+Version: 1.0.11 | Last Updated: 2026-09-04

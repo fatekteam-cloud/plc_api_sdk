@@ -1,5 +1,5 @@
 # **1. API - Design Overview**
-[![Version](https://img.shields.io/badge/version-1.0.10-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.11-blue)]()
 
 ## 1. Project Objective
 Building a professional-grade communication SDK for Fatek M-Series PLCs that can be packaged as a complete solution (DLLs + Headers + Documentation + Examples).
@@ -615,6 +615,6 @@ See [`DEBUG_TOOL.md`](DEBUG_TOOL.md) for complete documentation.
     - Logging integration
 
 ### Version
-**Version:** 1.0.10
-**Last Updated:** 2026-08-13
+**Version:** 1.0.11
+**Last Updated:** 2026-09-04
 **Status:** Ready

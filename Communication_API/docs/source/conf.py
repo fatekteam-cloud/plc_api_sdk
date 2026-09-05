@@ -2,10 +2,10 @@ import os
 import sys
 import shutil
 
-project = 'M-PLC Communication SDK - V1.0.10'
+project = 'M-PLC Communication SDK - V1.0.11'
 
-version = '1.0.10'
-release = '1.0.10'
+version = '1.0.11'
+release = '1.0.11'
 
 extensions = [
     'myst_parser',
@@ -69,7 +69,7 @@ html_sidebars = {
 html_copy_source = False
 html_show_sourcelink = False
 
-html_title = 'M-PLC SDK Documentation - V1.0.10'
+html_title = 'M-PLC SDK Documentation - V1.0.11'
 html_short_title = 'M-PLC SDK'
 
 html_theme_options = {
@@ -88,7 +88,7 @@ html_show_copyright = False
 todo_include_todos = True
 
 rst_epilog = """
-.. |version| replace:: 1.0.10
+.. |version| replace:: 1.0.11
 .. |year| replace:: 2026
 """
 

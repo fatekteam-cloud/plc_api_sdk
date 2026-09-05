@@ -1,8 +1,8 @@
-# M-PLC SDK Test Report V.1.0.10
+# M-PLC SDK Test Report V.1.0.11
 
-**SDK Version Under Test:** v1.0.10
+**SDK Version Under Test:** v1.0.11
 
-**Test Date Runtime:** 2026-08-13
+**Test Date Runtime:** 2026-09-04
 
 **Target Hardware Context:** Fatek M-Series Programmable Logic Controllers (Binary Protocol Specification Compliance)
 
@@ -29,7 +29,7 @@ The physical test loop was isolated and locked to the following runtime paramete
 
 | Infrastructure Component | Technical Hardware/Software Specifications |
 |---|---|
-| SDK Version Under Test | v1.0.10 (Native Static C Core + C++ Object-Oriented Wrapper Layer) |
+| SDK Version Under Test | v1.0.11 (Native Static C Core + C++ Object-Oriented Wrapper Layer) |
 | Target Hardware Node | Fatek M-Series Application Processor Core Engine |
 | Ethernet IP Coordinates | 192.168.2.4 (Static Allocation) |
 | Network Socket Port | 501 (Default Binary Communication Channel) |
@@ -319,7 +319,7 @@ Multi-Thread Test Results
 
 ---
 
-## New Features Validation (v1.0.10)
+## New Features Validation (v1.0.11)
 
 | Feature | Description | Status |
 |---|---|---|
@@ -384,7 +384,7 @@ Multi-Thread Test Results
 
 ## Conclusion
 
-The M-PLC Communication SDK v1.0.10 has successfully passed all 104 test cases across:
+The M-PLC Communication SDK v1.0.11 has successfully passed all 104 test cases across:
 
 ✅ Debug Tool (Qt GUI) - Ethernet & USB interfaces
 
@@ -402,5 +402,5 @@ The SDK is ready for production release.
 
 ---
 
-**Report Generated:** 2026-08-13  
-**SDK Version:** 1.0.10  
+**Report Generated:** 2026-09-04  
+**SDK Version:** 1.0.11  

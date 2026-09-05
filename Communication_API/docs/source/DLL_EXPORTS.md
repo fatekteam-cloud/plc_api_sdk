@@ -1,5 +1,5 @@
 # **8. Using DLLs Dynamically**
-[![Version](https://img.shields.io/badge/version-1.0.10-blue)]()
+[![Version](https://img.shields.io/badge/version-1.0.11-blue)]()
 
 ## Understanding Dynamic Loading
 
@@ -16,13 +16,13 @@ When using the **SDK** dynamically, you have two options:
 ```
 1. Add Include Directory: 
 Project → Properties → C/C++ → Additional Include Directories
-C:\Program Files\MPlcSDK_V1.0.10\include
+C:\Program Files\MPlcSDK_V1.0.11\include
 ```
 
 ```
 2. Add Library Directory: 
 Project → Properties → Linker → Additional Library Directories
-C:\Program Files\MPlcSDK_V1.0.10\library
+C:\Program Files\MPlcSDK_V1.0.11\library
 ```
 
 ```
@@ -483,10 +483,10 @@ int main() {
 
 ```bash
 # Compile with header only (no .lib linking required)
-cl /I*C:\Program Files\MPlcSDK_V1.0.10\include* dynamic_load_example.c
+cl /I*C:\Program Files\MPlcSDK_V1.0.11\include* dynamic_load_example.c
 
 # Or with GCC (MinGW)
-gcc -o dynamic_load_example.exe dynamic_load_example.c -I*C:\Program Files\MPlcSDK_V1.0.10\include*
+gcc -o dynamic_load_example.exe dynamic_load_example.c -I*C:\Program Files\MPlcSDK_V1.0.11\include*
 ```
 
 ### Linux
