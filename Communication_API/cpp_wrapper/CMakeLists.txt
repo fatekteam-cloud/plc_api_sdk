@@ -18,8 +18,17 @@ add_library(cpp_wrapper STATIC ${SOURCES} ${HEADERS})
 target_include_directories(cpp_wrapper PUBLIC include)
 target_include_directories(cpp_wrapper PRIVATE src)
 
-target_link_libraries(cpp_wrapper client_lib packet_maker Threads::Threads)
+target_link_libraries(cpp_wrapper 
+    client_lib 
+    packet_maker 
+    ascii_protocol
+    Threads::Threads)
 
 if(WIN32)
     target_link_libraries(cpp_wrapper ws2_32)
 endif()
+
+target_include_directories(cpp_wrapper 
+    PRIVATE 
+        ${CMAKE_CURRENT_SOURCE_DIR}/../ascii_protocol/include
+)

@@ -24,6 +24,7 @@ std::string SystemStatus::toString() const {
 struct Client::Impl {
     PlcClient* client = nullptr;
     ExtendedConnectionParams params;
+    ProtocolType protocol = ProtocolType::BINARY;   // NEW: mirror of C-side protocol
     
     // Subscription management - FIXED: deviceType is now uint32_t
     struct Subscription {
@@ -53,6 +54,9 @@ struct Client::Impl {
         if (!client) {
             throw PlcException("Failed to create PLC client");
         }
+        // Explicitly set BINARY as default (matches C-side default).
+        plc_client_set_protocol(client, PROTOCOL_BINARY);
+        protocol = ProtocolType::BINARY;
     }
     
     ~Impl() {
@@ -129,6 +133,30 @@ Client::~Client() = default;
 Client::Client(Client&& other) noexcept = default;
 Client& Client::operator=(Client&& other) noexcept = default;
 
+
+// ==================== Protocol Selection (NEW) ====================
+
+void Client::setProtocol(ProtocolType protocol) {
+    // Mirror to C-side client; this is the authoritative setting.
+    ::ProtocolType cProto = (protocol == ProtocolType::ASCII)
+                            ? PROTOCOL_ASCII
+                            : PROTOCOL_BINARY;
+    plc_client_set_protocol(m_impl->client, cProto);
+    m_impl->protocol = protocol;
+}
+
+ProtocolType Client::getProtocol() const noexcept {
+    return m_impl->protocol;
+}
+
+std::string Client::protocolName() const {
+    switch (m_impl->protocol) {
+        case ProtocolType::BINARY: return "Binary (M Series)";
+        case ProtocolType::ASCII:  return "ASCII (FBs Series)";
+        default:                   return "Unknown";
+    }
+}
+
 // ==================== Connection ====================
 
 void Client::connect(const ConnectionParams& params) {
@@ -139,27 +167,41 @@ void Client::connect(const ConnectionParams& params) {
     extParams.timeoutMs = params.timeoutMs;
     extParams.retryCount = params.retryCount;
     extParams.stationId = params.stationId;
+    extParams.protocol = params.protocol;    // NEW: pass through
     
     connectEx(extParams);
 }
 
 void Client::connectEx(const ExtendedConnectionParams& params) {
+    // Update our mirror of the protocol (in case caller changed it via params)
+    m_impl->protocol = params.protocol;
+
+    // Make sure the C-side protocol is set BEFORE we connect.
+    ::ProtocolType cProto = (params.protocol == ProtocolType::ASCII)
+                            ? PROTOCOL_ASCII
+                            : PROTOCOL_BINARY;
+    plc_client_set_protocol(m_impl->client, cProto);
+
     ::ExtendedConnectionParams cParams;
+    std::memset(&cParams, 0, sizeof(cParams));   // defensive: zero-init
     cParams.type = static_cast<::ConnectionType>(params.type);
     cParams.timeoutMs = params.timeoutMs;
     cParams.retryCount = params.retryCount;
     cParams.stationId = params.stationId;
+    cParams.protocol = cProto;                   // NEW: pass through
     
     if (params.type == ConnectionType::ETHERNET) {
-        cParams.connection.ethernet.ipAddress = const_cast<char*>(params.ipAddress.c_str());
+        cParams.connection.ethernet.ipAddress =
+            const_cast<char*>(params.ipAddress.c_str());
         cParams.connection.ethernet.port = params.port;
     } else {
-        strncpy(cParams.connection.serial.portName, params.serial.portName.c_str(), 15);
+        std::strncpy(cParams.connection.serial.portName,
+                     params.serial.portName.c_str(), 15);
         cParams.connection.serial.portName[15] = '\0';
         cParams.connection.serial.baudRate = params.serial.baudRate;
         cParams.connection.serial.dataBits = params.serial.dataBits;
         cParams.connection.serial.stopBits = params.serial.stopBits;
-        cParams.connection.serial.parity = params.serial.parity;
+        cParams.connection.serial.parity   = params.serial.parity;
     }
     
     int result = plc_client_connect_ex(m_impl->client, &cParams);
@@ -397,10 +439,10 @@ SubscriptionHandle Client::subscribeRegisterEx(uint32_t deviceType, uint16_t add
     sub->thread = std::make_unique<std::thread>([this, sub = sub.get()]() {
         m_impl->runSubscription(sub);
     });
-    
+
     std::lock_guard<std::mutex> lock(m_impl->subscriptionsMutex);
     m_impl->subscriptions[handle] = std::move(sub);
-    
+
     return handle;
 }
 

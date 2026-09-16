@@ -27,14 +27,32 @@ target_include_directories(client_lib_static PUBLIC include)
 target_include_directories(client_lib PUBLIC include)
 target_include_directories(client_lib PRIVATE src)
 
-target_link_libraries(client_lib packet_maker ${CMAKE_THREAD_LIBS_INIT})
-target_link_libraries(client_lib_static packet_maker_static ${CMAKE_THREAD_LIBS_INIT})
+target_link_libraries(client_lib 
+    packet_maker 
+    ascii_protocol 
+    ${CMAKE_THREAD_LIBS_INIT})
+
+target_link_libraries(client_lib_static 
+    packet_maker_static 
+    ascii_protocol 
+    ${CMAKE_THREAD_LIBS_INIT})
 
 if(WIN32)
     target_link_libraries(client_lib ws2_32)
     target_link_libraries(client_lib_static ws2_32)
     set_target_properties(client_lib PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)
 endif()
+
+# Add ASCII protocol include directory
+target_include_directories(client_lib 
+    PRIVATE 
+        ${CMAKE_CURRENT_SOURCE_DIR}/../ascii_protocol/include
+)
+
+target_include_directories(client_lib_static 
+    PRIVATE 
+        ${CMAKE_CURRENT_SOURCE_DIR}/../ascii_protocol/include
+)
 
 # Alias
 add_library(client_lib::client_lib ALIAS client_lib)

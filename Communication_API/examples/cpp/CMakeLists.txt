@@ -40,6 +40,10 @@ target_link_libraries(cpp_example cpp_wrapper client_lib packet_maker)
 add_executable(cpp_callbacks_example cpp_callbacks_example.cpp)
 target_link_libraries(cpp_callbacks_example cpp_wrapper client_lib packet_maker)
 
+# ASCII protocol C++ example (NEW)
+add_executable(ascii_cpp_example ascii_cpp_example.cpp)
+target_link_libraries(ascii_cpp_example cpp_wrapper client_lib packet_maker ascii_protocol)
+
 # ========================================
 # Optional: Set output directory
 # ========================================

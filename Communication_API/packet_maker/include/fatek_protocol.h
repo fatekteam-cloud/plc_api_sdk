@@ -27,7 +27,8 @@ typedef enum {
     CMD_WRITE_REGISTER  = 0x47,
     CMD_RANDOM_READ     = 0x48,
     CMD_RANDOM_WRITE    = 0x49,
-    CMD_LOOPBACK        = 0x4E
+    CMD_LOOPBACK        = 0x4E,
+    CMD_DETAIL_SYSTEM_STATUS = 0x53   /* NEW */
 } FatekCommand;
 
 // ==================== Error Codes ====================

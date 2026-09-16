@@ -87,6 +87,22 @@ add_executable(mplc_interactive_test_CLI
 target_link_libraries(mplc_interactive_test_CLI client_lib packet_maker setupapi)
 
 # ========================================
+# ASCII Protocol Examples (NEW)
+# ========================================
+
+add_executable(ascii_basic_read ascii_basic_read.c)
+target_link_libraries(ascii_basic_read client_lib packet_maker ascii_protocol)
+
+add_executable(ascii_basic_write ascii_basic_write.c)
+target_link_libraries(ascii_basic_write client_lib packet_maker ascii_protocol)
+
+add_executable(ascii_discrete ascii_discrete.c)
+target_link_libraries(ascii_discrete client_lib packet_maker ascii_protocol)
+
+add_executable(ascii_loopback ascii_loopback.c)
+target_link_libraries(ascii_loopback client_lib packet_maker ascii_protocol)
+
+# ========================================
 # Optional: Set output directory
 # ========================================
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")

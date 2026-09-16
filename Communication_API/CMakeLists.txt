@@ -47,6 +47,7 @@ option(BUILD_CPP_WRAPPER "Build C++ wrapper" ON)
 option(BUILD_PYTHON_BINDINGS "Build Python bindings" ON)
 option(BUILD_CSHARP_BINDINGS "Build C# bindings" OFF)
 option(BUILD_DEBUG_TOOL "Build GUI Debug Tool" OFF)
+option(BUILD_ASCII_PROTOCOL "Build ASCII protocol support (FBs Series)" ON)
 
 # ==================== Global Settings ====================
 set(CMAKE_C_STANDARD 11)
@@ -71,6 +72,12 @@ include_directories(
     ${CMAKE_CURRENT_SOURCE_DIR}/packet_maker/include
     ${CMAKE_CURRENT_SOURCE_DIR}/client_lib/include
 )
+
+# ==================== ASCII Protocol Library ====================
+if(BUILD_ASCII_PROTOCOL)
+    add_subdirectory(ascii_protocol)
+endif()
+
 # ==================== Subdirectories ====================
 add_subdirectory(packet_maker)
 add_subdirectory(client_lib)
@@ -99,3 +106,8 @@ endif()
 # ==================== Install ====================
 install(DIRECTORY packet_maker/include/ DESTINATION include)
 install(DIRECTORY client_lib/include/ DESTINATION include)
+
+# Install ASCII protocol headers if built
+if(BUILD_ASCII_PROTOCOL)
+    install(DIRECTORY ascii_protocol/include/ DESTINATION include)
+endif()

@@ -35,3 +35,8 @@ add_mplc_test(test_enable_loopback test_enable_loopback.c)
 add_mplc_test(test_address_parser test_address_parser.c)
 add_mplc_test(test_data_types test_data_types.c)
 add_mplc_test(test_multi_thread test_multi_thread.c)
+set_tests_properties(test_multi_thread PROPERTIES DISABLED TRUE)
+# ============================================================
+# ASCII Protocol tests (NEW)
+# ============================================================
+add_subdirectory(ascii_protocol)

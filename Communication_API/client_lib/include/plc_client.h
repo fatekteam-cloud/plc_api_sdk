@@ -12,6 +12,13 @@ extern "C" {
 // ==================== Opaque Handle ====================
 typedef struct PlcClient PlcClient;
 
+// ==================== Protocol Type (NEW) ====================
+// Selects which FATEK protocol to use for communication.
+typedef enum {
+    PROTOCOL_BINARY = 0,   // M Series (default) - Binary protocol with CRC16
+    PROTOCOL_ASCII  = 1    // FBs Series - ASCII protocol with LRC
+} ProtocolType;
+
 // ==================== Connection Type ====================
 typedef enum {
     CONNECTION_ETHERNET = 0,
@@ -21,14 +28,39 @@ typedef enum {
 
 // ==================== Serial Parameters ====================
 typedef struct {
-    char portName[16];      // COM1, COM2, /dev/ttyS0, etc.
-    int baudRate;           // 9600, 19200, 38400, 57600, 115200
-    int dataBits;           // 7 or 8
-    int stopBits;           // 1 or 2
-    char parity;            // 'N', 'E', 'O'
+    char portName[16];
+    int baudRate;
+    int dataBits;
+    int stopBits;
+    char parity;
 } SerialParams;
 
 // ==================== Extended Connection Parameters ====================
+//
+// IMPORTANT — Protocol Field Initialization:
+//
+// The 'protocol' field at the end of this struct is NEW.
+//
+// To use it correctly, you MUST do one of the following:
+//
+//   Option 1 (RECOMMENDED):
+//       ExtendedConnectionParams params = {0};   // Zero-initialize everything
+//       params.protocol = PROTOCOL_ASCII;         // Then set explicitly
+//       // ... set other fields ...
+//
+//   Option 2 (RECOMMENDED):
+//       plc_client_set_protocol(client, PROTOCOL_ASCII);   // Call BEFORE connect
+//       // ... the 'protocol' field in params will be IGNORED ...
+//       plc_client_connect_ex(client, &params);
+//
+//   Option 3 (DO NOT USE):
+//       ExtendedConnectionParams params;          // Uninitialized stack
+//       params.type = ...;                        // Sets some fields
+//       // params.protocol is GARBAGE here - undefined behavior
+//
+// If neither set_protocol() nor a properly-initialized params.protocol is
+// used, the client's current protocol (default BINARY) is kept.
+//
 typedef struct {
     ConnectionType type;
     union {
@@ -41,9 +73,12 @@ typedef struct {
     int timeoutMs;
     int retryCount;
     uint8_t stationId;
+    ProtocolType protocol;      // NEW: See initialization notes above
 } ExtendedConnectionParams;
 
 // ==================== Legacy Connection Parameters ====================
+//
+// NOTE: This struct is UNCHANGED from previous versions.
 typedef struct {
     char* ipAddress;
     int port;
@@ -60,6 +95,27 @@ int plc_client_connect_ex(PlcClient* client, const ExtendedConnectionParams* par
 void plc_client_disconnect(PlcClient* client);
 int plc_client_is_connected(PlcClient* client);
 
+// ==================== Protocol Selection (NEW) ====================
+//
+// plc_client_set_protocol:
+//   Sets the protocol used by all subsequent operations.
+//   Thread-safe (acquires the client mutex).
+//   Can be called before or after connect, but changing protocol while
+//   connected is discouraged. Recommended: set BEFORE connect.
+//
+//   Passing an invalid enum value (not PROTOCOL_BINARY or PROTOCOL_ASCII)
+//   returns -1 and leaves the current protocol unchanged.
+//
+// plc_client_get_protocol:
+//   Returns the current protocol. Thread-safe.
+//
+// plc_client_protocol_name:
+//   Returns a human-readable name for a ProtocolType value.
+//
+int plc_client_set_protocol(PlcClient* client, ProtocolType protocol);
+ProtocolType plc_client_get_protocol(PlcClient* client);
+const char* plc_client_protocol_name(ProtocolType protocol);
+
 // ==================== Legacy Register Operations (D register only - backward compatible) ====================
 int plc_client_read_register(PlcClient* client, uint16_t address, uint16_t* value);
 int plc_client_write_register(PlcClient* client, uint16_t address, uint16_t value);
@@ -69,19 +125,16 @@ int plc_client_write_registers(PlcClient* client, uint16_t startAddress,
                                 uint16_t count, const uint16_t* values);
 
 // ==================== Extended Register Operations (supports all device types) ====================
-// For 16-bit registers (D, R, F, WX, WY, WM, WS, WT, WC, RT, RC)
 int plc_client_read_register_ex(PlcClient* client, uint32_t deviceType,
                                  uint16_t address, uint16_t* value);
 int plc_client_write_register_ex(PlcClient* client, uint32_t deviceType,
                                   uint16_t address, uint16_t value);
-
 
 int plc_client_read_register_32(PlcClient* client, uint32_t deviceType,
                                  uint16_t address, uint32_t* value);
 int plc_client_write_register_32(PlcClient* client, uint32_t deviceType,
                                   uint16_t address, uint32_t value);
 
-// Batch operations for 16-bit registers
 int plc_client_read_registers_ex(PlcClient* client, uint32_t deviceType,
                                    uint16_t startAddress, uint16_t count,
                                    uint16_t* values);
@@ -89,7 +142,6 @@ int plc_client_write_registers_ex(PlcClient* client, uint32_t deviceType,
                                     uint16_t startAddress, uint16_t count,
                                     const uint16_t* values);
 
-// Batch operations for 32-bit registers
 int plc_client_read_registers_32(PlcClient* client, uint32_t deviceType,
                                    uint16_t startAddress, uint16_t count,
                                    uint32_t* values);
@@ -176,16 +228,13 @@ int plc_client_read_typed(PlcClient* client, const char* address,
 int plc_client_write_typed(PlcClient* client, const char* address,
                            DataType type, const void* value);
 
-// ==================== Read Enable Status ====================
 int plc_client_read_enable_status(PlcClient* client, uint8_t deviceType,
                                    uint16_t startAddress, uint16_t count,
                                    uint8_t* enabled);
 
-// ==================== Loopback Test ====================
 int plc_client_loopback_test(PlcClient* client, const uint8_t* testData,
                               size_t dataLen, uint8_t* response, size_t* responseLen);
 
-// ==================== String Address Operations ====================
 int plc_client_read_string(PlcClient* client, const char* address, uint32_t* value);
 int plc_client_write_string(PlcClient* client, const char* address, uint32_t value);
 int plc_client_read_multiple_string(PlcClient* client, const char** addresses,
@@ -193,7 +242,6 @@ int plc_client_read_multiple_string(PlcClient* client, const char** addresses,
 int plc_client_write_multiple_string(PlcClient* client, const char** addresses,
                                       const uint32_t* values, int count);
 
-// ==================== Callbacks ====================
 typedef void (*ConnectionCallback)(int connected, const char* message, void* userData);
 typedef void (*ErrorCallback)(int errorCode, const char* message, void* userData);
 
@@ -204,11 +252,9 @@ void plc_client_set_error_callback(PlcClient* client,
                                    ErrorCallback callback,
                                    void* userData);
 
-// ==================== Configuration ====================
 void plc_client_set_timeout(PlcClient* client, int timeoutMs);
 void plc_client_set_retry_count(PlcClient* client, int retryCount);
 
-// ==================== Diagnostics ====================
 int plc_client_get_last_error(PlcClient* client);
 const char* plc_client_get_last_error_string(PlcClient* client);
 

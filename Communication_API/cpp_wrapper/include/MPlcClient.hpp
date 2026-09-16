@@ -17,6 +17,18 @@ struct PlcClient;
 
 namespace MPlc {
 
+// ==================== Protocol Type (NEW) ====================
+// Selects which FATEK protocol to use for communication.
+//   BINARY = M Series (default) - Binary protocol with CRC16
+//   ASCII  = FBs Series         - ASCII protocol with LRC
+//
+// Default is BINARY to preserve backward compatibility.
+//
+enum class ProtocolType {
+    BINARY = 0,
+    ASCII  = 1
+};
+
 // ==================== Enumerations ====================
 
 enum class DeviceType : uint8_t {
@@ -61,6 +73,12 @@ struct SerialParams {
 
 // ==================== Extended Connection Parameters ====================
 
+// NOTE: 'protocol' field is NEW. Users must initialize the struct
+//       (e.g., ExtendedConnectionParams params{}; or = {0};) before
+//       setting the protocol field to avoid undefined behavior.
+//
+// Alternatively, call Client::setProtocol() BEFORE connect() and the
+// params.protocol field will be ignored.
 struct ExtendedConnectionParams {
     ConnectionType type = ConnectionType::ETHERNET;
     int timeoutMs = 3000;
@@ -73,6 +91,9 @@ struct ExtendedConnectionParams {
     
     // Serial/USB parameters
     SerialParams serial;
+
+    // Protocol selection (NEW). Default = BINARY.
+    ProtocolType protocol = ProtocolType::BINARY;
 };
 
 // ==================== Extended Device Types (UperLogic Compatible) ====================
@@ -169,13 +190,18 @@ private:
 };
 
 // ==================== Connection Parameters ====================
-
+// NOTE: 'protocol' field is NEW. Users must initialize the struct
+//       (ConnectionParams params{};) before setting the protocol field.
+//       Alternatively, call Client::setProtocol() BEFORE connect().
 struct ConnectionParams {
     std::string ipAddress = "192.168.1.100";
     int port = 500;
     int timeoutMs = 3000;
     int retryCount = 3;
     uint8_t stationId = 1;
+
+    // Protocol selection (NEW). Default = BINARY.
+    ProtocolType protocol = ProtocolType::BINARY;
 };
 
 // ==================== System Status ====================
@@ -258,6 +284,20 @@ public:
     void connectEx(const ExtendedConnectionParams& params);
     void disconnect();
     bool isConnected() const noexcept;
+
+    // ==================== Protocol Selection (NEW) ====================
+    //
+    // setProtocol: Selects the FATEK protocol (BINARY or ASCII).
+    //              Thread-safe. Recommended to call BEFORE connect().
+    //              Changing protocol while connected is discouraged.
+    //
+    // getProtocol: Returns the current protocol.
+    //
+    // protocolName: Human-readable protocol name.
+    //
+    void setProtocol(ProtocolType protocol);
+    ProtocolType getProtocol() const noexcept;
+    std::string protocolName() const;
     
     // ==================== Word Device Operations (16-bit) ====================
     uint16_t readWordDevice(ExtendedDeviceType type, uint16_t address);
