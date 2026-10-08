@@ -37,6 +37,7 @@ include_directories(
     ${API_ROOT}/client_lib/src
     ${API_ROOT}/cpp_wrapper/include
     ${API_ROOT}/cpp_wrapper/src
+    ${API_ROOT}/ascii_protocol/include
 )
 
 # ============================================================================
@@ -52,6 +53,12 @@ set(PACKET_MAKER_SOURCES
 if(EXISTS ${API_ROOT}/packet_maker/src/packet_maker.c)
     list(APPEND PACKET_MAKER_SOURCES ${API_ROOT}/packet_maker/src/packet_maker.c)
 endif()
+
+set(ASCII_PROTOCOL_SOURCES
+    ${API_ROOT}/ascii_protocol/src/fatek_lrc.c
+    ${API_ROOT}/ascii_protocol/src/fatek_ascii_protocol.c
+    ${API_ROOT}/ascii_protocol/src/fatek_ascii_address_parser.c
+)
 
 set(CLIENT_LIB_SOURCES
     ${API_ROOT}/client_lib/src/plc_client.c
@@ -69,6 +76,7 @@ set(CPP_WRAPPER_SOURCES
 add_executable(full_coverage_test
     ${CMAKE_CURRENT_SOURCE_DIR}/full_coverage_test.cpp
     ${PACKET_MAKER_SOURCES}
+    ${ASCII_PROTOCOL_SOURCES}
     ${CLIENT_LIB_SOURCES}
     ${CPP_WRAPPER_SOURCES}
 )
@@ -107,6 +115,38 @@ set_target_properties(full_coverage_test PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/bin"
 )
 
+
+# ============================================================================
+# ASCII Protocol Full Coverage Test  (NEW)
+# ============================================================================
+add_executable(ascii_full_coverage_test
+    ${CMAKE_CURRENT_SOURCE_DIR}/ascii_full_coverage_test.cpp
+    ${PACKET_MAKER_SOURCES}
+    ${ASCII_PROTOCOL_SOURCES}
+    ${CLIENT_LIB_SOURCES}
+    ${CPP_WRAPPER_SOURCES}
+)
+
+target_link_libraries(ascii_full_coverage_test PRIVATE Threads::Threads)
+
+if(WIN32)
+    target_link_libraries(ascii_full_coverage_test PRIVATE ws2_32 winmm)
+endif()
+
+if(MSVC)
+    target_compile_options(ascii_full_coverage_test PRIVATE
+        /W4
+        /D_CRT_SECURE_NO_WARNINGS
+        /D_WINSOCK_DEPRECATED_NO_WARNINGS
+    )
+else()
+    target_compile_options(ascii_full_coverage_test PRIVATE -Wall -Wextra)
+endif()
+
+set_target_properties(ascii_full_coverage_test PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/bin"
+)
+
 # ============================================================================
 # Custom Target for Running Tests
 # ============================================================================
@@ -117,16 +157,21 @@ add_custom_target(run_tests
     COMMENT "Running Full Coverage Test Suite..."
 )
 
+add_custom_target(run_ascii_tests
+    COMMAND ascii_full_coverage_test
+    DEPENDS ascii_full_coverage_test
+    WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/bin
+    COMMENT "Running ASCII Protocol Full Coverage Test..."
+)
+
 # ============================================================================
 # Print Build Info
 # ============================================================================
 message(STATUS "")
 message(STATUS "M-PLC Full Coverage Test Configuration:")
 message(STATUS "  API Root: ${API_ROOT}")
-message(STATUS "  CMake Version: ${CMAKE_VERSION}")
 message(STATUS "  C++ Standard: C++${CMAKE_CXX_STANDARD}")
 message(STATUS "  Build Type: ${CMAKE_BUILD_TYPE}")
-message(STATUS "  Output: ${CMAKE_CURRENT_BINARY_DIR}/bin/full_coverage_test")
-message(STATUS "")
-message(STATUS "Build with: cmake --build . --config Release --target full_coverage_test")
+message(STATUS "  Binary test output: ${CMAKE_CURRENT_BINARY_DIR}/bin/full_coverage_test")
+message(STATUS "  ASCII test output:  ${CMAKE_CURRENT_BINARY_DIR}/bin/ascii_full_coverage_test")
 message(STATUS "")

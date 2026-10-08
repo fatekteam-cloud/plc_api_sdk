@@ -1,0 +1,20 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project>
+  <ProjectOutputs>
+    <ProjectOutput>
+      <FullPath>C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\build-binary\x64\Release\ZERO_CHECK</FullPath>
+    </ProjectOutput>
+    <ProjectOutput>
+      <FullPath>C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\build-binary\bin\packet_maker.dll</FullPath>
+    </ProjectOutput>
+    <ProjectOutput>
+      <FullPath>C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\build-binary\bin\client_lib.dll</FullPath>
+    </ProjectOutput>
+    <ProjectOutput>
+      <FullPath>C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\build-binary\bin\test_data_types.exe</FullPath>
+    </ProjectOutput>
+  </ProjectOutputs>
+  <ContentFiles />
+  <SatelliteDlls />
+  <NonRecipeFileRefs />
+</Project>

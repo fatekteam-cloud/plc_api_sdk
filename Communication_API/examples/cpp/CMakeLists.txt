@@ -10,12 +10,11 @@ if(CMAKE_SOURCE_DIR AND EXISTS "${CMAKE_SOURCE_DIR}/client_lib/include/plc_clien
     # Building from source
     set(MPLC_INCLUDE_DIR "${CMAKE_SOURCE_DIR}/client_lib/include;${CMAKE_SOURCE_DIR}/packet_maker/include;${CMAKE_SOURCE_DIR}/cpp_wrapper/include")
     set(MPLC_LIB_DIR "${CMAKE_BINARY_DIR}/lib")
-    set(MPLC_LIBS cpp_wrapper client_lib packet_maker)
     message(STATUS "Building C++ examples from source")
 else()
     # Installed SDK
-    if(EXISTS "C:/Program Files/MPlcSDK_V1.0.11/include")
-        set(MPLC_SDK_DIR "C:/Program Files/MPlcSDK_V1.0.11")
+    if(EXISTS "C:/Program Files/MPlcSDK_V1.1.0/include")
+        set(MPLC_SDK_DIR "C:/Program Files/MPlcSDK_V1.1.0")
     elseif(EXISTS "$ENV{MPLC_SDK_ROOT}/include")
         set(MPLC_SDK_DIR "$ENV{MPLC_SDK_ROOT}")
     else()
@@ -23,28 +22,39 @@ else()
     endif()
     set(MPLC_INCLUDE_DIR "${MPLC_SDK_DIR}/include")
     set(MPLC_LIB_DIR "${MPLC_SDK_DIR}/lib")
-    set(MPLC_LIBS cpp_wrapper client_lib packet_maker)
     message(STATUS "Using installed SDK at: ${MPLC_SDK_DIR}")
 endif()
 
-include_directories(${MPLC_SDK_DIR}/include)
-link_directories(${MPLC_SDK_DIR}/lib)
+# ========================================
+# Helper: add a C++ example that links cpp_wrapper + client_lib + one protocol lib.
+# ========================================
+function(add_mplc_cpp_example EXAMPLE_NAME SOURCE_FILE PROTOCOL)
+    if(PROTOCOL STREQUAL "binary")
+        if(NOT TARGET packet_maker)
+            return()
+        endif()
+        set(_proto_lib packet_maker)
+    elseif(PROTOCOL STREQUAL "ascii")
+        if(NOT TARGET ascii_protocol)
+            return()
+        endif()
+        set(_proto_lib ascii_protocol)
+    else()
+        message(FATAL_ERROR "add_mplc_cpp_example: PROTOCOL must be 'binary' or 'ascii', got '${PROTOCOL}'")
+    endif()
+
+    add_executable(${EXAMPLE_NAME} ${SOURCE_FILE})
+    target_link_libraries(${EXAMPLE_NAME} cpp_wrapper client_lib ${_proto_lib})
+endfunction()
 
 # ========================================
 # C++ Examples
 # ========================================
-
-add_executable(cpp_example cpp_example.cpp)
-target_link_libraries(cpp_example cpp_wrapper client_lib packet_maker)
-
-add_executable(cpp_callbacks_example cpp_callbacks_example.cpp)
-target_link_libraries(cpp_callbacks_example cpp_wrapper client_lib packet_maker)
-
-# ASCII protocol C++ example (NEW)
-add_executable(ascii_cpp_example ascii_cpp_example.cpp)
-target_link_libraries(ascii_cpp_example cpp_wrapper client_lib packet_maker ascii_protocol)
+add_mplc_cpp_example(cpp_example            cpp_example.cpp            binary)
+add_mplc_cpp_example(cpp_callbacks_example  cpp_callbacks_example.cpp  binary)
+add_mplc_cpp_example(ascii_cpp_example      ascii_cpp_example.cpp      ascii)
 
 # ========================================
-# Optional: Set output directory
+# Set output directory
 # ========================================
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")

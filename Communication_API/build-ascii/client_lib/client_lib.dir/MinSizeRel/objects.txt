@@ -1,0 +1,3 @@
+C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/build-ascii/client_lib/client_lib.dir/MinSizeRel/plc_client.obj
+C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/build-ascii/client_lib/client_lib.dir/MinSizeRel/tcp_transport.obj
+C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/build-ascii/client_lib/client_lib.dir/MinSizeRel/serial_transport.obj

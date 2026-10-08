@@ -6,40 +6,70 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <Nullable>disable</Nullable>
     <PlatformTarget>x64</PlatformTarget>
-    
+
     <!-- Version Information -->
-    <Version>1.0.11</Version>
-    <AssemblyVersion>1.0.11.0</AssemblyVersion>
-    <FileVersion>1.0.11.0</FileVersion>
-    <InformationalVersion>1.0.11.0</InformationalVersion>
-    
+    <Version>1.1.0</Version>
+    <AssemblyVersion>1.1.0.0</AssemblyVersion>
+    <FileVersion>1.1.0.0</FileVersion>
+    <InformationalVersion>1.1.0.0</InformationalVersion>
+
     <!-- Disable SourceLink and Git hash -->
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <IncludeSymbols>false</IncludeSymbols>
     <Deterministic>true</Deterministic>
-    
+
     <!-- Assembly Information -->
     <AssemblyTitle>M-PLC SDK for C#</AssemblyTitle>
     <AssemblyDescription>M-PLC Communication SDK - C# Bindings</AssemblyDescription>
     <Company>Fatek Automation</Company>
     <Product>M-PLC SDK</Product>
     <Copyright>Copyright (c) Fatek Automation 2026</Copyright>
-    
+
     <!-- Fix Language -->
     <NeutralLanguage>en-US</NeutralLanguage>
-    
+
     <!-- Fix Original Filename -->
     <AssemblyName>MPlcSDK</AssemblyName>
   </PropertyGroup>
+  <PropertyGroup>
+  <FATEK_PROTOCOL Condition="'$(FATEK_PROTOCOL)' == ''">BINARY</FATEK_PROTOCOL>
+  </PropertyGroup>
+
+<PropertyGroup Condition="'$(FATEK_PROTOCOL)' == 'BINARY'">
+  <DefineConstants>$(DefineConstants);FATEK_BUILD_BINARY</DefineConstants>
+</PropertyGroup>
+
+<PropertyGroup Condition="'$(FATEK_PROTOCOL)' == 'ASCII'">
+  <DefineConstants>$(DefineConstants);FATEK_BUILD_ASCII</DefineConstants>
+</PropertyGroup>
+
+<PropertyGroup Condition="'$(FATEK_PROTOCOL)' == 'COMBINED'">
+  <DefineConstants>$(DefineConstants);FATEK_BUILD_BINARY;FATEK_BUILD_ASCII;FATEK_BUILD_COMBINED;FATEK_HAS_BOTH_PROTOCOLS</DefineConstants>
+</PropertyGroup>
+
+  <!-- Sanity check: reject unknown protocol values -->
+  <Target Name="ValidateFatekProtocol" BeforeTargets="CoreCompile">
+  <Error Condition="'$(FATEK_PROTOCOL)' != 'BINARY' AND '$(FATEK_PROTOCOL)' != 'ASCII' AND '$(FATEK_PROTOCOL)' != 'COMBINED'"
+         Text="FATEK_PROTOCOL must be BINARY, ASCII, or COMBINED (uppercase). Got: '$(FATEK_PROTOCOL)'" />
+  </Target>
 
   <PropertyGroup Condition="'$(Configuration)'=='Release'">
     <DebugType>none</DebugType>
   </PropertyGroup>
-
-  <!-- Copy DLLs to output directory automatically -->
   <Target Name="CopyDlls" AfterTargets="Build">
-    <Copy SourceFiles="lib\client_lib.dll" DestinationFolder="$(OutputPath)" ContinueOnError="true" />
-    <Copy SourceFiles="lib\packet_maker.dll" DestinationFolder="$(OutputPath)" ContinueOnError="true" />
+    <Copy SourceFiles="lib\client_lib.dll"  
+          DestinationFolder="$(OutputPath)"
+          ContinueOnError="true" />
+
+    <Copy Condition="'$(FATEK_PROTOCOL)' == 'BINARY' OR '$(FATEK_PROTOCOL)' == 'COMBINED'"
+          SourceFiles="lib\packet_maker.dll"
+          DestinationFolder="$(OutputPath)"
+          ContinueOnError="true" />
+
+    <Copy Condition="'$(FATEK_PROTOCOL)' == 'ASCII' OR '$(FATEK_PROTOCOL)' == 'COMBINED'"
+          SourceFiles="lib\ascii_protocol.dll"
+          DestinationFolder="$(OutputPath)"
+          ContinueOnError="true" />
   </Target>
 
 </Project>

@@ -1,9 +1,12 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <ctype.h>
 #include <windows.h>
 #include "plc_client.h"
+#if defined(FATEK_BUILD_BINARY)
 #include "address_parser.h"
+#endif
 
 // ==================== USB/COM Port Enumeration ====================
 
@@ -116,13 +119,19 @@ void print_header(const char* title) {
 
 void print_status() {
     if (g_connected && plc_client_is_connected(g_client)) {
-        if (g_connection_type == 0) {
-            printf("\n[STATUS] Connected to PLC via Ethernet\n");
-        } else if (g_connection_type == 1) {
-            printf("\n[STATUS] Connected to PLC via Serial\n");
-        } else {
-            printf("\n[STATUS] Connected to PLC via USB\n");
-        }
+        const char* transport = "Unknown";
+        if (g_connection_type == 0)      transport = "Ethernet";
+        else if (g_connection_type == 1) transport = "Serial";
+        else                             transport = "USB";
+
+        #if FATEK_HAS_BOTH_PROTOCOLS
+            ProtocolType p = plc_client_get_protocol(g_client);
+            const char* proto = plc_client_protocol_name(p);
+            printf("\n[STATUS] Connected via %s — Protocol: %s\n", transport, proto);
+        #else
+            printf("\n[STATUS] Connected via %s — Protocol: %s\n",
+                transport, FATEK_BUILD_NAME);
+        #endif
     } else {
         printf("\n[STATUS] Not connected\n");
     }
@@ -132,6 +141,72 @@ void wait_for_enter() {
     printf("\nPress Enter to continue...");
     getchar();
 }
+
+// ==================== Protocol Selection ====================
+
+/*
+ * Ask the user which FATEK protocol to use for this connection.
+ *
+ * The right answer depends on the PLC series:
+ *   - M Series (M1, M2, M3, ...)    → Binary protocol with CRC16
+ *   - FBs / FBe Series              → ASCII protocol with LRC
+ *
+ * The default is chosen based on the connection type:
+ *   - Ethernet     → default Binary (M Series is the common Ethernet target)
+ *   - Serial / USB → default ASCII  (FBs is the common serial target)
+ *
+ * Users can override either way.
+ */
+
+#if FATEK_HAS_BOTH_PROTOCOLS
+static ProtocolType ask_protocol(int connectionType) {
+    printf("\n");
+    printf("|------------------------------------------------------------------|\n");
+    printf("|  Protocol Selection                                              |\n");
+    printf("|------------------------------------------------------------------|\n");
+    printf("|  The PLC's series determines the correct protocol:               |\n");
+    printf("|    M Series (M1, M2, M3, ...) -> Binary                          |\n");
+    printf("|    FBs Series / FBe Series    -> ASCII                           |\n");
+    printf("|------------------------------------------------------------------|\n");
+
+    int defaultChoice;
+    if (connectionType == 0) {
+        /* Ethernet */
+        printf("|  1. Binary (M Series)   [default]                                |\n");
+        printf("|  2. ASCII  (FBs Series)                                          |\n");
+        defaultChoice = 1;
+    } else {
+        /* Serial or USB */
+        printf("|  1. ASCII  (FBs Series)  [default]                               |\n");
+        printf("|  2. Binary (M Series)                                            |\n");
+        defaultChoice = 1;
+    }
+    printf("|------------------------------------------------------------------|\n");
+    printf("Choose (1-2) [%d]: ", defaultChoice);
+
+    char buf[16];
+    if (fgets(buf, sizeof(buf), stdin) == NULL) {
+        return (connectionType == 0) ? PROTOCOL_BINARY : PROTOCOL_ASCII;
+    }
+    /* Strip newline */
+    buf[strcspn(buf, "\r\n")] = '\0';
+
+    if (buf[0] == '\0') {
+        /* User pressed Enter - use default */
+        return (connectionType == 0) ? PROTOCOL_BINARY : PROTOCOL_ASCII;
+    }
+
+    int choice = atoi(buf);
+
+    if (connectionType == 0) {
+        /* Ethernet: 1=Binary, 2=ASCII */
+        return (choice == 2) ? PROTOCOL_ASCII : PROTOCOL_BINARY;
+    } else {
+        /* Serial/USB: 1=ASCII, 2=Binary */
+        return (choice == 2) ? PROTOCOL_BINARY : PROTOCOL_ASCII;
+    }
+}
+#endif
 
 // ==================== Connection Management ====================
 
@@ -200,10 +275,10 @@ int connect_to_plc_serial() {
         baudRate = atoi(baudStr);
     }
     
-    printf("Enter data bits (7 or 8) [8]: ");
+    printf("Enter data bits (7 or 8) [7]: ");
     fgets(dataBitsStr, sizeof(dataBitsStr), stdin);
     if (strlen(dataBitsStr) <= 1) {
-        dataBits = 8;
+        dataBits = 7;
     } else {
         dataBits = atoi(dataBitsStr);
     }
@@ -220,16 +295,20 @@ int connect_to_plc_serial() {
     fgets(parityStr, sizeof(parityStr), stdin);
     parityStr[strcspn(parityStr, "\n")] = 0;
     if (strlen(parityStr) <= 1) {
-        parity = 'N';
+        parity = 'E';
     } else {
         parity = toupper(parityStr[0]);
     }
     
     ExtendedConnectionParams params;
+    memset(&params, 0, sizeof(params));
     params.type = CONNECTION_SERIAL;
     params.timeoutMs = 3000;
     params.retryCount = 3;
     params.stationId = 1;
+    #if FATEK_HAS_BOTH_PROTOCOLS
+    params.protocol = plc_client_get_protocol(g_client);
+    #endif
     strcpy(params.connection.serial.portName, portName);
     params.connection.serial.baudRate = baudRate;
     params.connection.serial.dataBits = dataBits;
@@ -307,7 +386,7 @@ int connect_to_plc_usb() {
     printf("|----|------------------|-----------------------------------------|\n");
     
     if (fatekIndex != -1) {
-        printf("\n✅ Fatek MPLC detected on %s (Option %d)\n", 
+        printf("\n Fatek MPLC detected on %s (Option %d)\n", 
                devices[fatekIndex].portName, fatekIndex + 1);
         printf("   Press Enter to auto-select, or enter a different number: ");
         char choiceStr[10];
@@ -360,34 +439,64 @@ int connect_to_plc_usb() {
         baudRate = atoi(baudStr);
     }
     
-    printf("\nConnecting to %s at %d baud...\n", portName, baudRate);
-    printf("  Data Bits: 8\n");
-    printf("  Stop Bits: 1\n");
-    printf("  Parity: None\n");
+    /* Serial parameters. FATEK FBs default: 9600, 7 data bits, 1 stop bit,
+     * Even parity ('7E1'). Ask the user so it can be overridden for
+     * M-series PLCs that commonly use 8N1. */
+    int  dataBits = 7;
+    int  stopBits = 1;
+    char parity   = 'E';
+    
+    char dataBitsStr[10];
+    printf("Enter data bits (7 or 8) [7]: ");
+    fgets(dataBitsStr, sizeof(dataBitsStr), stdin);
+    if (strlen(dataBitsStr) > 1) {
+        dataBits = atoi(dataBitsStr);
+    }
+    
+    char stopBitsStr[10];
+    printf("Enter stop bits (1 or 2) [1]: ");
+    fgets(stopBitsStr, sizeof(stopBitsStr), stdin);
+    if (strlen(stopBitsStr) > 1) {
+        stopBits = atoi(stopBitsStr);
+    }
+    
+    char parityStr[10];
+    printf("Enter parity (N=None, E=Even, O=Odd) [E]: ");
+    fgets(parityStr, sizeof(parityStr), stdin);
+    parityStr[strcspn(parityStr, "\r\n")] = '\0';
+    if (strlen(parityStr) >= 1) {
+        parity = toupper(parityStr[0]);
+    }
+    
+    printf("\nConnecting to %s at %d %d%c%d...\n", portName, baudRate, dataBits, parity, stopBits);
     printf("  Timeout: 3000 ms\n");
     printf("\n");
     
     ExtendedConnectionParams params;
+    memset(&params, 0, sizeof(params));
     params.type = CONNECTION_USB;
     params.timeoutMs = 3000;
     params.retryCount = 3;
     params.stationId = 1;
+    #if FATEK_HAS_BOTH_PROTOCOLS
+    params.protocol = plc_client_get_protocol(g_client);
+    #endif
     strcpy(params.connection.serial.portName, portName);
     params.connection.serial.baudRate = baudRate;
-    params.connection.serial.dataBits = 8;
-    params.connection.serial.stopBits = 1;
-    params.connection.serial.parity = 'N';
-    
+    params.connection.serial.dataBits = dataBits;
+    params.connection.serial.stopBits = stopBits;
+    params.connection.serial.parity = parity;
+
     // Try to connect
     int result = plc_client_connect_ex(g_client, &params);
     
     if (result == 0) {
         g_connected = 1;
         g_connection_type = 2;
-        printf("✅ Connected successfully via USB!\n");
+        printf("Connected successfully via USB!\n");
         return 1;
     } else {
-        printf("❌ Connection failed: %s\n", plc_client_get_last_error_string(g_client));
+        printf("Connection failed: %s\n", plc_client_get_last_error_string(g_client));
         printf("\nTroubleshooting tips:\n");
         printf("  1. Try a different baud rate (9600, 19200, 38400, 57600, 115200)\n");
         printf("  2. Make sure the USB cable is properly connected\n");
@@ -417,8 +526,40 @@ int connect_to_plc() {
     printf("Choose (1-3): ");
     
     int choice;
-    scanf("%d", &choice);
-    getchar();
+    if (scanf("%d", &choice) != 1) {
+        printf("Invalid input!\n");
+        int c; while ((c = getchar()) != '\n' && c != EOF) {}
+        plc_client_destroy(g_client);
+        g_client = NULL;
+        return 0;
+    }
+    int c; while ((c = getchar()) != '\n' && c != EOF) {}
+    
+    if (choice < 1 || choice > 3) {
+        printf("Invalid choice!\n");
+        plc_client_destroy(g_client);
+        g_client = NULL;
+        return 0;
+    }
+    
+    /* Pick a sensible default protocol based on the connection type:
+     *   0 (Ethernet)     -> default Binary (M Series)
+     *   1 (Serial/USB)   -> default ASCII  (FBs Series) */
+    #if FATEK_HAS_BOTH_PROTOCOLS
+        int connTypeForDefault = (choice == 1) ? 0 : 1;
+
+        ProtocolType protocol = ask_protocol(connTypeForDefault);
+
+        if (plc_client_set_protocol(g_client, protocol) != 0) {
+            printf("Failed to set protocol.\n");
+            plc_client_destroy(g_client);
+            g_client = NULL;
+            return 0;
+        }
+        printf("\n  Using protocol: %s\n", plc_client_protocol_name(protocol));
+    #else
+        printf("\n  Using protocol: %s\n", FATEK_BUILD_NAME);
+    #endif
     
     int result = 0;
     if (choice == 1) {
@@ -921,9 +1062,9 @@ void test_batch_read_16() {
         for (int i = 0; i < count; i++) {
             printf("  %s%d = %u (0x%04X)\n", devName, startAddress + i, values[i], values[i]);
         }
-        printf("\n✅ Batch read successful!\n");
+        printf("\nBatch read successful!\n");
     } else {
-        printf("❌ Batch read failed: %s\n", plc_client_get_last_error_string(g_client));
+        printf("Batch read failed: %s\n", plc_client_get_last_error_string(g_client));
     }
     
     free(values);
@@ -995,7 +1136,7 @@ void test_batch_write_16() {
     printf("\nWriting to %s%d to %s%d...\n", devName, startAddress, devName, startAddress + count - 1);
     
     if (plc_client_write_registers_ex(g_client, deviceType, startAddress, count, values) == 0) {
-        printf("✅ Batch write successful!\n");
+        printf("Batch write successful!\n");
         
         // Verify
         Sleep(100);
@@ -1005,18 +1146,18 @@ void test_batch_write_16() {
             int allMatch = 1;
             for (int i = 0; i < count; i++) {
                 printf("  %s%d = %u %s\n", devName, startAddress + i, readValues[i],
-                       (readValues[i] == values[i]) ? "✅" : "❌");
+                       (readValues[i] == values[i]) ? "OK" : "FAIL");
                 if (readValues[i] != values[i]) allMatch = 0;
             }
             if (allMatch) {
-                printf("\n✅ ALL VALUES MATCH!\n");
+                printf("\nALL VALUES MATCH!\n");
             } else {
-                printf("\n❌ MISMATCH DETECTED!\n");
+                printf("\nMISMATCH DETECTED!\n");
             }
             free(readValues);
         }
     } else {
-        printf("❌ Batch write failed: %s\n", plc_client_get_last_error_string(g_client));
+        printf("Batch write failed: %s\n", plc_client_get_last_error_string(g_client));
     }
     
     free(values);
@@ -1054,7 +1195,7 @@ void test_batch_read_32() {
     scanf("%d", &devChoice);
     printf("Enter start address: ");
     scanf("%hu", &startAddress);
-    printf("Enter count: ");  
+    printf("Enter count: ");
     scanf("%hu", &count);
     getchar();
     
@@ -1074,7 +1215,6 @@ void test_batch_read_32() {
         default: printf("Invalid choice\n"); return;
     }
     
-    // Show the addresses that will be read
     printf("\nNOTE: 32-bit registers use 2 consecutive 16-bit registers.\n");
     printf("   Reading addresses will be spaced by 2 to avoid overlap:\n");
     printf("   ");
@@ -1090,7 +1230,6 @@ void test_batch_read_32() {
         return;
     }
     
-    // Read each spaced address individually using batch read internally
     int success = 1;
     for (int i = 0; i < count; i++) {
         uint16_t addr = startAddress + (i * 2);
@@ -1099,7 +1238,7 @@ void test_batch_read_32() {
             success = 0;
             break;
         }
-        Sleep(10); // Small delay between reads
+        Sleep(10);
     }
     
     if (success) {
@@ -1108,14 +1247,15 @@ void test_batch_read_32() {
             uint16_t addr = startAddress + (i * 2);
             printf("  %s%d = %u (0x%08X)\n", devName, addr, values[i], values[i]);
         }
-        printf("\n Batch read successful!\n");
+        printf("\nBatch read successful!\n");
     } else {
-        printf(" Batch read failed\n");
+        printf("Batch read failed\n");
     }
     
     free(values);
     wait_for_enter();
 }
+
 void test_batch_write_32() {
     if (!g_connected) {
         printf("Not connected to PLC\n");
@@ -1145,7 +1285,7 @@ void test_batch_write_32() {
     scanf("%d", &devChoice);
     printf("Enter start address: ");
     scanf("%hu", &startAddress);
-    printf("Enter count: ");  // Max 16 because each uses 2 registers
+    printf("Enter count: ");
     scanf("%hu", &count);
     getchar();
     
@@ -1165,8 +1305,7 @@ void test_batch_write_32() {
         default: printf("Invalid choice\n"); return;
     }
     
-    // Show the addresses that will be written
-    printf("\n NOTE: 32-bit registers use 2 consecutive 16-bit registers.\n");
+    printf("\nNOTE: 32-bit registers use 2 consecutive 16-bit registers.\n");
     printf("   Writing addresses will be spaced by 2 to avoid overlap:\n");
     printf("   ");
     for (int i = 0; i < count; i++) {
@@ -1189,7 +1328,6 @@ void test_batch_write_32() {
     }
     getchar();
     
-    // Write each spaced address individually
     int success = 1;
     for (int i = 0; i < count; i++) {
         uint16_t addr = startAddress + (i * 2);
@@ -1198,13 +1336,12 @@ void test_batch_write_32() {
             success = 0;
             break;
         }
-        Sleep(50); // Small delay between writes
+        Sleep(50);
     }
     
     if (success) {
-        printf(" Batch write successful!\n");
+        printf("Batch write successful!\n");
         
-        // Verify
         Sleep(100);
         printf("\nVerification:\n");
         int allMatch = 1;
@@ -1213,28 +1350,29 @@ void test_batch_write_32() {
             uint32_t readBack;
             if (plc_client_read_register_32(g_client, deviceType, addr, &readBack) == 0) {
                 if (readBack == values[i]) {
-                    printf("  %s%d = %u (0x%08X) ✅\n", devName, addr, readBack, readBack);
+                    printf("  %s%d = %u (0x%08X) OK\n", devName, addr, readBack, readBack);
                 } else {
-                    printf("  %s%d = %u (0x%08X) ❌ (Expected %u)\n", devName, addr, readBack, readBack, values[i]);
+                    printf("  %s%d = %u (0x%08X) FAIL (Expected %u)\n", devName, addr, readBack, readBack, values[i]);
                     allMatch = 0;
                 }
             } else {
-                printf("  %s%d = FAILED TO READ ❌\n", devName, addr);
+                printf("  %s%d = FAILED TO READ\n", devName, addr);
                 allMatch = 0;
             }
         }
         if (allMatch) {
-            printf("\n ALL VALUES MATCH!\n");
+            printf("\nALL VALUES MATCH!\n");
         } else {
-            printf("\n MISMATCH DETECTED!\n");
+            printf("\nMISMATCH DETECTED!\n");
         }
     } else {
-        printf(" Batch write failed\n");
+        printf("Batch write failed\n");
     }
     
     free(values);
     wait_for_enter();
 }
+
 // ==================== Extended 32-bit Device Test ====================
 
 void test_extended_32_devices() {
@@ -1300,9 +1438,9 @@ void test_extended_32_devices() {
         
         printf("Writing %s = %u (0x%08X)...\n", addrStr, testValue, testValue);
         if (plc_client_write_typed(g_client, addrStr, DATA_TYPE_DWORD, &testValue) == 0) {
-            printf("✅ Write successful!\n");
+            printf("Write successful!\n");
         } else {
-            printf("❌ Write failed: %s\n", plc_client_get_last_error_string(g_client));
+            printf("Write failed: %s\n", plc_client_get_last_error_string(g_client));
             wait_for_enter();
             return;
         }
@@ -1313,14 +1451,14 @@ void test_extended_32_devices() {
     if (plc_client_read_typed(g_client, addrStr, DATA_TYPE_DWORD, &readValue) == 0) {
         printf("Read %s = %u (0x%08X)\n", addrStr, readValue, readValue);
         if (dev->writable && readValue == testValue) {
-            printf("✅ VERIFICATION PASSED!\n");
+            printf("VERIFICATION PASSED!\n");
         } else if (dev->writable && readValue != testValue) {
-            printf("❌ VERIFICATION FAILED! Wrote %u, Read %u\n", testValue, readValue);
+            printf("VERIFICATION FAILED! Wrote %u, Read %u\n", testValue, readValue);
         } else {
-            printf("✅ Read successful (Read-only device)\n");
+            printf("Read successful (Read-only device)\n");
         }
     } else {
-        printf("❌ Read failed: %s\n", plc_client_get_last_error_string(g_client));
+        printf("Read failed: %s\n", plc_client_get_last_error_string(g_client));
     }
     
     wait_for_enter();
@@ -1344,7 +1482,6 @@ void test_rt_rc_devices() {
     uint16_t address;
     uint16_t testValue;
     const char* devName;
-    uint32_t deviceType;
     
     printf("\nSelect device type (1-2): ");
     scanf("%d", &choice);
@@ -1354,10 +1491,8 @@ void test_rt_rc_devices() {
     
     if (choice == 1) {
         devName = "RT";
-        deviceType = 0x5254;
     } else if (choice == 2) {
         devName = "RC";
-        deviceType = 0x5243;
     } else {
         printf("Invalid choice\n");
         wait_for_enter();
@@ -1369,7 +1504,6 @@ void test_rt_rc_devices() {
     
     printf("\n--- Testing %s ---\n", addrStr);
     
-    // Read current value
     uint32_t currentValue;
     if (plc_client_read_string(g_client, addrStr, &currentValue) == 0) {
         printf("Current %s = %u (0x%04X)\n", addrStr, currentValue, currentValue);
@@ -1379,25 +1513,24 @@ void test_rt_rc_devices() {
         return;
     }
     
-    // Write new value
     printf("Enter new value (0-65535): ");
     scanf("%hu", &testValue);
     getchar();
     
     if (plc_client_write_string(g_client, addrStr, testValue) == 0) {
-        printf("✅ %s = %hu written\n", addrStr, testValue);
+        printf("%s = %hu written\n", addrStr, testValue);
         Sleep(100);
         
         uint32_t readBack;
         if (plc_client_read_string(g_client, addrStr, &readBack) == 0) {
             if (readBack == testValue) {
-                printf("✅ VERIFICATION PASSED! Read back %u\n", readBack);
+                printf("VERIFICATION PASSED! Read back %u\n", readBack);
             } else {
-                printf("❌ VERIFICATION FAILED! Wrote %hu, Read %u\n", testValue, readBack);
+                printf("VERIFICATION FAILED! Wrote %hu, Read %u\n", testValue, readBack);
             }
         }
     } else {
-        printf("❌ Write failed: %s\n", plc_client_get_last_error_string(g_client));
+        printf("Write failed: %s\n", plc_client_get_last_error_string(g_client));
     }
     
     wait_for_enter();
@@ -1423,7 +1556,6 @@ void test_string_address_batch() {
         printf("\nResults:\n");
         for (int i = 0; i < 6; i++) {
             printf("  %s = %u", addresses[i], values[i]);
-            // Determine if it's 32-bit
             if (strlen(addresses[i]) >= 2 && 
                 ((addresses[i][0] == 'D' && addresses[i][1] == 'D') ||
                  (addresses[i][0] == 'D' && addresses[i][1] == 'R') ||
@@ -1439,9 +1571,9 @@ void test_string_address_batch() {
             }
             printf("\n");
         }
-        printf("\n✅ Batch read successful!\n");
+        printf("\nBatch read successful!\n");
     } else {
-        printf("❌ Batch read failed: %s\n", plc_client_get_last_error_string(g_client));
+        printf("Batch read failed: %s\n", plc_client_get_last_error_string(g_client));
     }
     
     wait_for_enter();
@@ -2105,7 +2237,6 @@ void run_comprehensive_test() {
     printf("Starting Comprehensive Tests...\n");
     printf("========================================\n\n");
     
-    // Test 1: 16-bit Register D100
     printf("Test 1: Write/Read D100\n");
     uint16_t test16 = 12345;
     if (plc_client_write_register_ex(g_client, 0x44, 100, test16) == 0) {
@@ -2128,7 +2259,6 @@ void run_comprehensive_test() {
         failed++;
     }
 
-    // Test 2: 16-bit Word Device WS100
     printf("\nTest 2: Write/Read WS100 (Word Step)\n");
     uint16_t testWS = 54321;
     char addrWS[20] = "WS100";
@@ -2152,7 +2282,6 @@ void run_comprehensive_test() {
         failed++;
     }
     
-    // Test 3: 16-bit Word Device RT50
     printf("\nTest 3: Write/Read RT50 (Retentive Timer)\n");
     uint16_t testRT = 9876;
     char addrRT[20] = "RT50";
@@ -2176,7 +2305,6 @@ void run_comprehensive_test() {
         failed++;
     }
     
-    // Test 4: 32-bit Register DD500
     printf("\nTest 4: Write/Read DD500\n");
     uint32_t test32 = 0x12345678;
     char addr32[20] = "DD500";
@@ -2200,7 +2328,6 @@ void run_comprehensive_test() {
         failed++;
     }
     
-    // Test 5: Extended 32-bit Device DWM200
     printf("\nTest 5: Write/Read DWM200 (Double Word Internal)\n");
     uint32_t testDWM = 0xCAFEBABE;
     char addrDWM[20] = "DWM200";
@@ -2224,7 +2351,6 @@ void run_comprehensive_test() {
         failed++;
     }
     
-    // Test 6: Float on DD600
     printf("\nTest 6: Write/Read Float on DD600\n");
     float testFloat = 123.456f;
     char addrFloat[20] = "DD600";
@@ -2250,7 +2376,6 @@ void run_comprehensive_test() {
         failed++;
     }
     
-    // Test 7: Discrete Y0
     printf("\nTest 7: Write/Read Y0\n");
     uint8_t testBit = 1;
     if (plc_client_write_discrete_single(g_client, 0x59, 0, testBit) == 0) {
@@ -2273,7 +2398,6 @@ void run_comprehensive_test() {
         failed++;
     }
     
-    // Test 8: Batch Read 16-bit D200-D204
     printf("\nTest 8: Batch Read 16-bit D200-D204\n");
     uint16_t batchValues[5];
     if (plc_client_read_registers_ex(g_client, 0x44, 200, 5, batchValues) == 0) {
@@ -2288,13 +2412,11 @@ void run_comprehensive_test() {
         failed++;
     }
     
-    // Test 9: Batch Write 32-bit DD400-DD402
     printf("\nTest 9: Batch Write 32-bit DD800-DD802-DD804\n");
     uint32_t write32[3] = {0x11111111, 0x22222222, 0x33333333};
     uint32_t read32back[3];
     int batchPassed = 1;
 
-    // Write to spaced addresses
     for (int i = 0; i < 3; i++) {
         uint16_t addr = 800 + (i * 2);
         char addrStr[20];
@@ -2308,7 +2430,6 @@ void run_comprehensive_test() {
 
     if (batchPassed) {
         Sleep(100);
-        // Read back from spaced addresses
         for (int i = 0; i < 3; i++) {
             uint16_t addr = 800 + (i * 2);
             char addrStr[20];
@@ -2361,8 +2482,12 @@ int main() {
     
     do {
         print_main_menu();
-        scanf("%d", &choice);
-        getchar();
+        if (scanf("%d", &choice) != 1) {
+            int c; while ((c = getchar()) != '\n' && c != EOF) {}
+            choice = -1;
+        } else {
+            int c; while ((c = getchar()) != '\n' && c != EOF) {}
+        }
         
         switch(choice) {
             case 1: connect_to_plc(); break;

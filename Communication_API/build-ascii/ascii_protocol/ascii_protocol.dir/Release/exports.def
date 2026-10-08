@@ -1,0 +1,19 @@
+EXPORTS 
+	__local_stdio_printf_options
+	__local_stdio_scanf_options
+	fatek_ascii_build_query
+	fatek_ascii_error_string
+	fatek_ascii_format_address
+	fatek_ascii_format_station
+	fatek_ascii_get_address_width
+	fatek_ascii_get_prefix
+	fatek_ascii_parse_address
+	fatek_ascii_parse_response
+	fatek_ascii_parse_station
+	fatek_ascii_verify_frame
+	fatek_lrc_calculate
+	fatek_lrc_calculate_raw
+	fatek_lrc_verify
+	snprintf
+	sprintf
+	sscanf

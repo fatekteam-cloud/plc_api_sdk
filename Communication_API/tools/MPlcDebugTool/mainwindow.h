@@ -124,6 +124,12 @@ private:
     PlcClient* m_client;
     bool m_connected;
 
+    // Protocol selection: 0 = MPLC (Binary / M-series), 1 = FBs  (ASCII / FBs-series)
+    int m_protocol = -1;
+
+    bool selectProtocolAtStartup();
+    void applyProtocolToUI();
+
     ConnectionParams m_ethParams;
     ExtendedConnectionParams m_serialParams;
     ExtendedConnectionParams m_usbParams;

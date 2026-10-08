@@ -1,4 +1,5 @@
 #include "mainwindow.h"
+#include "sdkloader.h"
 #include "ui_mainwindow.h"
 #include <QMessageBox>
 #include <QFileDialog>
@@ -25,7 +26,23 @@ MainWindow::MainWindow(QWidget *parent)
     , m_connected(false)
     , m_connectionType(0)
 {
+    // ---- 1. Load the SDK from the exe's own folder ----
+    QString loadErr;
+    if (!sdkLoad(&loadErr)) {
+        QMessageBox::critical(nullptr, "M-PLC Debug Tool",
+                              "Failed to load the SDK:\n\n" + loadErr +
+                                  "\n\nMake sure client_lib.dll is next to MPlcDebugTool.exe.");
+        std::exit(1);
+    }
+
+    // ---- 2. Detect which protocol DLL is present ----
+    if (!selectProtocolAtStartup()) {
+        sdkUnload();
+        std::exit(0);  // user cancelled
+    }
+
     ui->setupUi(this);
+    applyProtocolToUI();
 
     // LED styles
     m_ledOnStyle = "background-color: #4CAF50; border-radius: 10px; min-width: 20px; min-height: 20px;";
@@ -162,6 +179,7 @@ MainWindow::~MainWindow()
         plc_client_destroy(m_client);
     }
     delete ui;
+    sdkUnload();
 }
 
 // ==================== Status Bar Helper Functions ====================
@@ -294,6 +312,115 @@ void MainWindow::setupSignals()
     if (ui->btnSaveLog) connect(ui->btnSaveLog, &QPushButton::clicked, this, &MainWindow::onSaveLog);
     if (ui->chkAutoScroll) connect(ui->chkAutoScroll, &QCheckBox::toggled, this, &MainWindow::onAutoScrollChanged);
 }
+
+// ==================== Startup protocol selection ====================
+
+bool MainWindow::selectProtocolAtStartup()
+{
+    const DetectedProtocol p = sdkDetectProtocol();
+
+    switch (p) {
+    case DetectedProtocol::Binary:
+        m_protocol = 0;   // MPLC
+        return true;
+
+    case DetectedProtocol::ASCII:
+        m_protocol = 1;   // FBs
+        return true;
+
+    case DetectedProtocol::Both: {
+        QMessageBox box;
+        box.setWindowTitle("M-PLC Debug Tool");
+        box.setIcon(QMessageBox::Question);
+        box.setText("<h3>Which PLC are you connecting to?</h3>");
+        box.setInformativeText(
+            "<b>MPLC</b> (M Series) &mdash; Binary protocol<br>"
+            "Ethernet / Serial / USB, 32-bit registers, random access<br><br>"
+            "<b>FBs Series</b> &mdash; ASCII protocol<br>"
+            "Serial / USB only, 16-bit registers, X/Y/M/S/T/C discrete");
+
+        QPushButton *mplcBtn = box.addButton("MPLC (M Series)", QMessageBox::AcceptRole);
+        QPushButton *fbsBtn  = box.addButton("FBs Series",      QMessageBox::AcceptRole);
+        box.addButton("Cancel", QMessageBox::RejectRole);
+        box.setDefaultButton(mplcBtn);
+        box.exec();
+
+        if (box.clickedButton() == mplcBtn) { m_protocol = 0; return true; }
+        if (box.clickedButton() == fbsBtn)  { m_protocol = 1; return true; }
+        return false;
+    }
+
+    case DetectedProtocol::None:
+    default: {
+        QMessageBox::critical(nullptr, "M-PLC Debug Tool",
+                              "No protocol library found next to MPlcDebugTool.exe.\n\n"
+                              "This folder must contain either packet_maker.dll "
+                              "(MPLC / M-series) or ascii_protocol.dll (FBs-series).");
+        return false;
+    }
+    }
+}
+
+// ==================== Adapt UI to Selected Protocol ====================
+//
+void MainWindow::applyProtocolToUI()
+{
+    if (m_protocol == 0) {
+        // MPLC — full UI unchanged.
+        setWindowTitle("M-PLC Debug Tool - 1.1.0 (MPLC / M Series)");
+        return;
+    }
+
+    // ---- FBs mode ----
+    setWindowTitle("FBs-PLC Debug Tool - 1.1.0 (FBs Series)");
+
+    // Connection tab: no Ethernet.
+    if (ui->rbEthernet) {
+        ui->rbEthernet->setChecked(false);
+        ui->rbEthernet->setVisible(false);
+    }
+    if (ui->gbEthernetParams) ui->gbEthernetParams->setVisible(false);
+    if (ui->rbSerial) ui->rbSerial->setChecked(true);
+    onConnectionTypeChanged(1);
+
+    // Random tab: not applicable to FBs.
+    if (ui->tabWidget) {
+        for (int i = 0; i < ui->tabWidget->count(); ++i) {
+            if (ui->tabWidget->tabText(i) == "Random") {
+                ui->tabWidget->removeTab(i);
+                break;
+            }
+        }
+    }
+
+    // 32-bit register group boxes: hidden.
+    if (ui->gbBatch32)  ui->gbBatch32->setVisible(false);
+    if (ui->gbReg32)    ui->gbReg32->setVisible(false);
+    if (ui->gbReg32Ext) ui->gbReg32Ext->setVisible(false);
+
+    // Register type combos: drop 32-bit device names.
+    auto trimCombo = [](QComboBox* cb, const QStringList& allowed) {
+        if (!cb) return;
+        for (int i = cb->count() - 1; i >= 0; --i) {
+            if (!allowed.contains(cb->itemText(i)))
+                cb->removeItem(i);
+        }
+    };
+    // 16-bit devices supported by FBs
+    const QStringList fb16 = {"D","R","F","WX","WY","WM","WS","WT","WC","RT","RC"};
+    const QStringList fbDisc = {"X","Y","M","S","T","C"};
+
+    if (ui->cbReg16Device) trimCombo(ui->cbReg16Device, fb16);
+    if (ui->cbWord16Type)  trimCombo(ui->cbWord16Type,  fb16);
+    if (ui->cbBatchType)   trimCombo(ui->cbBatchType,   fb16);
+    if (ui->cbDiscDevice)  trimCombo(ui->cbDiscDevice,  {"X (0x58)","Y (0x59)","M (0x4D)","S (0x53)","T (0x54)","C (0x43)"});
+    if (ui->cbCtrlDevice)  trimCombo(ui->cbCtrlDevice,  {"X (0x58)","Y (0x59)","M (0x4D)","S (0x53)","T (0x54)","C (0x43)"});
+
+    (void)fb16; (void)fbDisc;
+
+    addLog("Protocol: FBs Series (ASCII) — Serial/USB only", "INFO");
+}
+
 
 void MainWindow::populateComPorts()
 {

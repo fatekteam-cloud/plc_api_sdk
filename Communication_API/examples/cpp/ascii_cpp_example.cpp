@@ -59,14 +59,19 @@ int main(int argc, char** argv) {
     try {
         Client client;
 
+        #if defined(FATEK_HAS_BOTH_PROTOCOLS)
         client.setProtocol(ProtocolType::ASCII);
+        #endif
         std::cout << "  Protocol: " << client.protocolName() << "\n";
 
         ExtendedConnectionParams params;
         params.timeoutMs  = 2000;
         params.retryCount = 3;
         params.stationId  = static_cast<uint8_t>(station);
+        
+        #if defined(FATEK_HAS_BOTH_PROTOCOLS)
         params.protocol   = ProtocolType::ASCII;
+        #endif
 
         if (useSerial) {
             params.type = ConnectionType::SERIAL;

@@ -1,0 +1,14 @@
+# Target labels
+ pybind11-populate
+# Source files and their labels
+C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/build-ascii/_deps/pybind11-subbuild/CMakeFiles/pybind11-populate
+C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/build-ascii/_deps/pybind11-subbuild/CMakeFiles/c39edff41a87d495d9c8f88dbf172b9a/pybind11-populate.rule
+C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/build-ascii/_deps/pybind11-subbuild/CMakeFiles/04af3bf7e6dbfe1d45288d3de7303e2a/pybind11-populate-complete.rule
+C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/build-ascii/_deps/pybind11-subbuild/CMakeFiles/526241005307a1c0c1a488a6293c0a7a/pybind11-populate-build.rule
+C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/build-ascii/_deps/pybind11-subbuild/CMakeFiles/526241005307a1c0c1a488a6293c0a7a/pybind11-populate-configure.rule
+C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/build-ascii/_deps/pybind11-subbuild/CMakeFiles/526241005307a1c0c1a488a6293c0a7a/pybind11-populate-download.rule
+C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/build-ascii/_deps/pybind11-subbuild/CMakeFiles/526241005307a1c0c1a488a6293c0a7a/pybind11-populate-install.rule
+C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/build-ascii/_deps/pybind11-subbuild/CMakeFiles/526241005307a1c0c1a488a6293c0a7a/pybind11-populate-mkdir.rule
+C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/build-ascii/_deps/pybind11-subbuild/CMakeFiles/526241005307a1c0c1a488a6293c0a7a/pybind11-populate-patch.rule
+C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/build-ascii/_deps/pybind11-subbuild/CMakeFiles/526241005307a1c0c1a488a6293c0a7a/pybind11-populate-test.rule
+C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/build-ascii/_deps/pybind11-subbuild/CMakeFiles/526241005307a1c0c1a488a6293c0a7a/pybind11-populate-update.rule

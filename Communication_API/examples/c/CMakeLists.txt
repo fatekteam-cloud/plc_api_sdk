@@ -7,17 +7,15 @@ set(CMAKE_C_STANDARD 11)
 # Detect SDK installation path
 # ========================================
 
-# Check if we are building as part of the main project
 if(CMAKE_SOURCE_DIR AND EXISTS "${CMAKE_SOURCE_DIR}/client_lib/include/plc_client.h")
     # Building from source - use source directories
     set(MPLC_INCLUDE_DIR "${CMAKE_SOURCE_DIR}/client_lib/include;${CMAKE_SOURCE_DIR}/packet_maker/include")
     set(MPLC_LIB_DIR "${CMAKE_BINARY_DIR}/lib")
-    set(MPLC_LIBS client_lib packet_maker)
     message(STATUS "Building examples from source - using ${MPLC_LIB_DIR}")
 else()
     # Installed SDK - use installed paths
-    if(EXISTS "C:/Program Files/MPlcSDK_V1.0.11/include")
-        set(MPLC_SDK_DIR "C:/Program Files/MPlcSDK_V1.0.11")
+    if(EXISTS "C:/Program Files/MPlcSDK_V1.1.0/include")
+        set(MPLC_SDK_DIR "C:/Program Files/MPlcSDK_V1.1.0")
     elseif(EXISTS "$ENV{MPLC_SDK_ROOT}/include")
         set(MPLC_SDK_DIR "$ENV{MPLC_SDK_ROOT}")
     else()
@@ -25,84 +23,76 @@ else()
     endif()
     set(MPLC_INCLUDE_DIR "${MPLC_SDK_DIR}/include")
     set(MPLC_LIB_DIR "${MPLC_SDK_DIR}/lib")
-    set(MPLC_LIBS client_lib packet_maker)
     message(STATUS "Using installed SDK at: ${MPLC_SDK_DIR}")
 endif()
 
-message(STATUS "Using M-PLC SDK at: ${MPLC_SDK_DIR}")
+# ========================================
+# Helper: add an example that links client_lib plus one protocol lib.
+# The target is silently skipped if its protocol library isn't being built.
+# ========================================
+function(add_mplc_example EXAMPLE_NAME SOURCE_FILE PROTOCOL)
+    if(PROTOCOL STREQUAL "binary")
+        if(NOT TARGET packet_maker)
+            return()
+        endif()
+        set(_proto_lib packet_maker)
+    elseif(PROTOCOL STREQUAL "ascii")
+        if(NOT TARGET ascii_protocol)
+            return()
+        endif()
+        set(_proto_lib ascii_protocol)
+    else()
+        message(FATAL_ERROR "add_mplc_example: PROTOCOL must be 'binary' or 'ascii', got '${PROTOCOL}'")
+    endif()
 
-include_directories(${MPLC_SDK_DIR}/include)
-link_directories(${MPLC_SDK_DIR}/lib)
+    add_executable(${EXAMPLE_NAME} ${SOURCE_FILE})
+    target_link_libraries(${EXAMPLE_NAME} client_lib ${_proto_lib})
+endfunction()
 
 # ========================================
-# All C Examples
+# Binary-protocol C Examples
 # ========================================
+add_mplc_example(basic_read              basic_read.c              binary)
+add_mplc_example(basic_write             basic_write.c             binary)
+add_mplc_example(batch_operations        batch_operations.c        binary)
+add_mplc_example(discrete_operations     discrete_operations.c     binary)
+add_mplc_example(discrete_write_verify   discrete_write_verify.c   binary)
+add_mplc_example(enable_disable_test     enable_disable_test.c     binary)
+add_mplc_example(enable_status           enable_status.c           binary)
+add_mplc_example(full_test               full_test.c               binary)
+add_mplc_example(loopback_test           loopback_test.c           binary)
+add_mplc_example(plc_control             plc_control.c             binary)
+add_mplc_example(random_access           random_access.c           binary)
+add_mplc_example(register_write_verify   register_write_verify.c   binary)
+add_mplc_example(test_real_plc           test_real_plc.c           binary)
+add_mplc_example(test_system_status      test_system_status.c      binary)
 
-add_executable(basic_read basic_read.c)
-target_link_libraries(basic_read client_lib packet_maker)
+# ========================================
+# ASCII-protocol C Examples
+# ========================================
+add_mplc_example(ascii_basic_read        ascii_basic_read.c        ascii)
+add_mplc_example(ascii_basic_write       ascii_basic_write.c       ascii)
+add_mplc_example(ascii_discrete          ascii_discrete.c          ascii)
+add_mplc_example(ascii_loopback          ascii_loopback.c          ascii)
 
-add_executable(basic_write basic_write.c)
-target_link_libraries(basic_write client_lib packet_maker)
-
-add_executable(batch_operations batch_operations.c)
-target_link_libraries(batch_operations client_lib packet_maker)
-
-add_executable(discrete_operations discrete_operations.c)
-target_link_libraries(discrete_operations client_lib packet_maker)
-
-add_executable(discrete_write_verify discrete_write_verify.c)
-target_link_libraries(discrete_write_verify client_lib packet_maker)
-
-add_executable(enable_disable_test enable_disable_test.c)
-target_link_libraries(enable_disable_test client_lib packet_maker)
-
-add_executable(enable_status enable_status.c)
-target_link_libraries(enable_status client_lib packet_maker)
-
-add_executable(full_test full_test.c)
-target_link_libraries(full_test client_lib packet_maker)
-
-add_executable(loopback_test loopback_test.c)
-target_link_libraries(loopback_test client_lib packet_maker)
-
-add_executable(plc_control plc_control.c)
-target_link_libraries(plc_control client_lib packet_maker)
-
-add_executable(random_access random_access.c)
-target_link_libraries(random_access client_lib packet_maker)
-
-add_executable(register_write_verify register_write_verify.c)
-target_link_libraries(register_write_verify client_lib packet_maker)
-
-add_executable(test_real_plc test_real_plc.c)
-target_link_libraries(test_real_plc client_lib packet_maker)
-
-add_executable(test_system_status test_system_status.c)
-target_link_libraries(test_system_status client_lib packet_maker)
-
-add_executable(mplc_interactive_test_CLI 
+# ========================================
+# Interactive CLI — protocol-agnostic.
+# Links whatever protocol library is being built. In COMBINED builds it links
+# ========================================
+add_executable(mplc_interactive_test_CLI
     mplc_interactive_test_CLI.c
     ${CMAKE_BINARY_DIR}/interactive_test_version.rc
 )
-target_link_libraries(mplc_interactive_test_CLI client_lib packet_maker setupapi)
+target_link_libraries(mplc_interactive_test_CLI client_lib)
+if(TARGET packet_maker)
+    target_link_libraries(mplc_interactive_test_CLI packet_maker)
+endif()
+if(TARGET ascii_protocol)
+    target_link_libraries(mplc_interactive_test_CLI ascii_protocol)
+endif()
+target_link_libraries(mplc_interactive_test_CLI setupapi)
 
 # ========================================
-# ASCII Protocol Examples (NEW)
-# ========================================
-
-add_executable(ascii_basic_read ascii_basic_read.c)
-target_link_libraries(ascii_basic_read client_lib packet_maker ascii_protocol)
-
-add_executable(ascii_basic_write ascii_basic_write.c)
-target_link_libraries(ascii_basic_write client_lib packet_maker ascii_protocol)
-
-add_executable(ascii_discrete ascii_discrete.c)
-target_link_libraries(ascii_discrete client_lib packet_maker ascii_protocol)
-
-add_executable(ascii_loopback ascii_loopback.c)
-target_link_libraries(ascii_loopback client_lib packet_maker ascii_protocol)
-
-# ========================================
-# Optional: Set output directory
+# Set output directory
 # ========================================
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")

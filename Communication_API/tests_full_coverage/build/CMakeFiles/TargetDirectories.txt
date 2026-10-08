@@ -1,4 +1,6 @@
 C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build/CMakeFiles/full_coverage_test.dir
+C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build/CMakeFiles/ascii_full_coverage_test.dir
 C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build/CMakeFiles/run_tests.dir
+C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build/CMakeFiles/run_ascii_tests.dir
 C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build/CMakeFiles/ALL_BUILD.dir
 C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build/CMakeFiles/ZERO_CHECK.dir

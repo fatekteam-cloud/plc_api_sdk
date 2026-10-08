@@ -47,11 +47,22 @@ add_custom_command(TARGET mplc POST_BUILD
     COMMENT "Copying Python module to python directory"
 )
 
-# Copy DLLs to python directory
+# ----------------------------------------------------------------------------
+# Build the list of DLLs to copy dynamically, depending on which protocol
+# library exists in this build.
+# ----------------------------------------------------------------------------
+set(PYTHON_DLLS $<TARGET_FILE:client_lib>)
+
+if(TARGET packet_maker)
+    list(APPEND PYTHON_DLLS $<TARGET_FILE:packet_maker>)
+endif()
+
+if(TARGET ascii_protocol)
+    list(APPEND PYTHON_DLLS $<TARGET_FILE:ascii_protocol>)
+endif()
+
 add_custom_command(TARGET mplc POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        $<TARGET_FILE:client_lib> ${PYTHON_OUTPUT_DIR}/
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        $<TARGET_FILE:packet_maker> ${PYTHON_OUTPUT_DIR}/
+        ${PYTHON_DLLS} ${PYTHON_OUTPUT_DIR}/
     COMMENT "Copying DLLs to Python directory"
 )

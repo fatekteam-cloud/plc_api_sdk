@@ -17,17 +17,28 @@ struct PlcClient;
 
 namespace MPlc {
 
-// ==================== Protocol Type (NEW) ====================
-// Selects which FATEK protocol to use for communication.
-//   BINARY = M Series (default) - Binary protocol with CRC16
-//   ASCII  = FBs Series         - ASCII protocol with LRC
+// ============================================================================
+// Protocol Type
 //
-// Default is BINARY to preserve backward compatibility.
-//
+// Only present in COMBINED builds. In single-protocol builds the protocol is
+// a compile-time constant — see MPLC_PROTOCOL_NAME below.
+// ============================================================================
+
+#if defined(FATEK_BUILD_COMBINED)
 enum class ProtocolType {
     BINARY = 0,
     ASCII  = 1
 };
+#endif
+
+// Compile-time protocol name for single-protocol builds.
+#if defined(FATEK_BUILD_COMBINED)
+    #define MPLC_PROTOCOL_NAME "Binary + ASCII (Combined)"
+#elif defined(FATEK_BUILD_ASCII)
+    #define MPLC_PROTOCOL_NAME "ASCII (FBs Series)"
+#else
+    #define MPLC_PROTOCOL_NAME "Binary (M Series)"
+#endif
 
 // ==================== Enumerations ====================
 
@@ -72,42 +83,40 @@ struct SerialParams {
 };
 
 // ==================== Extended Connection Parameters ====================
-
-// NOTE: 'protocol' field is NEW. Users must initialize the struct
-//       (e.g., ExtendedConnectionParams params{}; or = {0};) before
-//       setting the protocol field to avoid undefined behavior.
 //
-// Alternatively, call Client::setProtocol() BEFORE connect() and the
-// params.protocol field will be ignored.
+// The 'protocol' field is present ONLY in COMBINED builds. Single-protocol
+// builds do not need it — the protocol is fixed at compile time.
+//
 struct ExtendedConnectionParams {
     ConnectionType type = ConnectionType::ETHERNET;
     int timeoutMs = 3000;
     int retryCount = 3;
     uint8_t stationId = 1;
-    
+
     // Ethernet parameters
     std::string ipAddress = "192.168.2.4";
     int port = 501;
-    
+
     // Serial/USB parameters
     SerialParams serial;
 
-    // Protocol selection (NEW). Default = BINARY.
+#if defined(FATEK_BUILD_COMBINED)
     ProtocolType protocol = ProtocolType::BINARY;
+#endif
 };
 
-// ==================== Extended Device Types (UperLogic Compatible) ====================
+// ==================== Extended Device Types ====================
 
 enum class ExtendedDeviceType : uint32_t {
     // Bit devices
     X = 0x58, Y = 0x59, M = 0x4D, S = 0x53, T = 0x54, C = 0x43,
-    
+
     // 16-bit registers
     D = 0x44, R = 0x52, F = 0x46,
     WX = 0x5758, WY = 0x5759, WM = 0x574D,
     WS = 0x5753, WT = 0x5754, WC = 0x5743,
     RT = 0x5254, RC = 0x5243,
-    
+
     // 32-bit registers
     DD = 0x4444, DR = 0x4452, DF = 0x4446,
     DWX = 0x445758, DWY = 0x445759, DWM = 0x44574D,
@@ -115,7 +124,6 @@ enum class ExtendedDeviceType : uint32_t {
     DRT = 0x445254, DRC = 0x445243
 };
 
-// Helper functions for ExtendedDeviceType
 inline bool is32BitDevice(ExtendedDeviceType type) {
     uint32_t val = static_cast<uint32_t>(type);
     return (val == 0x4444 || val == 0x4452 || val == 0x4446 ||
@@ -126,7 +134,7 @@ inline bool is32BitDevice(ExtendedDeviceType type) {
 
 inline bool isBitDevice(ExtendedDeviceType type) {
     uint32_t val = static_cast<uint32_t>(type);
-    return (val == 0x58 || val == 0x59 || val == 0x4D || 
+    return (val == 0x58 || val == 0x59 || val == 0x4D ||
             val == 0x53 || val == 0x54 || val == 0x43);
 }
 
@@ -164,16 +172,16 @@ inline std::string deviceTypeToString(ExtendedDeviceType type) {
     }
 }
 
-// ==================== Data Types (UperLogic Compatible) ====================
+// ==================== Data Types ====================
 
 enum class DataType : uint8_t {
-    BIT = 0,        // BOOL - 1 bit
-    BYTE = 1,       // 8-bit unsigned
-    WORD = 2,       // UINT16 - 16-bit unsigned
-    INT = 3,        // INT16 - 16-bit signed
-    DWORD = 4,      // UINT32 - 32-bit unsigned
-    DINT = 5,       // INT32 - 32-bit signed
-    FLOAT = 6       // FLOAT - 32-bit float
+    BIT = 0,
+    BYTE = 1,
+    WORD = 2,
+    INT = 3,
+    DWORD = 4,
+    DINT = 5,
+    FLOAT = 6
 };
 
 // ==================== Exception Class ====================
@@ -182,17 +190,15 @@ class PlcException : public std::runtime_error {
 public:
     PlcException(const std::string& message, int errorCode = 0)
         : std::runtime_error(message), m_errorCode(errorCode) {}
-    
+
     int errorCode() const noexcept { return m_errorCode; }
-    
+
 private:
     int m_errorCode;
 };
 
 // ==================== Connection Parameters ====================
-// NOTE: 'protocol' field is NEW. Users must initialize the struct
-//       (ConnectionParams params{};) before setting the protocol field.
-//       Alternatively, call Client::setProtocol() BEFORE connect().
+
 struct ConnectionParams {
     std::string ipAddress = "192.168.1.100";
     int port = 500;
@@ -200,8 +206,9 @@ struct ConnectionParams {
     int retryCount = 3;
     uint8_t stationId = 1;
 
-    // Protocol selection (NEW). Default = BINARY.
+#if defined(FATEK_BUILD_COMBINED)
     ProtocolType protocol = ProtocolType::BINARY;
+#endif
 };
 
 // ==================== System Status ====================
@@ -214,7 +221,7 @@ struct SystemStatus {
     bool watchdogTimeout;
     bool idSet;
     bool emergencyStop;
-    
+
     std::string toString() const;
 };
 
@@ -237,8 +244,7 @@ struct PlcValue {
         int32_t dintVal;
         float floatVal;
     } value;
-    
-    // Constructors
+
     PlcValue() : type(Type::BIT) { value.bitVal = false; }
     PlcValue(bool v) : type(Type::BIT) { value.bitVal = v; }
     PlcValue(uint16_t v) : type(Type::WORD) { value.wordVal = v; }
@@ -246,16 +252,14 @@ struct PlcValue {
     PlcValue(uint32_t v) : type(Type::DWORD) { value.dwordVal = v; }
     PlcValue(int32_t v) : type(Type::DINT) { value.dintVal = v; }
     PlcValue(float v) : type(Type::FLOAT) { value.floatVal = v; }
-    
-    // Getters
+
     bool asBit() const { return value.bitVal; }
     uint16_t asWord() const { return value.wordVal; }
     int16_t asInt() const { return value.intVal; }
     uint32_t asDWord() const { return value.dwordVal; }
     int32_t asDInt() const { return value.dintVal; }
     float asFloat() const { return value.floatVal; }
-    
-    // Type checking
+
     bool isBit() const { return type == Type::BIT; }
     bool isWord() const { return type == Type::WORD; }
     bool isInt() const { return type == Type::INT; }
@@ -270,74 +274,98 @@ class Client {
 public:
     Client();
     ~Client();
-    
-    // No copying
+
     Client(const Client&) = delete;
     Client& operator=(const Client&) = delete;
-    
-    // Move allowed
+
     Client(Client&& other) noexcept;
     Client& operator=(Client&& other) noexcept;
-    
+
     // ==================== Connection ====================
     void connect(const ConnectionParams& params);
     void connectEx(const ExtendedConnectionParams& params);
+
+    // ==================== Primitive-Only Connect ====================
+#if defined(FATEK_BUILD_COMBINED)
+    void connectSerial(const std::string& portName,
+                       int baudRate = 9600,
+                       int dataBits = 7,
+                       int stopBits = 1,
+                       char parity  = 'E',
+                       uint8_t stationId = 1,
+                       int timeoutMs = 3000,
+                       ProtocolType protocol = ProtocolType::ASCII);
+
+    void connectEthernet(const std::string& ipAddress,
+                         int port = 500,
+                         uint8_t stationId = 1,
+                         int timeoutMs = 3000,
+                         ProtocolType protocol = ProtocolType::BINARY);
+#else
+    void connectSerial(const std::string& portName,
+                       int baudRate = 9600,
+                       int dataBits = 7,
+                       int stopBits = 1,
+                       char parity  = 'E',
+                       uint8_t stationId = 1,
+                       int timeoutMs = 3000);
+
+    void connectEthernet(const std::string& ipAddress,
+                         int port = 500,
+                         uint8_t stationId = 1,
+                         int timeoutMs = 3000);
+#endif
+
     void disconnect();
     bool isConnected() const noexcept;
 
-    // ==================== Protocol Selection (NEW) ====================
-    //
-    // setProtocol: Selects the FATEK protocol (BINARY or ASCII).
-    //              Thread-safe. Recommended to call BEFORE connect().
-    //              Changing protocol while connected is discouraged.
-    //
-    // getProtocol: Returns the current protocol.
-    //
-    // protocolName: Human-readable protocol name.
-    //
+    // ==================== Protocol Selection (COMBINED only) ====================
+#if defined(FATEK_BUILD_COMBINED)
     void setProtocol(ProtocolType protocol);
     ProtocolType getProtocol() const noexcept;
     std::string protocolName() const;
-    
-    // ==================== Word Device Operations (16-bit) ====================
+#else
+    std::string protocolName() const;   /* returns MPLC_PROTOCOL_NAME */
+#endif
+
+    // ==================== Word Device Operations ====================
     uint16_t readWordDevice(ExtendedDeviceType type, uint16_t address);
     void writeWordDevice(ExtendedDeviceType type, uint16_t address, uint16_t value);
-    
+
     // ==================== Batch 32-bit operations ====================
     std::vector<uint32_t> readRegisters32(ExtendedDeviceType type, uint16_t startAddress, uint16_t count);
     void writeRegisters32(ExtendedDeviceType type, uint16_t startAddress, const std::vector<uint32_t>& values);
 
-    // ==================== Batch Operations for any device type ====================
     void readRegistersEx(uint32_t deviceType, uint16_t startAddress, uint16_t count, std::vector<uint16_t>& values);
     void writeRegistersEx(uint32_t deviceType, uint16_t startAddress, uint16_t count, const uint16_t* values);
     void readRegisters32(uint32_t deviceType, uint16_t startAddress, uint16_t count, std::vector<uint32_t>& values);
     void writeRegisters32(uint32_t deviceType, uint16_t startAddress, uint16_t count, const uint32_t* values);
-    
+
     // ==================== Discrete Operations ====================
     bool readDiscrete(uint8_t deviceType, uint16_t address);
     void writeDiscrete(uint8_t deviceType, uint16_t address, bool value);
-    
+
     // ==================== PLC Control ====================
     SystemStatus getSystemStatus();
     void setRunStop(bool run);
     void controlDiscrete(uint8_t deviceType, uint16_t address, uint8_t action);
     std::vector<bool> readEnableStatus(uint8_t deviceType, uint16_t startAddress, uint16_t count);
-    
+
     // ==================== Diagnostics ====================
     std::vector<uint8_t> loopbackTest(const std::vector<uint8_t>& data);
     std::string getLastError() const;
-    
+
     // ==================== Configuration ====================
     void setTimeout(int timeoutMs);
     void setRetryCount(int retryCount);
-    
+
     // ==================== Subscription with Callbacks ====================
     SubscriptionHandle subscribeRegister(uint16_t address, DataChangeCallback callback, int intervalMs = 1000);
     SubscriptionHandle subscribeRegisterEx(uint32_t deviceType, uint16_t address, DataChangeCallback callback, int intervalMs = 1000);
     SubscriptionHandle subscribeDiscrete(uint8_t deviceType, uint16_t address, DataChangeCallback callback, int intervalMs = 1000);
     void unsubscribe(SubscriptionHandle handle);
     void unsubscribeAll();
-    
+
     void setConnectionCallback(ConnectionStatusCallback callback);
     void setErrorCallback(ErrorCallback callback);
 
@@ -345,30 +373,27 @@ public:
     uint32_t read(const std::string& address);
     void write(const std::string& address, uint32_t value);
     std::vector<uint32_t> readMultiple(const std::vector<std::string>& addresses);
-    void writeMultiple(const std::vector<std::string>& addresses, 
+    void writeMultiple(const std::vector<std::string>& addresses,
                        const std::vector<uint32_t>& values);
-    
-    // ==================== Type-Safe Operations (UperLogic Compatible) ====================
+
+    // ==================== Type-Safe Operations ====================
     PlcValue readTyped(const std::string& address);
     void writeTyped(const std::string& address, const PlcValue& value);
-    
-    // Typed read methods by device type and address (ALL device types supported)
+
     bool readBit(ExtendedDeviceType type, uint16_t address);
     uint16_t readUInt16(ExtendedDeviceType type, uint16_t address);
     int16_t readInt16(ExtendedDeviceType type, uint16_t address);
     uint32_t readUInt32(ExtendedDeviceType type, uint16_t address);
     int32_t readInt32(ExtendedDeviceType type, uint16_t address);
     float readFloat(ExtendedDeviceType type, uint16_t address);
-    
-    // Typed write methods (ALL device types supported)
+
     void writeBit(ExtendedDeviceType type, uint16_t address, bool value);
     void writeUInt16(ExtendedDeviceType type, uint16_t address, uint16_t value);
     void writeInt16(ExtendedDeviceType type, uint16_t address, int16_t value);
     void writeUInt32(ExtendedDeviceType type, uint16_t address, uint32_t value);
     void writeInt32(ExtendedDeviceType type, uint16_t address, int32_t value);
     void writeFloat(ExtendedDeviceType type, uint16_t address, float value);
-    
-    // Convenience methods using string addresses
+
     float readFloat(const std::string& address);
     void writeFloat(const std::string& address, float value);
     uint32_t readUInt32(const std::string& address);
@@ -377,13 +402,12 @@ public:
     void writeUInt16(const std::string& address, uint16_t value);
     bool readBit(const std::string& address);
     void writeBit(const std::string& address, bool value);
-    
+
 private:
     struct Impl;
     std::unique_ptr<Impl> m_impl;
     uint32_t read_nolock(const std::string& address);
-    
-    // Helper to parse address string (COMPLETE with all device types)
+
     struct ParsedAddress {
         ExtendedDeviceType type;
         uint16_t address;

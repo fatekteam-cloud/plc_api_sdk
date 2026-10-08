@@ -66,15 +66,21 @@ int main(int argc, char** argv) {
     PlcClient* client = plc_client_create();
     if (!client) { fprintf(stderr, "Failed to create PLC client\n"); return 1; }
 
+    #if FATEK_HAS_BOTH_PROTOCOLS
     plc_client_set_protocol(client, PROTOCOL_ASCII);
     printf("  Protocol: %s\n", plc_client_protocol_name(PROTOCOL_ASCII));
+    #else
+        printf("  Protocol: ASCII (FBs Series)\n");
+    #endif
 
     ExtendedConnectionParams params;
     memset(&params, 0, sizeof(params));
     params.timeoutMs  = 2000;
     params.retryCount = 3;
     params.stationId  = (uint8_t)station;
+    #if FATEK_HAS_BOTH_PROTOCOLS
     params.protocol   = PROTOCOL_ASCII;
+    #endif
 
     if (useSerial) {
         params.type = CONNECTION_SERIAL;

@@ -13,8 +13,22 @@
 # Helper: register an ASCII-protocol unit test.
 # Links against ascii_protocol only (no client_lib / packet_maker needed).
 function(add_ascii_test TEST_NAME SOURCE_FILE)
+    if(NOT TARGET ascii_protocol)
+        message(WARNING "Skipping ${TEST_NAME}: ascii_protocol target not available")
+        return()
+    endif()
+
     add_executable(${TEST_NAME} ${SOURCE_FILE})
     target_link_libraries(${TEST_NAME} ascii_protocol)
+
+    if(WIN32)
+        configure_file(
+            ${CMAKE_CURRENT_SOURCE_DIR}/../../resources/test_version.rc.in
+            ${CMAKE_CURRENT_BINARY_DIR}/${TEST_NAME}.rc
+            @ONLY
+        )
+        target_sources(${TEST_NAME} PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/${TEST_NAME}.rc)
+    endif()
 
     set_target_properties(${TEST_NAME} PROPERTIES
         OUTPUT_NAME ${TEST_NAME}

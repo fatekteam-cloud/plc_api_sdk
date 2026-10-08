@@ -6,6 +6,11 @@
 
 namespace py = pybind11;
 
+// ----------------------------------------------------------------------------
+// Overload casts — one per member function that has multiple signatures.
+// pybind11 cannot infer these from a single &Class::method expression.
+// ----------------------------------------------------------------------------
+
 static constexpr auto readUInt16_typed =
     static_cast<uint16_t (MPlc::Client::*)(MPlc::ExtendedDeviceType, uint16_t)>(
         &MPlc::Client::readUInt16);
@@ -13,7 +18,6 @@ static constexpr auto readUInt16_str =
     static_cast<uint16_t (MPlc::Client::*)(const std::string&)>(
         &MPlc::Client::readUInt16);
 
-// writeUInt16: two overloads
 static constexpr auto writeUInt16_typed =
     static_cast<void (MPlc::Client::*)(MPlc::ExtendedDeviceType, uint16_t, uint16_t)>(
         &MPlc::Client::writeUInt16);
@@ -21,7 +25,6 @@ static constexpr auto writeUInt16_str =
     static_cast<void (MPlc::Client::*)(const std::string&, uint16_t)>(
         &MPlc::Client::writeUInt16);
 
-// readUInt32: two overloads
 static constexpr auto readUInt32_typed =
     static_cast<uint32_t (MPlc::Client::*)(MPlc::ExtendedDeviceType, uint16_t)>(
         &MPlc::Client::readUInt32);
@@ -29,7 +32,6 @@ static constexpr auto readUInt32_str =
     static_cast<uint32_t (MPlc::Client::*)(const std::string&)>(
         &MPlc::Client::readUInt32);
 
-// writeUInt32: two overloads
 static constexpr auto writeUInt32_typed =
     static_cast<void (MPlc::Client::*)(MPlc::ExtendedDeviceType, uint16_t, uint32_t)>(
         &MPlc::Client::writeUInt32);
@@ -37,7 +39,6 @@ static constexpr auto writeUInt32_str =
     static_cast<void (MPlc::Client::*)(const std::string&, uint32_t)>(
         &MPlc::Client::writeUInt32);
 
-// readFloat: two overloads
 static constexpr auto readFloat_typed =
     static_cast<float (MPlc::Client::*)(MPlc::ExtendedDeviceType, uint16_t)>(
         &MPlc::Client::readFloat);
@@ -45,7 +46,6 @@ static constexpr auto readFloat_str =
     static_cast<float (MPlc::Client::*)(const std::string&)>(
         &MPlc::Client::readFloat);
 
-// writeFloat: two overloads
 static constexpr auto writeFloat_typed =
     static_cast<void (MPlc::Client::*)(MPlc::ExtendedDeviceType, uint16_t, float)>(
         &MPlc::Client::writeFloat);
@@ -53,7 +53,6 @@ static constexpr auto writeFloat_str =
     static_cast<void (MPlc::Client::*)(const std::string&, float)>(
         &MPlc::Client::writeFloat);
 
-// readBit: two overloads
 static constexpr auto readBit_typed =
     static_cast<bool (MPlc::Client::*)(MPlc::ExtendedDeviceType, uint16_t)>(
         &MPlc::Client::readBit);
@@ -61,7 +60,6 @@ static constexpr auto readBit_str =
     static_cast<bool (MPlc::Client::*)(const std::string&)>(
         &MPlc::Client::readBit);
 
-// writeBit: two overloads
 static constexpr auto writeBit_typed =
     static_cast<void (MPlc::Client::*)(MPlc::ExtendedDeviceType, uint16_t, bool)>(
         &MPlc::Client::writeBit);
@@ -69,12 +67,9 @@ static constexpr auto writeBit_str =
     static_cast<void (MPlc::Client::*)(const std::string&, bool)>(
         &MPlc::Client::writeBit);
 
-// writeInt16: single overload — no cast needed, but kept for clarity
 static constexpr auto writeInt16_typed =
     static_cast<void (MPlc::Client::*)(MPlc::ExtendedDeviceType, uint16_t, int16_t)>(
         &MPlc::Client::writeInt16);
-
-// writeInt32: single overload
 static constexpr auto writeInt32_typed =
     static_cast<void (MPlc::Client::*)(MPlc::ExtendedDeviceType, uint16_t, int32_t)>(
         &MPlc::Client::writeInt32);
@@ -82,9 +77,16 @@ static constexpr auto writeInt32_typed =
 
 PYBIND11_MODULE(mplc, m) {
     m.doc() = "M-PLC Communication SDK - Python Bindings";
-    m.attr("__version__") = "1.3.0";
+    m.attr("__version__") = "1.5.0";
 
-    // ── Constants ───────────────────────────────────────────────
+    /* ========================================================================
+     * Protocol identification (compile-time constant)
+     * ======================================================================== */
+    m.attr("PROTOCOL_NAME") = MPLC_PROTOCOL_NAME;
+
+    /* ========================================================================
+     * Constants
+     * ======================================================================== */
 
     // Bit devices
     m.attr("DEVICE_X") = 0x58;
@@ -106,8 +108,8 @@ PYBIND11_MODULE(mplc, m) {
     m.attr("DEVICE_WS") = 0x5753;
     m.attr("DEVICE_WT") = 0x5754;
     m.attr("DEVICE_WC") = 0x5743;
-    m.attr("DEVICE_RT") = 0x5254;   // Retentive Timer
-    m.attr("DEVICE_RC") = 0x5243;   // Retentive Counter
+    m.attr("DEVICE_RT") = 0x5254;
+    m.attr("DEVICE_RC") = 0x5243;
 
     // 32-bit registers
     m.attr("DEVICE_DD") = 0x4444;
@@ -140,7 +142,17 @@ PYBIND11_MODULE(mplc, m) {
     m.attr("TYPE_FLOAT") = 6;
     m.attr("TYPE_AUTO")  = 255;
 
-    // ── Enums ────────────────────────────────────────────────────
+    /* ========================================================================
+     * Enums
+     * ======================================================================== */
+
+    // ProtocolType is only present in COMBINED builds.
+#if defined(FATEK_BUILD_COMBINED)
+    py::enum_<MPlc::ProtocolType>(m, "ProtocolType")
+        .value("BINARY", MPlc::ProtocolType::BINARY)
+        .value("ASCII",  MPlc::ProtocolType::ASCII)
+        .export_values();
+#endif
 
     py::enum_<MPlc::DeviceType>(m, "DeviceType")
         .value("X", MPlc::DeviceType::X)
@@ -199,29 +211,35 @@ PYBIND11_MODULE(mplc, m) {
         .value("RESET",   MPlc::DiscreteAction::Reset)
         .export_values();
 
-    // ── Connection structs ───────────────────────────────────────
-
-    py::class_<MPlc::ConnectionParams>(m, "ConnectionParams")
-        .def(py::init<>())
-        .def_readwrite("ip_address",   &MPlc::ConnectionParams::ipAddress)
-        .def_readwrite("port",         &MPlc::ConnectionParams::port)
-        .def_readwrite("timeout_ms",   &MPlc::ConnectionParams::timeoutMs)
-        .def_readwrite("retry_count",  &MPlc::ConnectionParams::retryCount)
-        .def_readwrite("station_id",   &MPlc::ConnectionParams::stationId);
-
-    py::class_<MPlc::SerialParams>(m, "SerialParams")
-        .def(py::init<>())
-        .def_readwrite("port_name",  &MPlc::SerialParams::portName)
-        .def_readwrite("baud_rate",  &MPlc::SerialParams::baudRate)
-        .def_readwrite("data_bits",  &MPlc::SerialParams::dataBits)
-        .def_readwrite("stop_bits",  &MPlc::SerialParams::stopBits)
-        .def_readwrite("parity",     &MPlc::SerialParams::parity);
-
     py::enum_<MPlc::ConnectionType>(m, "ConnectionType")
         .value("ETHERNET", MPlc::ConnectionType::ETHERNET)
         .value("SERIAL",   MPlc::ConnectionType::SERIAL)
         .value("USB",      MPlc::ConnectionType::USB)
         .export_values();
+
+    /* ========================================================================
+     * Structs
+     * ======================================================================== */
+
+    py::class_<MPlc::ConnectionParams>(m, "ConnectionParams")
+        .def(py::init<>())
+        .def_readwrite("ip_address",  &MPlc::ConnectionParams::ipAddress)
+        .def_readwrite("port",        &MPlc::ConnectionParams::port)
+        .def_readwrite("timeout_ms",  &MPlc::ConnectionParams::timeoutMs)
+        .def_readwrite("retry_count", &MPlc::ConnectionParams::retryCount)
+        .def_readwrite("station_id",  &MPlc::ConnectionParams::stationId)
+#if defined(FATEK_BUILD_COMBINED)
+        .def_readwrite("protocol",    &MPlc::ConnectionParams::protocol)
+#endif
+        ;
+
+    py::class_<MPlc::SerialParams>(m, "SerialParams")
+        .def(py::init<>())
+        .def_readwrite("port_name", &MPlc::SerialParams::portName)
+        .def_readwrite("baud_rate", &MPlc::SerialParams::baudRate)
+        .def_readwrite("data_bits", &MPlc::SerialParams::dataBits)
+        .def_readwrite("stop_bits", &MPlc::SerialParams::stopBits)
+        .def_readwrite("parity",    &MPlc::SerialParams::parity);
 
     py::class_<MPlc::ExtendedConnectionParams>(m, "ExtendedConnectionParams")
         .def(py::init<>())
@@ -231,9 +249,11 @@ PYBIND11_MODULE(mplc, m) {
         .def_readwrite("station_id",  &MPlc::ExtendedConnectionParams::stationId)
         .def_readwrite("ip_address",  &MPlc::ExtendedConnectionParams::ipAddress)
         .def_readwrite("port",        &MPlc::ExtendedConnectionParams::port)
-        .def_readwrite("serial",      &MPlc::ExtendedConnectionParams::serial);
-
-    // ── SystemStatus ─────────────────────────────────────────────
+        .def_readwrite("serial",      &MPlc::ExtendedConnectionParams::serial)
+#if defined(FATEK_BUILD_COMBINED)
+        .def_readwrite("protocol",    &MPlc::ExtendedConnectionParams::protocol)
+#endif
+        ;
 
     py::class_<MPlc::SystemStatus>(m, "SystemStatus")
         .def_readonly("is_running",          &MPlc::SystemStatus::isRunning)
@@ -245,28 +265,74 @@ PYBIND11_MODULE(mplc, m) {
         .def_readonly("emergency_stop",      &MPlc::SystemStatus::emergencyStop)
         .def("__str__",                      &MPlc::SystemStatus::toString);
 
-    // ── Exception ────────────────────────────────────────────────
-
     py::register_exception<MPlc::PlcException>(m, "PlcException");
 
-    // ── Helper functions ─────────────────────────────────────────
+    /* ========================================================================
+     * Helper functions
+     * ======================================================================== */
 
     m.def("is_32bit_device", [](MPlc::ExtendedDeviceType t) { return MPlc::is32BitDevice(t); });
     m.def("is_bit_device",   [](MPlc::ExtendedDeviceType t) { return MPlc::isBitDevice(t); });
     m.def("device_type_to_string", [](MPlc::ExtendedDeviceType t) { return MPlc::deviceTypeToString(t); });
 
-    // ── Main Client class ────────────────────────────────────────
+    /* ========================================================================
+     * Main Client class
+     * ======================================================================== */
 
     py::class_<MPlc::Client>(m, "Client")
         .def(py::init<>())
 
-        // ── Connection ──────────────────────────────────────────
-        .def("connect",      &MPlc::Client::connect,      py::arg("params"))
-        .def("connect_ex",   &MPlc::Client::connectEx,    py::arg("params"))
+        // ── Connection ────────────────────────────────────────────
+        .def("connect",      &MPlc::Client::connect,   py::arg("params"))
+        .def("connect_ex",   &MPlc::Client::connectEx, py::arg("params"))
+
+#if defined(FATEK_BUILD_COMBINED)
+        // Combined build: protocol is a runtime parameter.
+        .def("connect_serial", &MPlc::Client::connectSerial,
+             py::arg("port_name"),
+             py::arg("baud_rate")  = 9600,
+             py::arg("data_bits")  = 7,
+             py::arg("stop_bits")  = 1,
+             py::arg("parity")     = 'E',
+             py::arg("station_id") = 1,
+             py::arg("timeout_ms") = 3000,
+             py::arg("protocol")   = MPlc::ProtocolType::ASCII)
+
+        .def("connect_ethernet", &MPlc::Client::connectEthernet,
+             py::arg("ip_address"),
+             py::arg("port")       = 500,
+             py::arg("station_id") = 1,
+             py::arg("timeout_ms") = 3000,
+             py::arg("protocol")   = MPlc::ProtocolType::BINARY)
+#else
+        // Single-protocol build: no protocol parameter.
+        .def("connect_serial", &MPlc::Client::connectSerial,
+             py::arg("port_name"),
+             py::arg("baud_rate")  = 9600,
+             py::arg("data_bits")  = 7,
+             py::arg("stop_bits")  = 1,
+             py::arg("parity")     = 'E',
+             py::arg("station_id") = 1,
+             py::arg("timeout_ms") = 3000)
+
+        .def("connect_ethernet", &MPlc::Client::connectEthernet,
+             py::arg("ip_address"),
+             py::arg("port")       = 500,
+             py::arg("station_id") = 1,
+             py::arg("timeout_ms") = 3000)
+#endif
+
         .def("disconnect",   &MPlc::Client::disconnect)
         .def("is_connected", &MPlc::Client::isConnected)
 
-        // ── Word device ops ──────────────────────────────────────
+        // ── Protocol selection (COMBINED only) ───────────────────
+#if defined(FATEK_BUILD_COMBINED)
+        .def("set_protocol",  &MPlc::Client::setProtocol,  py::arg("protocol"))
+        .def("get_protocol",  &MPlc::Client::getProtocol)
+#endif
+        .def("protocol_name", &MPlc::Client::protocolName)
+
+        // ── Word device ops ───────────────────────────────────────
         .def("read_word_device",  &MPlc::Client::readWordDevice,
              py::arg("type"), py::arg("address"))
         .def("write_word_device", &MPlc::Client::writeWordDevice,
@@ -278,7 +344,7 @@ PYBIND11_MODULE(mplc, m) {
         .def("write_discrete", &MPlc::Client::writeDiscrete,
              py::arg("device_type"), py::arg("address"), py::arg("value"))
 
-        // ── PLC control ──────────────────────────────────────────
+        // ── PLC control ───────────────────────────────────────────
         .def("get_system_status",  &MPlc::Client::getSystemStatus)
         .def("set_run_stop",       &MPlc::Client::setRunStop,       py::arg("run"))
         .def("control_discrete",   &MPlc::Client::controlDiscrete,
@@ -286,114 +352,95 @@ PYBIND11_MODULE(mplc, m) {
         .def("read_enable_status", &MPlc::Client::readEnableStatus,
              py::arg("device_type"), py::arg("start_address"), py::arg("count"))
 
-        // ── Diagnostics ──────────────────────────────────────────
-        .def("loopback_test", &MPlc::Client::loopbackTest, py::arg("data"))
-        .def("get_last_error", &MPlc::Client::getLastError)
+        // ── Diagnostics / config ─────────────────────────────────
+        .def("loopback_test", [](MPlc::Client& c, py::bytes data) {
+            std::string s = data;
+            std::vector<uint8_t> in(s.begin(), s.end());
+            std::vector<uint8_t> out = c.loopbackTest(in);
+            return py::bytes(reinterpret_cast<const char*>(out.data()),
+                             out.size());
+        }, py::arg("data"))
+        .def("get_last_error",  &MPlc::Client::getLastError)
+        .def("set_timeout",     &MPlc::Client::setTimeout,   py::arg("timeout_ms"))
+        .def("set_retry_count", &MPlc::Client::setRetryCount, py::arg("retry_count"))
 
-        // ── Configuration ────────────────────────────────────────
-        .def("set_timeout",     &MPlc::Client::setTimeout,     py::arg("timeout_ms"))
-        .def("set_retry_count", &MPlc::Client::setRetryCount,  py::arg("retry_count"))
-
-        // ── String address ops ───────────────────────────────────
+        // ── High-level string-address ops ────────────────────────
         .def("read",           &MPlc::Client::read,           py::arg("address"))
         .def("write",          &MPlc::Client::write,          py::arg("address"), py::arg("value"))
         .def("read_multiple",  &MPlc::Client::readMultiple,   py::arg("addresses"))
         .def("write_multiple", &MPlc::Client::writeMultiple,  py::arg("addresses"), py::arg("values"))
 
-        // ── 16-bit typed by device type ──────────────────────────
-        //  readUInt16 is overloaded → release GIL via lambda, cast write overload
-        .def("read_uint16", [](MPlc::Client& c, MPlc::ExtendedDeviceType t, uint16_t a) {
-            py::gil_scoped_release rel;
-            return c.readUInt16(t, a);
-        }, py::arg("type"), py::arg("address"))
+        // ── Overloaded typed + string methods ────────────────────
+        .def("read_uint16",  readUInt16_typed, py::arg("type"), py::arg("address"))
+        .def("read_uint16",  readUInt16_str,   py::arg("address"))
+
+        .def("write_uint16", writeUInt16_typed, py::arg("type"), py::arg("address"), py::arg("value"))
+        .def("write_uint16", writeUInt16_str,   py::arg("address"), py::arg("value"))
 
         .def("read_int16", [](MPlc::Client& c, MPlc::ExtendedDeviceType t, uint16_t a) {
             py::gil_scoped_release rel;
             return c.readInt16(t, a);
         }, py::arg("type"), py::arg("address"))
 
-        // FIX: cast to typed overload to resolve ambiguity
-        .def("write_uint16", writeUInt16_typed,
-             py::arg("type"), py::arg("address"), py::arg("value"))
-        .def("write_int16",  writeInt16_typed,
+        .def("write_int16", writeInt16_typed,
              py::arg("type"), py::arg("address"), py::arg("value"))
 
-        // ── 32-bit typed by device type ──────────────────────────
-        .def("read_uint32", [](MPlc::Client& c, MPlc::ExtendedDeviceType t, uint16_t a) {
-            py::gil_scoped_release rel;
-            return c.readUInt32(t, a);
-        }, py::arg("type"), py::arg("address"))
+        .def("read_uint32",  readUInt32_typed, py::arg("type"), py::arg("address"))
+        .def("read_uint32",  readUInt32_str,   py::arg("address"))
+
+        .def("write_uint32", writeUInt32_typed, py::arg("type"), py::arg("address"), py::arg("value"))
+        .def("write_uint32", writeUInt32_str,   py::arg("address"), py::arg("value"))
 
         .def("read_int32", [](MPlc::Client& c, MPlc::ExtendedDeviceType t, uint16_t a) {
             py::gil_scoped_release rel;
             return c.readInt32(t, a);
         }, py::arg("type"), py::arg("address"))
 
-        .def("read_float", [](MPlc::Client& c, MPlc::ExtendedDeviceType t, uint16_t a) {
-            py::gil_scoped_release rel;
-            return c.readFloat(t, a);
-        }, py::arg("type"), py::arg("address"))
-
-        // FIX: cast to typed overloads
-        .def("write_uint32", writeUInt32_typed,
-             py::arg("type"), py::arg("address"), py::arg("value"))
-        .def("write_int32",  writeInt32_typed,
-             py::arg("type"), py::arg("address"), py::arg("value"))
-        .def("write_float",  writeFloat_typed,
+        .def("write_int32", writeInt32_typed,
              py::arg("type"), py::arg("address"), py::arg("value"))
 
-        // ── Bit typed by device type ─────────────────────────────
-        .def("read_bit", [](MPlc::Client& c, MPlc::ExtendedDeviceType t, uint16_t a) {
-            py::gil_scoped_release rel;
-            return c.readBit(t, a);
-        }, py::arg("type"), py::arg("address"))
+        .def("read_float",  readFloat_typed, py::arg("type"), py::arg("address"))
+        .def("read_float",  readFloat_str,   py::arg("address"))
 
-        // FIX: cast to typed overload
-        .def("write_bit", writeBit_typed,
-             py::arg("type"), py::arg("address"), py::arg("value"))
+        .def("write_float", writeFloat_typed, py::arg("type"), py::arg("address"), py::arg("value"))
+        .def("write_float", writeFloat_str,   py::arg("address"), py::arg("value"))
 
-        // ── Typed string address (readTyped / writeTyped) ────────
+        .def("read_bit",  readBit_typed, py::arg("type"), py::arg("address"))
+        .def("read_bit",  readBit_str,   py::arg("address"))
+
+        .def("write_bit", writeBit_typed, py::arg("type"), py::arg("address"), py::arg("value"))
+        .def("write_bit", writeBit_str,   py::arg("address"), py::arg("value"))
+
+        // ── Typed by string address ──────────────────────────────
         .def("read_typed",  &MPlc::Client::readTyped,  py::arg("address"))
         .def("write_typed", &MPlc::Client::writeTyped, py::arg("address"), py::arg("value"))
 
-        // ── Convenience string-address methods ───────────────────
-        //  FIX: every one that has an overload must be explicitly cast
-        .def("read_float_str",   readFloat_str,    py::arg("address"))
-        .def("write_float_str",  writeFloat_str,   py::arg("address"), py::arg("value"))
-        .def("read_uint32_str",  readUInt32_str,   py::arg("address"))
-        .def("write_uint32_str", writeUInt32_str,  py::arg("address"), py::arg("value"))
-        .def("read_uint16_str",  readUInt16_str,   py::arg("address"))
-        .def("write_uint16_str", writeUInt16_str,  py::arg("address"), py::arg("value"))
-        .def("read_bit_str",     readBit_str,      py::arg("address"))
-        .def("write_bit_str",    writeBit_str,     py::arg("address"), py::arg("value"))
-
-        // ── Batch ops (loop over single reads; no overload ambiguity) ─
+        // ── Batch typed ops ──────────────────────────────────────
         .def("read_registers_ex", [](MPlc::Client& c, MPlc::ExtendedDeviceType t,
-                      uint16_t start, uint16_t count) {
+                                      uint16_t start, uint16_t count) {
             std::vector<uint16_t> v(count);
             c.readRegistersEx(static_cast<uint32_t>(t), start, count, v);
             return v;
         }, py::arg("type"), py::arg("start_address"), py::arg("count"))
 
         .def("write_registers_ex", [](MPlc::Client& c, MPlc::ExtendedDeviceType t,
-                               uint16_t start, const std::vector<uint16_t>& v) {
-            c.writeRegistersEx(static_cast<uint32_t>(t), start, 
-                       static_cast<uint16_t>(v.size()), v.data());
+                                       uint16_t start, const std::vector<uint16_t>& v) {
+            c.writeRegistersEx(static_cast<uint32_t>(t), start,
+                               static_cast<uint16_t>(v.size()), v.data());
         }, py::arg("type"), py::arg("start_address"), py::arg("values"))
 
         .def("read_registers_32", [](MPlc::Client& c, MPlc::ExtendedDeviceType t,
-                              uint16_t start, uint16_t count) {
+                                      uint16_t start, uint16_t count) {
             std::vector<uint32_t> v(count);
             c.readRegisters32(static_cast<uint32_t>(t), start, count, v);
             return v;
         }, py::arg("type"), py::arg("start_address"), py::arg("count"))
 
         .def("write_registers_32", [](MPlc::Client& c, MPlc::ExtendedDeviceType t,
-                               uint16_t start, const std::vector<uint32_t>& v) {
-            c.writeRegisters32(static_cast<uint32_t>(t), start, 
-                            static_cast<uint16_t>(v.size()), v.data());
+                                       uint16_t start, const std::vector<uint32_t>& v) {
+            c.writeRegisters32(static_cast<uint32_t>(t), start,
+                               static_cast<uint16_t>(v.size()), v.data());
         }, py::arg("type"), py::arg("start_address"), py::arg("values"))
-
 
         // ── Subscriptions ─────────────────────────────────────────
         .def("subscribe_register", [](MPlc::Client& c, uint16_t addr,
@@ -421,7 +468,9 @@ PYBIND11_MODULE(mplc, m) {
         .def("set_connection_callback", &MPlc::Client::setConnectionCallback, py::arg("callback"))
         .def("set_error_callback",      &MPlc::Client::setErrorCallback,      py::arg("callback"));
 
-    // ── PlcValue ─────────────────────────────────────────────────
+    /* ========================================================================
+     * PlcValue
+     * ======================================================================== */
 
     py::enum_<MPlc::PlcValue::Type>(m, "PlcValueType")
         .value("BIT",   MPlc::PlcValue::Type::BIT)

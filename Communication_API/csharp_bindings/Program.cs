@@ -1,295 +1,353 @@
 using System;
 using System.Text;
-using System.Threading;
 
 namespace MPlc
 {
-    class Program
+    internal static class Program
     {
-        static void PrintSeparator(string title)
+        private static void PrintSeparator(string title)
         {
-            Console.WriteLine("\n========================================");
+            Console.WriteLine();
+            Console.WriteLine("========================================");
             Console.WriteLine($"  {title}");
             Console.WriteLine("========================================");
         }
 
-        static void Main(string[] args)
+        private static void Main(string[] args)
         {
             Console.WriteLine("========================================");
-            Console.WriteLine("  M-PLC C# SDK Example - Complete Test");
+            Console.WriteLine("  M-PLC C# SDK Example");
             Console.WriteLine("========================================");
             Console.WriteLine();
 
-            using (var client = new PlcClient())
+            try
             {
-                // ========== Connection Selection ==========
-                Console.WriteLine("Connection Options:");
-                Console.WriteLine("  1. Ethernet");
-                Console.WriteLine("  2. Serial");
-                Console.WriteLine("  3. USB");
-                Console.Write("Choose (1-3): ");
-                
-                string choice = Console.ReadLine();
-                
-                try
+                using (var client = new PlcClient())
                 {
-                    if (choice == "1")
+                    if (args.Length == 0)
                     {
-                        // Ethernet Connection
-                        var parameters = new ConnectionParams
-                        {
-                            ipAddress = "192.168.2.4",
-                            port = 501,
-                            timeoutMs = 3000,
-                            retryCount = 3,
-                            stationId = 1
-                        };
-
-                        Console.WriteLine($"\nConnecting via Ethernet to {parameters.ipAddress}:{parameters.port}...");
-                        client.Connect(parameters);
-                    }
-                    else if (choice == "2" || choice == "3")
-                    {
-                        // Serial or USB Connection
-                        var parameters = new ExtendedConnectionParams
-                        {
-                            type = (choice == "2") ? ConnectionType.SERIAL : ConnectionType.USB,
-                            timeoutMs = 3000,
-                            retryCount = 3,
-                            stationId = 1
-                        };
-                        
-                        Console.Write("Enter COM port (e.g., COM3): ");
-                        parameters.serial.portName = Console.ReadLine();
-                        
-                        Console.Write("Enter baud rate (9600, 19200, 38400, 57600, 115200) [9600]: ");
-                        string baudInput = Console.ReadLine();
-                        parameters.serial.baudRate = string.IsNullOrEmpty(baudInput) ? 9600 : int.Parse(baudInput);
-                        
-                        parameters.serial.dataBits = 8;
-                        parameters.serial.stopBits = 1;
-                        parameters.serial.parity = 'N';
-                        
-                        string connType = (choice == "2") ? "Serial" : "USB";
-                        Console.WriteLine($"\nConnecting via {connType} to {parameters.serial.portName} at {parameters.serial.baudRate} baud...");
-                        client.ConnectEx(parameters);
+                        InteractiveConnect(client);
                     }
                     else
                     {
-                        Console.WriteLine("Invalid choice!");
-                        return;
+                        ParseAndConnect(client, args);
                     }
-                    
-                    Console.WriteLine("Connected to PLC!");
+
+                    Console.WriteLine();
+                    Console.WriteLine($"Protocol: {client.ProtocolName()}");
+                    Console.WriteLine("Connected.");
                     Console.WriteLine();
 
-                    // ========== SECTION 1: 16-bit Register Operations ==========
-                    PrintSeparator("16-bit Register Operations");
-                    
-                    // ✅ UPDATED: Use ReadUInt16 with ExtendedDeviceType.D
-                    ushort d100 = client.ReadUInt16(ExtendedDeviceType.D, 100);
-                    Console.WriteLine($"  D100 = {d100}");
-
-                    // ✅ UPDATED: Use WriteUInt16 with ExtendedDeviceType.D
-                    client.WriteUInt16(ExtendedDeviceType.D, 200, 12345);
-                    Console.WriteLine("  D200 = 12345 written");
-
-                    // ✅ UPDATED: Use ReadRegistersEx for batch read
-                    ushort[] batch16 = client.ReadRegistersEx(ExtendedDeviceType.D, 100, 5);
-                    Console.Write("  D100-D104: ");
-                    foreach (var v in batch16) Console.Write($"{v} ");
-                    Console.WriteLine();
-
-                    // ========== SECTION 2: 16-bit Word Device Operations ==========
-                    PrintSeparator("16-bit Word Device Operations (WS/WT/WC/RT/RC)");
-                    
-                    // Read WS100 (Word Step)
-                    ushort ws100 = client.ReadWordDevice(ExtendedDeviceType.WS, 100);
-                    Console.WriteLine($"  WS100 = {ws100}");
-                    
-                    // Write WS200
-                    client.WriteWordDevice(ExtendedDeviceType.WS, 200, 5678);
-                    Console.WriteLine("  WS200 = 5678 written");
-                    
-                    // Read WT50 (Word Timer)
-                    ushort wt50 = client.ReadWordDevice(ExtendedDeviceType.WT, 50);
-                    Console.WriteLine($"  WT50 = {wt50}");
-                    
-                    // Read RT50 (Retentive Timer)
-                    ushort rt50 = client.ReadWordDevice(ExtendedDeviceType.RT, 50);
-                    Console.WriteLine($"  RT50 = {rt50}");
-                    
-                    // Write RT100
-                    client.WriteWordDevice(ExtendedDeviceType.RT, 100, 4321);
-                    Console.WriteLine("  RT100 = 4321 written");
-                    
-                    // Read RC50 (Retentive Counter)
-                    ushort rc50 = client.ReadWordDevice(ExtendedDeviceType.RC, 50);
-                    Console.WriteLine($"  RC50 = {rc50}");
-
-                    // ========== SECTION 3: 32-bit Unsigned Operations ==========
-                    PrintSeparator("32-bit Unsigned Operations (DD/DR/DF)");
-                    
-                    uint dd100 = client.ReadUInt32(ExtendedDeviceType.DD, 100);
-                    Console.WriteLine($"  DD100 = {dd100} (0x{dd100:X8})");
-                    
-                    uint dr200 = client.ReadUInt32(ExtendedDeviceType.DR, 200);
-                    Console.WriteLine($"  DR200 = {dr200} (0x{dr200:X8})");
-                    
-                    client.WriteUInt32(ExtendedDeviceType.DD, 300, 0x12345678);
-                    Console.WriteLine("  DD300 = 0x12345678 written");
-
-                    // ========== SECTION 4: Float Operations (IMPORTANT - MOST COMMON) ==========
-                    PrintSeparator("Float Operations (IEEE 754)");
-                    
-                    // Read DD100 as float
-                    float dd100Float = client.ReadFloat(ExtendedDeviceType.DD, 100);
-                    Console.WriteLine($"  DD100 as float = {dd100Float:F6}");
-                    
-                    // Write float to DD200
-                    client.WriteFloat(ExtendedDeviceType.DD, 200, 123.456f);
-                    Console.WriteLine("  DD200 = 123.456 written as float");
-                    
-                    // Verify by reading back
-                    float dd200Verify = client.ReadFloat(ExtendedDeviceType.DD, 200);
-                    Console.WriteLine($"  DD200 read back = {dd200Verify:F6}");
-                    
-                    // Read DR300 as float (Double Register interpreted as float)
-                    float dr300Float = client.ReadFloat(ExtendedDeviceType.DR, 300);
-                    Console.WriteLine($"  DR300 as float = {dr300Float:F6}");
-                    
-                    // Write float to DR400
-                    client.WriteFloat(ExtendedDeviceType.DR, 400, 789.012f);
-                    Console.WriteLine("  DR400 = 789.012 written as float");
-                    
-                    // Write float to DF500
-                    client.WriteFloat(ExtendedDeviceType.DF, 500, -987.654f);
-                    Console.WriteLine("  DF500 = -987.654 written as float");
-
-                    // ========== SECTION 5: DR as Float (MOST COMMON USE CASE) ==========
-                    PrintSeparator("DR as Float (Most Common Use Case)");
-                    
-                    // Read DR100 as float using string address (simplest)
-                    float dr100Float = client.ReadFloat("DR100");
-                    Console.WriteLine($"  DR100 as float = {dr100Float:F6}");
-                    
-                    // Write float to DR200 using string address
-                    client.WriteFloat("DR200", 3.14159f);
-                    Console.WriteLine("  DR200 = 3.14159 written as float");
-                    
-                    // Verify
-                    float dr200Float = client.ReadFloat("DR200");
-                    Console.WriteLine($"  DR200 read back = {dr200Float:F6}");
-                    
-                    // Write float to DF300
-                    client.WriteFloat("DF300", 2.71828f);
-                    Console.WriteLine("  DF300 = 2.71828 written as float");
-
-                    // ========== SECTION 6: Type Conversion Examples ==========
-                    PrintSeparator("Type Conversion Examples");
-                    
-                    // Write hex value (0x40490FDB = 3.14159) to DD600, then read as float
-                    client.WriteUInt32("DD600", 0x40490FDB);
-                    float piValue = client.ReadFloat("DD600");
-                    Console.WriteLine($"  DD600 as float (from hex 0x40490FDB) = {piValue:F6}");
-                    
-                    // Write float to DR700, then read raw hex
-                    client.WriteFloat("DR700", 123.456f);
-                    uint rawHex = client.ReadUInt32("DR700");
-                    Console.WriteLine($"  DR700 raw hex = 0x{rawHex:X8}");
-
-                    // ========== SECTION 7: String Address Operations ==========
-                    PrintSeparator("String Address Operations");
-                    
-                    ushort d100Str = client.ReadUInt16("D100");
-                    Console.WriteLine($"  D100 (string) = {d100Str}");
-                    
-                    ushort ws100Str = client.ReadUInt16("WS100");
-                    Console.WriteLine($"  WS100 (string) = {ws100Str}");
-                    
-                    ushort rt50Str = client.ReadUInt16("RT50");
-                    Console.WriteLine($"  RT50 (string) = {rt50Str}");
-                    
-                    uint dd100Str = client.ReadUInt32("DD100");
-                    Console.WriteLine($"  DD100 (string) = {dd100Str}");
-
-                    // ========== SECTION 8: Extended 32-bit Device Operations ==========
-                    PrintSeparator("Extended 32-bit Device Operations");
-                    
-                    // Read DWX100 (Double Word Input)
-                    uint dwx100 = client.ReadUInt32(ExtendedDeviceType.DWX, 100);
-                    Console.WriteLine($"  DWX100 = {dwx100}");
-                    
-                    // Write DWM200 (Double Word Internal)
-                    client.WriteUInt32(ExtendedDeviceType.DWM, 200, 0xABCD1234);
-                    Console.WriteLine("  DWM200 = 0xABCD1234 written");
-                    
-                    // Read DRT100 as float
-                    float drt100Float = client.ReadFloat(ExtendedDeviceType.DRT, 100);
-                    Console.WriteLine($"  DRT100 as float = {drt100Float:F6}");
-                    
-                    // Write DRC200 (Double Retentive Counter)
-                    client.WriteUInt32(ExtendedDeviceType.DRC, 200, 0x55556666);
-                    Console.WriteLine("  DRC200 = 0x55556666 written");
-
-                    // ========== SECTION 9: Batch Operations ==========
-                    PrintSeparator("Batch Operations");
-                    
-                    string[] addresses = { "D100", "D200", "WS100", "DD100", "DR200", "RT50", "RC50" };
-                    uint[] batchValues = client.ReadMultiple(addresses);
-                    Console.WriteLine("  Batch read results:");
-                    for (int i = 0; i < addresses.Length; i++)
-                    {
-                        Console.WriteLine($"    {addresses[i]} = {batchValues[i]}");
-                    }
-
-                    // ========== SECTION 10: Discrete Operations ==========
-                    PrintSeparator("Discrete Operations");
-                    
-                    bool y10 = client.ReadDiscrete(DeviceType.Y, 10);
-                    Console.WriteLine($"  Y10 = {(y10 ? "ON" : "OFF")}");
-
-                    client.WriteDiscrete(DeviceType.Y, 10, true);
-                    Console.WriteLine("  Y10 = ON set");
-                    
-                    bool m100 = client.ReadDiscrete(DeviceType.M, 100);
-                    Console.WriteLine($"  M100 = {(m100 ? "ON" : "OFF")}");
-
-                    // ========== SECTION 11: System Status ==========
-                    PrintSeparator("PLC System Status");
-                    
-                    var status = client.GetSystemStatus();
-                    Console.WriteLine(status);
-
-                    // ========== SECTION 12: Loopback Test ==========
-                    PrintSeparator("Loopback Test");
-                    
-                    byte[] testData = Encoding.ASCII.GetBytes("Hello M-PLC!");
-                    byte[] response = client.LoopbackTest(testData);
-                    string responseStr = Encoding.ASCII.GetString(response);
-                    Console.WriteLine($"  Sent: 'Hello M-PLC!'");
-                    Console.WriteLine($"  Received: '{responseStr}'");
-                    if (responseStr == "Hello M-PLC!")
-                    {
-                        Console.WriteLine("  Loopback PASSED!");
-                    }
-                    else
-                    {
-                        Console.WriteLine("  Loopback FAILED!");
-                    }
+                    RunTests(client);
 
                     client.Disconnect();
-                    Console.WriteLine("\nDisconnected from PLC");
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine($"Error: {ex.Message}");
+                    Console.WriteLine();
+                    Console.WriteLine("Disconnected.");
                 }
             }
+            catch (PlcException ex)
+            {
+                Console.Error.WriteLine($"PLC error: {ex.Message}");
+                Environment.Exit(1);
+            }
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine($"Unexpected error: {ex.Message}");
+                Environment.Exit(1);
+            }
+        }
 
-            Console.WriteLine("\nDone!");
-            Console.WriteLine("Press any key to exit...");
-            Console.ReadKey();
+        // =====================================================================
+        // Interactive connect — 3-option menu matching the C interactive test
+        // =====================================================================
+
+        private static void InteractiveConnect(PlcClient client)
+        {
+            Console.WriteLine("Connection Options:");
+            Console.WriteLine("  1. Ethernet (TCP/IP)");
+            Console.WriteLine("  2. Serial   (physical COM port)");
+            Console.WriteLine("  3. USB      (USB-to-Serial adapter)");
+            Console.Write("Choose (1-3): ");
+            string choice = (Console.ReadLine() ?? "").Trim();
+
+            switch (choice)
+            {
+                case "1":
+                    ConnectEthernetInteractive(client);
+                    break;
+                case "2":
+                case "3":
+                    // USB-to-Serial adapters are electrically identical to
+                    // physical COM ports. Both options route to the same
+                    // ConnectSerial method — only the user's mental model differs.
+                    string label = (choice == "2") ? "Serial" : "USB";
+                    ConnectSerialInteractive(client, label);
+                    break;
+                default:
+                    throw new PlcException("Invalid choice");
+            }
+        }
+
+        private static void ConnectEthernetInteractive(PlcClient client)
+        {
+            Console.Write("PLC IP address [192.168.1.100]: ");
+            string ip = Console.ReadLine();
+            if (string.IsNullOrWhiteSpace(ip)) ip = "192.168.1.100";
+
+            Console.Write("Port [500]: ");
+            string portStr = Console.ReadLine();
+            int port = string.IsNullOrWhiteSpace(portStr) ? 500 : int.Parse(portStr);
+
+            Console.Write("Station ID [1]: ");
+            string stnStr = Console.ReadLine();
+            byte station = string.IsNullOrWhiteSpace(stnStr) ? (byte)1 : byte.Parse(stnStr);
+
+#if FATEK_HAS_BOTH_PROTOCOLS
+            Console.Write("Protocol [B=binary M Series / A=ascii FBs Series, default B]: ");
+            string protoStr = Console.ReadLine();
+            ProtocolType protocol = string.IsNullOrWhiteSpace(protoStr) ||
+                                    protoStr.Trim().ToUpperInvariant() == "B"
+                                    ? ProtocolType.BINARY
+                                    : ProtocolType.ASCII;
+
+            client.ConnectEthernet(ip, port, station, 3000, protocol);
+#else
+            client.ConnectEthernet(ip, port, station, 3000);
+#endif
+        }
+
+        private static void ConnectSerialInteractive(PlcClient client, string label)
+        {
+            Console.WriteLine();
+            Console.WriteLine($"--- {label} Connection ---");
+
+            Console.Write("COM port [COM7]: ");
+            string com = Console.ReadLine();
+            if (string.IsNullOrWhiteSpace(com)) com = "COM7";
+
+            Console.Write("Baud rate (9600/19200/38400/57600/115200) [9600]: ");
+            string bStr = Console.ReadLine();
+            int baud = string.IsNullOrWhiteSpace(bStr) ? 9600 : int.Parse(bStr);
+
+            Console.Write("Data bits (7 or 8) [7]: ");
+            string dbStr = Console.ReadLine();
+            int dataBits = string.IsNullOrWhiteSpace(dbStr) ? 7 : int.Parse(dbStr);
+
+            Console.Write("Stop bits (1 or 2) [1]: ");
+            string sbStr = Console.ReadLine();
+            int stopBits = string.IsNullOrWhiteSpace(sbStr) ? 1 : int.Parse(sbStr);
+
+            Console.Write("Parity (N/E/O) [E]: ");
+            string parStr = Console.ReadLine();
+            char parity = string.IsNullOrWhiteSpace(parStr) ? 'E' : parStr.Trim()[0];
+
+#if FATEK_HAS_BOTH_PROTOCOLS
+            Console.Write("Protocol [A=ascii FBs Series / B=binary M Series, default A]: ");
+            string protoStr = Console.ReadLine();
+            ProtocolType protocol = string.IsNullOrWhiteSpace(protoStr) ||
+                                    protoStr.Trim().ToUpperInvariant() == "A"
+                                    ? ProtocolType.ASCII
+                                    : ProtocolType.BINARY;
+
+            client.ConnectSerial(com, baud, dataBits, stopBits, parity, 1, 3000, protocol);
+#else
+            client.ConnectSerial(com, baud, dataBits, stopBits, parity, 1, 3000);
+#endif
+        }
+
+        // =====================================================================
+        // Command-line connect
+        // =====================================================================
+
+        private static void ParseAndConnect(PlcClient client, string[] args)
+        {
+            string mode = args[0].ToLowerInvariant();
+
+            if (mode == "eth" && args.Length >= 2)
+            {
+                string ip = args[1];
+                int port = args.Length >= 3 ? int.Parse(args[2]) : 500;
+                byte stn = args.Length >= 4 ? byte.Parse(args[3]) : (byte)1;
+
+#if FATEK_HAS_BOTH_PROTOCOLS
+                ProtocolType p = (args.Length >= 5 && args[4].ToLowerInvariant() == "ascii")
+                                 ? ProtocolType.ASCII
+                                 : ProtocolType.BINARY;
+                client.ConnectEthernet(ip, port, stn, 3000, p);
+#else
+                client.ConnectEthernet(ip, port, stn, 3000);
+#endif
+            }
+            else if ((mode == "serial" || mode == "usb") && args.Length >= 2)
+            {
+                // "serial" and "usb" both route to the same API.
+                string com = args[1];
+                int baud      = args.Length >= 3 ? int.Parse(args[2]) : 9600;
+                int dataBits  = args.Length >= 4 ? int.Parse(args[3]) : 7;
+                int stopBits  = args.Length >= 5 ? int.Parse(args[4]) : 1;
+                char parity   = args.Length >= 6 ? args[5][0]      : 'E';
+                byte stn      = args.Length >= 7 ? byte.Parse(args[6]) : (byte)1;
+
+#if FATEK_HAS_BOTH_PROTOCOLS
+                ProtocolType p = (args.Length >= 8 && args[7].ToLowerInvariant() == "binary")
+                                 ? ProtocolType.BINARY
+                                 : ProtocolType.ASCII;
+                client.ConnectSerial(com, baud, dataBits, stopBits, parity, stn, 3000, p);
+#else
+                client.ConnectSerial(com, baud, dataBits, stopBits, parity, stn, 3000);
+#endif
+            }
+            else
+            {
+                PrintUsage();
+                throw new PlcException("Invalid arguments");
+            }
+        }
+
+        private static void PrintUsage()
+        {
+            Console.Error.WriteLine("Usage:");
+            Console.Error.WriteLine("  MPlcSDK.exe                                              (interactive)");
+#if FATEK_HAS_BOTH_PROTOCOLS
+            Console.Error.WriteLine("  MPlcSDK.exe eth <ip> [port] [station] [binary|ascii]");
+            Console.Error.WriteLine("  MPlcSDK.exe serial <COMx> [baud] [db] [sb] [parity] [station] [binary|ascii]");
+            Console.Error.WriteLine("  MPlcSDK.exe usb    <COMx> [baud] [db] [sb] [parity] [station] [binary|ascii]");
+#else
+            Console.Error.WriteLine("  MPlcSDK.exe eth <ip> [port] [station]");
+            Console.Error.WriteLine("  MPlcSDK.exe serial <COMx> [baud] [db] [sb] [parity] [station]");
+            Console.Error.WriteLine("  MPlcSDK.exe usb    <COMx> [baud] [db] [sb] [parity] [station]");
+#endif
+        }
+
+        // =====================================================================
+        // Test battery
+        // =====================================================================
+
+        private static void RunTests(PlcClient client)
+        {
+            TestLoopback(client);
+            TestRegisters16(client);
+            TestRegisters32(client);
+            TestFloats(client);
+            TestDiscrete(client);
+            TestStringAddresses(client);
+            TestBatch(client);
+            TestSystemStatus(client);
+        }
+
+        private static void TestLoopback(PlcClient client)
+        {
+            PrintSeparator("Loopback Test");
+
+            byte[] sent = Encoding.ASCII.GetBytes("Hello M-PLC!");
+            byte[] received = client.LoopbackTest(sent);
+            string text = Encoding.ASCII.GetString(received);
+
+            Console.WriteLine($"  Sent:     'Hello M-PLC!'");
+            Console.WriteLine($"  Received: '{text}'");
+            Console.WriteLine($"  Result:   {(text == "Hello M-PLC!" ? "PASS" : "MISMATCH")}");
+        }
+
+        private static void TestRegisters16(PlcClient client)
+        {
+            PrintSeparator("16-bit Registers");
+
+            ushort d100 = client.ReadUInt16(ExtendedDeviceType.D, 100);
+            Console.WriteLine($"  D100 = {d100}");
+
+            client.WriteUInt16(ExtendedDeviceType.D, 200, 12345);
+            Console.WriteLine($"  D200 <- 12345");
+
+            ushort d200 = client.ReadUInt16(ExtendedDeviceType.D, 200);
+            Console.WriteLine($"  D200 = {d200} ({(d200 == 12345 ? "OK" : "MISMATCH")})");
+
+            ushort[] batch = client.ReadRegistersEx(ExtendedDeviceType.D, 100, 5);
+            Console.Write("  D100..D104:");
+            foreach (var v in batch) Console.Write($" {v}");
+            Console.WriteLine();
+        }
+
+        private static void TestRegisters32(PlcClient client)
+        {
+            PrintSeparator("32-bit Registers");
+
+            client.WriteUInt32(ExtendedDeviceType.DD, 100, 0x12345678u);
+            Console.WriteLine("  DD100 <- 0x12345678");
+
+            uint dd100 = client.ReadUInt32(ExtendedDeviceType.DD, 100);
+            Console.WriteLine($"  DD100 = 0x{dd100:X8} ({(dd100 == 0x12345678u ? "OK" : "MISMATCH")})");
+        }
+
+        private static void TestFloats(PlcClient client)
+        {
+            PrintSeparator("Floats (IEEE 754)");
+
+            client.WriteFloat(ExtendedDeviceType.DD, 200, 123.456f);
+            Console.WriteLine("  DD200 <- 123.456");
+
+            float readBack = client.ReadFloat(ExtendedDeviceType.DD, 200);
+            Console.WriteLine($"  DD200 = {readBack:F6} ({(Math.Abs(readBack - 123.456f) < 0.001f ? "OK" : "MISMATCH")})");
+
+            client.WriteFloat("DR300", 3.14159f);
+            Console.WriteLine("  DR300 <- 3.14159");
+
+            float pi = client.ReadFloat("DR300");
+            Console.WriteLine($"  DR300 = {pi:F6} ({(Math.Abs(pi - 3.14159f) < 0.0001f ? "OK" : "MISMATCH")})");
+        }
+
+        private static void TestDiscrete(PlcClient client)
+        {
+            PrintSeparator("Discrete Bits");
+
+            bool y0 = client.ReadDiscrete(DeviceType.Y, 0);
+            Console.WriteLine($"  Y0 = {(y0 ? "ON" : "OFF")}");
+
+            client.WriteDiscrete(DeviceType.Y, 0, true);
+            Console.WriteLine("  Y0 <- ON");
+
+            bool y0Read = client.ReadDiscrete(DeviceType.Y, 0);
+            Console.WriteLine($"  Y0 = {(y0Read ? "ON" : "OFF")} ({(y0Read ? "OK" : "MISMATCH")})");
+
+            byte[] pattern = { 0, 1, 0, 1, 0, 1, 0, 1 };
+            client.WriteDiscreteBatch(DeviceType.Y, 0, pattern);
+            Console.WriteLine("  Y0..Y7 <- 01010101");
+
+            byte[] readBack = client.ReadDiscreteBatch(DeviceType.Y, 0, 8);
+            Console.Write("  Y0..Y7 = ");
+            foreach (var b in readBack) Console.Write(b);
+            Console.WriteLine();
+        }
+
+        private static void TestStringAddresses(PlcClient client)
+        {
+            PrintSeparator("String Addresses");
+
+            client.WriteUInt16("D500", 999);
+            Console.WriteLine("  D500 <- 999");
+            Console.WriteLine($"  D500 = {client.ReadUInt16("D500")}");
+
+            client.WriteUInt32("DD500", 0xDEADBEEFu);
+            Console.WriteLine("  DD500 <- 0xDEADBEEF");
+            Console.WriteLine($"  DD500 = 0x{client.ReadUInt32("DD500"):X8}");
+        }
+
+        private static void TestBatch(PlcClient client)
+        {
+            PrintSeparator("Batch Read");
+
+            string[] addresses = { "D100", "D200", "DD100", "D500" };
+            foreach (var a in addresses)
+            {
+                uint v = client.Read(a);
+                Console.WriteLine($"    {a} = {v} (0x{v:X})");
+            }
+        }
+
+        private static void TestSystemStatus(PlcClient client)
+        {
+            PrintSeparator("System Status");
+            var status = client.GetSystemStatus();
+            Console.WriteLine(status);
         }
     }
 }

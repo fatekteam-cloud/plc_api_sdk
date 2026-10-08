@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
-M-PLC Python Example - Complete with All Device Types and USB Support
-Includes extensive float operations (DR as float, type conversion)
+M-PLC Python SDK Example
+Demonstrates the ASCII protocol (FBs Series) over Serial/USB and
+the Binary protocol (M Series) over Ethernet.
 """
 
 import sys
@@ -9,7 +10,7 @@ import os
 import struct
 
 script_dir = os.path.dirname(os.path.abspath(__file__))
-sdk_root = os.path.dirname(os.path.dirname(script_dir))
+sdk_root   = os.path.dirname(os.path.dirname(script_dir))
 python_path = os.path.join(sdk_root, 'python')
 
 sys.path.insert(0, python_path)
@@ -20,212 +21,207 @@ try:
     print("mplc module loaded successfully!")
 except ImportError as e:
     print(f"Error: Cannot import mplc module - {e}")
+    print()
+    print("Make sure python_example.py, mplc.pyd and the native DLLs")
+    print("(client_lib.dll, packet_maker.dll, ascii_protocol.dll)")
+    print("are all in the SAME directory.")
+    print()
+    print(f"Current script directory: {__file__}")
+    print(f"Python search path: {sys.path}")
     sys.exit(1)
 
-def float_to_hex(f):
-    """Convert float to hex representation"""
-    return hex(struct.unpack('<I', struct.pack('<f', f))[0])
-
-def hex_to_float(h):
-    """Convert hex to float"""
-    return struct.unpack('<f', struct.pack('<I', int(h, 16)))[0]
 
 def print_separator(title):
-    print("\n" + "=" * 50)
+    print("\n" + "=" * 60)
     print(f"  {title}")
-    print("=" * 50)
+    print("=" * 60)
+
+
+def connect(client):
+    """Interactive connection using the primitive-only connect methods."""
+    print("\nConnection Options:")
+    print("  1. Ethernet (TCP/IP)         — typically M Series / Binary")
+    print("  2. Serial   (physical COM)   — FBs Series / ASCII")
+    print("  3. USB      (USB-to-Serial)  — FBs Series / ASCII")
+    choice = input("Choose (1-3): ").strip()
+
+    if choice == '1':
+        print("\n--- Ethernet Connection ---")
+        ip = input("IP address [192.168.1.100]: ").strip() or "192.168.1.100"
+        port_in = input("Port [500]: ").strip()
+        port = int(port_in) if port_in else 500
+        stn_in = input("Station ID [1]: ").strip()
+        station = int(stn_in) if stn_in else 1
+        
+        print(f"\nConnecting to {ip}:{port}...")
+        if hasattr(mplc, 'ProtocolType'):
+            # COMBINED build — ask the user which protocol
+            proto_in = input("Protocol (B=Binary M / A=ASCII FBs) [B]: ").strip().upper()
+            protocol = mplc.ProtocolType.ASCII if proto_in == 'A' else mplc.ProtocolType.BINARY
+            client.connect_ethernet(ip, port, station_id=station,
+                                    timeout_ms=3000, protocol=protocol)
+        else:
+            # Single-protocol build — protocol is fixed at compile time
+            print(f"Protocol: {mplc.PROTOCOL_NAME}")
+            client.connect_ethernet(ip, port, station_id=station,
+                                    timeout_ms=3000)
+        return
+
+    if choice in ('2', '3'):
+        label = "Serial" if choice == '2' else "USB"
+        print(f"\n--- {label} Connection ---")
+
+        port = input("COM port [COM7]: ").strip() or "COM7"
+        baud_in = input("Baud rate (9600/19200/38400/57600/115200) [9600]: ").strip()
+        baud = int(baud_in) if baud_in else 9600
+        db_in = input("Data bits (7 or 8) [7]: ").strip()
+        data_bits = int(db_in) if db_in else 7
+        sb_in = input("Stop bits (1 or 2) [1]: ").strip()
+        stop_bits = int(sb_in) if sb_in else 1
+        parity_in = input("Parity (N/E/O) [E]: ").strip().upper()
+        parity = parity_in[0] if parity_in else 'E'
+
+        print(f"\nConnecting to {port} at {baud} {data_bits}{parity}{stop_bits}...")
+        # USB and Serial both route to the same method — the OS decides
+        # whether the COM port is physical or virtual.
+        if hasattr(mplc, 'ProtocolType'):
+            # COMBINED build — ask the user which protocol
+            proto_in = input("Protocol (A=ASCII FBs / B=Binary M) [A]: ").strip().upper()
+            protocol = mplc.ProtocolType.BINARY if proto_in == 'B' else mplc.ProtocolType.ASCII
+            client.connect_serial(port, baud, data_bits, stop_bits, parity,
+                                  station_id=1, timeout_ms=3000, protocol=protocol)
+        else:
+            # Single-protocol build — protocol is fixed at compile time
+            print(f"Protocol: {mplc.PROTOCOL_NAME}")
+            client.connect_serial(port, baud, data_bits, stop_bits, parity,
+                                  station_id=1, timeout_ms=3000)
+        return
+
+    raise mplc.PlcException("Invalid connection choice")
+
 
 def main():
     print("=" * 60)
-    print("  M-PLC Python SDK Example - Complete Test")
+    print("  M-PLC Python SDK Example")
     print("=" * 60)
-    print()
-    
+
     client = mplc.Client()
     print("Client created")
-    
-    # ========== Connection Selection ==========
-    print("\nConnection Options:")
-    print("  1. Ethernet")
-    print("  2. Serial")
-    print("  3. USB")
-    
-    choice = input("Choose (1-3): ").strip()
-    
+
     try:
-        if choice == '1':
-            # Ethernet Connection
-            params = mplc.ConnectionParams()
-            params.ip_address = "192.168.2.4"
-            params.port = 501
-            params.timeout_ms = 3000
-            params.retry_count = 3
-            params.station_id = 1
-            
-            print(f"\nConnecting via Ethernet to {params.ip_address}:{params.port}...")
-            client.connect(params)
-            
-        elif choice == '2' or choice == '3':
-            # Serial or USB Connection
-            params = mplc.ExtendedConnectionParams()
-            params.type = mplc.ConnectionType.SERIAL if choice == '2' else mplc.ConnectionType.USB
-            params.timeout_ms = 3000
-            params.retry_count = 3
-            params.station_id = 1
-            
-            port = input("Enter COM port (e.g., COM3): ").strip()
-            params.serial.port_name = port
-            
-            baud_input = input("Enter baud rate (9600, 19200, 38400, 57600, 115200) [9600]: ").strip()
-            params.serial.baud_rate = int(baud_input) if baud_input else 9600
-            params.serial.data_bits = 8
-            params.serial.stop_bits = 1
-            params.serial.parity = 'N'
-            
-            conn_type = "Serial" if choice == '2' else "USB"
-            print(f"\nConnecting via {conn_type} to {params.serial.port_name} at {params.serial.baud_rate} baud...")
-            client.connect_ex(params)
-        
-        print("Connected to PLC!")
-        
-        # ========== Basic Register Operations (16-bit) ==========
-        print_separator("16-bit Register Operations")
-        value = client.read_register(100)
-        print(f"  D100 = {value}")
-        
-        client.write_register(200, 12345)
-        print("  D200 = 12345 written")
-        
-        # ========== 16-bit Word Device Operations ==========
-        print_separator("16-bit Word Device Operations")
-        
-        ws100 = client.read_uint16(mplc.ExtendedDeviceType.WS, 100)
-        print(f"  WS100 = {ws100}")
-        
-        client.write_uint16(mplc.ExtendedDeviceType.WS, 200, 5678)
-        print("  WS200 = 5678 written")
-        
-        rt50 = client.read_uint16(mplc.ExtendedDeviceType.RT, 50)
-        print(f"  RT50 = {rt50}")
-        
-        # ========== 32-bit Register Operations (Unsigned) ==========
-        print_separator("32-bit Register Operations (Unsigned)")
-        
+        connect(client)
+        print(f"Protocol: {client.protocol_name()}")
+        print("Connected.")
+
+        # ====================================================================
+        # Loopback (safest first test)
+        # ====================================================================
+        print_separator("Loopback Test")
+        sent = list(b"Hello M-PLC!")
+        received = client.loopback_test(sent)
+        text = bytes(received).decode('ascii', errors='replace')
+        print(f"  Sent:     'Hello M-PLC!'")
+        print(f"  Received: '{text}'")
+        print(f"  Result:   {'PASS' if text == 'Hello M-PLC!' else 'MISMATCH'}")
+
+        # ====================================================================
+        # 16-bit Registers (D)
+        # ====================================================================
+        print_separator("16-bit Registers")
+
+        d100 = client.read_uint16(mplc.ExtendedDeviceType.D, 100)
+        print(f"  D100 = {d100}")
+
+        client.write_uint16(mplc.ExtendedDeviceType.D, 200, 12345)
+        print("  D200 <- 12345")
+
+        d200 = client.read_uint16(mplc.ExtendedDeviceType.D, 200)
+        print(f"  D200 = {d200} ({'OK' if d200 == 12345 else 'MISMATCH'})")
+
+        batch = client.read_registers_ex(mplc.ExtendedDeviceType.D, 100, 5)
+        print(f"  D100..D104: {batch}")
+
+        # ====================================================================
+        # 32-bit Registers (DD)
+        # ====================================================================
+        print_separator("32-bit Registers")
+
+        client.write_uint32(mplc.ExtendedDeviceType.DD, 100, 0x12345678)
+        print("  DD100 <- 0x12345678")
+
         dd100 = client.read_uint32(mplc.ExtendedDeviceType.DD, 100)
-        print(f"  DD100 = {dd100} (0x{dd100:08X})")
-        
-        dr200 = client.read_uint32(mplc.ExtendedDeviceType.DR, 200)
-        print(f"  DR200 = {dr200} (0x{dr200:08X})")
-        
-        # ========== Float Operations (IMPORTANT - MOST COMMON) ==========
-        print_separator("Float Operations (IEEE 754)")
-        
-        # Example 1: Read DD100 as float
-        dd100_float = client.read_float(mplc.ExtendedDeviceType.DD, 100)
-        print(f"  DD100 as float = {dd100_float:.6f}")
-        
-        # Example 2: Write float to DD200
+        print(f"  DD100 = 0x{dd100:08X} ({'OK' if dd100 == 0x12345678 else 'MISMATCH'})")
+
+        # ====================================================================
+        # Floats (IEEE 754)
+        # ====================================================================
+        print_separator("Floats (IEEE 754)")
+
         client.write_float(mplc.ExtendedDeviceType.DD, 200, 123.456)
-        print("  DD200 = 123.456 written as float")
-        
-        # Verify by reading back
-        verify_float = client.read_float(mplc.ExtendedDeviceType.DD, 200)
-        print(f"  DD200 read back = {verify_float:.6f}")
-        
-        # Example 3: Read DR300 as float (Double Register interpreted as float)
-        dr300_float = client.read_float(mplc.ExtendedDeviceType.DR, 300)
-        print(f"  DR300 as float = {dr300_float:.6f}")
-        
-        # Example 4: Write float to DR400
-        client.write_float(mplc.ExtendedDeviceType.DR, 400, 789.012)
-        print("  DR400 = 789.012 written as float")
-        
-        # Example 5: Write float to DF500
-        client.write_float(mplc.ExtendedDeviceType.DF, 500, -987.654)
-        print("  DF500 = -987.654 written as float")
-        
-        # ========== DR as Float (MOST COMMON USE CASE) ==========
-        print_separator("DR Register as Float (Most Common Use Case)")
-        
-        # Read DR100 as float using string address (simplest)
-        dr100_float = client.read_float("DR100")
-        print(f"  DR100 as float = {dr100_float:.6f}")
-        
-        # Write float to DR200 using string address
-        client.write_float("DR200", 3.14159)
-        print("  DR200 = 3.14159 written as float")
-        
-        # Verify
-        dr200_verify = client.read_float("DR200")
-        print(f"  DR200 read back = {dr200_verify:.6f}")
-        
-        # Write float to DF300
-        client.write_float("DF300", 2.71828)
-        print("  DF300 = 2.71828 written as float")
-        
-        # ========== Type Conversion Examples ==========
-        print_separator("Type Conversion Examples")
-        
-        # Write hex value (0x40490FDB = 3.14159) to DD600, then read as float
-        client.write_uint32(mplc.ExtendedDeviceType.DD, 600, 0x40490FDB)
-        pi_value = client.read_float(mplc.ExtendedDeviceType.DD, 600)
-        print(f"  DD600 as float (from hex 0x40490FDB) = {pi_value:.6f}")
-        
-        # Write float to DR700, then read raw hex
-        client.write_float(mplc.ExtendedDeviceType.DR, 700, 123.456)
-        raw_hex = client.read_uint32(mplc.ExtendedDeviceType.DR, 700)
-        print(f"  DR700 raw hex = 0x{raw_hex:08X}")
-        
-        # ========== String Address Operations ==========
-        print_separator("String Address Operations")
-        
-        d100 = client.read_uint16("D100")
-        print(f"  D100 (string) = {d100}")
-        
-        ws100 = client.read_uint16("WS100")
-        print(f"  WS100 (string) = {ws100}")
-        
-        dd100 = client.read_uint32("DD100")
-        print(f"  DD100 (string) = {dd100}")
-        
-        # ========== Batch Operations ==========
-        print_separator("Batch Operations")
-        
-        addresses = ["D100", "D200", "WS100", "DD100", "DR200", "RT50"]
-        multi_values = client.read_multiple(addresses)
-        print("  Batch read results:")
-        for addr, val in zip(addresses, multi_values):
-            print(f"    {addr} = {val}")
-        
-        # ========== Extended 32-bit Device Operations ==========
-        print_separator("Extended 32-bit Device Operations")
-        
-        dwx100 = client.read_uint32(mplc.ExtendedDeviceType.DWX, 100)
-        print(f"  DWX100 = {dwx100}")
-        
-        client.write_uint32(mplc.ExtendedDeviceType.DWM, 200, 0xABCD1234)
-        print("  DWM200 = 0xABCD1234 written")
-        
-        drt100_float = client.read_float(mplc.ExtendedDeviceType.DRT, 100)
-        print(f"  DRT100 as float = {drt100_float:.6f}")
-        
-        # ========== System Status ==========
-        print_separator("PLC System Status")
-        
-        status = client.get_system_status()
-        print(f"  RUN: {'RUNNING' if status.is_running else 'STOPPED'}")
-        print(f"  Battery: {'LOW' if status.battery_low else 'OK'}")
-        print(f"  SD Card: {'Present' if status.memory_card_present else 'None'}")
-        print(f"  WDT: {'TIMEOUT' if status.watchdog_timeout else 'OK'}")
-        
+        print("  DD200 <- 123.456")
+
+        v = client.read_float(mplc.ExtendedDeviceType.DD, 200)
+        print(f"  DD200 = {v:.6f} ({'OK' if abs(v - 123.456) < 0.001 else 'MISMATCH'})")
+
+        client.write_float("DR300", 3.14159)
+        print("  DR300 <- 3.14159")
+
+        pi = client.read_float("DR300")
+        print(f"  DR300 = {pi:.6f} ({'OK' if abs(pi - 3.14159) < 0.0001 else 'MISMATCH'})")
+
+        # ====================================================================
+        # Discrete
+        # ====================================================================
+        print_separator("Discrete Bits")
+
+        y0 = client.read_discrete(mplc.DeviceType.Y, 0)
+        print(f"  Y0 = {'ON' if y0 else 'OFF'}")
+
+        client.write_discrete(mplc.DeviceType.Y, 0, True)
+        print("  Y0 <- ON")
+
+        y0b = client.read_discrete(mplc.DeviceType.Y, 0)
+        print(f"  Y0 = {'ON' if y0b else 'OFF'} ({'OK' if y0b else 'MISMATCH'})")
+
+        # ====================================================================
+        # String Addresses
+        # ====================================================================
+        print_separator("String Addresses")
+
+        client.write_uint16("D500", 999)
+        print("  D500 <- 999")
+        print(f"  D500 = {client.read_uint16('D500')}")
+
+        client.write_uint32("DD500", 0xDEADBEEF)
+        print("  DD500 <- 0xDEADBEEF")
+        print(f"  DD500 = 0x{client.read_uint32('DD500'):08X}")
+
+        # ====================================================================
+        # Batch mixed read
+        # ====================================================================
+        print_separator("Batch Read")
+
+        addresses = ["D100", "D200", "DD100", "D500"]
+        values = client.read_multiple(addresses)
+        for addr, val in zip(addresses, values):
+            print(f"    {addr} = {val} (0x{val:X})")
+
+        # ====================================================================
+        # System Status
+        # ====================================================================
+        print_separator("System Status")
+        print(client.get_system_status())
+
         client.disconnect()
-        print("\nDisconnected from PLC")
-        
+        print("\nDisconnected.")
+
     except mplc.PlcException as e:
-        print(f"PLC Error: {e}")
-    
+        print(f"\nPLC Error: {e}")
+        return 1
+
     print("\nDone!")
     return 0
+
 
 if __name__ == "__main__":
     sys.exit(main())

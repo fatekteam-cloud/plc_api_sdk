@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(MPlcDebugTool VERSION 1.0.11)
+project(MPlcDebugTool VERSION 1.1.0)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -7,33 +7,40 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTORCC ON)
 
-# Version info
 set(PRODUCT_VERSION_MAJOR 1)
-set(PRODUCT_VERSION_MINOR 0)
-set(PRODUCT_VERSION_PATCH 10)
+set(PRODUCT_VERSION_MINOR 1)
+set(PRODUCT_VERSION_PATCH 0)
 set(PRODUCT_VERSION_BUILD 0)
-set(PRODUCT_VERSION_STRING "${PRODUCT_VERSION_MAJOR}.${PRODUCT_VERSION_MINOR}.${PRODUCT_VERSION_PATCH}.${PRODUCT_VERSION_BUILD}")
+set(PRODUCT_VERSION_STRING
+    "${PRODUCT_VERSION_MAJOR}.${PRODUCT_VERSION_MINOR}.${PRODUCT_VERSION_PATCH}.${PRODUCT_VERSION_BUILD}")
 
 # Find Qt6
 find_package(Qt6 REQUIRED COMPONENTS Widgets Network Core SerialPort)
 
-# Path to SDK build directory
-set(SDK_BUILD_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../build")
+set(SDK_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../client_lib/include")
 
-# Source files
+if(NOT EXISTS "${SDK_INCLUDE_DIR}/plc_client.h")
+    message(FATAL_ERROR
+        "plc_client.h not found at: ${SDK_INCLUDE_DIR}\n"
+        "The debug tool needs the SDK source tree available at build time.")
+endif()
+
+# ============================================================
+# Sources
+# ============================================================
 set(SOURCES
     main.cpp
     mainwindow.h
     mainwindow.cpp
+    sdkloader.h
+    sdkloader.cpp
 )
 
-# Create executable with UI
 qt6_add_executable(MPlcDebugTool
     ${SOURCES}
     mainwindow.ui
 )
 
-# Add Windows version resource
 if(WIN32)
     configure_file(
         ${CMAKE_CURRENT_SOURCE_DIR}/../../resources/debug_tool_version.rc.in
@@ -48,13 +55,24 @@ set_target_properties(MPlcDebugTool PROPERTIES
     VERSION ${PRODUCT_VERSION_STRING}
 )
 
-# Include directories
 target_include_directories(MPlcDebugTool PRIVATE
-    ${SDK_BUILD_DIR}/../client_lib/include
-    ${SDK_BUILD_DIR}/../packet_maker/include
+    ${SDK_INCLUDE_DIR}
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../packet_maker/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../ascii_protocol/include
 )
 
-# Link libraries - USE PRIVATE KEYWORD consistently
+# The debug tool is protocol-agnostic at compile time — it discovers
+# which protocol DLL is present at runtime. But plc_client.h requires
+# one of FATEK_BUILD_* to be defined, so we define COMBINED here.
+target_compile_definitions(MPlcDebugTool PRIVATE
+    FATEK_BUILD_BINARY=1
+    FATEK_BUILD_ASCII=1
+    FATEK_BUILD_COMBINED=1
+    FATEK_HAS_BOTH_PROTOCOLS=1
+)
+# ============================================================
+# Link ONLY Qt. No SDK libs.
+# ============================================================
 target_link_libraries(MPlcDebugTool
     PRIVATE
     Qt6::Core
@@ -63,33 +81,11 @@ target_link_libraries(MPlcDebugTool
     Qt6::SerialPort
 )
 
-# Platform-specific libraries - USE PRIVATE KEYWORD
 if(WIN32)
-    target_link_libraries(MPlcDebugTool
-        PRIVATE
-        ${SDK_BUILD_DIR}/lib/client_lib.lib
-        ${SDK_BUILD_DIR}/lib/packet_maker.lib
-        ws2_32
-    )
-else()
-    target_link_libraries(MPlcDebugTool
-        PRIVATE
-        ${SDK_BUILD_DIR}/lib/libclient_lib.a
-        ${SDK_BUILD_DIR}/lib/libpacket_maker.a
-    )
+    target_link_libraries(MPlcDebugTool PRIVATE ws2_32)
 endif()
 
-# Set output directory
 set(OUTPUT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/bin")
 set_target_properties(MPlcDebugTool PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY ${OUTPUT_DIR}
-)
-
-# Copy DLLs
-add_custom_command(TARGET MPlcDebugTool POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        ${SDK_BUILD_DIR}/bin/client_lib.dll ${OUTPUT_DIR}/
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        ${SDK_BUILD_DIR}/bin/packet_maker.dll ${OUTPUT_DIR}/
-    COMMENT "Copying SDK DLLs to ${OUTPUT_DIR}"
 )

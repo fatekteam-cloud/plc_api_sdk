@@ -21,12 +21,15 @@ std::string SystemStatus::toString() const {
 }
 
 // ==================== Client Implementation ====================
+
 struct Client::Impl {
     PlcClient* client = nullptr;
     ExtendedConnectionParams params;
-    ProtocolType protocol = ProtocolType::BINARY;   // NEW: mirror of C-side protocol
-    
-    // Subscription management - FIXED: deviceType is now uint32_t
+
+#if defined(FATEK_BUILD_COMBINED)
+    ProtocolType protocol = ProtocolType::BINARY;
+#endif
+
     struct Subscription {
         SubscriptionHandle handle;
         std::string name;
@@ -34,31 +37,31 @@ struct Client::Impl {
         int intervalMs;
         uint32_t lastValue;
         bool isRegister;
-        uint32_t deviceType;    // FIXED: changed from uint8_t to uint32_t
+        uint32_t deviceType;
         uint16_t address;
         std::atomic<bool> active;
         std::unique_ptr<std::thread> thread;
     };
-    
+
     std::unordered_map<SubscriptionHandle, std::unique_ptr<Subscription>> subscriptions;
     std::atomic<SubscriptionHandle> nextHandle{1};
     std::mutex subscriptionsMutex;
     std::atomic<bool> stopAll{false};
-    
-    // Callbacks
+
     std::function<void(bool, const std::string&)> connectionCallback;
     std::function<void(int, const std::string&)> errorCallback;
-    
+
     Impl() {
         client = plc_client_create();
         if (!client) {
             throw PlcException("Failed to create PLC client");
         }
-        // Explicitly set BINARY as default (matches C-side default).
+#if defined(FATEK_BUILD_COMBINED)
         plc_client_set_protocol(client, PROTOCOL_BINARY);
         protocol = ProtocolType::BINARY;
+#endif
     }
-    
+
     ~Impl() {
         stopAll = true;
         {
@@ -80,17 +83,16 @@ struct Client::Impl {
     void runSubscription(Subscription* sub) {
         while (sub->active && !stopAll) {
             std::this_thread::sleep_for(std::chrono::milliseconds(sub->intervalMs));
-            
+
             if (!plc_client_is_connected(client)) {
                 continue;
             }
-            
+
             uint32_t currentValue = 0;
             int result = -1;
-            
+
             if (sub->isRegister) {
                 uint16_t val;
-                // FIXED: use read_register_ex with device type
                 result = plc_client_read_register_ex(client, sub->deviceType, sub->address, &val);
                 currentValue = val;
             } else {
@@ -98,7 +100,7 @@ struct Client::Impl {
                 result = plc_client_read_discrete_single(client, static_cast<uint8_t>(sub->deviceType), sub->address, &val);
                 currentValue = val;
             }
-            
+
             if (result == 0 && currentValue != sub->lastValue) {
                 sub->lastValue = currentValue;
                 if (sub->callback) {
@@ -107,20 +109,20 @@ struct Client::Impl {
             }
         }
     }
-    
+
     void checkConnected() {
         if (!plc_client_is_connected(client)) {
             throw PlcException("Not connected to PLC");
         }
     }
-    
+
     void checkResult(int result, const std::string& operation) {
         if (result != 0) {
             std::string error = plc_client_get_last_error_string(client);
             if (errorCallback) {
                 errorCallback(plc_client_get_last_error(client), error);
             }
-            throw PlcException(operation + " failed: " + error, 
+            throw PlcException(operation + " failed: " + error,
                               plc_client_get_last_error(client));
         }
     }
@@ -134,10 +136,11 @@ Client::Client(Client&& other) noexcept = default;
 Client& Client::operator=(Client&& other) noexcept = default;
 
 
-// ==================== Protocol Selection (NEW) ====================
+// ==================== Protocol Selection ====================
+
+#if defined(FATEK_BUILD_COMBINED)
 
 void Client::setProtocol(ProtocolType protocol) {
-    // Mirror to C-side client; this is the authoritative setting.
     ::ProtocolType cProto = (protocol == ProtocolType::ASCII)
                             ? PROTOCOL_ASCII
                             : PROTOCOL_BINARY;
@@ -157,8 +160,15 @@ std::string Client::protocolName() const {
     }
 }
 
-// ==================== Connection ====================
+#else  /* single-protocol build */
 
+std::string Client::protocolName() const {
+    return MPLC_PROTOCOL_NAME;
+}
+
+#endif
+
+// ==================== Connection ====================
 void Client::connect(const ConnectionParams& params) {
     ExtendedConnectionParams extParams;
     extParams.type = ConnectionType::ETHERNET;
@@ -167,29 +177,32 @@ void Client::connect(const ConnectionParams& params) {
     extParams.timeoutMs = params.timeoutMs;
     extParams.retryCount = params.retryCount;
     extParams.stationId = params.stationId;
-    extParams.protocol = params.protocol;    // NEW: pass through
-    
+#if defined(FATEK_BUILD_COMBINED)
+    extParams.protocol = params.protocol;
+#endif
+
     connectEx(extParams);
 }
 
 void Client::connectEx(const ExtendedConnectionParams& params) {
-    // Update our mirror of the protocol (in case caller changed it via params)
+#if defined(FATEK_BUILD_COMBINED)
     m_impl->protocol = params.protocol;
-
-    // Make sure the C-side protocol is set BEFORE we connect.
     ::ProtocolType cProto = (params.protocol == ProtocolType::ASCII)
                             ? PROTOCOL_ASCII
                             : PROTOCOL_BINARY;
     plc_client_set_protocol(m_impl->client, cProto);
+#endif
 
     ::ExtendedConnectionParams cParams;
-    std::memset(&cParams, 0, sizeof(cParams));   // defensive: zero-init
+    std::memset(&cParams, 0, sizeof(cParams));
     cParams.type = static_cast<::ConnectionType>(params.type);
     cParams.timeoutMs = params.timeoutMs;
     cParams.retryCount = params.retryCount;
     cParams.stationId = params.stationId;
-    cParams.protocol = cProto;                   // NEW: pass through
-    
+#if defined(FATEK_BUILD_COMBINED)
+    cParams.protocol = cProto;
+#endif
+
     if (params.type == ConnectionType::ETHERNET) {
         cParams.connection.ethernet.ipAddress =
             const_cast<char*>(params.ipAddress.c_str());
@@ -213,14 +226,138 @@ void Client::connectEx(const ExtendedConnectionParams& params) {
         throw PlcException("Connection failed: " + error);
     }
     m_impl->params = params;
-    
+
     if (m_impl->connectionCallback) {
-        std::string msg = (params.type == ConnectionType::ETHERNET) ? 
-                          "Connected to " + params.ipAddress : 
+        std::string msg = (params.type == ConnectionType::ETHERNET) ?
+                          "Connected to " + params.ipAddress :
                           "Connected to " + params.serial.portName;
         m_impl->connectionCallback(true, msg);
     }
 }
+
+// ==================== Primitive-Only Connect ====================
+
+#if defined(FATEK_BUILD_COMBINED)
+
+void Client::connectSerial(const std::string& portName,
+                           int baudRate, int dataBits, int stopBits,
+                           char parity, uint8_t stationId, int timeoutMs,
+                           ProtocolType protocol) {
+    m_impl->protocol = protocol;
+    ::ProtocolType cProto = (protocol == ProtocolType::ASCII)
+                            ? PROTOCOL_ASCII
+                            : PROTOCOL_BINARY;
+
+    int result = plc_client_connect_serial(
+                    m_impl->client, portName.c_str(),
+                    baudRate, dataBits, stopBits, parity,
+                    stationId, timeoutMs, cProto);
+
+    if (result != 0) {
+        std::string error = plc_client_get_last_error_string(m_impl->client);
+        if (m_impl->errorCallback) m_impl->errorCallback(result, error);
+        throw PlcException("Serial connection failed: " + error);
+    }
+
+    m_impl->params.type      = ConnectionType::SERIAL;
+    m_impl->params.timeoutMs = timeoutMs;
+    m_impl->params.stationId = stationId;
+    m_impl->params.protocol  = protocol;
+    m_impl->params.serial.portName = portName;
+    m_impl->params.serial.baudRate = baudRate;
+    m_impl->params.serial.dataBits = dataBits;
+    m_impl->params.serial.stopBits = stopBits;
+    m_impl->params.serial.parity   = parity;
+
+    if (m_impl->connectionCallback) {
+        m_impl->connectionCallback(true, "Connected to " + portName);
+    }
+}
+
+void Client::connectEthernet(const std::string& ipAddress, int port,
+                             uint8_t stationId, int timeoutMs,
+                             ProtocolType protocol) {
+    m_impl->protocol = protocol;
+    ::ProtocolType cProto = (protocol == ProtocolType::ASCII)
+                            ? PROTOCOL_ASCII
+                            : PROTOCOL_BINARY;
+
+    int result = plc_client_connect_ethernet(
+                    m_impl->client, ipAddress.c_str(),
+                    port, stationId, timeoutMs, cProto);
+
+    if (result != 0) {
+        std::string error = plc_client_get_last_error_string(m_impl->client);
+        if (m_impl->errorCallback) m_impl->errorCallback(result, error);
+        throw PlcException("Ethernet connection failed: " + error);
+    }
+
+    m_impl->params.type      = ConnectionType::ETHERNET;
+    m_impl->params.timeoutMs = timeoutMs;
+    m_impl->params.stationId = stationId;
+    m_impl->params.protocol  = protocol;
+    m_impl->params.ipAddress = ipAddress;
+    m_impl->params.port      = port;
+
+    if (m_impl->connectionCallback) {
+        m_impl->connectionCallback(true, "Connected to " + ipAddress);
+    }
+}
+
+#else  /* single-protocol build */
+
+void Client::connectSerial(const std::string& portName,
+                           int baudRate, int dataBits, int stopBits,
+                           char parity, uint8_t stationId, int timeoutMs) {
+    int result = plc_client_connect_serial(
+                    m_impl->client, portName.c_str(),
+                    baudRate, dataBits, stopBits, parity,
+                    stationId, timeoutMs);
+
+    if (result != 0) {
+        std::string error = plc_client_get_last_error_string(m_impl->client);
+        if (m_impl->errorCallback) m_impl->errorCallback(result, error);
+        throw PlcException("Serial connection failed: " + error);
+    }
+
+    m_impl->params.type      = ConnectionType::SERIAL;
+    m_impl->params.timeoutMs = timeoutMs;
+    m_impl->params.stationId = stationId;
+    m_impl->params.serial.portName = portName;
+    m_impl->params.serial.baudRate = baudRate;
+    m_impl->params.serial.dataBits = dataBits;
+    m_impl->params.serial.stopBits = stopBits;
+    m_impl->params.serial.parity   = parity;
+
+    if (m_impl->connectionCallback) {
+        m_impl->connectionCallback(true, "Connected to " + portName);
+    }
+}
+
+void Client::connectEthernet(const std::string& ipAddress, int port,
+                             uint8_t stationId, int timeoutMs) {
+    int result = plc_client_connect_ethernet(
+                    m_impl->client, ipAddress.c_str(),
+                    port, stationId, timeoutMs);
+
+    if (result != 0) {
+        std::string error = plc_client_get_last_error_string(m_impl->client);
+        if (m_impl->errorCallback) m_impl->errorCallback(result, error);
+        throw PlcException("Ethernet connection failed: " + error);
+    }
+
+    m_impl->params.type      = ConnectionType::ETHERNET;
+    m_impl->params.timeoutMs = timeoutMs;
+    m_impl->params.stationId = stationId;
+    m_impl->params.ipAddress = ipAddress;
+    m_impl->params.port      = port;
+
+    if (m_impl->connectionCallback) {
+        m_impl->connectionCallback(true, "Connected to " + ipAddress);
+    }
+}
+
+#endif
 
 void Client::disconnect() {
     plc_client_disconnect(m_impl->client);
@@ -250,51 +387,51 @@ void Client::writeWordDevice(ExtendedDeviceType type, uint16_t address, uint16_t
 
 // ==================== Batch 32-bit operations ====================
 
-std::vector<uint32_t> Client::readRegisters32(ExtendedDeviceType type, 
+std::vector<uint32_t> Client::readRegisters32(ExtendedDeviceType type,
                                                uint16_t startAddress, uint16_t count) {
     std::vector<uint32_t> values(count);
     readRegisters32(static_cast<uint32_t>(type), startAddress, count, values);
     return values;
 }
 
-void Client::writeRegisters32(ExtendedDeviceType type, uint16_t startAddress, 
+void Client::writeRegisters32(ExtendedDeviceType type, uint16_t startAddress,
                                const std::vector<uint32_t>& values) {
-    writeRegisters32(static_cast<uint32_t>(type), startAddress, 
+    writeRegisters32(static_cast<uint32_t>(type), startAddress,
                      static_cast<uint16_t>(values.size()), values.data());
 }
 
 // ==================== Batch Operations for any device type ====================
 
-void Client::readRegistersEx(uint32_t deviceType, uint16_t startAddress, 
+void Client::readRegistersEx(uint32_t deviceType, uint16_t startAddress,
                               uint16_t count, std::vector<uint16_t>& values) {
     m_impl->checkConnected();
     values.resize(count);
-    int result = plc_client_read_registers_ex(m_impl->client, deviceType, 
+    int result = plc_client_read_registers_ex(m_impl->client, deviceType,
                                                startAddress, count, values.data());
     m_impl->checkResult(result, "Read registers ex");
 }
 
-void Client::writeRegistersEx(uint32_t deviceType, uint16_t startAddress, 
+void Client::writeRegistersEx(uint32_t deviceType, uint16_t startAddress,
                                uint16_t count, const uint16_t* values) {
     m_impl->checkConnected();
-    int result = plc_client_write_registers_ex(m_impl->client, deviceType, 
+    int result = plc_client_write_registers_ex(m_impl->client, deviceType,
                                                 startAddress, count, values);
     m_impl->checkResult(result, "Write registers ex");
 }
 
-void Client::readRegisters32(uint32_t deviceType, uint16_t startAddress, 
+void Client::readRegisters32(uint32_t deviceType, uint16_t startAddress,
                               uint16_t count, std::vector<uint32_t>& values) {
     m_impl->checkConnected();
     values.resize(count);
-    int result = plc_client_read_registers_32(m_impl->client, deviceType, 
+    int result = plc_client_read_registers_32(m_impl->client, deviceType,
                                                startAddress, count, values.data());
     m_impl->checkResult(result, "Read registers 32");
 }
 
-void Client::writeRegisters32(uint32_t deviceType, uint16_t startAddress, 
+void Client::writeRegisters32(uint32_t deviceType, uint16_t startAddress,
                                uint16_t count, const uint32_t* values) {
     m_impl->checkConnected();
-    int result = plc_client_write_registers_32(m_impl->client, deviceType, 
+    int result = plc_client_write_registers_32(m_impl->client, deviceType,
                                                 startAddress, count, values);
     m_impl->checkResult(result, "Write registers 32");
 }
@@ -320,11 +457,11 @@ void Client::writeDiscrete(uint8_t deviceType, uint16_t address, bool value) {
 
 SystemStatus Client::getSystemStatus() {
     m_impl->checkConnected();
-    
+
     PlcSystemStatus cStatus;
     int result = plc_client_get_system_status(m_impl->client, &cStatus);
     m_impl->checkResult(result, "Get system status");
-    
+
     SystemStatus status;
     status.isRunning = cStatus.isRunning != 0;
     status.batteryLow = cStatus.batteryLow != 0;
@@ -353,7 +490,7 @@ std::vector<bool> Client::readEnableStatus(uint8_t deviceType, uint16_t startAdd
     std::vector<uint8_t> enabled(count);
     int result = plc_client_read_enable_status(m_impl->client, deviceType, startAddress, count, enabled.data());
     m_impl->checkResult(result, "Read enable status");
-    
+
     std::vector<bool> results(count);
     for (size_t i = 0; i < count; i++) {
         results[i] = enabled[i] != 0;
@@ -365,13 +502,13 @@ std::vector<bool> Client::readEnableStatus(uint8_t deviceType, uint16_t startAdd
 
 std::vector<uint8_t> Client::loopbackTest(const std::vector<uint8_t>& data) {
     m_impl->checkConnected();
-    
+
     std::vector<uint8_t> response(data.size());
     size_t responseLen;
     int result = plc_client_loopback_test(m_impl->client, data.data(), data.size(),
                                            response.data(), &responseLen);
     m_impl->checkResult(result, "Loopback test");
-    
+
     response.resize(responseLen);
     return response;
 }
@@ -392,19 +529,16 @@ void Client::setRetryCount(int retryCount) {
 
 // ==================== Subscription Implementation ====================
 
-// FIXED: subscribeRegister for D register only (backward compatibility)
 SubscriptionHandle Client::subscribeRegister(uint16_t address, DataChangeCallback callback, int intervalMs) {
     return subscribeRegisterEx(0x44, address, callback, intervalMs);
 }
 
-// FIXED: new subscribeRegisterEx with device type parameter
 SubscriptionHandle Client::subscribeRegisterEx(uint32_t deviceType, uint16_t address, DataChangeCallback callback, int intervalMs) {
     m_impl->checkConnected();
-    
+
     auto sub = std::make_unique<Impl::Subscription>();
     SubscriptionHandle handle = m_impl->nextHandle++;
-    
-    // Get device type name for logging
+
     std::string deviceName;
     if (deviceType == 0x44) deviceName = "D";
     else if (deviceType == 0x52) deviceName = "R";
@@ -425,17 +559,15 @@ SubscriptionHandle Client::subscribeRegisterEx(uint32_t deviceType, uint16_t add
     sub->intervalMs = intervalMs;
     sub->lastValue = 0;
     sub->isRegister = true;
-    sub->deviceType = deviceType;  // FIXED: store the actual device type
+    sub->deviceType = deviceType;
     sub->address = address;
     sub->active = true;
-    
-    // Read initial value using the correct function
+
     uint16_t initialValue;
     if (plc_client_read_register_ex(m_impl->client, deviceType, address, &initialValue) == 0) {
         sub->lastValue = initialValue;
     }
-    
-    // Start polling thread
+
     sub->thread = std::make_unique<std::thread>([this, sub = sub.get()]() {
         m_impl->runSubscription(sub);
     });
@@ -448,11 +580,10 @@ SubscriptionHandle Client::subscribeRegisterEx(uint32_t deviceType, uint16_t add
 
 SubscriptionHandle Client::subscribeDiscrete(uint8_t deviceType, uint16_t address, DataChangeCallback callback, int intervalMs) {
     m_impl->checkConnected();
-    
+
     auto sub = std::make_unique<Impl::Subscription>();
     SubscriptionHandle handle = m_impl->nextHandle++;
-    
-    // Device type to string
+
     std::string deviceName;
     switch (deviceType) {
         case 0x58: deviceName = "X"; break;
@@ -463,7 +594,7 @@ SubscriptionHandle Client::subscribeDiscrete(uint8_t deviceType, uint16_t addres
         case 0x43: deviceName = "C"; break;
         default: deviceName = "?";
     }
-    
+
     sub->handle = handle;
     sub->name = deviceName + std::to_string(address);
     sub->callback = callback;
@@ -479,15 +610,14 @@ SubscriptionHandle Client::subscribeDiscrete(uint8_t deviceType, uint16_t addres
     if (plc_client_read_discrete_single(m_impl->client, deviceType, address, &initialValue) == 0) {
         sub->lastValue = initialValue;
     }
-    
-    // Start polling thread
+
     sub->thread = std::make_unique<std::thread>([this, sub = sub.get()]() {
         m_impl->runSubscription(sub);
     });
-    
+
     std::lock_guard<std::mutex> lock(m_impl->subscriptionsMutex);
     m_impl->subscriptions[handle] = std::move(sub);
-    
+
     return handle;
 }
 
@@ -540,12 +670,12 @@ void Client::write(const std::string& address, uint32_t value) {
 
 std::vector<uint32_t> Client::readMultiple(const std::vector<std::string>& addresses) {
     m_impl->checkConnected();
-    
+
     std::vector<const char*> addrPtrs;
     for (const auto& addr : addresses) {
         addrPtrs.push_back(addr.c_str());
     }
-    
+
     std::vector<uint32_t> values(addresses.size());
     int result = plc_client_read_multiple_string(m_impl->client, addrPtrs.data(),
                                                    (int)addresses.size(), values.data());
@@ -558,14 +688,14 @@ void Client::writeMultiple(const std::vector<std::string>& addresses,
     if (addresses.size() != values.size()) {
         throw PlcException("Address and value count mismatch");
     }
-    
+
     m_impl->checkConnected();
-    
+
     std::vector<const char*> addrPtrs;
     for (const auto& addr : addresses) {
         addrPtrs.push_back(addr.c_str());
     }
-    
+
     int result = plc_client_write_multiple_string(m_impl->client, addrPtrs.data(),
                                                     values.data(), (int)addresses.size());
     m_impl->checkResult(result, "Write multiple");
