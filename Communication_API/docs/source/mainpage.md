@@ -1,29 +1,62 @@
 # **M-PLC Communication SDK**
-[![Version](https://img.shields.io/badge/version-1.0.11-blue)]()
+[![Version](https://img.shields.io/badge/version-1.1.0-blue)]()
 
 ## Overview
 
-The **M-PLC Communication SDK** is a professional-grade software development kit for communicating with Fatek M-Series PLCs. It provides a complete solution for industrial automation applications.
+The **M-PLC Communication SDK** is a professional-grade software development kit for communicating with Fatek PLCs. It provides a complete solution for industrial automation applications.
 
 In simple terms: This SDK lets your software talk to Fatek PLCs.
+
+The SDK supports **two protocols** with one unified API:
+
+- **Binary protocol (M-Series)** — the FATEK binary wire format, implemented by `packet_maker`
+- **ASCII protocol (FBs-Series)** — the FATEK text wire format, implemented by `ascii_protocol`
+
+The protocol is fixed at compile time (`FATEK_PROTOCOL=BINARY`, `=ASCII`, `=COMBINED`) or selected at runtime (COMBINED builds). Every application-level API — C, C++, Python, C# — is protocol-agnostic.
 
 | **Installed Structure** | [`installed_folder_structure`](installed_folder_structure.md) | SDK installation layout |
 
 SDK User Manual:[` User_Manual`](user_manual/User_Manual.md)
+
 ## Documentation Navigation
 
 | Module | Documentation | Description |
 |--------|---------------|-------------|
-| **Packet Maker** | [`packet_maker`](packet_maker/packet_maker.md) | CRC, Protocol, Address Parser |
-| **Client Library** | [`client_lib`](client_lib/client_lib.md) | C API for PLC communication |
+| **Packet Maker** | [`packet_maker`](packet_maker/packet_maker.md) | Binary protocol (CRC, frame builder/parser, address parser) |
+| **ASCII Protocol** | [`ascii_protocol`](ascii_protocol/ascii_protocol.md) | ASCII protocol (LRC, frame builder/parser, address parser) |
+| **Client Library** | [`client_lib`](client_lib/client_lib.md) | Protocol-aware C API for PLC communication |
 | **C++ Wrapper** | [`MPlcClient`](cpp_wrapper/MPlcClient.md) | Modern C++ interface |
 | **Python Bindings** | [`mplc`](python_binding/mplc_bindings.md) | Python interface |
 | **C# Bindings** | [`MPlcClient`](csharp_binding/csharp_MPlcClient.md) | C# interface |
-| **DLL Exports** | [`DLL_EXPORTS`](DLL_EXPORTS.md) | **NEW: DLL export reference** |
+| **DLL Exports** | [`DLL_EXPORTS`](DLL_EXPORTS.md) | DLL export reference for `client_lib.dll`, `packet_maker.dll`, `ascii_protocol.dll` |
+
+## Build Modes
+
+| CMake option | Protocols | DLLs built |
+|---|---|---|
+| `-DFATEK_PROTOCOL=BINARY` | Binary only (M-Series) | `client_lib.dll`, `packet_maker.dll` |
+| `-DFATEK_PROTOCOL=ASCII` | ASCII only (FBs-Series) | `client_lib.dll`, `ascii_protocol.dll` |
+| `-DFATEK_PROTOCOL=COMBINED` | Both, runtime selectable | `client_lib.dll`, `packet_maker.dll`, `ascii_protocol.dll` |
+
+```powershell
+# BINARY
+cmake -S . -B build-binary   -DFATEK_PROTOCOL=BINARY
+cmake --build build-binary   --config Release
+
+# ASCII
+cmake -S . -B build-ascii    -DFATEK_PROTOCOL=ASCII
+cmake --build build-ascii    --config Release
+
+# COMBINED
+cmake -S . -B build-combined -DFATEK_PROTOCOL=COMBINED
+cmake --build build-combined --config Release
+```
+
+In COMBINED builds, `plc_client_set_protocol()` (C), `Client::setProtocol()` (C++), `Client.set_protocol()` (Python), and `PlcClient.SetProtocol()` (C#) select the protocol at runtime.
 
 ## Features
 
-### Protocol Support
+### Protocol Support — Binary (M-Series)
 | Command | Name | Description |
 |---------|------|-------------|
 | 40H     | System Status | Read PLC system status |
@@ -37,6 +70,22 @@ SDK User Manual:[` User_Manual`](user_manual/User_Manual.md)
 | 48H     | Random Read | Mixed random read |
 | 49H     | Random Write | Mixed random write |
 | 4EH     | Loopback | Communication test |
+
+### Protocol Support — ASCII (FBs-Series)
+| Command | Name | Description |
+|---------|------|-------------|
+| "40"    | System Status | Read PLC system status |
+| "41"    | RUN/STOP | Control PLC execution |
+| "42"    | Single Discrete | Control single discrete point |
+| "43"    | Enable Status | Read enable/disable status |
+| "44"    | Read Discrete | Read multiple discrete points |
+| "45"    | Write Discrete | Write multiple discrete points |
+| "46"    | Read Register | Read register values |
+| "47"    | Write Register | Write register values |
+| "48"    | Random Read | Mixed random read (per-item in ASCII) |
+| "49"    | Random Write | Mixed random write (per-item in ASCII) |
+| "4E"    | Loopback | Communication test (no ERR byte in echo) |
+| "53"    | Detail Status | Extended PLC status |
 
 ### Multi-Language Support
 | Language | Entry Point | Documentation |
@@ -52,7 +101,8 @@ SDK User Manual:[` User_Manual`](user_manual/User_Manual.md)
 - **Cross-platform** - Windows 10/11, Linux (Ubuntu 20.04+)
 - **Zero external dependencies** - No Qt, no Boost
 - **Real-time monitoring** - Subscription with callbacks
-- **Auto-reconnection** - Automatic recovery on connection loss
+- **Protocol dispatch** - Same API for both M-Series and FBs-Series
+- **Alignment enforcement** - WX/WY/WM and DWX/DWY/DWM stride checks per protocol
 
 ## Architecture
 ```
@@ -63,18 +113,23 @@ SDK User Manual:[` User_Manual`](user_manual/User_Manual.md)
 │                    C++ Wrapper Layer                            │
 │        (RAII, Exceptions, Lambdas, Smart Pointers)              │
 ├─────────────────────────────────────────────────────────────────┤
-│               C Client Library (client_lib)                     │
-│       (Connection Mgmt, Read/Write, Batch, Random, Control)     │
+│                  C Client Library (client_lib)                  │
+│  (Connection Mgmt, Read/Write, Batch, Random, Control,          │
+│   Protocol Dispatch)                                            │
 ├─────────────────────────────────────────────────────────────────┤
-│               C Protocol Library (packet_maker)                 │
-│           (CRC16-Modbus, Frame Builder, Frame Parser)           │
+│            Protocol Library (compile-time / runtime)            │
+│                                                                 │
+│   Binary (M-Series)         ASCII (FBs-Series)                  │
+│   packet_maker              ascii_protocol                      │
+│   (CRC16-Modbus,            (LRC sum-mod-256,                   │
+│    Frame Builder/Parser)    Frame Builder/Parser)               │
 └─────────────────────────────────────────────────────────────────┘
 ```
 
 ## Tools
 ### Debug Tool (Qt GUI)
 
-The SDK includes a complete Qt-based graphical debug tool:
+The SDK includes a complete Qt-based graphical debug tool that auto-detects which protocol DLL is next to `client_lib.dll` at load time:
 
 | Tab | What You Can Do |
 | --- | --- |
@@ -98,13 +153,13 @@ See [`DEBUG_TOOL.md`](DEBUG_TOOL.md) for complete documentation.
 
 A command-line utility to test all SDK functionality interactively.
 ```
-Location:  `C:\Program Files\MPlcSDK_V1.0.11\M_PLC_Debug_tools\mplc_interactive_test_CLI.exe`
+Location (binary): C:\Program Files\MPlcSDK_Binary_V1.1.0\M_PLC_Debug_tools\mplc_interactive_test_CLI.exe
 ```
 How to Launch: Start Menu → M-PLC SDK → Interactive Test
 ---
 
 ## Quick Start
-### C Example 
+### C Example (binary)
 ```c
 #include "plc_client.h"
 
@@ -130,6 +185,26 @@ int main() {
 }
 ```
 [`Full C API Documentation`](client_lib/plc_client.md) →
+
+### C Example (ASCII over serial)
+```c
+#include "plc_client.h"
+
+int main() {
+    PlcClient* client = plc_client_create();
+
+    /* FBs-Series defaults: COM7, 9600, 7E1, station 1 */
+    plc_client_connect_serial(client, "COM7", 9600, 7, 1, 'E', 1, 3000);
+
+    uint32_t value;
+    plc_client_read_string(client, "D100", &value);
+    printf("D100 = %u\n", value);
+
+    plc_client_disconnect(client);
+    plc_client_destroy(client);
+    return 0;
+}
+```
 
 ### C++ Example
 ```cpp
@@ -205,11 +280,15 @@ class Program {
 ## Module Documentation
 | Module            | File                     | Description                  |
 |-------------------|--------------------------|------------------------------|
-| `Packet Maker`    | [`packet_maker`](packet_maker/packet_maker.md)        | Protocol frame building      |
-| `CRC Module`      | [`fatek_crc`](packet_maker/fatek_crc.md)           | CRC16-Modbus calculation     |
-| `Protocol Module` | [`fatek_protocol`](packet_maker/fatek_protocol.md)      | Frame builder/parser         |
-| `Address Parser`  | [`address_parser`](packet_maker/address_parser.md)      | Address string parser        |
-| `Client Library`  | [`client_lib`](client_lib/client_lib.md)          | Main C API                   |
+| `Packet Maker`    | [`packet_maker`](packet_maker/packet_maker.md)        | Binary protocol (M-Series)   |
+| `CRC Module`      | [`fatek_crc`](packet_maker/fatek_crc.md)           | CRC16-Modbus                 |
+| `Protocol Module` | [`fatek_protocol`](packet_maker/fatek_protocol.md)      | Binary frame builder/parser  |
+| `Address Parser`  | [`address_parser`](packet_maker/address_parser.md)      | Binary address parser        |
+| `ASCII Protocol`  | [`ascii_protocol`](ascii_protocol/ascii_protocol.md)     | ASCII protocol (FBs-Series)  |
+| `LRC Module`      | [`fatek_lrc`](ascii_protocol/fatek_lrc.md)           | LRC sum-mod-256              |
+| `ASCII Frame Builder` | [`fatek_ascii_protocol`](ascii_protocol/fatek_ascii_protocol.md) | ASCII frame builder/parser |
+| `ASCII Address Parser` | [`fatek_ascii_address_parser`](ascii_protocol/fatek_ascii_address_parser.md) | ASCII address parser |
+| `Client Library`  | [`client_lib`](client_lib/client_lib.md)          | Main protocol-aware C API    |
 | `PLC Client`      | [`plc_client`](client_lib/plc_client.md)          | All C functions              |
 | `Serial Transport`| [`serial_transport`](client_lib/serial_transport.md)    | Serial communication         |
 | `TCP Transport`   | [`tcp_transport`](client_lib/tcp_transport.md)       | TCP/IP communication         |
@@ -220,11 +299,13 @@ class Program {
 ## Example Programs
 
 > **💡 Note:** All example source files are installed with the SDK.
-```
-(C:\Program Files\MPlcSDK_V1.0.11\MPLC_examples\)
+```text
+Binary:   C:\Program Files\MPlcSDK_Binary_V1.1.0\MPLC_examples\
+ASCII:    C:\Program Files\MPlcSDK_ASCII_V1.1.0\ASCII_examples\
+Combined: C:\Program Files\MPlcSDK_Combined_V1.1.0\  (both trees)
 ```
 
-### C Examples
+### C Examples — Binary
 | File                      | Purpose                               |
 |---------------------------|---------------------------------------|
 | `basic_read.c`            | Read a single register from PLC       |
@@ -237,10 +318,19 @@ class Program {
 | `loopback_test.c`         | Test communication                    |
 | `mplc_interactive_test_CLI.c` | Interactive test program              |
 
+### C Examples — ASCII
+| File                      | Purpose                               |
+|---------------------------|---------------------------------------|
+| `ascii_basic_read.c`      | Read a register over ASCII (FBs)      |
+| `ascii_basic_write.c`     | Write a register over ASCII (FBs)     |
+| `ascii_discrete.c`        | Discrete I/O over ASCII (FBs)         |
+| `ascii_loopback.c`        | Loopback over ASCII (FBs)             |
+
 ### C++ Examples
 | File              | Purpose                                |
 |-------------------|----------------------------------------|
-| `cpp_example.cpp` | Modern C++ with RAII and callbacks     |
+| `cpp_example.cpp` | Modern C++ with RAII and callbacks (binary) |
+| `ascii_cpp_example.cpp` | Modern C++ with ASCII protocol   |
 
 
 ### Python Example
@@ -259,8 +349,11 @@ class Program {
 ### C Headers
 | File             | Purpose                              | Documentation        |
 |------------------|--------------------------------------|----------------------|
-| `plc_client.h`   | Main C API for PLC communication     | [`plc_client`](client_lib/plc_client.md)      |
-| `fatek_protocol.h` | Protocol frame builder/parser       | [`fatek_protocol`](packet_maker/fatek_protocol.md)  |
+| `plc_client.h`   | Main C API (both protocols)          | [`plc_client`](client_lib/plc_client.md)      |
+| `fatek_protocol.h` | Binary protocol frame builder/parser | [`fatek_protocol`](packet_maker/fatek_protocol.md)  |
+| `fatek_lrc.h`    | ASCII LRC checksum                   | [`fatek_lrc`](ascii_protocol/fatek_lrc.md)  |
+| `fatek_ascii_protocol.h` | ASCII frame builder/parser   | [`fatek_ascii_protocol`](ascii_protocol/fatek_ascii_protocol.md) |
+| `fatek_ascii_address_parser.h` | ASCII address parser   | [`fatek_ascii_address_parser`](ascii_protocol/fatek_ascii_address_parser.md) |
 
 ### C++ Header
 | File              | Purpose                                         | Documentation     |
@@ -278,6 +371,8 @@ class Program {
 ### Methods:
 - [`connect()`](cpp_wrapper/MPlcClient.md#connect) - Connect to PLC
 - [`connectEx()`](cpp_wrapper/MPlcClient.md#connectex) - Extended connect
+- [`connectSerial()`](cpp_wrapper/MPlcClient.md#connectserial) / [`connectEthernet()`](cpp_wrapper/MPlcClient.md#connectethernet) - Primitive-argument connect
+- [`setProtocol()`](cpp_wrapper/MPlcClient.md#setprotocol) - Runtime protocol selection (COMBINED only)
 - [`disconnect()`](cpp_wrapper/MPlcClient.md#disconnect) - Disconnect from PLC
 - [`readRegister()`](cpp_wrapper/MPlcClient.md#readregister) - Read 16-bit register
 - [`writeRegister()`](cpp_wrapper/MPlcClient.md#writeregister) - Write 16-bit register
@@ -301,6 +396,7 @@ class Program {
 - `timeoutMs` - Timeout in milliseconds
 - `retryCount` - Number of retries
 - `stationId` - Station ID
+- `protocol` - `MPlc::ProtocolType` (COMBINED only)
 
 ### `MPlc::SystemStatus`
 - PLC system status structure.
@@ -318,19 +414,42 @@ class Program {
 
 
 ## Installation
-1. Run `MPlcSDK_Setup.exe` as Administrator
-2. Follow installation wizard
-3. SDK installed to `C:\Program Files\MPlcSDK_V1.0.11`
+1. Run `MPlcSDK_Binary_Setup_V1.1.0.exe` or `FBsSDK_ASCII_Setup_V1.1.0.exe` as Administrator
+2. Follow the installation wizard
+3. SDK installed to:
+   - Binary SDK: `C:\Program Files\MPlcSDK_Binary_V1.1.0`
+   - ASCII SDK: `C:\Program Files\MPlcSDK_ASCII_V1.1.0`
 ---
 
 ## Building from Source [FOR DEVELOPERS]
 - open terminal in the Project folder: `Communication_API`
 > 🛠️ This will just build the neccessary dll's, libary files and executable which are majorly needed.
 
-```bash
-mkdir build && cd build
-cmake .. -DCMAKE_BUILD_TYPE=Release
-cmake --build . --config Release
+### Build commands
+```powershell
+# BINARY (M-Series only)
+cmake -S . -B build-binary   -DFATEK_PROTOCOL=BINARY
+cmake --build build-binary   --config Release
+
+# ASCII (FBs-Series only)
+cmake -S . -B build-ascii    -DFATEK_PROTOCOL=ASCII
+cmake --build build-ascii    --config Release
+
+# COMBINED (both protocols, runtime selectable)
+cmake -S . -B build-combined -DFATEK_PROTOCOL=COMBINED
+cmake --build build-combined --config Release
+```
+
+**Run unit tests (per build dir):**
+
+```powershell
+cd build-binary
+ctest -C Release
+
+cd ..\build-ascii
+ctest -C Release
+
+cd ..\build-combined
 ctest -C Release
 ```
 
@@ -339,5 +458,4 @@ ctest -C Release
 - Documentation: [`Full Documentation`](https://www.fatek.com/en/download.php)
 
 
-**Version:** 1.0.11 | **Last Updated:** 2026-09-04
-
+**Version:** 1.1.0 | **Last Updated:** 2026-11-14

@@ -1,28 +1,31 @@
 # **C# Bindings Overview**
 
-[![Version](https://img.shields.io/badge/version-1.0.11-blue)]()
+[![Version](https://img.shields.io/badge/version-1.1.0-blue)]()
 **File:** `MPlcClient.cs` | **Language:** C# | **Framework:** .NET 8.0+
 
 ## Overview
 
 The M-PLC C# bindings provide a complete interface to the M-PLC SDK using P/Invoke. All C functionality is exposed with C# conventions including `IDisposable`, properties, and exception handling.
 
-- **IDisposable Pattern** - Automatic resource cleanup
-- **Type Safety** - Strongly typed enums and structs
-- **Exception Handling** - Standard C# exceptions
-- **P/Invoke** - Direct calls to `client_lib.dll`
-- **Helper Utilities** - `AddressHelper` for device type utilities
+The bindings are **protocol-aware**: every method works identically for the **Binary protocol (M-Series)** and the **ASCII protocol (FBs-Series)**. The protocol is fixed at compile time (`FATEK_BUILD_BINARY` / `FATEK_BUILD_ASCII` / `FATEK_BUILD_COMBINED` build constants) or selected at runtime (`FATEK_HAS_BOTH_PROTOCOLS` builds).
+
+- **IDisposable Pattern** — Automatic resource cleanup via [`Dispose()`](#dispose) and a finalizer
+- **Type Safety** — Strongly typed enums ([`DeviceType`](#devicetype), [`ExtendedDeviceType`](#extendeddevicetype), [`DataType`](#datatype), [`DiscreteAction`](#discreteaction), [`ProtocolType`](#protocoltype-combined-only)) and structs
+- **Exception Handling** — `MPlc.PlcException` for all PLC errors
+- **P/Invoke** — Direct calls to `client_lib.dll` with `CallingConvention.Cdecl`
+- **Helper Utilities** — [`AddressHelper`](#helper-class-addresshelper) for device-type address building and classification
+- **Build Info Constant** — [`MPlcBuildInfo.ProtocolName`](#build-info-constants) and `MPlcBuildInfo.BuildId`
+- **Runtime Protocol Selection (COMBINED assemblies only)** — [`SetProtocol()`](#setprotocol) / [`GetProtocol()`](#getprotocol) / [`ProtocolName()`](#protocolname)
 
 ## Related Examples
 
 > **💡 Note:** All example source files are installed with the SDK.
-```
-(C:/Program Files/MPlcSDK_V1.0.11/MPLC_examples/)
-```
+> `C:/Program Files/MPlcSDK_Binary_V1.1.0/library_bindings/csharp/` (binary C# examples)
+> `C:/Program Files/MPlcSDK_ASCII_V1.1.0/library_bindings/csharp/` (ASCII C# examples)
 
 | Example | Description |
 |---------|-------------|
-| `Program.cs` | C# .NET example with all operations |
+| `Program.cs` | C# .NET example with all operations|
 
 ## Architecture
 
@@ -31,112 +34,169 @@ The M-PLC C# bindings provide a complete interface to the M-PLC SDK using P/Invo
     │                    C# Bindings (MPlcClient)                     │
     ├─────────────────────────────────────────────────────────────────┤
     │                                                                 │
-    │  ┌─────────────────────────────────────────────────────────┐    │
-    │  │                     PlcClient                           │    │
-    │  │                                                         │    │
-    │  │  ┌─────────────────────────────────────────────────┐    │    │
-    │  │  │              Connection Management              │    │    │
-    │  │  │             <a href="#connect">Connect()</a> / <a href="#connectex">ConnectEx()</a>             │    │    │
-    │  │  │          <a href="#disconnect">Disconnect()</a> / <a href="#isconnected">IsConnected()</a>           │    │    │
-    │  │  └─────────────────────────────────────────────────┘    │    │
-    │  │                                                         │    │
-    │  │  ┌─────────────────────────────────────────────────┐    │    │
-    │  │  │        Legacy Register Operations (D only)      │    │    │
-    │  │  │          <a href="#readregister">ReadRegister()</a> / <a href="#writeregister">WriteRegister()</a>       │    │    │
-    │  │  │         <a href="#readregisters">ReadRegisters()</a> / <a href="#writeregisters">WriteRegisters()</a>      │    │    │
-    │  │  └─────────────────────────────────────────────────┘    │    │
-    │  │                                                         │    │
-    │  │  ┌─────────────────────────────────────────────────┐    │    │
-    │  │  │            Word Device Operations (16-bit)      │    │    │
-    │  │  │         <a href="#readworddevice">ReadWordDevice()</a> / <a href="#writeworddevice">WriteWordDevice()</a>    │    │    │
-    │  │  └─────────────────────────────────────────────────┘    │    │
-    │  │                                                         │    │
-    │  │  ┌─────────────────────────────────────────────────┐    │    │
-    │  │  │              Batch 16-bit Operations            │    │    │
-    │  │  │       <a href="#readregistersex">ReadRegistersEx()</a> / <a href="#writeregistersex">WriteRegistersEx()</a>    │    │    │
-    │  │  └─────────────────────────────────────────────────┘    │    │
-    │  │                                                         │    │
-    │  │  ┌─────────────────────────────────────────────────┐    │    │
-    │  │  │              Batch 32-bit Operations            │    │    │
-    │  │  │        <a href="#readregisters32">ReadRegisters32()</a> / <a href="#writeregisters32">WriteRegisters32()</a>   │    │    │
-    │  │  └─────────────────────────────────────────────────┘    │    │
-    │  │                                                         │    │
-    │  │  ┌─────────────────────────────────────────────────┐    │    │
-    │  │  │              Batch Discrete Operations          │    │    │
-    │  │  │     <a href="#readdiscretebatch">ReadDiscreteBatch()</a> / <a href="#writediscretebatch">WriteDiscreteBatch()</a>  │    │    │
-    │  │  └─────────────────────────────────────────────────┘    │    │
-    │  │                                                         │    │
-    │  │  ┌─────────────────────────────────────────────────┐    │    │
-    │  │  │                 Discrete Operations             │    │    │
-    │  │  │                <a href="#readbit">ReadBit()</a> / <a href="#writebit">WriteBit()</a>           │    │    │
-    │  │  └─────────────────────────────────────────────────┘    │    │
-    │  │                                                         │    │
-    │  │  ┌─────────────────────────────────────────────────┐    │    │
-    │  │  │       Typed Operations (Device Type + Address)  │    │    │
-    │  │  │           <a href="#readuint16">ReadUInt16()</a> / <a href="#writeuint16">WriteUInt16()</a>          │    │    │
-    │  │  │            <a href="#readint16">ReadInt16()</a> / <a href="#writeint16">WriteInt16()</a>           │    │    │
-    │  │  │           <a href="#readuint32">ReadUInt32()</a> / <a href="#writeuint32">WriteUInt32()</a>          │    │    │
-    │  │  │            <a href="#readint32">ReadInt32()</a> / <a href="#writeint32">WriteInt32()</a>           │    │    │
-    │  │  │            <a href="readfloat">ReadFloat()</a> / <a href="#writefloat">WriteFloat()</a>           │    │    │
-    │  │  └─────────────────────────────────────────────────┘    │    │
-    │  │                                                         │    │
-    │  │  ┌─────────────────────────────────────────────────┐    │    │
-    │  │  │              Typed Operations (Marshal)         │    │    │
-    │  │  │        <a href="#readuint32typed">ReadUInt32Typed()</a> / <a href="#writeuint32typed">WriteUInt32Typed()</a>   │    │    │
-    │  │  │        <a href="#readuint16typed">ReadUInt16Typed()</a> / <a href="#writeuint16typed">WriteUInt16Typed()</a>   │    │    │
-    │  │  │           <a href="#readbittyped">ReadBitTyped()</a> / <a href="#writebittyped">WriteBitTyped()</a>      │    │    │
-    │  │  └─────────────────────────────────────────────────┘    │    │
-    │  │                                                         │    │
-    │  │  ┌─────────────────────────────────────────────────┐    │    │
-    │  │  │              String Address Operations          │    │    │
-    │  │  │           <a href="#readuint32_str">ReadUInt32()</a> / <a href="#writeuint32_str">WriteUInt32()</a> (string) │    │    │
-    │  │  │           <a href="#readuint16_str">ReadUInt16()</a> / <a href="#writeuint16_str">WriteUInt16()</a> (string) │    │    │
-    │  │  │            <a href="#readfloat_str">ReadFloat()</a> / <a href="#writefloat_str">WriteFloat()</a> (string)  │    │    │
-    │  │  │              <a href="#readbit_str">ReadBit()</a> / <a href="#writebit_str">WriteBit()</a> (string)    │    │    │
-    │  │  └─────────────────────────────────────────────────┘    │    │
-    │  │                                                         │    │
-    │  │  ┌─────────────────────────────────────────────────┐    │    │
-    │  │  │                    PLC Control                  │    │    │
-    │  │  │       <a href="#getsystemstatus">GetSystemStatus()</a> / <a href="#setrunstop">SetRunStop()</a>          │    │    │
-    │  │  │       <a href="#controldiscrete">ControlDiscrete()</a> / <a href="#readenablestatus">ReadEnableStatus()</a>    │    │    │
-    │  │  └─────────────────────────────────────────────────┘    │    │
-    │  │                                                         │    │
-    │  │  ┌─────────────────────────────────────────────────┐    │    │
-    │  │  │                    Random Access                │    │    │
-    │  │  │            <a href="#randomread">RandomRead()</a> / <a href="#randomwrite">RandomWrite()</a>         │    │    │
-    │  │  └─────────────────────────────────────────────────┘    │    │
-    │  │                                                         │    │
-    │  │  ┌─────────────────────────────────────────────────┐    │    │
-    │  │  │              Diagnostics & Configuration        │    │    │
-    │  │  │           <a href="#loopbacktest">LoopbackTest()</a> / <a href="#getlasterror">GetLastError()</a>       │    │    │
-    │  │  │             <a href="#settimeout">SetTimeout()</a> / <a href="#setretrycount">SetRetryCount()</a>      │    │    │
-    │  │  └─────────────────────────────────────────────────┘    │    │
-    │  └─────────────────────────────────────────────────────────┘    │
+    │   ┌─────────────────────────────────────────────────────────┐   │
+    │   │                        PlcClient                        │   │
+    │   │                                                         │   │
+    │   │   ┌─────────────────────────────────────────────────┐   │   │
+    │   │   │              Connection Management              │   │   │
+    │   │   │                                                 │   │   │
+    │   │   │       <a href="#connectethernet">ConnectEthernet()</a> / <a href="#connectserial">ConnectSerial()</a>       │   │   │
+    │   │   │          <a href="#disconnect">Disconnect()</a> / <a href="#isconnected">IsConnected()</a>           │   │   │
+    │   │   └─────────────────────────────────────────────────┘   │   │
+    │   │                                                         │   │
+    │   │   ┌─────────────────────────────────────────────────┐   │   │
+    │   │   │       Protocol Selection                        │   │   │
+    │   │   │                                                 │   │   │
+    │   │   │          <a href="#setprotocol">SetProtocol()</a> / <a href="#getprotocol">GetProtocol()</a>          │   │   │
+    │   │   │                 <a href="#protocolname">ProtocolName()</a>                  │   │   │
+    │   │   └─────────────────────────────────────────────────┘   │   │
+    │   │                                                         │   │
+    │   │   ┌─────────────────────────────────────────────────┐   │   │
+    │   │   │           16-bit Register Operations            │   │   │
+    │   │   │                                                 │   │   │
+    │   │   │          <a href="#readuint16">ReadUInt16()</a> / <a href="#writeuint16">WriteUInt16()</a>           │   │   │
+    │   │   │           <a href="#readint16">ReadInt16()</a> / <a href="#writeint16">WriteInt16()</a>            │   │   │
+    │   │   │     <a href="#readregistersex">ReadRegistersEx()</a> / <a href="#writeregistersex">WriteRegistersEx()</a>      │   │   │
+    │   │   └─────────────────────────────────────────────────┘   │   │
+    │   │                                                         │   │
+    │   │   ┌─────────────────────────────────────────────────┐   │   │
+    │   │   │           32-bit Register Operations            │   │   │
+    │   │   │                                                 │   │   │
+    │   │   │          <a href="#readuint32">ReadUInt32()</a> / <a href="#writeuint32">WriteUInt32()</a>           │   │   │
+    │   │   │           <a href="#readint32">ReadInt32()</a> / <a href="#writeint32">WriteInt32()</a>            │   │   │
+    │   │   │     <a href="#readregisters32">ReadRegisters32()</a> / <a href="#writeregisters32">WriteRegisters32()</a>      │   │   │
+    │   │   └─────────────────────────────────────────────────┘   │   │
+    │   │                                                         │   │
+    │   │   ┌─────────────────────────────────────────────────┐   │   │
+    │   │   │          Float (IEEE 754) Convenience           │   │   │
+    │   │   │                                                 │   │   │
+    │   │   │           <a href="#readfloat">ReadFloat()</a> / <a href="#writefloat">WriteFloat()</a>            │   │   │
+    │   │   └─────────────────────────────────────────────────┘   │   │
+    │   │                                                         │   │
+    │   │   ┌─────────────────────────────────────────────────┐   │   │
+    │   │   │               Discrete Operations               │   │   │
+    │   │   │                                                 │   │   │
+    │   │   │             <a href="#readbit">ReadBit()</a> / <a href="#writebit">WriteBit()</a>              │   │   │
+    │   │   │        <a href="#readdiscrete">ReadDiscrete()</a> / <a href="#writediscrete">WriteDiscrete()</a>         │   │   │
+    │   │   │   <a href="#readdiscretebatch">ReadDiscreteBatch()</a> / <a href="#writediscretebatch">WriteDiscreteBatch()</a>    │   │   │
+    │   │   │               <a href="#readenablestatus">ReadEnableStatus()</a>                │   │   │
+    │   │   └─────────────────────────────────────────────────┘   │   │
+    │   │                                                         │   │
+    │   │   ┌─────────────────────────────────────────────────┐   │   │
+    │   │   │           String-Address Convenience            │   │   │
+    │   │   │                                                 │   │   │
+    │   │   │                <a href="#read_str">Read()</a> / <a href="#write_str">Write()</a>                 │   │   │
+    │   │   │          <a href="#readuint16_str">ReadUInt16()</a> / <a href="#writeuint16_str">WriteUInt16()</a>           │   │   │
+    │   │   │          <a href="#readuint32_str">ReadUInt32()</a> / <a href="#writeuint32_str">WriteUInt32()</a>           │   │   │
+    │   │   │           <a href="#readfloat_str">ReadFloat()</a> / <a href="#writefloat_str">WriteFloat()</a>            │   │   │
+    │   │   │             <a href="#readbit_str">ReadBit()</a> / <a href="#writebit_str">WriteBit()</a>              │   │   │
+    │   │   └─────────────────────────────────────────────────┘   │   │
+    │   │                                                         │   │
+    │   │   ┌─────────────────────────────────────────────────┐   │   │
+    │   │   │                   PLC Control                   │   │   │
+    │   │   │                                                 │   │   │
+    │   │   │        <a href="#getsystemstatus">GetSystemStatus()</a> / <a href="#setrunstop">SetRunStop()</a>         │   │   │
+    │   │   │                <a href="#controldiscrete">ControlDiscrete()</a>                │   │   │
+    │   │   └─────────────────────────────────────────────────┘   │   │
+    │   │                                                         │   │
+    │   │   ┌─────────────────────────────────────────────────┐   │   │
+    │   │   │                  Random Access                  │   │   │
+    │   │   │                                                 │   │   │
+    │   │   │          <a href="#randomread">RandomRead()</a> / <a href="#randomwrite">RandomWrite()</a>           │   │   │
+    │   │   └─────────────────────────────────────────────────┘   │   │
+    │   │                                                         │   │
+    │   │   ┌─────────────────────────────────────────────────┐   │   │
+    │   │   │              Diagnostics & Config               │   │   │
+    │   │   │                                                 │   │   │
+    │   │   │         <a href="#loopbacktest">LoopbackTest()</a> / <a href="#getlasterror">GetLastError()</a>         │   │   │
+    │   │   │         <a href="#settimeout">SetTimeout()</a> / <a href="#setretrycount">SetRetryCount()</a>          │   │   │
+    │   │   └─────────────────────────────────────────────────┘   │   │
+    │   │                                                         │   │
+    │   └─────────────────────────────────────────────────────────┘   │
     │                                                                 │
-    │  ┌─────────────────────────────────────────────────────────┐    │
-    │  │                        AddressHelper                    │    │
-    │  │                                                         │    │
-    │  │                <a href="#buildaddress">BuildAddress()</a>  <a href="#is32bitdevice">Is32BitDevice()</a>          │    │
-    │  │                 <a href="#isbitdevice">IsBitDevice()</a>  <a href="#isworddevice">IsWordDevice()</a>           │    │
-    │  └─────────────────────────────────────────────────────────┘    │
+    │   ┌─────────────────────────────────────────────────────────┐   │
+    │   │                      <a href="#helper-class-addresshelper">AddressHelper</a>                      │   │
+    │   ├─────────────────────────────────────────────────────────┤   │
+    │   │                                                         │   │
+    │   │             <a href="#buildaddress">BuildAddress()</a>  <a href="#is32bitdevice">Is32BitDevice()</a>             │   │
+    │   │              <a href="#isbitdevice">IsBitDevice()</a>  <a href="#isworddevice">IsWordDevice()</a>              │   │
+    │   │                                                         │   │
+    │   └─────────────────────────────────────────────────────────┘   │
+    │                                                                 │
+    │   ┌─────────────────────────────────────────────────────────┐   │
+    │   │                      <a href="#build-info-constants">MPlcBuildInfo</a>                      │   │
+    │   ├─────────────────────────────────────────────────────────┤   │
+    │   │                                                         │   │
+    │   │         ProtocolName / BuildId  (compile-time)          │   │
+    │   │                                                         │   │
+    │   └─────────────────────────────────────────────────────────┘   │
     │                                                                 │
     └─────────────────────────────────────────────────────────────────┘
-                                    │
-                                    ▼
-┌───────────────────────────────────────────────────────────────────────┐
-│                    C Client Library (client_lib.dll)                  │
-│                                                                       │
-│               <a href="../client_lib/plc_client.html#plc-client-create">plc_client_create()</a>  <a href="../client_lib/plc_client.html#plc-client-destroy">plc_client_destroy()</a>               │
-│               <a href="../client_lib/plc_client.html#plc-client-connect">plc_client_connect()</a>  <a href="../client_lib/plc_client.html#plc-client-connect-ex">plc_client_connect_ex()</a>           │
-│         <a href="../client_lib/plc_client.html#plc-client-read-register">plc_client_read_register()</a>  <a href="../client_lib/plc_client.html#plc-client-write-register">plc_client_write_register()</a>       │
-│        <a href="../client_lib/plc_client.html#plc-client-read-register-32">plc_client_read_register_32()</a>  <a href="../client_lib/plc_client.html#plc-client-write-register-32">plc_client_write_register_32()</a>  │
-│           <a href="../client_lib/plc_client.html#plc-client-random-read">plc_client_random_read()</a>  <a href="../client_lib/plc_client.html#plc-client-random-write">plc_client_random_write()</a>         │
-│       <a href="../client_lib/plc_client.html#plc-client-get-system-status">plc_client_get_system_status()</a>  <a href="../client_lib/plc_client.html#plc-client-set-run-stop">plc_client_set_run_stop()</a>       │
-│          <a href="../client_lib/plc_client.html#plc-client-loopback-test">plc_client_loopback_test()</a>  <a href="../client_lib/plc_client.html#plc-client-read-typed">plc_client_read_typed()</a>          │
-└───────────────────────────────────────────────────────────────────────┘
+                                     │
+                                     ▼
+    ┌─────────────────────────────────────────────────────────────────┐
+    │                C Client Library (client_lib.dll)                │
+    ├─────────────────────────────────────────────────────────────────┤
+    │                                                                 │
+    │            <a href="../client_lib/plc_client.html#plc-client-create">plc_client_create()</a>  <a href="../client_lib/plc_client.html#plc-client-destroy">plc_client_destroy()</a>            │
+    │       <a href="../client_lib/plc_client.html#plc-client-connect-ex">plc_client_connect_ex()</a>  <a href="../client_lib/plc_client.html#plc-client-set-protocol">plc_client_set_protocol()</a>        │
+    │  <a href="../client_lib/plc_client.html#plc-client-read-register-ex">plc_client_read_register_ex()</a>  <a href="../client_lib/plc_client.html#plc-client-write-register-ex">plc_client_write_register_ex()</a>  │
+    │  <a href="../client_lib/plc_client.html#plc-client-read-register-32">plc_client_read_register_32()</a>  <a href="../client_lib/plc_client.html#plc-client-write-register-32">plc_client_write_register_32()</a>  │
+    │   <a href="../client_lib/plc_client.html#plc-client-get-system-status">plc_client_get_system_status()</a>  <a href="../client_lib/plc_client.html#plc-client-loopback-test">plc_client_loopback_test()</a>    │
+    │                                                                 │
+    └─────────────────────────────────────────────────────────────────┘
+                                     │
+                                     ▼
+    ┌─────────────────────────────────────────────────────────────────┐
+    │                Protocol Library (per build mode)                │
+    ├─────────────────────────────────────────────────────────────────┤
+    │                                                                 │
+    │                Binary (M-Series):   <a href="../packet_maker/packet_maker.html">packet_maker</a>                │
+    │               ASCII  (FBs-Series): <a href="../ascii_protocol/ascii_protocol.html">ascii_protocol</a>               │
+    │                                                                 │
+    └─────────────────────────────────────────────────────────────────┘
 </pre>
 
+## Build Info Constants
+
+```csharp
+// Compile-time protocol name string for the current build
+public static class MPlcBuildInfo
+{
+#if FATEK_BUILD_COMBINED
+    public const string ProtocolName = "Binary + ASCII (Combined)";
+    public const int    BuildId      = 3;
+#elif FATEK_BUILD_ASCII
+    public const string ProtocolName = "ASCII (FBs Series)";
+    public const int    BuildId      = 1;
+#else
+    public const string ProtocolName = "Binary (M Series)";
+    public const int    BuildId      = 0;
+#endif
+}
+```
+
+| Build ID | Build mode | `ProtocolName` |
+|----------|------------|----------------|
+| `0` | `FATEK_BUILD_BINARY` | `"Binary (M Series)"` |
+| `1` | `FATEK_BUILD_ASCII` | `"ASCII (FBs Series)"` |
+| `3` | `FATEK_BUILD_COMBINED` | `"Binary + ASCII (Combined)"` |
+
 ## Enumerations
+
+### `ProtocolType` (COMBINED only)
+
+```csharp
+#if FATEK_HAS_BOTH_PROTOCOLS
+public enum ProtocolType : int
+{
+    BINARY = 0,   // M-Series (packet_maker)
+    ASCII  = 1    // FBs-Series (ascii_protocol)
+}
+#endif
+```
+
+Only present when the assembly is built with `-p:FATEK_PROTOCOL=COMBINED`. See [`SetProtocol()`](#setprotocol).
 
 ### `DeviceType`
 
@@ -158,40 +218,20 @@ public enum DeviceType : byte
 public enum ExtendedDeviceType : uint
 {
     // Bit devices
-    X = 0x58,
-    Y = 0x59,
-    M = 0x4D,
-    S = 0x53,
-    T = 0x54,
-    C = 0x43,
+    X  = 0x58,  Y  = 0x59,  M  = 0x4D,
+    S  = 0x53,  T  = 0x54,  C  = 0x43,
 
     // 16-bit registers
-    D = 0x44,
-    R = 0x52,
-    F = 0x46,
-    WX = 0x5758,
-    WY = 0x5759,
-    WM = 0x574D,
-    WS = 0x5753,
-    WT = 0x5754,
-    WC = 0x5743,
-    RT = 0x5254,
-    RC = 0x5243,
+    D  = 0x44,  R  = 0x52,  F  = 0x46,
+    WX = 0x5758, WY = 0x5759, WM = 0x574D,
+    WS = 0x5753, WT = 0x5754, WC = 0x5743,
+    RT = 0x5254, RC = 0x5243,
 
     // 32-bit registers
-    DD = 0x4444,
-    DR = 0x4452,
-    DF = 0x4446,
-
-    // Extended 32-bit registers
-    DWX = 0x445758,
-    DWY = 0x445759,
-    DWM = 0x44574D,
-    DWS = 0x445753,
-    DWT = 0x445754,
-    DWC = 0x445743,
-    DRT = 0x445254,
-    DRC = 0x445243
+    DD  = 0x4444,   DR  = 0x4452,   DF  = 0x4446,
+    DWX = 0x445758, DWY = 0x445759, DWM = 0x44574D,
+    DWS = 0x445753, DWT = 0x445754, DWC = 0x445743,
+    DRT = 0x445254, DRC = 0x445243
 }
 ```
 
@@ -200,14 +240,14 @@ public enum ExtendedDeviceType : uint
 ```csharp
 public enum DataType : int
 {
-    BIT = 0,
-    BYTE = 1,
-    WORD = 2,
-    INT = 3,
+    BIT   = 0,
+    BYTE  = 1,
+    WORD  = 2,
+    INT   = 3,
     DWORD = 4,
-    DINT = 5,
+    DINT  = 5,
     FLOAT = 6,
-    AUTO = 255
+    AUTO  = 255
 }
 ```
 
@@ -217,70 +257,15 @@ public enum DataType : int
 public enum DiscreteAction : byte
 {
     Disable = 0x01,
-    Enable = 0x02,
-    Set = 0x03,
-    Reset = 0x04
+    Enable  = 0x02,
+    Set     = 0x03,
+    Reset   = 0x04
 }
 ```
 
-### `ConnectionType`
+Used by [`ControlDiscrete()`](#controldiscrete).
 
-```csharp
-public enum ConnectionType : int
-{
-    ETHERNET = 0,
-    SERIAL = 1,
-    USB = 2
-}
-```
----
 ## Data Structures
-### `SerialParams`
-
-```csharp
-[StructLayout(LayoutKind.Sequential, CharSet = CharSet.Ansi)]
-public struct SerialParams
-{
-    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 16)]
-    public string portName;
-    public int baudRate;
-    public int dataBits;
-    public int stopBits;
-    public char parity;
-}
-```
-
-### `ExtendedConnectionParams`
-
-```csharp
-[StructLayout(LayoutKind.Sequential, CharSet = CharSet.Ansi)]
-public struct ExtendedConnectionParams
-{
-    public ConnectionType type;
-    public int timeoutMs;
-    public int retryCount;
-    public byte stationId;
-
-    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 256)]
-    public string ipAddress;
-    public int port;
-    public SerialParams serial;
-}
-```
-
-### `ConnectionParams`
-
-```csharp
-[StructLayout(LayoutKind.Sequential, CharSet = CharSet.Ansi)]
-public struct ConnectionParams
-{
-    public string ipAddress;
-    public int port;
-    public int timeoutMs;
-    public int retryCount;
-    public byte stationId;
-}
-```
 
 ### `SystemStatus`
 
@@ -297,13 +282,13 @@ public struct SystemStatus
     public byte emergencyStop;
     public byte reserved;
 
-    public bool IsRunning => isRunning != 0;
-    public bool BatteryLow => batteryLow != 0;
-    public bool ChecksumError => checksumError != 0;
+    public bool IsRunning         => isRunning         != 0;
+    public bool BatteryLow        => batteryLow        != 0;
+    public bool ChecksumError     => checksumError     != 0;
     public bool MemoryCardPresent => memoryCardPresent != 0;
-    public bool WatchdogTimeout => watchdogTimeout != 0;
-    public bool IdSet => idSet != 0;
-    public bool EmergencyStop => emergencyStop != 0;
+    public bool WatchdogTimeout   => watchdogTimeout   != 0;
+    public bool IdSet             => idSet             != 0;
+    public bool EmergencyStop     => emergencyStop     != 0;
 
     public override string ToString()
     {
@@ -318,168 +303,27 @@ public struct SystemStatus
     }
 }
 ```
----
 
-## Helper Class: AddressHelper
-### `BuildAddress()`
+Returned by [`GetSystemStatus()`](#getsystemstatus).
 
-```csharp
-public static string BuildAddress(ExtendedDeviceType type, ushort address){
-    string prefix = type switch
-            {
-                ExtendedDeviceType.X => "X",
-                ExtendedDeviceType.Y => "Y",
-                ExtendedDeviceType.M => "M",
-                ExtendedDeviceType.S => "S",
-                ExtendedDeviceType.T => "T",
-                ExtendedDeviceType.C => "C",
-                ExtendedDeviceType.D => "D",
-                ExtendedDeviceType.R => "R",
-                ExtendedDeviceType.F => "F",
-                .....
-
-                // Full code implemention in File : csharp_bindings/MPlcClient.cs
-}
-```
-
-### Purpose
-
-- Builds a string address from a device type and address.
-
-### Parameters
-
-| Parameter | Type | Description |
-|---|---|---|
-| `type` | `ExtendedDeviceType` | Device type |
-| `address` | `ushort` | Device address |
-
-### Return Value
-- `string` - Address string (e.g., `"D100"`)
-
-### Example
-
-```csharp
-string addr = AddressHelper.BuildAddress(ExtendedDeviceType.D, 100);
-Console.WriteLine(addr);  // "D100"
-```
-
----
-
-### `Is32BitDevice()`
-
-```csharp
-public static bool Is32BitDevice(ExtendedDeviceType type){
-    uint val = (uint)type;
-            return val == 0x4444 || val == 0x4452 || val == 0x4446 ||
-                   val == 0x445758 || val == 0x445759 || val == 0x44574D ||
-                   val == 0x445753 || val == 0x445754 || val == 0x445743 ||
-                   val == 0x445254 || val == 0x445243;
-}
-```
-
-### Purpose
-- Checks if a device type is 32-bit.
-
-### Parameters
-
-| Parameter | Type | Description |
-|---|---|---|
-| `type` | `ExtendedDeviceType` | Device type to check |
-
-### Return Value
-- `bool` - `true` if 32-bit, `false` otherwise
-
-### Example
-
-```csharp
-if (AddressHelper.Is32BitDevice(ExtendedDeviceType.DD))
-{
-    Console.WriteLine("DD is 32-bit");
-}
-```
-
----
-### `IsBitDevice()`
-
-```csharp
-public static bool IsBitDevice(ExtendedDeviceType type){
-    uint val = (uint)type;
-            return val == 0x58 || val == 0x59 || val == 0x4D || 
-                   val == 0x53 || val == 0x54 || val == 0x43;
-}
-```
-
-### Purpose
-- Checks if a device type is a bit device.
-
-### Parameters
-
-| Parameter | Type | Description |
-|---|---|---|
-| `type` | `ExtendedDeviceType` | Device type to check |
-
-### Return Value
-
-- `bool` - `true` if bit device, `false` otherwise
-
-### Example
-```csharp
-if (AddressHelper.IsBitDevice(ExtendedDeviceType.X))
-{
-    Console.WriteLine("X is a bit device");
-}
-```
-
----
-### `IsWordDevice()`
-```csharp
-public static bool IsWordDevice(ExtendedDeviceType type){
-    uint val = (uint)type;
-            return val == 0x5758 || val == 0x5759 || val == 0x574D ||
-                   val == 0x5753 || val == 0x5754 || val == 0x5743 ||
-                   val == 0x5254 || val == 0x5243;
-}
-```
-
-### Purpose
-- Checks if a device type is a 16-bit word device.
-
-### Parameters
-| Parameter | Type | Description |
-|---|---|---|
-| `type` | `ExtendedDeviceType` | Device type to check |
-
-### Return Value
-- `bool` - `true` if 16-bit word device, `false` otherwise
-
-### Example
-```csharp
-if (AddressHelper.IsWordDevice(ExtendedDeviceType.WS))
-{
-    Console.WriteLine("WS is a word device");
-}
-```
-
----
-
-## Random Access Structures
+### Random Access Structures
 
 ```csharp
 [StructLayout(LayoutKind.Sequential)]
 public struct RandomReadItem
 {
-    public uint deviceType;
+    public uint   deviceType;
     public ushort address;
-    public byte isBit;
+    public byte   isBit;
 }
 
 [StructLayout(LayoutKind.Sequential)]
 public struct RandomWriteItem
 {
-    public uint deviceType;
+    public uint   deviceType;
     public ushort address;
-    public byte isBit;
-    public uint value;
+    public byte   isBit;
+    public uint   value;
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -491,2239 +335,2183 @@ public struct RandomReadResult
 }
 ```
 
+Used by [`RandomRead()`](#randomread) and [`RandomWrite()`](#randomwrite).
+
 ---
 
-## Class: PlcClient
-## [`Function Reference`](#architecture)
+## Helper Class: AddressHelper
 
-### [`Connection Management`](#connection-management-1)
+| Method | Description | Link |
+|--------|-------------|------|
+| `BuildAddress()` | Build a string address from device type + address | [Details](#buildaddress) |
+| `Is32BitDevice()` | Check whether a device type is 32-bit | [Details](#is32bitdevice) |
+| `IsBitDevice()` | Check whether a device type is a bit device | [Details](#isbitdevice) |
+| `IsWordDevice()` | Check whether a device type is a 16-bit word device | [Details](#isworddevice) |
 
-| Method | Description |
-|---|---|
-| [`Connect()`](#connect) | Connect via Ethernet (legacy) |
-| [`ConnectEx()`](#connectex) | Connect via Ethernet/Serial/USB |
-| [`Disconnect()`](#disconnect) | Disconnect from PLC |
-| [`IsConnected()`](#isconnected) | Check connection status |
-
-### [`Legacy Register Operations (D only)`](#legacy-register-operations-d-only-1)
-
-| Method | Description |
-|---|---|
-| [`ReadRegister()`](#readregister) | Read 16-bit D register |
-| [`WriteRegister()`](#writeregister) | Write 16-bit D register |
-| [`ReadRegisters()`](#readregisters) | Batch read D registers |
-| [`WriteRegisters()`](#writeregisters) | Batch write D registers |
-
-### [`Word Device Operations (16-bit)`](#word-device-operations-16-bit-1)
-
-| Method | Description |
-|---|---|
-| [`ReadWordDevice()`](#readworddevice) | Read 16-bit word device |
-| [`WriteWordDevice()`](#writeworddevice) | Write 16-bit word device |
-
-### [`Batch 16-bit Operations`](#batch-16-bit-operations-1)
-
-| Method | Description |
-|---|---|
-| [`ReadRegistersEx()`](#readregistersex) | Batch read 16-bit any device |
-| [`WriteRegistersEx()`](#writeregistersex) | Batch write 16-bit any device |
-
-### [`Batch 32-bit Operations`](#batch-32-bit-operations-1)
-
-| Method | Description |
-|---|---|
-| [`ReadRegisters32()`](#readregisters32) | Batch read 32-bit any device |
-| [`WriteRegisters32()`](#writeregisters32) | Batch write 32-bit any device |
-
-### [`Batch Discrete Operations`](#batch-discrete-operations-1)
-
-| Method | Description |
-|---|---|
-| [`ReadDiscreteBatch()`](#readdiscretebatch) | Batch read bits |
-| [`WriteDiscreteBatch()`](#writediscretebatch) | Batch write bits |
-
-### [`Discrete Operations`](#discrete-operations-1)
-
-| Method | Description |
-|---|---|
-| [`ReadBit()`](#readbit) | Read single bit |
-| [`WriteBit()`](#writebit) | Write single bit |
-
-### [`Typed Operations (Device Type + Address)`](#typed-operations-device-type--address-1)
-
-| Method | Description |
-|---|---|
-| [`ReadUInt16()`](#readuint16) | Read 16-bit unsigned |
-| [`WriteUInt16()`](#writeuint16) | Write 16-bit unsigned |
-| [`ReadInt16()`](#readint16) | Read 16-bit signed |
-| [`WriteInt16()`](#writeint16) | Write 16-bit signed |
-| [`ReadUInt32()`](#readuint32) | Read 32-bit unsigned |
-| [`WriteUInt32()`](#writeuint32) | Write 32-bit unsigned |
-| [`ReadInt32()`](#readint32) | Read 32-bit signed |
-| [`WriteInt32()`](#writeint32) | Write 32-bit signed |
-| [`ReadFloat()`](#readfloat) | Read IEEE 754 float |
-| [`WriteFloat()`](#writefloat) | Write IEEE 754 float |
-
-### [`Typed Operations (Marshal)`](#typed-operations-marshal-1)
-
-| Method | Description |
-|---|---|
-| [`ReadUInt32Typed()`](#readuint32typed) | Read 32-bit via typed API |
-| [`WriteUInt32Typed()`](#writeuint32typed) | Write 32-bit via typed API |
-| [`ReadUInt16Typed()`](#readunit16typed) | Read 16-bit via typed API |
-| [`WriteUInt16Typed()`](#writeuint16typed) | Write 16-bit via typed API |
-| [`ReadBitTyped()`](#readbittyped) | Read bit via typed API |
-| [`WriteBitTyped()`](#writebittyped) | Write bit via typed API |
-
-### [`String Address Operations`](#string-address-operations-1)
-
-| Method | Description |
-|---|---|
-| [`ReadUInt32()`](#readunit32_str) | Read 32-bit via string |
-| [`WriteUInt32()](#writeuint32_str)` | Write 32-bit via string |
-| [`ReadUInt16()`](#readuint16_str) | Read 16-bit via string |
-| [`WriteUInt16()`](#writeuint16_str) | Write 16-bit via string |
-| [`ReadFloat()`](#readfloat_str) | Read float via string |
-| [`WriteFloat()`](#writefloa_strt) | Write float via string |
-| [`ReadBit()`](#readbit_str) | Read bit via string |
-| [`WriteBit()`](#writebit_str) | Write bit via string |
-
-### [`PLC Control`](#plc-control-1)
-
-| Method | Description |
-|---|---|
-| [`GetSystemStatus()`](#getsystemstatus) | Get PLC system status |
-| [`SetRunStop()`](#setrunstop) | Control RUN/STOP |
-| [`ControlDiscrete()`](#controldiscrete) | Single point control |
-| [`ReadEnableStatus()`](#readenablestatus) | Read enable/disable status |
-
-### [`Random Access`](#random-access-1)
-
-| Method | Description |
-|---|---|
-| [`RandomRead()`](#randomread) | Random mixed read |
-| [`RandomWrite()`](#randomwrite) | Random mixed write |
-
-### [`Diagnostics & Configuration`](#diagnostics--configuration-1)
-
-| Method | Description |
-|---|---|
-| [`LoopbackTest()`](#loopbacktest) | Communication test |
-| [`GetLastError()`](#getlasterror) | Get last error |
-| [`SetTimeout()`](#settimeout) | Set timeout |
-| [`SetRetryCount()`](#setretrycount) | Set retry count |
-
-----
-## Detailed Function Documentation
-### Connection Management
-### `Connect()`
+### `BuildAddress()`
 
 ```csharp
-public void Connect(ConnectionParams parameters){
-    int result = plc_client_connect(_handle, ref parameters);
-    if (result != 0)
-        throw new Exception($"Connection failed: {GetLastError()}");
+public static string BuildAddress(ExtendedDeviceType type, ushort address);
+```
+
+#### Purpose
+
+- Builds a string address from a device type and address (e.g., `ExtendedDeviceType.D` + `100` → `"D100"`).
+
+#### Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `type` | `ExtendedDeviceType` | Device type |
+| `address` | `ushort` | Device address |
+
+#### Return Value
+
+- `string` — Address string (e.g., `"D100"`, `"DWX0000"`).
+
+#### Example
+
+```csharp
+string addr = AddressHelper.BuildAddress(ExtendedDeviceType.D, 100);
+Console.WriteLine(addr);  // "D100"
+```
+
+#### Related Functions
+
+- [`Is32BitDevice()`](#is32bitdevice) — Classify a device type as 32-bit
+- [`ReadUInt16()`](#readuint16) — Typed read that uses the same device types
+
+---
+
+### `Is32BitDevice()`
+
+```csharp
+public static bool Is32BitDevice(ExtendedDeviceType type);
+```
+
+#### Purpose
+
+- Checks if a device type is 32-bit.
+
+#### Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `type` | `ExtendedDeviceType` | Device type to check |
+
+#### Return Value
+
+- `bool` — `true` if 32-bit, `false` otherwise.
+
+#### Example
+
+```csharp
+if (AddressHelper.Is32BitDevice(ExtendedDeviceType.DD))
+    Console.WriteLine("DD is 32-bit");
+```
+
+#### Related Functions
+
+- [`IsBitDevice()`](#isbitdevice) — Bit device check
+- [`IsWordDevice()`](#isworddevice) — 16-bit word device check
+
+---
+
+### `IsBitDevice()`
+
+```csharp
+public static bool IsBitDevice(ExtendedDeviceType type);
+```
+
+#### Purpose
+
+- Checks if a device type is a bit device.
+
+#### Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `type` | `ExtendedDeviceType` | Device type to check |
+
+#### Return Value
+
+- `bool` — `true` if bit device.
+
+#### Example
+
+```csharp
+if (AddressHelper.IsBitDevice(ExtendedDeviceType.X))
+    Console.WriteLine("X is a bit device");
+```
+
+#### Related Functions
+
+- [`Is32BitDevice()`](#is32bitdevice) — 32-bit device check
+- [`IsWordDevice()`](#isworddevice) — 16-bit word device check
+
+---
+
+### `IsWordDevice()`
+
+```csharp
+public static bool IsWordDevice(ExtendedDeviceType type);
+```
+
+#### Purpose
+
+- Checks if a device type is a 16-bit word device.
+
+#### Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `type` | `ExtendedDeviceType` | Device type to check |
+
+#### Return Value
+
+- `bool` — `true` if 16-bit word device.
+
+#### Example
+
+```csharp
+if (AddressHelper.IsWordDevice(ExtendedDeviceType.WS))
+    Console.WriteLine("WS is a word device");
+```
+
+#### Related Functions
+
+- [`IsBitDevice()`](#isbitdevice) — Bit device check
+- [`Is32BitDevice()`](#is32bitdevice) — 32-bit device check
+
+---
+
+## Alignment Rule
+
+Two device families require aligned addresses:
+
+| Overlay device | Binary stride (M-Series) | ASCII stride (FBs-Series) |
+|----------------|--------------------------|---------------------------|
+| `WX`, `WY`, `WM` | multiple of 16 | multiple of 8 |
+| `DWX`, `DWY`, `DWM` | multiple of 32 | multiple of 16 |
+
+A misaligned call throws `MPlc.PlcException` with the message:
+
+```text
+"<operation> failed: Address not aligned for device 0x.. at address ..
+ (WX/WY/WM and DWX/DWY/DWM require aligned addresses)"
+```
+
+There is no alignment requirement for any other device type.
+
+Functions that are affected link back to this section: [`ReadUInt16()`](#readuint16), [`WriteUInt16()`](#writeuint16), [`ReadRegistersEx()`](#readregistersex), [`WriteRegistersEx()`](#writeregistersex), [`ReadUInt32()`](#readuint32), [`WriteUInt32()`](#writeuint32), [`ReadRegisters32()`](#readregisters32), [`WriteRegisters32()`](#writeregisters32), [`ReadFloat()`](#readfloat), [`WriteFloat()`](#writefloat) and the [string-address functions](#string-address-convenience).
+
+---
+
+## Function Reference
+
+Class: `PlcClient`. Click a group name to jump to its detailed documentation, or a method name's **Details** link to jump straight to the function.
+
+**[Lifecycle & Connection Management](#lifecycle)**
+
+| Method | Description | Link |
+|--------|-------------|------|
+| `PlcClient()` | Constructor — creates native client | [Details](#plcclient) |
+| `Dispose()` | Releases native resources | [Details](#dispose) |
+| `ConnectEthernet()` | Connect via Ethernet | [Details](#connectethernet) |
+| `ConnectSerial()` | Connect via Serial/COM | [Details](#connectserial) |
+| `Disconnect()` | Disconnect from PLC | [Details](#disconnect) |
+| `IsConnected()` | Check connection status | [Details](#isconnected) |
+
+**[Protocol Selection (COMBINED only)](#protocol-selection)**
+
+| Method | Description | Link |
+|--------|-------------|------|
+| `SetProtocol()` | Select active protocol at runtime | [Details](#setprotocol) |
+| `GetProtocol()` | Query current protocol | [Details](#getprotocol) |
+| `ProtocolName()` | Protocol name — instance | [Details](#protocolname) |
+| `ProtocolName(ProtocolType)` | Protocol name — static | [Details](#protocolname) |
+
+**[16-bit Register Operations](#16-bit-register-operations)**
+
+| Method | Description | Link |
+|--------|-------------|------|
+| `ReadUInt16()` | Read 16-bit unsigned | [Details](#readuint16) |
+| `WriteUInt16()` | Write 16-bit unsigned | [Details](#writeuint16) |
+| `ReadInt16()` | Read 16-bit signed | [Details](#readint16) |
+| `WriteInt16()` | Write 16-bit signed | [Details](#writeint16) |
+| `ReadRegistersEx()` | Batch read 16-bit any device | [Details](#readregistersex) |
+| `WriteRegistersEx()` | Batch write 16-bit any device | [Details](#writeregistersex) |
+
+**[32-bit Register Operations](#32-bit-register-operations)**
+
+| Method | Description | Link |
+|--------|-------------|------|
+| `ReadUInt32()` | Read 32-bit unsigned | [Details](#readuint32) |
+| `WriteUInt32()` | Write 32-bit unsigned | [Details](#writeuint32) |
+| `ReadInt32()` | Read 32-bit signed | [Details](#readint32) |
+| `WriteInt32()` | Write 32-bit signed | [Details](#writeint32) |
+| `ReadRegisters32()` | Batch read 32-bit any device | [Details](#readregisters32) |
+| `WriteRegisters32()` | Batch write 32-bit any device | [Details](#writeregisters32) |
+
+**[Float Operations (IEEE 754)](#float-operations-ieee-754)**
+
+| Method | Description | Link |
+|--------|-------------|------|
+| `ReadFloat()` | Read IEEE 754 float | [Details](#readfloat) |
+| `WriteFloat()` | Write IEEE 754 float | [Details](#writefloat) |
+
+**[Discrete Operations](#discrete-operations)**
+
+| Method | Description | Link |
+|--------|-------------|------|
+| `ReadBit()` | Read bit (typed, `ExtendedDeviceType`) | [Details](#readbit) |
+| `WriteBit()` | Write bit (typed, `ExtendedDeviceType`) | [Details](#writebit) |
+| `ReadDiscrete()` | Read bit (`DeviceType`) | [Details](#readdiscrete) |
+| `WriteDiscrete()` | Write bit (`DeviceType`) | [Details](#writediscrete) |
+| `ReadDiscreteBatch()` | Batch read bits | [Details](#readdiscretebatch) |
+| `WriteDiscreteBatch()` | Batch write bits | [Details](#writediscretebatch) |
+| `ReadEnableStatus()` | Read enable/disable status | [Details](#readenablestatus) |
+
+**[String-Address Convenience](#string-address-convenience)**
+
+| Method | Description | Link |
+|--------|-------------|------|
+| `Read()` | Read via string address | [Details](#read_str) |
+| `Write()` | Write via string address | [Details](#write_str) |
+| `ReadUInt16()` | 16-bit read via string | [Details](#readuint16_str) |
+| `WriteUInt16()` | 16-bit write via string | [Details](#writeuint16_str) |
+| `ReadUInt32()` | 32-bit read via string | [Details](#readuint32_str) |
+| `WriteUInt32()` | 32-bit write via string | [Details](#writeuint32_str) |
+| `ReadFloat()` | Float read via string | [Details](#readfloat_str) |
+| `WriteFloat()` | Float write via string | [Details](#writefloat_str) |
+| `ReadBit()` | Bit read via string | [Details](#readbit_str) |
+| `WriteBit()` | Bit write via string | [Details](#writebit_str) |
+
+**[PLC Control](#plc-control)**
+
+| Method | Description | Link |
+|--------|-------------|------|
+| `GetSystemStatus()` | Get PLC system status | [Details](#getsystemstatus) |
+| `SetRunStop()` | Control RUN/STOP | [Details](#setrunstop) |
+| `ControlDiscrete()` | Single point control | [Details](#controldiscrete) |
+
+**[Random Access](#random-access)**
+
+| Method | Description | Link |
+|--------|-------------|------|
+| `RandomRead()` | Random mixed read | [Details](#randomread) |
+| `RandomWrite()` | Random mixed write | [Details](#randomwrite) |
+
+**[Diagnostics and Configuration](#diagnostics-and-configuration)**
+
+| Method | Description | Link |
+|--------|-------------|------|
+| `LoopbackTest()` | Communication test | [Details](#loopbacktest) |
+| `GetLastErrorCode()` | Get last error code | [Details](#getlasterrorcode) |
+| `GetLastError()` | Get last error message | [Details](#getlasterror) |
+| `SetTimeout()` | Set timeout | [Details](#settimeout) |
+| `SetRetryCount()` | Set retry count | [Details](#setretrycount) |
+
+---
+
+## Detailed Function Documentation - ALL
+
+### Lifecycle
+
+### `PlcClient()`
+
+```csharp
+public PlcClient();
+```
+
+#### Purpose
+
+- Constructor. Allocates a native client via `plc_client_create()`.
+
+#### Throws
+
+- `PlcException` — If `plc_client_create()` returns `IntPtr.Zero`.
+
+#### Example
+
+```csharp
+using (var client = new PlcClient())
+{
+    // ...
 }
 ```
 
-### Purpose
-- Connects to a PLC via Ethernet (TCP/IP). This is the legacy connection method.
+#### Related Functions
 
-### Parameters
-| Parameter | Type | Description |
-|---|---|---|
-| `parameters` | `ConnectionParams` | Connection parameters |
-
-### Throws
-- `Exception` - If connection fails
-
-### Example
-```csharp
-var params = new ConnectionParams();
-params.ipAddress = "192.168.2.4";
-params.port = 501;
-params.timeoutMs = 3000;
-params.retryCount = 3;
-params.stationId = 1;
-
-client.Connect(params);
-Console.WriteLine("Connected!");
-```
-
-### Related Functions
-- [`ConnectEx()`](#connectex) - Extended connection
-- [`Disconnect()`](#disconnect) - Disconnect
-- [`IsConnected()`](#isconnected) - Check connection
+- [`Dispose()`](#dispose) — Release the native client
+- [`ConnectEthernet()`](#connectethernet) / [`ConnectSerial()`](#connectserial) — Connect after construction
 
 ---
-### `ConnectEx()`
+
+### `Dispose()`
+
 ```csharp
-public void ConnectEx(ExtendedConnectionParams parameters){
-    int result = plc_client_connect_ex(_handle, ref parameters);
-    if (result != 0)
-        throw new Exception($"Connection failed: {GetLastError()}");
+public void Dispose();
+protected virtual void Dispose(bool disposing);
+~PlcClient();
+```
+
+#### Purpose
+
+- `IDisposable` pattern. `Dispose()` releases the native client via `plc_client_destroy()`.
+- A finalizer ensures cleanup if `Dispose()` is not called.
+- Subsequent method calls throw `ObjectDisposedException`.
+
+#### Example
+
+```csharp
+var client = new PlcClient();
+try
+{
+    // ...
 }
+finally
+{
+    client.Dispose();
+}
+
+// Or with using:
+using (var client = new PlcClient()) { /* ... */ }
 ```
 
-### Purpose
-- Connects to a PLC via Ethernet, Serial, or USB.
+#### Related Functions
 
-### Parameters
+- [`PlcClient()`](#plcclient) — Constructor
+- [`Disconnect()`](#disconnect) — Close the transport without destroying the client
+
+---
+
+### Connection
+
+### `ConnectEthernet()`
+
+```csharp
+// COMBINED assemblies
+public void ConnectEthernet(string ipAddress,
+                            int port = 500,
+                            byte stationId = 1,
+                            int timeoutMs = 3000,
+                            ProtocolType protocol = ProtocolType.BINARY);
+
+// Single-protocol assemblies
+public void ConnectEthernet(string ipAddress,
+                            int port = 500,
+                            byte stationId = 1,
+                            int timeoutMs = 3000);
+```
+
+#### Purpose
+
+- Connects to the PLC via Ethernet.
+- In COMBINED assemblies, `protocol` selects the wire protocol; in single-protocol assemblies the protocol is compile-time fixed (see [`MPlcBuildInfo.ProtocolName`](#build-info-constants)).
+
+#### Parameters
+
 | Parameter | Type | Description |
-|---|---|---|
-| `parameters` | `ExtendedConnectionParams` | Extended connection parameters |
+|-----------|------|-------------|
+| `ipAddress` | `string` | PLC IP address |
+| `port` | `int` | Default `500` |
+| `stationId` | `byte` | Default `1` |
+| `timeoutMs` | `int` | Default `3000` |
+| `protocol` | [`ProtocolType`](#protocoltype-combined-only) | COMBINED only, default `BINARY` |
 
-### Throws
-- `Exception` - If connection fails
+#### Throws
 
-### **Example: Ethernet**
+- `PlcException` — If connection fails.
 
-```csharp
-var params = new ExtendedConnectionParams();
-params.type = ConnectionType.ETHERNET;
-params.ipAddress = "192.168.2.4";
-params.port = 501;
-params.timeoutMs = 3000;
-params.retryCount = 3;
-params.stationId = 1;
-
-client.ConnectEx(params);
-```
-
-### **Example: Serial**
+#### Example
 
 ```csharp
-var params = new ExtendedConnectionParams();
-params.type = ConnectionType.SERIAL;
-params.timeoutMs = 3000;
-params.retryCount = 3;
-params.stationId = 1;
-params.serial.portName = "COM3";
-params.serial.baudRate = 9600;
-params.serial.dataBits = 8;
-params.serial.stopBits = 1;
-params.serial.parity = 'N';
+// Single-protocol assembly
+client.ConnectEthernet("192.168.2.4", port: 501);
 
-client.ConnectEx(params);
+// COMBINED assembly — select ASCII explicitly
+client.ConnectEthernet("192.168.2.4", 500, 1, 3000,
+                        ProtocolType.ASCII);
 ```
 
-### **Example: USB**
+#### Related Functions
+
+- [`ConnectSerial()`](#connectserial) — Serial connect
+- [`SetProtocol()`](#setprotocol) — Change protocol without reconnecting
+- [`Disconnect()`](#disconnect) — Close the connection
+
+---
+
+### `ConnectSerial()`
 
 ```csharp
-var params = new ExtendedConnectionParams();
-params.type = ConnectionType.USB;
-params.timeoutMs = 3000;
-params.retryCount = 3;
-params.stationId = 1;
-params.serial.portName = "COM5";
-params.serial.baudRate = 9600;
-params.serial.dataBits = 8;
-params.serial.stopBits = 1;
-params.serial.parity = 'N';
+// COMBINED assemblies
+public void ConnectSerial(string portName,
+                          int baudRate = 9600,
+                          int dataBits = 7,
+                          int stopBits = 1,
+                          char parity  = 'E',
+                          byte stationId = 1,
+                          int timeoutMs = 3000,
+                          ProtocolType protocol = ProtocolType.ASCII);
 
-client.ConnectEx(params);
+// Single-protocol assemblies
+public void ConnectSerial(string portName,
+                          int baudRate = 9600,
+                          int dataBits = 7,
+                          int stopBits = 1,
+                          char parity  = 'E',
+                          byte stationId = 1,
+                          int timeoutMs = 3000);
 ```
 
-### Related Functions
-- [`Connect()`](#connect) - Legacy Ethernet connection
-- [`Disconnect()`](#disconnect) - Disconnect
+#### Purpose
 
-----
+- Connects to the PLC via a serial COM port.
+- Handles both physical RS-232 ports and USB-to-RS232 adapters — the OS decides which.
+
+#### Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `portName` | `string` | COM port name (e.g. `"COM3"`) |
+| `baudRate` | `int` | Default `9600` |
+| `dataBits` | `int` | Default `7` — FBs-Series convention |
+| `stopBits` | `int` | Default `1` |
+| `parity` | `char` | Default `'E'` (Even) — FBs-Series convention |
+| `stationId` | `byte` | Default `1` |
+| `timeoutMs` | `int` | Default `3000` |
+| `protocol` | [`ProtocolType`](#protocoltype-combined-only) | COMBINED only, default `ASCII` |
+
+#### Throws
+
+- `PlcException` — If connection fails.
+
+#### Notes
+
+- Defaults are tuned for FBs-Series PLCs (`9600 7E1`, station 1, ASCII protocol in COMBINED assemblies). For M-Series over serial, pass `dataBits=8`, `parity='N'`, `protocol=ProtocolType.BINARY` explicitly in COMBINED assemblies.
+- The `protocol` parameter does not exist in single-protocol assemblies.
+- The trailing `protocol` default is `ASCII` for serial (unlike Ethernet, where it defaults to `BINARY`) — because serial connection to FBs-Series is by far the most common case.
+
+#### Example
+
+```csharp
+// FBs-Series defaults (single-protocol ASCII assembly)
+client.ConnectSerial("COM7");
+
+// M-Series over serial (COMBINED assembly)
+client.ConnectSerial("COM3", 9600, 8, 1, 'N', 1, 3000,
+                      ProtocolType.BINARY);
+```
+
+#### Related Functions
+
+- [`ConnectEthernet()`](#connectethernet) — Ethernet connect
+- [`SetProtocol()`](#setprotocol) — Change protocol without reconnecting
+- [`Disconnect()`](#disconnect) — Close the connection
+
+---
+
 ### `Disconnect()`
+
 ```csharp
-public void Disconnect(){
-    plc_client_disconnect(_handle);
-}
+public void Disconnect();
 ```
 
-### Purpose
+#### Purpose
+
 - Disconnects from the PLC and closes the transport connection.
 
-### Parameters
-- None.
+#### Example
 
-### Example
 ```csharp
 client.Disconnect();
 Console.WriteLine("Disconnected");
 ```
 
-### Related Functions
-- [`Connect()`](#connect) - Connect
-- [`ConnectEx()`](#connectex) - Extended connect
+#### Related Functions
+
+- [`IsConnected()`](#isconnected) — Check the connection state
+- [`ConnectEthernet()`](#connectethernet) / [`ConnectSerial()`](#connectserial) — Reconnect
 
 ---
+
 ### `IsConnected()`
+
 ```csharp
-public bool IsConnected(){
-    return plc_client_is_connected(_handle) != 0;
-}
+public bool IsConnected();
 ```
 
-### Purpose
-- Checks if the client is currently connected to a PLC.
+#### Purpose
 
-### Parameters
+- Checks if the client is currently connected.
 
-- None.
+#### Return Value
 
-### Return Value
+- `bool` — `true` if connected.
 
-- `bool` - `true` if connected, `false` otherwise
-
-### Example
+#### Example
 
 ```csharp
 if (client.IsConnected())
-{
     Console.WriteLine("Connected to PLC");
-}
-else
-{
-    Console.WriteLine("Not connected");
-}
 ```
 
-### Related Functions
-- [`Connect()`](#connect) - Connect
-- [`ConnectEx()`](#connectex) - Extended connect
+#### Related Functions
+
+- [`Disconnect()`](#disconnect) — Close the connection
 
 ---
 
-## Legacy Register Operations (D only)
-### `ReadRegister()`
+### Protocol Selection
+
+### `SetProtocol()`
 
 ```csharp
-public ushort ReadRegister(ushort address){
-    ushort value;
-    int result = plc_client_read_register(_handle, address, out value);
-    if (result != 0)
-        throw new Exception($"Read register failed: {GetLastError()}");
-    return value;
-}
+#if FATEK_HAS_BOTH_PROTOCOLS
+public void SetProtocol(ProtocolType protocol);
+#endif
 ```
-### Purpose
 
-- Reads a 16-bit value from a D register (Data Register).
+#### Purpose
 
-### Parameters
+- Selects the active protocol for subsequent operations. **COMBINED assemblies only.**
+
+#### Parameters
 
 | Parameter | Type | Description |
-|---|---|---|
-| `address` | `ushort` | Register address (0-4095) |
+|-----------|------|-------------|
+| `protocol` | [`ProtocolType`](#protocoltype-combined-only) | `BINARY` or `ASCII` |
 
-### Return Value
-- `ushort` - Read value
+#### Throws
 
-### Throws
-- `Exception` - If read fails
+- `PlcException` — If the native call returns an error.
 
-### Example
+#### Notes
+
+- Recommended: call **before** [`ConnectEthernet()`](#connectethernet) / [`ConnectSerial()`](#connectserial) so the first frame uses the correct protocol.
+- Thread-safe.
+- Not available in single-protocol assemblies — calling it will fail to compile.
+
+#### Example
 
 ```csharp
-ushort value = client.ReadRegister(100);
-Console.WriteLine($"D100 = {value}");
+#if FATEK_HAS_BOTH_PROTOCOLS
+client.SetProtocol(ProtocolType.ASCII);
+#endif
 ```
 
-### Related Functions
+#### Related Functions
 
-- [`WriteRegister()`](#writeregister) - Write D register
-- [`ReadRegisters()`](#readregisters) - Batch read
+- [`GetProtocol()`](#getprotocol) — Query the active protocol
+- [`ProtocolName()`](#protocolname) — Human-readable protocol name
+- [`ConnectEthernet()`](#connectethernet) / [`ConnectSerial()`](#connectserial) — Set protocol at connect time
 
 ---
 
-### `WriteRegister()`
-```csharp
-public void WriteRegister(ushort address, ushort value)
-{
-    int result = plc_client_write_register(_handle, address, value);
-    if (result != 0)
-        throw new Exception($"Write register failed: {GetLastError()}");
-}
-```
-
-### Purpose
-- Writes a 16-bit value to a D register (Data Register).
-
-### Parameters
-
-| Parameter | Type | Description |
-|---|---|---|
-| `address` | `ushort` | Register address |
-| `value` | `ushort` | Value to write |
-
-### Throws
-- `Exception` - If write fails
-
-### Example
+### `GetProtocol()`
 
 ```csharp
-client.WriteRegister(200, 12345);
-Console.WriteLine("D200 = 12345 written");
+#if FATEK_HAS_BOTH_PROTOCOLS
+public ProtocolType GetProtocol();
+#endif
 ```
 
-### Related Functions
+#### Purpose
 
-- [`ReadRegister()`](#readregister) - Read D register
-- [`WriteRegisters()`](#writeregisters) - Batch write
+- Returns the currently selected protocol. **COMBINED assemblies only.**
 
----
-##### `ReadRegisters()`
+#### Return Value
+
+- Active [`ProtocolType`](#protocoltype-combined-only).
+
+#### Example
 
 ```csharp
-public ushort[] ReadRegisters(ushort startAddress, ushort count){
-    ushort[] values = new ushort[count];
-    int result = plc_client_read_registers(_handle, startAddress, count, values);
-    if (result != 0)
-        throw new Exception($"Read registers failed: {GetLastError()}");
-    return values;
-}
+#if FATEK_HAS_BOTH_PROTOCOLS
+var p = client.GetProtocol();
+Console.WriteLine($"Active: {PlcClient.ProtocolName(p)}");
+#endif
 ```
 
-### Purpose
+#### Related Functions
 
-- Batch reads multiple D registers.
-
-### Parameters
-
-| Parameter | Type | Description |
-|---|---|---|
-| `startAddress` | `ushort` | Starting address |
-| `count` | `ushort` | Number of registers (1-64) |
-
-### Return Value
-- `ushort[]` - Array of read values
-
-### Throws
-- `Exception` - If read fails
-
-### Example
-
-```csharp
-ushort[] values = client.ReadRegisters(100, 5);
-for (int i = 0; i < 5; i++)
-{
-    Console.WriteLine($"D{100 + i} = {values[i]}");
-}
-```
-
-### Related Functions
-- [`WriteRegisters()`](#writeregisters) - Batch write
-
----
-### `WriteRegisters()`
-
-```csharp
-public void WriteRegisters(ushort startAddress, ushort[] values){
-    int result = plc_client_write_registers(_handle, startAddress, (ushort)values.Length, values);
-    if (result != 0)
-        throw new Exception($"Write registers failed: {GetLastError()}");
-}
-```
-
-### Purpose
-- Batch writes multiple D registers.
-
-### Parameters
-
-| Parameter | Type | Description |
-|---|---|---|
-| `startAddress` | `ushort` | Starting address |
-| `values` | `ushort[]` | Values to write (1-64) |
-
-### Throws
-
-- `Exception` - If write fails
-
-### Example
-
-```csharp
-ushort[] values = { 100, 200, 300 };
-client.WriteRegisters(200, values);
-Console.WriteLine("D200-D202 written");
-```
-
-### Related Functions
-- [`ReadRegisters()`](#readregisters) - Batch read
-
----
-## Word Device Operations (16-bit)
-### `ReadWordDevice()`
-
-```csharp
-public ushort ReadWordDevice(ExtendedDeviceType type, ushort address){
-    if (!AddressHelper.IsWordDevice(type))
-        throw new ArgumentException($"Device type {type} is not a 16-bit word device");
-    return ReadUInt16(type, address);
-}
-```
-
-### Purpose
-
-- Reads a 16-bit value from any word device type (WS, WT, WC, RT, RC, WX, WY, WM).
-
-### Parameters
-
-| Parameter | Type | Description |
-|---|---|---|
-| `type` | `ExtendedDeviceType` | Device type |
-| `address` | `ushort` | Device address |
-
-### Return Value
-
-- `ushort` - Read value
-
-### Throws
-
-- `Exception` - If read fails
-- `ArgumentException` - If device type is not a word device
-
-### Example
-
-```csharp
-// Read WS100 (Word Step)
-ushort ws100 = client.ReadWordDevice(ExtendedDeviceType.WS, 100);
-Console.WriteLine($"WS100 = {ws100}");
-
-// Read RT50 (Retentive Timer)
-ushort rt50 = client.ReadWordDevice(ExtendedDeviceType.RT, 50);
-Console.WriteLine($"RT50 = {rt50}");
-```
-
-### Related Functions
-- [`WriteWordDevice()`](#writeworddevice) - Write word device
-
----
-### `WriteWordDevice()`
-
-```csharp
-public void WriteWordDevice(ExtendedDeviceType type, ushort address, ushort value){
-    if (type != ExtendedDeviceType.WY && type != ExtendedDeviceType.WM && type != ExtendedDeviceType.WS)
-        throw new ArgumentException($"Device type {type} is not writable");
-    WriteUInt16(type, address, value);    
-}
-```
-
-### Purpose
-- Writes a 16-bit value to any writable word device type `(WS, WT, WC, RT, RC, WY, WM)`.
-
-### Parameters
-
-| Parameter | Type | Description |
-|---|---|---|
-| `type` | `ExtendedDeviceType` | Device type |
-| `address` | `ushort` | Device address |
-| `value` | `ushort` | Value to write |
-
-### Throws
-
-- `Exception` - If write fails
-- `ArgumentException` - If device type is not writable
-
-### Example
-
-```csharp
-// Write to WS200
-client.WriteWordDevice(ExtendedDeviceType.WS, 200, 5678);
-Console.WriteLine("WS200 = 5678 written");
-
-// Write to RT50
-client.WriteWordDevice(ExtendedDeviceType.RT, 50, 1234);
-Console.WriteLine("RT50 = 1234 written");
-```
-
-### Related Functions
-- [`ReadWordDevice()`](#readworddevice) - Read word device
-
----
-## Batch 16-bit Operations
-### `ReadRegistersEx()`
-
-```csharp
-public ushort[] ReadRegistersEx(ExtendedDeviceType type, ushort startAddress, ushort count){
-    ushort[] values = new ushort[count];
-    int result = plc_client_read_registers_ex(_handle, (uint)type, startAddress, count, values);
-    if (result != 0)
-        throw new Exception($"Batch read from {AddressHelper.BuildAddress(type, startAddress)} failed: {GetLastError()}");
-    return values;
-}
-```
-
-### Purpose
-- Batch reads multiple 16-bit values from any device type.
-
-### Parameters
-
-| Parameter | Type | Description |
-|---|---|---|
-| `type` | `ExtendedDeviceType` | Device type |
-| `startAddress` | `ushort` | Starting address |
-| `count` | `ushort` | Number of values (1-64) |
-
-### Return Value
-
-- `ushort[]` - Array of read values
-
-### Throws
-
-- `Exception` - If read fails
-
-### Example
-
-```csharp
-// Batch read WS100-WS104
-ushort[] values = client.ReadRegistersEx(ExtendedDeviceType.WS, 100, 5);
-for (int i = 0; i < 5; i++)
-{
-    Console.WriteLine($"WS{100 + i} = {values[i]}");
-}
-```
-
-### Related Functions
-
-- [`WriteRegistersEx()`](#writeregistersex) - Batch write 16-bit
-
----
-### `WriteRegistersEx()`
-
-```csharp
-public void WriteRegistersEx(ExtendedDeviceType type, ushort startAddress, ushort[] values){
-    int result = plc_client_write_registers_ex(_handle, (uint)type, startAddress, (ushort)values.Length, values);
-    if (result != 0)
-        throw new Exception($"Batch write to {AddressHelper.BuildAddress(type, startAddress)} failed: {GetLastError()}");
-}
-```
-
-### Purpose
-
-- Batch writes multiple 16-bit values to any device type.
-
-### Parameters
-
-| Parameter | Type | Description |
-|---|---|---|
-| `type` | `ExtendedDeviceType` | Device type |
-| `startAddress` | `ushort` | Starting address |
-| `values` | `ushort[]` | Values to write (1-64) |
-
-### Throws
-
-- `Exception` - If write fails
-
-### Example
-
-```csharp
-// Batch write to RT50-RT52
-ushort[] values = { 111, 222, 333 };
-client.WriteRegistersEx(ExtendedDeviceType.RT, 50, values);
-Console.WriteLine("RT50-RT52 written");
-```
-
-### Related Functions
-
-- [`ReadRegistersEx()`](#readregistersex) - Batch read 16-bit
+- [`SetProtocol()`](#setprotocol) — Change the active protocol
+- [`ProtocolName()`](#protocolname) — Human-readable protocol name
 
 ---
 
-## Batch 32-bit Operations
-### `ReadRegisters32()`
+### `ProtocolName()`
 
 ```csharp
-public uint[] ReadRegisters32(ExtendedDeviceType type, ushort startAddress, ushort count){
-    uint[] values = new uint[count];
-    int result = plc_client_read_registers_32(_handle, (uint)type, startAddress, count, values);
-    if (result != 0)
-        throw new Exception($"Batch read 32-bit from {AddressHelper.BuildAddress(type, startAddress)} failed: {GetLastError()}");
-    return values;
-}
+// Instance method — always available
+public string ProtocolName();
+
+#if FATEK_HAS_BOTH_PROTOCOLS
+// Static method — COMBINED assemblies only
+public static string ProtocolName(ProtocolType protocol);
+#endif
 ```
 
-### Purpose
+#### Purpose
 
-- Batch reads multiple 32-bit values from any 32-bit device type.
+- The instance `ProtocolName()` returns the currently-active protocol name. In COMBINED assemblies it delegates to the static overload with the result of [`GetProtocol()`](#getprotocol). In single-protocol assemblies it returns `MPlcBuildInfo.ProtocolName`.
+- The static `ProtocolName(protocol)` maps a `ProtocolType` to a human-readable string. COMBINED assemblies only.
 
-### Parameters
+#### Return Value
 
-| Parameter | Type | Description |
-|---|---|---|
-| `type` | `ExtendedDeviceType` | Device type |
-| `startAddress` | `ushort` | Starting address |
-| `count` | `ushort` | Number of values (1-32) |
+| Mode | Returned string |
+|------|-----------------|
+| `FATEK_BUILD_BINARY` | `"Binary (M Series)"` |
+| `FATEK_BUILD_ASCII` | `"ASCII (FBs Series)"` |
+| `FATEK_BUILD_COMBINED` + `BINARY` | `"Binary (M Series)"` |
+| `FATEK_BUILD_COMBINED` + `ASCII` | `"ASCII (FBs Series)"` |
 
-### Return Value
-
-- `uint[]` - Array of read values
-
-### Throws
-
-- `Exception` - If read fails
-
-### Example
+#### Example
 
 ```csharp
-// Batch read DD100-DD103
-uint[] values = client.ReadRegisters32(ExtendedDeviceType.DD, 100, 4);
-for (int i = 0; i < 4; i++)
-{
-    Console.WriteLine($"DD{100 + i} = {values[i]} (0x{values[i]:X8})");
-}
+Console.WriteLine($"Protocol: {client.ProtocolName()}");
 ```
 
-### Related Functions
+#### Related Functions
 
-- [`WriteRegisters32()`](#writeregisters32) - Batch write 32-bit
+- [`GetProtocol()`](#getprotocol) — Query the active protocol
+- [`SetProtocol()`](#setprotocol) — Change the active protocol
 
 ---
 
-### `WriteRegisters32()`
+### 16-bit Register Operations
 
-```csharp
-public void WriteRegisters32(ExtendedDeviceType type, ushort startAddress, uint[] values){
-    int result = plc_client_write_registers_32(_handle, (uint)type, startAddress, (ushort)values.Length, values);
-    if (result != 0)
-        throw new Exception($"Batch write 32-bit to {AddressHelper.BuildAddress(type, startAddress)} failed: {GetLastError()}");
-}
-```
-
-### Purpose
-
-- Batch writes multiple 32-bit values to any 32-bit device type.
-
-### Parameters
-
-| Parameter | Type | Description |
-|---|---|---|
-| `type` | `ExtendedDeviceType` | Device type |
-| `startAddress` | `ushort` | Starting address |
-| `values` | `uint[]` | Values to write (1-32) |
-
-### Throws
-
-- `Exception` - If write fails
-
-### Example
-
-```csharp
-// Batch write to DD200-DD202
-uint[] values = { 0x11111111, 0x22222222, 0x33333333 };
-client.WriteRegisters32(ExtendedDeviceType.DD, 200, values);
-Console.WriteLine("DD200-DD202 written");
-```
-
-### Related Functions
-- [`ReadRegisters32()`](#readregisters32) - Batch read 32-bit
-
----
-
-## Batch Discrete Operations
-### `ReadDiscreteBatch()`
-
-```csharp
-public byte[] ReadDiscreteBatch(DeviceType deviceType, ushort startAddress, ushort count){
-    byte[] values = new byte[count];
-    int result = plc_client_read_discrete_batch(_handle, (byte)deviceType, startAddress, count, values);
-    if (result != 0)
-         throw new Exception($"Batch read discrete from {deviceType}{startAddress} failed: {GetLastError()}");
-    return values;
-}
-```
-
-### Purpose
-
-- Batch reads multiple discrete (bit) values from any bit device type.
-
-### Parameters
-
-| Parameter | Type | Description |
-|---|---|---|
-| `deviceType` | `DeviceType` | Device type |
-| `startAddress` | `ushort` | Starting address |
-| `count` | `ushort` | Number of bits (1-256) |
-
-### Return Value
-
-- `byte[]` - Array of bit values (0 or 1)
-
-### Throws
-
-- `Exception` - If read fails
-
-### Example
-
-```csharp
-byte[] values = client.ReadDiscreteBatch(DeviceType.Y, 0, 8);
-Console.Write("Y0-Y7: ");
-for (int i = 0; i < 8; i++)
-{
-    Console.Write(values[i]);
-}
-Console.WriteLine();
-```
-
-### Related Functions
-
-- [`WriteDiscreteBatch()`](#writediscretebatch) - Batch write bits
-
----
-### `WriteDiscreteBatch()`
-
-```csharp
-public void WriteDiscreteBatch(DeviceType deviceType, ushort startAddress, byte[] values){
-    int result = plc_client_write_discrete_batch(_handle, (byte)deviceType, startAddress, (ushort)values.Length, values);
-    if (result != 0)
-        throw new Exception($"Batch write discrete to {deviceType}{startAddress} failed: {GetLastError()}");
-}
-```
-
-### Purpose
-
-- Batch writes multiple discrete (bit) values to any writable bit device type.
-
-### Parameters
-
-| Parameter | Type | Description |
-|---|---|---|
-| `deviceType` | `DeviceType` | Device type |
-| `startAddress` | `ushort` | Starting address |
-| `values` | `byte[]` | Array of bit values (0 or 1) |
-
-### Throws
-
-`Exception` - If write fails
-
-### Example
-
-```csharp
-byte[] pattern = { 1, 0, 1, 0, 1, 0, 1, 0 };
-client.WriteDiscreteBatch(DeviceType.Y, 0, pattern);
-Console.WriteLine("Pattern written to Y0-Y7");
-```
-
-### Related Functions
-
-- [`ReadDiscreteBatch()`](#readdiscretebatch) - Batch read bits
-
----
-
-### Discrete Operations
-### `ReadBit()`
-
-```csharp
-public bool ReadBit(ExtendedDeviceType type, ushort address){
-    byte value;
-    int result = plc_client_read_discrete_single(_handle, (byte)type, address, out value);
-    if (result != 0)
-         throw new Exception($"Read bit from {AddressHelper.BuildAddress(type, address)} failed: {GetLastError()}");
-    return value != 0;
-}
-```
-
-### Purpose
-
-- Reads a bit value from any bit device type using `ExtendedDeviceType`.
-
-### Parameters
-
-| Parameter | Type | Description |
-|---|---|---|
-| `type` | `ExtendedDeviceType` | Device type |
-| `address` | `ushort` | Device address |
-
-### Return Value
-
-- `bool` - `true` if ON, `false` if OFF
-
-### Throws
-- `Exception` - If read fails
-
-### Example
-
-```csharp
-bool x0 = client.ReadBit(ExtendedDeviceType.X, 0);
-bool y10 = client.ReadBit(ExtendedDeviceType.Y, 10);
-bool m100 = client.ReadBit(ExtendedDeviceType.M, 100);
-
-Console.WriteLine($"X0 = {(x0 ? "ON" : "OFF")}");
-```
-
-### Related Functions
-
-- [`WriteBit()`](#writebit) - Write bit
-
----
-### `WriteBit()`
-
-```csharp
-public void WriteBit(ExtendedDeviceType type, ushort address, bool value){
-    int result = plc_client_write_discrete_single(_handle, (byte)type, address, (byte)(value ? 1 : 0));
-    if (result != 0)
-        throw new Exception($"Write bit to {AddressHelper.BuildAddress(type, address)} failed: {GetLastError()}");
-}
-```
-
-### Purpose
-
-- Writes a bit value to any writable bit device type using `ExtendedDeviceType`.
-
-### Parameters
-
-| Parameter | Type | Description |
-|---|---|---|
-| `type` | `ExtendedDeviceType` | Device type |
-| `address` | `ushort` | Device address |
-| `value` | `bool` | `true`=ON, `false`=OFF |
-
-### Throws
-
-- `Exception` - If write fails
-
-### Example
-
-```csharp
-client.WriteBit(ExtendedDeviceType.Y, 10, true);    // Y10 = ON
-client.WriteBit(ExtendedDeviceType.M, 100, false);  // M100 = OFF
-```
-
-### Related Functions
-- [`ReadBit()`](#readbit) - Read bit
-
----
-
-## Typed Operations (Device Type + Address)
 ### `ReadUInt16()`
 
 ```csharp
-public ushort ReadUInt16(ExtendedDeviceType type, ushort address){
-    ushort value;
-    int result = plc_client_read_register_ex(_handle, (uint)type, address, out value);
-    if (result != 0)
-        throw new Exception($"Read UInt16 from {AddressHelper.BuildAddress(type, address)} failed: {GetLastError()}");
-    return value;
-}
+public ushort ReadUInt16(ExtendedDeviceType type, ushort address);
 ```
 
-### Purpose
+#### Purpose
 
 - Reads a 16-bit unsigned value from any 16-bit device type.
 
-### Parameters
+#### Parameters
 
 | Parameter | Type | Description |
-|---|---|---|
-| `type` | `ExtendedDeviceType` | Device type |
+|-----------|------|-------------|
+| `type` | [`ExtendedDeviceType`](#extendeddevicetype) | Device type |
 | `address` | `ushort` | Device address |
 
-### Return Value
+#### Return Value
 
-- `ushort` - Read value
+- `ushort` — Read value.
 
-### Throws
+#### Throws
 
-- `Exception` - If read fails
+- `PlcException` — If read fails.
 
-### Example
+#### Notes
+
+- **Alignment:** `WX`, `WY`, `WM` require aligned addresses — see [Alignment Rule](#alignment-rule).
+
+#### Example
 
 ```csharp
-ushort d100 = client.ReadUInt16(ExtendedDeviceType.D, 100);
-ushort ws100 = client.ReadUInt16(ExtendedDeviceType.WS, 100);
-ushort rt50 = client.ReadUInt16(ExtendedDeviceType.RT, 50);
+ushort d100  = client.ReadUInt16(ExtendedDeviceType.D, 100);
+ushort ws96  = client.ReadUInt16(ExtendedDeviceType.WS, 96);
+ushort rt50  = client.ReadUInt16(ExtendedDeviceType.RT, 50);
 ```
 
-### Related Functions
+#### Related Functions
 
-- [`WriteUInt16()`](#writeuint16) - Write 16-bit
+- [`WriteUInt16()`](#writeuint16) — Write 16-bit unsigned
+- [`ReadInt16()`](#readint16) — Signed variant
+- [`ReadUInt16()` (string address)](#readuint16_str) — String-address overload
 
 ---
+
 ### `WriteUInt16()`
 
 ```csharp
-public void WriteUInt16(ExtendedDeviceType type, ushort address, ushort value){
-    int result = plc_client_write_register_ex(_handle, (uint)type, address, value);
-    if (result != 0)
-        throw new Exception($"Write UInt16 to {AddressHelper.BuildAddress(type, address)} failed: {GetLastError()}");
-}
+public void WriteUInt16(ExtendedDeviceType type, ushort address, ushort value);
 ```
 
-### Purpose
+#### Purpose
 
 - Writes a 16-bit unsigned value to any writable 16-bit device type.
 
-### Parameters
+#### Parameters
 
 | Parameter | Type | Description |
-|---|---|---|
-| `type` | `ExtendedDeviceType` | Device type |
+|-----------|------|-------------|
+| `type` | [`ExtendedDeviceType`](#extendeddevicetype) | Device type |
 | `address` | `ushort` | Device address |
 | `value` | `ushort` | Value to write |
 
-### Throws
+#### Throws
 
-- `Exception` - If write fails
+- `PlcException` — If write fails.
 
-### Example
+#### Notes
+
+- **Alignment:** `WY`, `WM` require aligned addresses — see [Alignment Rule](#alignment-rule).
+
+#### Example
 
 ```csharp
 client.WriteUInt16(ExtendedDeviceType.D, 200, 12345);
 client.WriteUInt16(ExtendedDeviceType.WS, 200, 5678);
 ```
 
-### Related Functions
+#### Related Functions
 
-- [`ReadUInt16()`](#readuint16) - Read 16-bit
+- [`ReadUInt16()`](#readuint16) — Read 16-bit unsigned
+- [`WriteInt16()`](#writeint16) — Signed variant
+- [`WriteUInt16()` (string address)](#writeuint16_str) — String-address overload
 
 ---
+
 ### `ReadInt16()`
+
 ```csharp
-public short ReadInt16(ExtendedDeviceType type, ushort address){
-    return (short)ReadUInt16(type, address);
-}
+public short ReadInt16(ExtendedDeviceType type, ushort address);
 ```
 
-### Purpose
-- Reads a 16-bit signed value from any 16-bit device type.
+#### Purpose
 
-### Parameters
-| Parameter	|   Type	            |   Description|
-|-----------|-----------------------|---------|   
-| `type`	    |   `ExtendedDeviceType`	|   Device type|   
-| `address`	|   `ushort`	            |   Device address|    
+- Reads a 16-bit signed value (via `(short)` cast of [`ReadUInt16()`](#readuint16)).
 
-### Return Value
-- `short` - Read value (-32768 to 32767)
+#### Parameters
 
-### Throws
-- `Exception` - If read fails
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `type` | [`ExtendedDeviceType`](#extendeddevicetype) | Device type |
+| `address` | `ushort` | Device address |
 
-### Example
+#### Return Value
+
+- `short` — Read value (signed).
+
+#### Throws
+
+- `PlcException` — If read fails.
+
+#### Example
+
 ```csharp
 short d100 = client.ReadInt16(ExtendedDeviceType.D, 100);
-short ws100 = client.ReadInt16(ExtendedDeviceType.WS, 100);
-
-Console.WriteLine($"D100 = {d100}");
-Console.WriteLine($"WS100 = {ws100}");
 ```
 
-### Related Functions
-- [`WriteInt16()`] - Write 16-bit signed
-- [`ReadUInt16()`] - Read 16-bit unsigned
+#### Related Functions
 
---- 
-###  `WriteInt16()`
-```csharp
-public void WriteInt16(ExtendedDeviceType type, ushort address, short value){
-    WriteUInt16(type, address, (ushort)value);
-}
-```
-
-### Purpose
-- Writes a 16-bit signed value to any writable 16-bit device type.
-
-### Parameters
-|   Parameter	|   Type	        |   Description|   
-|----------------|----------------|------------|
-|   `type`	|   `ExtendedDeviceType`	|   Device type|   
-|   `address`	|   `ushort`	            |   Device address|    
-|   `value`	|   `short`	            |   Value to write (-32768 to 32767)|  
-
-### Throws
-- `Exception` - If write fails
-
-### Example
-```csharp
-client.WriteInt16(ExtendedDeviceType.D, 200, -12345);
-client.WriteInt16(ExtendedDeviceType.WS, 200, -5678);
-```
-
-### Related Functions
-- [`ReadInt16()`](#readint16) - Read 16-bit signed
-- [`WriteUInt16()`](#writeuint16) - Write 16-bit unsigned
+- [`WriteInt16()`](#writeint16) — Write 16-bit signed
+- [`ReadUInt16()`](#readuint16) — Read 16-bit unsigned
 
 ---
+
+### `WriteInt16()`
+
+```csharp
+public void WriteInt16(ExtendedDeviceType type, ushort address, short value);
+```
+
+#### Purpose
+
+- Writes a 16-bit signed value (via `(ushort)` cast to [`WriteUInt16()`](#writeuint16)).
+
+#### Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `type` | [`ExtendedDeviceType`](#extendeddevicetype) | Device type |
+| `address` | `ushort` | Device address |
+| `value` | `short` | Value to write (signed) |
+
+#### Throws
+
+- `PlcException` — If write fails.
+
+#### Example
+
+```csharp
+client.WriteInt16(ExtendedDeviceType.D, 200, -12345);
+```
+
+#### Related Functions
+
+- [`ReadInt16()`](#readint16) — Read 16-bit signed
+- [`WriteUInt16()`](#writeuint16) — Write 16-bit unsigned
+
+---
+
+### `ReadRegistersEx()`
+
+```csharp
+public ushort[] ReadRegistersEx(ExtendedDeviceType type,
+                                ushort startAddress, ushort count);
+```
+
+#### Purpose
+
+- Batch reads multiple 16-bit values from any device type.
+
+#### Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `type` | [`ExtendedDeviceType`](#extendeddevicetype) | Device type |
+| `startAddress` | `ushort` | Starting address |
+| `count` | `ushort` | Number of values (1–64) |
+
+#### Return Value
+
+- `ushort[]` — Array of read values.
+
+#### Throws
+
+- `PlcException` — If read fails.
+
+#### Notes
+
+- **Alignment:** for `WX`, `WY`, `WM`, `startAddress` must be aligned — see [Alignment Rule](#alignment-rule).
+
+#### Example
+
+```csharp
+ushort[] values = client.ReadRegistersEx(ExtendedDeviceType.WS, 96, 5);
+for (int i = 0; i < 5; i++)
+    Console.WriteLine($"WS{96 + i} = {values[i]}");
+```
+
+#### Related Functions
+
+- [`WriteRegistersEx()`](#writeregistersex) — Batch write 16-bit
+- [`ReadRegisters32()`](#readregisters32) — Batch read 32-bit
+
+---
+
+### `WriteRegistersEx()`
+
+```csharp
+public void WriteRegistersEx(ExtendedDeviceType type,
+                             ushort startAddress, ushort[] values);
+```
+
+#### Purpose
+
+- Batch writes multiple 16-bit values to any device type.
+
+#### Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `type` | [`ExtendedDeviceType`](#extendeddevicetype) | Device type |
+| `startAddress` | `ushort` | Starting address |
+| `values` | `ushort[]` | Values to write |
+
+#### Throws
+
+- `PlcException` — If write fails.
+
+#### Notes
+
+- **Alignment:** for `WY`, `WM`, `startAddress` must be aligned — see [Alignment Rule](#alignment-rule).
+
+#### Example
+
+```csharp
+ushort[] values = { 111, 222, 333 };
+client.WriteRegistersEx(ExtendedDeviceType.RT, 48, values);
+```
+
+#### Related Functions
+
+- [`ReadRegistersEx()`](#readregistersex) — Batch read 16-bit
+- [`WriteRegisters32()`](#writeregisters32) — Batch write 32-bit
+
+---
+
+### 32-bit Register Operations
+
 ### `ReadUInt32()`
 
 ```csharp
-public uint ReadUInt32(ExtendedDeviceType type, ushort address){
-    uint value;
-    int result = plc_client_read_register_32(_handle, (uint)type, address, out value);
-    if (result != 0)
-        throw new Exception($"Read UInt32 from {AddressHelper.BuildAddress(type, address)} failed: {GetLastError()}");
-    return value;
-}
+public uint ReadUInt32(ExtendedDeviceType type, ushort address);
 ```
 
-### Purpose
+#### Purpose
 
 - Reads a 32-bit unsigned value from any 32-bit device type.
 
-### Parameters
+#### Parameters
 
 | Parameter | Type | Description |
-|---|---|---|
-| `type` | `ExtendedDeviceType` | Device type |
+|-----------|------|-------------|
+| `type` | [`ExtendedDeviceType`](#extendeddevicetype) | Device type |
 | `address` | `ushort` | Device address |
 
-### Return Value
+#### Return Value
 
-- `uint` - Read value
+- `uint` — Read value.
 
-### Throws
+#### Throws
 
-- `Exception` - If read fails
+- `PlcException` — If read fails.
 
-### Example
+#### Notes
+
+- **ASCII wire semantics:** in the ASCII assembly, `ReadUInt32()` reaches `plc_client_read_register_32()`, which sends CMD 46H with `NUM=01` on the literal `DDn`/`DRn`/`DFn` address. The binary assembly uses `NUM=02` on the same address. Both produce identical results — handled transparently by the C library (see [`plc_client`](../client_lib/plc_client.md)).
+- **Alignment:** `DWX`, `DWY`, `DWM` require aligned addresses — see [Alignment Rule](#alignment-rule).
+
+#### Example
 
 ```csharp
 uint dd100 = client.ReadUInt32(ExtendedDeviceType.DD, 100);
 uint dr200 = client.ReadUInt32(ExtendedDeviceType.DR, 200);
 ```
 
-### Related Functions
+#### Related Functions
 
-- [`WriteUInt32()`](#writeuint32) - Write 32-bit
+- [`WriteUInt32()`](#writeuint32) — Write 32-bit unsigned
+- [`ReadInt32()`](#readint32) — Signed variant
+- [`ReadUInt32()` (string address)](#readuint32_str) — String-address overload
 
 ---
+
 ### `WriteUInt32()`
 
 ```csharp
-public void WriteUInt32(ExtendedDeviceType type, ushort address, uint value){
-    int result = plc_client_write_register_32(_handle, (uint)type, address, value);
-    if (result != 0)
-        throw new Exception($"Write UInt32 to {AddressHelper.BuildAddress(type, address)} failed: {GetLastError()}");
-}
+public void WriteUInt32(ExtendedDeviceType type, ushort address, uint value);
 ```
 
-### Purpose
+#### Purpose
 
-- Writes a 32-bit unsigned value to any writable 32-bit device type.
+- Writes a 32-bit unsigned value.
 
-### Parameters
+#### Parameters
 
 | Parameter | Type | Description |
-|---|---|---|
-| `type` | `ExtendedDeviceType` | Device type |
+|-----------|------|-------------|
+| `type` | [`ExtendedDeviceType`](#extendeddevicetype) | Device type |
 | `address` | `ushort` | Device address |
 | `value` | `uint` | Value to write |
 
-### Throws
-- `Exception` - If write fails
+#### Throws
 
-### Example
+- `PlcException` — If write fails.
+
+#### Notes
+
+- **ASCII wire semantics:** same as [`ReadUInt32()`](#readuint32) — internally ASCII `NUM=01` + 8 hex chars; binary `NUM=02` + 4 bytes.
+- **Alignment:** `DWY`, `DWM` require aligned addresses — see [Alignment Rule](#alignment-rule).
+
+#### Example
 
 ```csharp
 client.WriteUInt32(ExtendedDeviceType.DD, 300, 0x12345678);
 client.WriteUInt32(ExtendedDeviceType.DR, 400, 0xAABBCCDD);
 ```
 
-### Related Functions
+#### Related Functions
 
-- [`ReadUInt32()`](#readuint32) - Read 32-bit
+- [`ReadUInt32()`](#readuint32) — Read 32-bit unsigned
+- [`WriteInt32()`](#writeint32) — Signed variant
+- [`WriteUInt32()` (string address)](#writeuint32_str) — String-address overload
 
 ---
+
 ### `ReadInt32()`
+
 ```csharp
-public int ReadInt32(ExtendedDeviceType type, ushort address){
-    return (int)ReadUInt32(type, address);
-}
+public int ReadInt32(ExtendedDeviceType type, ushort address);
 ```
 
-### Purpose
-- Reads a 32-bit signed value from any 32-bit device type.
+#### Purpose
 
-### Parameters
-|   Parameter	|   Type	|   Description|   
-|---------------|--------------|----------|
-|   `type`	|   `ExtendedDeviceType`	|   Device type|   
-|   `address`	|   `ushort`	|   Device address|    
+- Reads a 32-bit signed value (via `(int)` cast of [`ReadUInt32()`](#readuint32)).
 
-### Return Value
-- `int` - Read value (-2147483648 to 2147483647)
+#### Return Value
 
-### Throws
-- `Exception` - If read fails
+- `int` — Read value (signed).
 
-### Example
+#### Example
+
 ```csharp
 int dd100 = client.ReadInt32(ExtendedDeviceType.DD, 100);
-int dr200 = client.ReadInt32(ExtendedDeviceType.DR, 200);
-
-Console.WriteLine($"DD100 = {dd100}");
-Console.WriteLine($"DR200 = {dr200}");
 ```
 
-### Related Functions
-- [`WriteInt32()`](#writeint32) - Write 32-bit signed
-- [`ReadUInt32()`](#readuint32) - Read 32-bit unsigned
+#### Related Functions
+
+- [`WriteInt32()`](#writeint32) — Write 32-bit signed
+- [`ReadUInt32()`](#readuint32) — Read 32-bit unsigned
 
 ---
+
 ### `WriteInt32()`
+
 ```csharp
-public void WriteInt32(ExtendedDeviceType type, ushort address, int value){
-    WriteUInt32(type, address, (uint)value);
-}
+public void WriteInt32(ExtendedDeviceType type, ushort address, int value);
 ```
 
-### Purpose
-- Writes a 32-bit signed value to any writable 32-bit device type.
+#### Purpose
 
-### Parameters
-|   Parameter	|   Type	|   Description| 
-|--------------|-----------|-------------|
-|   `type`	|   `ExtendedDeviceType`	|   Device type|   
-|   `address`	|   `ushort`	|   Device address|    
-|   `value`	|   `int`	|   Value to write|    
+- Writes a 32-bit signed value (via `(uint)` cast to [`WriteUInt32()`](#writeuint32)).
 
-### Throws
-Exception - If write fails
+#### Example
 
-### Example
-csharp
+```csharp
 client.WriteInt32(ExtendedDeviceType.DD, 300, -12345678);
-client.WriteInt32(ExtendedDeviceType.DR, 400, -98765432);
+```
 
-### Related Functions
-ReadInt32() - Read 32-bit signed
-WriteUInt32() - Write 32-bit unsigned
+#### Related Functions
+
+- [`ReadInt32()`](#readint32) — Read 32-bit signed
+- [`WriteUInt32()`](#writeuint32) — Write 32-bit unsigned
 
 ---
+
+### `ReadRegisters32()`
+
+```csharp
+public uint[] ReadRegisters32(ExtendedDeviceType type,
+                              ushort startAddress, ushort count);
+```
+
+#### Purpose
+
+- Batch reads multiple 32-bit values from any 32-bit device type.
+
+#### Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `type` | [`ExtendedDeviceType`](#extendeddevicetype) | Device type |
+| `startAddress` | `ushort` | Starting address |
+| `count` | `ushort` | Number of values (1–32) |
+
+#### Return Value
+
+- `uint[]` — Array of read values.
+
+#### Throws
+
+- `PlcException` — If read fails.
+
+#### Notes
+
+- **ASCII build:** the C library loops one frame per element (`NUM=01` on each `DDn`). The binary assembly uses a single frame with `NUM = count * 2`. Results are identical.
+- **Alignment:** for `DWX`, `DWY`, `DWM`, `startAddress` must be aligned — see [Alignment Rule](#alignment-rule).
+
+#### Example
+
+```csharp
+uint[] values = client.ReadRegisters32(ExtendedDeviceType.DD, 100, 4);
+for (int i = 0; i < 4; i++)
+    Console.WriteLine($"DD{100 + i} = {values[i]} (0x{values[i]:X8})");
+```
+
+#### Related Functions
+
+- [`WriteRegisters32()`](#writeregisters32) — Batch write 32-bit
+- [`ReadRegistersEx()`](#readregistersex) — Batch read 16-bit
+
+---
+
+### `WriteRegisters32()`
+
+```csharp
+public void WriteRegisters32(ExtendedDeviceType type,
+                             ushort startAddress, uint[] values);
+```
+
+#### Purpose
+
+- Batch writes multiple 32-bit values to any 32-bit device type.
+
+#### Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `type` | [`ExtendedDeviceType`](#extendeddevicetype) | Device type |
+| `startAddress` | `ushort` | Starting address |
+| `values` | `uint[]` | Values to write |
+
+#### Throws
+
+- `PlcException` — If write fails.
+
+#### Notes
+
+- **ASCII build:** same as [`ReadRegisters32()`](#readregisters32).
+- **Alignment:** for `DWY`, `DWM`, `startAddress` must be aligned — see [Alignment Rule](#alignment-rule).
+
+#### Example
+
+```csharp
+uint[] values = { 0x11111111, 0x22222222, 0x33333333 };
+client.WriteRegisters32(ExtendedDeviceType.DD, 200, values);
+```
+
+#### Related Functions
+
+- [`ReadRegisters32()`](#readregisters32) — Batch read 32-bit
+- [`WriteRegistersEx()`](#writeregistersex) — Batch write 16-bit
+
+---
+
+### Float Operations (IEEE 754)
+
 ### `ReadFloat()`
 
 ```csharp
-public float ReadFloat(ExtendedDeviceType type, ushort address){
-    uint intValue = ReadUInt32(type, address);
-    return BitConverter.Int32BitsToSingle((int)intValue);
-}
+public float ReadFloat(ExtendedDeviceType type, ushort address);
 ```
 
-### Purpose
+#### Purpose
 
 - Reads an IEEE 754 float value from any 32-bit device type.
 
-### Parameters
+#### Parameters
 
 | Parameter | Type | Description |
-|---|---|---|
-| `type` | `ExtendedDeviceType` | Device type |
+|-----------|------|-------------|
+| `type` | [`ExtendedDeviceType`](#extendeddevicetype) | Device type |
 | `address` | `ushort` | Device address |
 
-### Return Value
+#### Return Value
 
-- `float` - Read float value
+- `float` — Read float value.
 
-### Throws
+#### Throws
 
-- `Exception` - If read fails
+- `PlcException` — If read fails.
 
-### Example
+#### Notes
+
+- **ASCII wire semantics:** inherits the wire behaviour of [`ReadUInt32()`](#readuint32) — internally ASCII `NUM=01`; binary `NUM=02`.
+- **Alignment:** `DWX`, `DWY`, `DWM` require aligned addresses — see [Alignment Rule](#alignment-rule).
+
+#### Example
 
 ```csharp
-// Most common use case - DR as float
-float pressure = client.ReadFloat(ExtendedDeviceType.DR, 100);
+float pressure    = client.ReadFloat(ExtendedDeviceType.DR, 100);
 float temperature = client.ReadFloat(ExtendedDeviceType.DD, 200);
-
 Console.WriteLine($"Pressure = {pressure:F2} kPa");
 ```
 
-### Related Functions
+#### Related Functions
 
-- [`WriteFloat()`](#writefloat) - Write float
+- [`WriteFloat()`](#writefloat) — Write float
+- [`ReadFloat()` (string address)](#readfloat_str) — String-address overload
 
 ---
+
 ### `WriteFloat()`
 
 ```csharp
-public void WriteFloat(ExtendedDeviceType type, ushort address, float value){
-    WriteUInt32(type, address, (uint)BitConverter.SingleToInt32Bits(value));
-}
+public void WriteFloat(ExtendedDeviceType type, ushort address, float value);
 ```
 
-### Purpose
+#### Purpose
+
 - Writes an IEEE 754 float value to any writable 32-bit device type.
 
-### Parameters
+#### Parameters
 
 | Parameter | Type | Description |
-|---|---|---|
-| `type` | `ExtendedDeviceType` | Device type |
+|-----------|------|-------------|
+| `type` | [`ExtendedDeviceType`](#extendeddevicetype) | Device type |
 | `address` | `ushort` | Device address |
 | `value` | `float` | Float value to write |
 
-### Throws
-- `Exception` - If write fails
+#### Throws
 
-### Example
+- `PlcException` — If write fails.
+
+#### Notes
+
+- **ASCII wire semantics:** inherits the wire behaviour of [`WriteUInt32()`](#writeuint32).
+- **Alignment:** `DWY`, `DWM` require aligned addresses — see [Alignment Rule](#alignment-rule).
+
+#### Example
 
 ```csharp
 client.WriteFloat(ExtendedDeviceType.DR, 200, 123.456f);
 client.WriteFloat(ExtendedDeviceType.DD, 300, 3.14159f);
 ```
 
-### Related Functions
-- [`ReadFloat()`](#readfloat) - Read float
+#### Related Functions
 
-----
+- [`ReadFloat()`](#readfloat) — Read float
+- [`WriteFloat()` (string address)](#writefloat_str) — String-address overload
 
-## Typed Operations (Marshal)
+---
 
-### `ReadUInt32Typed()`
+### Discrete Operations
+
+### `ReadBit()`
 
 ```csharp
-public uint ReadUInt32Typed(string address){
-    IntPtr ptr = Marshal.AllocHGlobal(4);
-    try
-    {
-        int result = plc_client_read_typed(_handle, address, (int)DataType.DWORD, ptr);
-        if (result != 0)
-            throw new Exception($"Read UInt32 from {address} failed: {GetLastError()}");
-        return (uint)Marshal.PtrToStructure(ptr, typeof(uint));
-    }
-    finally
-    {
-        Marshal.FreeHGlobal(ptr);
-    }
-}
+public bool ReadBit(ExtendedDeviceType type, ushort address);
 ```
 
-### Purpose
+#### Purpose
 
-- Reads a 32-bit unsigned value using the typed API with Marshal.
+- Reads a single bit using `ExtendedDeviceType` — a thin wrapper over [`ReadDiscrete()`](#readdiscrete).
 
-### Parameters
+#### Parameters
 
 | Parameter | Type | Description |
-|---|---|---|
-| `address` | `string` | String address |
-
-### Return Value
-
-- `uint` - Read value
-
-### Throws
-
-- `Exception` - If read fails
-
-### Example
-
-```csharp
-uint value = client.ReadUInt32Typed("DD100");
-Console.WriteLine($"DD100 = {value}");
-```
-
-### Related Functions
-
-- [`WriteUInt32Typed()`](#writeuint32typed) - Write 32-bit via typed API
-
----
-### `WriteUInt32Typed()`
-
-```csharp
-public void WriteUInt32Typed(string address, uint value){
-    IntPtr ptr = Marshal.AllocHGlobal(4);
-    try
-    {
-        Marshal.StructureToPtr(value, ptr, false);
-        int result = plc_client_write_typed(_handle, address, (int)DataType.DWORD, ptr);
-        if (result != 0)
-            throw new Exception($"Write UInt32 to {address} failed: {GetLastError()}");
-    }
-    finally
-    {
-        Marshal.FreeHGlobal(ptr);
-    }
-}
-```
-
-### Purpose
-
-- Writes a 32-bit unsigned value using the typed API with Marshal.
-
-### Parameters
-
-| Parameter | Type | Description |
-|---|---|---|
-| `address` | `string` | String address |
-| `value` | `uint` | Value to write |
-
-### Throws
-
--  `Exception` - If write fails
-
-### Example
-
-```csharp
-client.WriteUInt32Typed("DD300", 0x12345678);
-```
-
-### Related Functions
-
-- [`ReadUInt32Typed()`](#readuint32typed) - Read 32-bit via typed API
-
----
-### `ReadUInt16Typed()`
-```csharp
-public ushort ReadUInt16Typed(string address){
-    IntPtr ptr = Marshal.AllocHGlobal(2);
-    try
-    {
-        int result = plc_client_read_typed(_handle, address, (int)DataType.WORD, ptr);
-        if (result != 0)
-            throw new Exception($"Read UInt16 from {address} failed: {GetLastError()}");
-        return (ushort)Marshal.PtrToStructure(ptr, typeof(ushort));
-    }
-    finally
-    {
-        Marshal.FreeHGlobal(ptr);
-    }
-}
-```
-
-### Purpose
-- Reads a 16-bit unsigned value using the typed API with Marshal.
-
-### Parameters
-| Parameter   | Type      | Description      |
-|-------------|-----------|------------------|
-| `address`   | `string`  | String address   |
-
-### Return Value
-- `ushort` - Read value
-
-### Throws
-- `Exception` - If read fails
-
-### Example
-```csharp
-ushort value = client.ReadUInt16Typed("D100");
-Console.WriteLine($"D100 = {value}");
-```
-
-### Related Functions
-- [`WriteUInt16Typed()`](#writeuint16typed) - Write 16-bit via typed API
-
----
-### `WriteUInt16Typed()`
-```csharp
-public void WriteUInt16Typed(string address, ushort value){
-    IntPtr ptr = Marshal.AllocHGlobal(2);
-    try
-    {
-        Marshal.StructureToPtr(value, ptr, false);
-        int result = plc_client_write_typed(_handle, address, (int)DataType.WORD, ptr);
-        if (result != 0)
-            throw new Exception($"Write UInt16 to {address} failed: {GetLastError()}");
-    }
-    finally
-    {
-        Marshal.FreeHGlobal(ptr);
-    }
-}
-```
-
-### Purpose
-- Writes a 16-bit unsigned value using the typed API with Marshal.
-
-### Parameters
-| Parameter   | Type      | Description      |
-|-------------|-----------|------------------|
-| `address`   | `string`  | String address   |
-| `value`     | `ushort`  | Value to write   |
-
-### Throws
-- `Exception` - If write fails
-
-### Example
-```csharp
-client.WriteUInt16Typed("D200", 12345);
-```
-
-### Related Functions
-- [`ReadUInt16Typed()`](#readuint16typed) - Read 16-bit via typed API
-
----
-### `ReadBitTyped()`
-``` csharp
-public bool ReadBitTyped(string address){
-    IntPtr ptr = Marshal.AllocHGlobal(1);
-    try
-    {
-        int result = plc_client_read_typed(_handle, address, (int)DataType.BIT, ptr);
-        if (result != 0)
-            throw new Exception($"Read bit from {address} failed: {GetLastError()}");
-        byte value = (byte)Marshal.PtrToStructure(ptr, typeof(byte));
-        return value != 0;
-    }
-    finally
-    {
-        Marshal.FreeHGlobal(ptr);
-    }
-}
-```
-
-### Purpose
-- Reads a bit value using the typed API with Marshal.
-
-### Parameters
-| Parameter   | Type      | Description                          |
-|-------------|-----------|--------------------------------------|
-| `address`   | `string`  | String address (e.g., "X0", "Y10")   |
-
-### Return Value
-- `bool` - true if ON, false if OFF
-
-### Throws
-- `Exception` - If read fails
-
-### Example
-```csharp
-bool x0 = client.ReadBitTyped("X0");
-bool y10 = client.ReadBitTyped("Y10");
-
-Console.WriteLine($"X0 = {(x0 ? "ON" : "OFF")}");
-```
-
-### Related Functions
-- [`WriteBitTyped()`](#writebittyped) - Write bit via typed API
-
-----
-### `WriteBitTyped()`
-```csharp
-public void WriteBitTyped(string address, bool value){
-    IntPtr ptr = Marshal.AllocHGlobal(1);
-    try
-    {
-        byte val = (byte)(value ? 1 : 0);
-        Marshal.StructureToPtr(val, ptr, false);
-        int result = plc_client_write_typed(_handle, address, (int)DataType.BIT, ptr);
-        if (result != 0)
-            throw new Exception($"Write bit to {address} failed: {GetLastError()}");
-    }
-    finally
-    {
-        Marshal.FreeHGlobal(ptr);
-    }
-}
-```
-
-### Purpose
-- Writes a bit value using the typed API with Marshal.
-
-### Parameters
-| Parameter   | Type      | Description             |
-|-------------|-----------|-------------------------|
-| `address`   | `string`  | String address          |
-| `value`     | `bool`    | true=ON, false=OFF      |
-
-### Throws
-- `Exception` - If write fails
-
-### Example
-```csharp
-client.WriteBitTyped("Y10", true);    // Y10 = ON
-client.WriteBitTyped("M100", false);  // M100 = OFF
-```
-
-### Related Functions
-- [`ReadBitTyped()`](#readbittyped) - Read bit via typed API
-
----
-
-## String Address Operations
-### ReadUInt16()_str
-```csharp
-public ushort ReadUInt16(string address){
-    uint value;
-    int result = plc_client_read_string(_handle, address, out value);
-    if (result != 0)
-        throw new Exception($"Read {address} failed: {GetLastError()}");
-    return value;
-}
-```
-
-### Purpose
-- Reads a 16-bit unsigned value from any device type using a string address.
-
-### Parameters
-| Parameter   | Type      | Description        |
-|-------------|-----------|--------------------|
-| `address`   | `string`  | String address     |
-
-### Return Value
-- `ushort` - Read value
-
-### Throws
-- `Exception` - If read fails
-
-### Example
-```csharp
-ushort d100 = client.ReadUInt16("D100");
-ushort ws100 = client.ReadUInt16("WS100");
-
-Console.WriteLine($"D100 = {d100}");
-```
-### Related Functions
-- [`WriteUInt16()_str`](#writeuint16_str) - Write 16-bit via string
-
----
-
-### `WriteUInt16()_str`
-```csharp
-public void WriteUInt16(string address, ushort value){
-    int result = plc_client_write_string(_handle, address, value);
-    if (result != 0)
-        throw new Exception($"Write {address} failed: {GetLastError()}");
-}
-```
-
-### Purpose
-- Writes a 16-bit unsigned value to any device type using a string address.
-
-### Parameters
-| Parameter   | Type      | Description        |
-|-------------|-----------|--------------------|
-| `address`   | `string`  | String address     |
-| `value`     | `ushort`  | Value to write     |
-
-### Throws
-- `Exception` - If write fails
-
-### Example
-```csharp
-client.WriteUInt16("D200", 12345);
-client.WriteUInt16("WS200", 5678);
-```
-
-### Related Functions
-- [`ReadUInt16()_str`](#readuint16_str) - Read 16-bit via string
-
----
-
-### `ReadUInt32()_str`
-```csharp
-public uint ReadUInt32(string address){
-    uint value;
-    int result = plc_client_read_string(_handle, address, out value);
-    if (result != 0)
-        throw new Exception($"Read {address} failed: {GetLastError()}");
-    return value;
-}
-```
-
-### Purpose
-- Reads a 32-bit unsigned value from any device type using a string address.
-
-### Parameters
-| Parameter   | Type      | Description        |
-|-------------|-----------|--------------------|
-| `address`   | `string`  | String address     |
-
-### Return Value
-- `uint` - Read value
-
-### Throws
-- `Exception` - If read fails
-
-### Example
-```csharp
-uint dd100 = client.ReadUInt32("DD100");
-uint dr200 = client.ReadUInt32("DR200");
-
-Console.WriteLine($"DD100 = {dd100} (0x{dd100:X8})");
-```
-
-### Related Functions
-- [`WriteUInt32()_str`](#writeuint32_str) - Write 32-bit via string
-
----
-
-### `WriteUInt32()_str`
-```csharp
-public void WriteUInt32(string address, uint value){
-    int result = plc_client_write_string(_handle, address, value);
-    if (result != 0)
-        throw new Exception($"Write {address} failed: {GetLastError()}");
-}
-```
-
-### Purpose
-- Writes a 32-bit unsigned value to any device type using a string address.
-
-### Parameters
-| Parameter   | Type      | Description        |
-|-------------|-----------|--------------------|
-| `address`   | `string`  | String address     |
-| `value`     | `uint`    | Value to write     |
-
-### Throws
-- `Exception` - If write fails
-
-### Example
-```csharp
-client.WriteUInt32("DD300", 0x12345678);
-client.WriteUInt32("DR400", 0xAABBCCDD);
-```
-
-### Related Functions
-- [`ReadUInt32()_str`](#readuint32_str) - Read 32-bit via string
-
----
-### `ReadFloat()_str`
-```csharp
-public float ReadFloat(string address){
-    IntPtr ptr = Marshal.AllocHGlobal(4);
-    try
-    {
-        int result = plc_client_read_typed(_handle, address, (int)DataType.FLOAT, ptr);
-        if (result != 0)
-            throw new Exception($"Read float from {address} failed: {GetLastError()}");
-                return (float)Marshal.PtrToStructure(ptr, typeof(float));
-    }
-    finally
-    {
-        Marshal.FreeHGlobal(ptr);
-    }
-}
-```
-
-### Purpose
-- Reads an IEEE 754 float value from any 32-bit device type using a string address.
-
-### Parameters
-| Parameter   | Type      | Description                          |
-|-------------|-----------|--------------------------------------|
-| `address`   | `string`  | String address (e.g., "DR100")       |
-
-### Return Value
-- `float` - Read float value
-
-### Throws
-- `Exception` - If read fails
-
-### Example
-```csharp
-// Most common use case - DR as float
-float pressure = client.ReadFloat("DR100");
-float temperature = client.ReadFloat("DD200");
-
-Console.WriteLine($"Pressure = {pressure:F2} kPa");
-```
-
-### Related Functions
-- [`WriteFloat()_str`](#writefloat_str) - Write float via string
-
-----
-### `WriteFloat()_str`
-```csharp
-public void WriteFloat(string address, float value){
-    IntPtr ptr = Marshal.AllocHGlobal(4);
-    try
-    {
-        Marshal.StructureToPtr(value, ptr, false);
-        int result = plc_client_write_typed(_handle, address, (int)DataType.FLOAT, ptr);
-        if (result != 0)
-            throw new Exception($"Write float to {address} failed: {GetLastError()}");
-    }
-    finally
-    {
-        Marshal.FreeHGlobal(ptr);
-    }
-}
-```
-
-### Purpose
-- Writes an IEEE 754 float value to any writable 32-bit device type using a string address.
-
-### Parameters
-| Parameter   | Type      | Description        |
-|-------------|-----------|--------------------|
-| `address`   | `string`  | String address     |
-| `value`     | `float`   | Float value to write |
-### Throws
-- `Exception` - If write fails
-
-### Example
-```csharp
-client.WriteFloat("DR200", 123.456f);
-client.WriteFloat("DD300", 3.14159f);
-client.WriteFloat("DF400", -987.654f);
-```
-
-### Related Functions
-- [`ReadFloat()_str`](#readfloat_str) - Read float via string
-
----
-### `ReadBit()_str`
-```csharp
-public bool ReadBit(string address)
-```
-
-### Purpose
-- Reads a bit value from any bit device type using a string address.
-
-### Parameters
-| Parameter   | Type      | Description                          |
-|-------------|-----------|--------------------------------------|
-| `address`   | `string`  | String address (e.g., "X0", "Y10")   |
-
-### Return Value
-- `bool` - true if ON, false if OFF
-
-### Throws
-- `Exception` - If read fails
-
-### Example
-```csharp
-bool x0 = client.ReadBit("X0");
-bool y10 = client.ReadBit("Y10");
-bool m100 = client.ReadBit("M100");
-
-Console.WriteLine($"X0 = {(x0 ? "ON" : "OFF")}");
-```
-
-### Related Functions
-- [`WriteBit()_str`](#writebit_str) - Write bit via string
-
----
-### `WriteBit()_str` 
-```csharp
-public void WriteBit(string address, bool value)
-```
-
-### Purpose
-- Writes a bit value to any writable bit device type using a string address.
-
-### Parameters
-| Parameter   | Type      | Description             |
-|-------------|-----------|-------------------------|
-| `address`   | `string`  | String address          |
-| `value`     | `bool`    | true=ON, false=OFF      |
-
-### Throws
-- `Exception` - If write fails
-
-### Example
-```csharp
-client.WriteBit("Y10", true);    // Y10 = ON
-client.WriteBit("M100", false);  // M100 = OFF
-```
-
-### Related Functions
-- [`ReadBit()_str`](#readbit_str) - Read bit via string
-
----
-
-## PLC Control
-### `GetSystemStatus()`
-
-```csharp
-public SystemStatus GetSystemStatus(){
-    SystemStatus status;
-    int result = plc_client_get_system_status(_handle, out status);
-    if (result != 0)
-        throw new Exception($"Get system status failed: {GetLastError()}");
-    return status;
-}
-```
-
-### Purpose
-
-- Reads the PLC system status.
-
-### Parameters
-
-- None.
-
-### Return Value
-
-- `SystemStatus` - Structure containing all status fields
-
-### Throws
-
-- `Exception` - If read fails
-
-### Example
-
-```csharp
-SystemStatus status = client.GetSystemStatus();
-
-Console.WriteLine($"RUN: {(status.IsRunning ? "RUNNING" : "STOPPED")}");
-Console.WriteLine($"Battery: {(status.BatteryLow ? "LOW" : "OK")}");
-Console.WriteLine($"SD Card: {(status.MemoryCardPresent ? "Present" : "None")}");
-Console.WriteLine($"WDT: {(status.WatchdogTimeout ? "TIMEOUT" : "OK")}");
-
-// Or use ToString()
-Console.WriteLine(status.ToString());
-```
-
-### Related Functions
-
-- [`SetRunStop()`](#setrunstop) - Control RUN/STOP
-
----
-### `SetRunStop()`
-
-```csharp
-public void SetRunStop(bool run){
-    int result = plc_client_set_run_stop(_handle, (byte)(run ? 1 : 0));
-    if (result != 0)
-        throw new Exception($"Set RUN/STOP failed: {GetLastError()}");
-}
-```
-
-### Purpose
-- Controls PLC execution state (RUN or STOP).
-
-### Parameters
-
-| Parameter | Type | Description |
-|---|---|---|
-| `run` | `bool` | `true`=RUN, `false`=STOP |
-
-### Throws
-
-- `Exception` - If command fails
-
-###  ⚠️ **Warning**: **Use this function with caution! Stopping a PLC will halt program execution.*
-
-### Example
-
-```csharp
-// Stop PLC
-client.SetRunStop(false);
-Console.WriteLine("PLC STOPPED");
-
-// Run PLC
-client.SetRunStop(true);
-Console.WriteLine("PLC RUNNING");
-```
-
-### Related Functions
-
-- [`GetSystemStatus()`](#getsystemstatus) - Read current state
-
----
-### `ControlDiscrete()`
-
-```csharp
-public void ControlDiscrete(DeviceType deviceType, ushort address, DiscreteAction action){
-    int result = plc_client_control_discrete(_handle, (byte)deviceType, address, (byte)action);
-    if (result != 0)
-        throw new Exception($"Control discrete failed: {GetLastError()}");
-}
-```
-
-### Purpose
-
-- Performs single discrete control operations (ENABLE, DISABLE, SET, RESET).
-
-### Parameters
-
-| Parameter | Type | Description |
-|---|---|---|
-| `deviceType` | `DeviceType` | Device type |
+|-----------|------|-------------|
+| `type` | [`ExtendedDeviceType`](#extendeddevicetype) | Bit device type |
 | `address` | `ushort` | Device address |
-| `action` | `DiscreteAction` | Control action |
 
-### Throws
+#### Return Value
 
-- `Exception` - If command fails
+- `bool` — `true` if ON, `false` if OFF.
 
-### Example
+#### Example
 
 ```csharp
-// Enable Y10 (Force ON)
-client.ControlDiscrete(DeviceType.Y, 10, DiscreteAction.Enable);
-
-// Disable Y10 (Force OFF)
-client.ControlDiscrete(DeviceType.Y, 10, DiscreteAction.Disable);
+bool x0 = client.ReadBit(ExtendedDeviceType.X, 0);
 ```
 
-### Related Functions
+#### Related Functions
 
-- [`ReadEnableStatus()`](#readenablestatus) - Read enable status
+- [`WriteBit()`](#writebit) — Write bit
+- [`ReadBit()` (string address)](#readbit_str) — String-address overload
 
 ---
+
+### `WriteBit()`
+
+```csharp
+public void WriteBit(ExtendedDeviceType type, ushort address, bool value);
+```
+
+#### Purpose
+
+- Writes a single bit using `ExtendedDeviceType` — a thin wrapper over [`WriteDiscrete()`](#writediscrete).
+
+#### Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `type` | [`ExtendedDeviceType`](#extendeddevicetype) | Bit device type |
+| `address` | `ushort` | Device address |
+| `value` | `bool` | `true` = ON, `false` = OFF |
+
+#### Example
+
+```csharp
+client.WriteBit(ExtendedDeviceType.Y, 10, true);
+```
+
+#### Related Functions
+
+- [`ReadBit()`](#readbit) — Read bit
+- [`WriteBit()` (string address)](#writebit_str) — String-address overload
+
+---
+
+### `ReadDiscrete()`
+
+```csharp
+public bool ReadDiscrete(DeviceType type, ushort address);
+```
+
+#### Purpose
+
+- Reads a single bit using the byte-sized [`DeviceType`](#devicetype) enum.
+
+#### Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `type` | [`DeviceType`](#devicetype) | Bit device type |
+| `address` | `ushort` | Device address |
+
+#### Return Value
+
+- `bool` — `true` if ON, `false` if OFF.
+
+#### Throws
+
+- `PlcException` — If operation fails.
+
+#### Example
+
+```csharp
+bool y10 = client.ReadDiscrete(DeviceType.Y, 10);
+```
+
+#### Related Functions
+
+- [`WriteDiscrete()`](#writediscrete) — Write bit
+- [`ReadDiscreteBatch()`](#readdiscretebatch) — Batch read bits
+
+---
+
+### `WriteDiscrete()`
+
+```csharp
+public void WriteDiscrete(DeviceType type, ushort address, bool value);
+```
+
+#### Purpose
+
+- Writes a single bit using the byte-sized [`DeviceType`](#devicetype) enum.
+
+#### Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `type` | [`DeviceType`](#devicetype) | Bit device type |
+| `address` | `ushort` | Device address |
+| `value` | `bool` | `true` = ON, `false` = OFF |
+
+#### Throws
+
+- `PlcException` — If operation fails.
+
+#### Example
+
+```csharp
+client.WriteDiscrete(DeviceType.M, 100, false);
+```
+
+#### Related Functions
+
+- [`ReadDiscrete()`](#readdiscrete) — Read bit
+- [`WriteDiscreteBatch()`](#writediscretebatch) — Batch write bits
+
+---
+
+### `ReadDiscreteBatch()`
+
+```csharp
+public byte[] ReadDiscreteBatch(DeviceType type,
+                                ushort startAddress, ushort count);
+```
+
+#### Purpose
+
+- Batch reads multiple bits.
+
+#### Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `type` | [`DeviceType`](#devicetype) | Device type |
+| `startAddress` | `ushort` | Starting address |
+| `count` | `ushort` | Number of bits (1–256) |
+
+#### Return Value
+
+- `byte[]` — Array of `0` / `1`.
+
+#### Example
+
+```csharp
+byte[] values = client.ReadDiscreteBatch(DeviceType.Y, 0, 8);
+Console.Write("Y0-Y7: ");
+foreach (var v in values) Console.Write(v);
+Console.WriteLine();
+```
+
+#### Related Functions
+
+- [`WriteDiscreteBatch()`](#writediscretebatch) — Batch write bits
+- [`ReadDiscrete()`](#readdiscrete) — Single bit read
+
+---
+
+### `WriteDiscreteBatch()`
+
+```csharp
+public void WriteDiscreteBatch(DeviceType type,
+                               ushort startAddress, byte[] values);
+```
+
+#### Purpose
+
+- Batch writes multiple bits.
+
+#### Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `type` | [`DeviceType`](#devicetype) | Device type |
+| `startAddress` | `ushort` | Starting address |
+| `values` | `byte[]` | Values (`0` / `1`) |
+
+#### Example
+
+```csharp
+byte[] pattern = { 1, 0, 1, 0, 1, 0, 1, 0 };
+client.WriteDiscreteBatch(DeviceType.Y, 0, pattern);
+```
+
+#### Related Functions
+
+- [`ReadDiscreteBatch()`](#readdiscretebatch) — Batch read bits
+- [`WriteDiscrete()`](#writediscrete) — Single bit write
+
+---
+
 ### `ReadEnableStatus()`
 
 ```csharp
-public bool[] ReadEnableStatus(DeviceType deviceType, ushort startAddress, ushort count){
-    byte[] enabled = new byte[count];
-    int result = plc_client_read_enable_status(_handle, (byte)deviceType, startAddress, count, enabled);
-    if (result != 0)
-        throw new Exception($"Read enable status failed: {GetLastError()}");
-    
-    bool[] results = new bool[count];
-    for (int i = 0; i < count; i++)
-        results[i] = enabled[i] != 0;
-    return results;
-}
+public bool[] ReadEnableStatus(DeviceType type,
+                               ushort startAddress, ushort count);
 ```
 
-### Purpose
+#### Purpose
 
 - Reads the ENABLE/DISABLE status of discrete points.
 
-### Parameters
+#### Parameters
 
 | Parameter | Type | Description |
-|---|---|---|
-| `deviceType` | `DeviceType` | Device type |
+|-----------|------|-------------|
+| `type` | [`DeviceType`](#devicetype) | Device type |
 | `startAddress` | `ushort` | Starting address |
-| `count` | `ushort` | Number of points (1-256) |
+| `count` | `ushort` | Number of points (1–256) |
 
-### Return Value
+#### Return Value
 
-- `bool[]` - Enable status (`true`=ENABLED, `false`=DISABLED)
+- `bool[]` — Enable status (`true` = ENABLED, `false` = DISABLED).
 
-### Throws
-
-- `Exception` - If read fails
-
-### Example
+#### Example
 
 ```csharp
 bool[] enabled = client.ReadEnableStatus(DeviceType.Y, 0, 8);
 for (int i = 0; i < 8; i++)
-{
     Console.WriteLine($"Y{i}: {(enabled[i] ? "ENABLED" : "DISABLED")}");
-}
 ```
 
-### Related Functions
+#### Related Functions
 
-- [`ControlDiscrete()`](#controldiscrete) - Control enable/disable
+- [`ControlDiscrete()`](#controldiscrete) — Enable / disable / set / reset a point
 
 ---
-## Random Access
+
+### String-Address Convenience
+
+These overloads take a string address such as `"D100"`, `"DD200"` or `"WS96"` instead of a device type + numeric address. Alignment rules still apply — see [Alignment Rule](#alignment-rule).
+
+<a id="read_str"></a>
+
+### `Read()` — string address
+
+```csharp
+public uint Read(string address);
+```
+
+#### Purpose
+
+- Reads any device type using a string address.
+
+#### Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `address` | `string` | String address (e.g. `"D100"`, `"DD200"`, `"WS96"`) |
+
+#### Return Value
+
+- `uint` — Read value.
+
+#### Throws
+
+- `PlcException` — If the operation fails or the address string cannot be parsed.
+
+#### Example
+
+```csharp
+uint d100 = client.Read("D100");
+```
+
+#### Related Functions
+
+- [`Write()` (string address)](#write_str) — Write via string address
+- [`BuildAddress()`](#buildaddress) — Build an address string from a device type
+
+---
+
+<a id="write_str"></a>
+
+### `Write()` — string address
+
+```csharp
+public void Write(string address, uint value);
+```
+
+#### Purpose
+
+- Writes any device type using a string address.
+
+#### Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `address` | `string` | String address (e.g. `"D200"`) |
+| `value` | `uint` | Value to write |
+
+#### Throws
+
+- `PlcException` — If the operation fails or the address string cannot be parsed.
+
+#### Example
+
+```csharp
+client.Write("D200", 12345);
+```
+
+#### Related Functions
+
+- [`Read()` (string address)](#read_str) — Read via string address
+
+---
+
+<a id="readuint16_str"></a>
+
+### `ReadUInt16()` — string address
+
+```csharp
+public ushort ReadUInt16(string address);
+```
+
+#### Purpose
+
+- Reads a 16-bit unsigned value using a string address.
+
+#### Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `address` | `string` | String address |
+
+#### Return Value
+
+- `ushort` — Read value.
+
+#### Example
+
+```csharp
+ushort d100 = client.ReadUInt16("D100");
+```
+
+#### Related Functions
+
+- [`WriteUInt16()` (string address)](#writeuint16_str) — Write 16-bit via string
+- [`ReadUInt16()`](#readuint16) — Typed overload
+
+---
+
+<a id="writeuint16_str"></a>
+
+### `WriteUInt16()` — string address
+
+```csharp
+public void WriteUInt16(string address, ushort value);
+```
+
+#### Purpose
+
+- Writes a 16-bit unsigned value using a string address.
+
+#### Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `address` | `string` | String address |
+| `value` | `ushort` | Value to write |
+
+#### Example
+
+```csharp
+client.WriteUInt16("D200", 12345);
+```
+
+#### Related Functions
+
+- [`ReadUInt16()` (string address)](#readuint16_str) — Read 16-bit via string
+- [`WriteUInt16()`](#writeuint16) — Typed overload
+
+---
+
+<a id="readuint32_str"></a>
+
+### `ReadUInt32()` — string address
+
+```csharp
+public uint ReadUInt32(string address);
+```
+
+#### Purpose
+
+- Reads a 32-bit unsigned value using a string address.
+
+#### Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `address` | `string` | String address |
+
+#### Return Value
+
+- `uint` — Read value.
+
+#### Notes
+
+- **ASCII wire semantics:** same internal path as the typed [`ReadUInt32()`](#readuint32) — inherits the ASCII `NUM=01` behaviour.
+
+#### Example
+
+```csharp
+uint dd100 = client.ReadUInt32("DD100");
+```
+
+#### Related Functions
+
+- [`WriteUInt32()` (string address)](#writeuint32_str) — Write 32-bit via string
+- [`ReadUInt32()`](#readuint32) — Typed overload
+
+---
+
+<a id="writeuint32_str"></a>
+
+### `WriteUInt32()` — string address
+
+```csharp
+public void WriteUInt32(string address, uint value);
+```
+
+#### Purpose
+
+- Writes a 32-bit unsigned value using a string address.
+
+#### Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `address` | `string` | String address |
+| `value` | `uint` | Value to write |
+
+#### Notes
+
+- **ASCII wire semantics:** same internal path as the typed [`WriteUInt32()`](#writeuint32) — inherits the ASCII `NUM=01` behaviour.
+
+#### Example
+
+```csharp
+client.WriteUInt32("DD300", 0x12345678);
+```
+
+#### Related Functions
+
+- [`ReadUInt32()` (string address)](#readuint32_str) — Read 32-bit via string
+- [`WriteUInt32()`](#writeuint32) — Typed overload
+
+---
+
+<a id="readfloat_str"></a>
+
+### `ReadFloat()` — string address
+
+```csharp
+public float ReadFloat(string address);
+```
+
+#### Purpose
+
+- Reads an IEEE 754 float using a string address.
+
+#### Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `address` | `string` | String address (e.g. `"DR100"`) |
+
+#### Return Value
+
+- `float` — Read float value.
+
+#### Notes
+
+- **ASCII wire semantics:** inherits the same internal path as the typed [`ReadFloat()`](#readfloat).
+
+#### Example
+
+```csharp
+float pressure = client.ReadFloat("DR100");
+```
+
+#### Related Functions
+
+- [`WriteFloat()` (string address)](#writefloat_str) — Write float via string
+- [`ReadFloat()`](#readfloat) — Typed overload
+
+---
+
+<a id="writefloat_str"></a>
+
+### `WriteFloat()` — string address
+
+```csharp
+public void WriteFloat(string address, float value);
+```
+
+#### Purpose
+
+- Writes an IEEE 754 float using a string address.
+
+#### Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `address` | `string` | String address |
+| `value` | `float` | Float value to write |
+
+#### Notes
+
+- **ASCII wire semantics:** inherits the same internal path as the typed [`WriteFloat()`](#writefloat).
+
+#### Example
+
+```csharp
+client.WriteFloat("DR200", 123.456f);
+```
+
+#### Related Functions
+
+- [`ReadFloat()` (string address)](#readfloat_str) — Read float via string
+- [`WriteFloat()`](#writefloat) — Typed overload
+
+---
+
+<a id="readbit_str"></a>
+
+### `ReadBit()` — string address
+
+```csharp
+public bool ReadBit(string address);
+```
+
+#### Purpose
+
+- Reads a bit using a string address.
+
+#### Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `address` | `string` | String address (e.g. `"X0"`, `"Y10"`) |
+
+#### Return Value
+
+- `bool` — `true` if ON, `false` if OFF.
+
+#### Example
+
+```csharp
+bool x0 = client.ReadBit("X0");
+```
+
+#### Related Functions
+
+- [`WriteBit()` (string address)](#writebit_str) — Write bit via string
+- [`ReadBit()`](#readbit) — Typed overload
+
+---
+
+<a id="writebit_str"></a>
+
+### `WriteBit()` — string address
+
+```csharp
+public void WriteBit(string address, bool value);
+```
+
+#### Purpose
+
+- Writes a bit using a string address.
+
+#### Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `address` | `string` | String address |
+| `value` | `bool` | `true` = ON, `false` = OFF |
+
+#### Example
+
+```csharp
+client.WriteBit("Y10", true);
+```
+
+#### Related Functions
+
+- [`ReadBit()` (string address)](#readbit_str) — Read bit via string
+- [`WriteBit()`](#writebit) — Typed overload
+
+---
+
+### PLC Control
+
+### `GetSystemStatus()`
+
+```csharp
+public SystemStatus GetSystemStatus();
+```
+
+#### Purpose
+
+- Reads the PLC system status.
+
+#### Return Value
+
+- [`SystemStatus`](#systemstatus) — Structure with status flags.
+
+#### Throws
+
+- `PlcException` — If read fails.
+
+#### Example
+
+```csharp
+SystemStatus status = client.GetSystemStatus();
+Console.WriteLine($"RUN: {(status.IsRunning ? "RUNNING" : "STOPPED")}");
+Console.WriteLine($"Battery: {(status.BatteryLow ? "LOW" : "OK")}");
+Console.WriteLine(status.ToString());
+```
+
+#### Related Functions
+
+- [`SetRunStop()`](#setrunstop) — Control RUN/STOP
+
+---
+
+### `SetRunStop()`
+
+```csharp
+public void SetRunStop(bool run);
+```
+
+#### Purpose
+
+- Controls PLC execution state (RUN or STOP).
+
+#### Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `run` | `bool` | `true` = RUN, `false` = STOP |
+
+#### Throws
+
+- `PlcException` — If the command fails.
+
+> ⚠️ **Warning**: Use this function with caution. Stopping a PLC halts program execution.
+
+#### Example
+
+```csharp
+client.SetRunStop(false);  // STOP
+client.SetRunStop(true);   // RUN
+```
+
+#### Related Functions
+
+- [`GetSystemStatus()`](#getsystemstatus) — Read current state
+
+---
+
+### `ControlDiscrete()`
+
+```csharp
+public void ControlDiscrete(DeviceType type, ushort address, DiscreteAction action);
+```
+
+#### Purpose
+
+- Performs single discrete control operations (ENABLE / DISABLE / SET / RESET).
+
+#### Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `type` | [`DeviceType`](#devicetype) | Device type |
+| `address` | `ushort` | Device address |
+| `action` | [`DiscreteAction`](#discreteaction) | Control action |
+
+#### Throws
+
+- `PlcException` — If the command fails.
+
+#### Example
+
+```csharp
+client.ControlDiscrete(DeviceType.Y, 10, DiscreteAction.Enable);
+client.ControlDiscrete(DeviceType.Y, 10, DiscreteAction.Disable);
+```
+
+#### Related Functions
+
+- [`ReadEnableStatus()`](#readenablestatus) — Read enable status
+
+---
+
+### Random Access
+
 ### `RandomRead()`
 
 ```csharp
-public RandomReadResult[] RandomRead(RandomReadItem[] items){
-    var results = new RandomReadResult[items.Length];
-    int result = plc_client_random_read(_handle, items, (ushort)items.Length, results);
-    if (result != 0)
-        throw new Exception($"Random read failed: {GetLastError()}");
-    return results;
-}
+public RandomReadResult[] RandomRead(RandomReadItem[] items);
 ```
 
-### Purpose
+#### Purpose
 
-- Performs random mixed read - reads multiple non-contiguous items of different types in a single request.
+- Performs a random mixed read — multiple non-contiguous items of different types.
 
-### Parameters
+#### Parameters
 
 | Parameter | Type | Description |
-|---|---|---|
-| `items` | `RandomReadItem[]` | Array of items to read (1-64) |
+|-----------|------|-------------|
+| `items` | `RandomReadItem[]` | Items to read (see [Random Access Structures](#random-access-structures)) |
 
-### Return Value
+#### Return Value
 
-- `RandomReadResult[]` - Array of read results
+- `RandomReadResult[]` — One result per item.
 
-### Throws
+#### Notes
 
-- `Exception` - If read fails
+- **ASCII build:** the ASCII assembly emits one CMD 44H (per bit) or CMD 46H (per register) per item. The binary assembly uses a single CMD 48H. The result layout in `RandomReadResult[]` is identical.
 
-### Example
+#### Example
 
 ```csharp
 var items = new RandomReadItem[]
 {
-    new RandomReadItem { deviceType = 0x44, address = 100, isBit = 0 },    // D100
-    new RandomReadItem { deviceType = 0x4D, address = 50, isBit = 1 },      // M50
-    new RandomReadItem { deviceType = 0x4444, address = 200, isBit = 0 }    // DD200
+    new RandomReadItem { deviceType = 0x44,   address = 100, isBit = 0 },  // D100
+    new RandomReadItem { deviceType = 0x4D,   address = 50,  isBit = 1 },  // M50
+    new RandomReadItem { deviceType = 0x4444, address = 200, isBit = 0 }   // DD200
 };
-
 var results = client.RandomRead(items);
-
 Console.WriteLine($"D100 = {results[0].value}");
-Console.WriteLine($"M50 = {(results[1].value != 0 ? "ON" : "OFF")}");
-Console.WriteLine($"DD200 = {results[2].value} (0x{results[2].value:X8})");
 ```
 
-### Related Functions
+#### Related Functions
 
-- [`RandomWrite()`](#randomwrite) - Random mixed write
+- [`RandomWrite()`](#randomwrite) — Random mixed write
 
 ---
+
 ### `RandomWrite()`
 
 ```csharp
-public void RandomWrite(RandomWriteItem[] items){
-    int result = plc_client_random_write(_handle, items, (ushort)items.Length);
-    if (result != 0)
-        throw new Exception($"Random write failed: {GetLastError()}");
-}
+public void RandomWrite(RandomWriteItem[] items);
 ```
 
-### Purpose
+#### Purpose
 
-- Performs random mixed write - writes multiple non-contiguous items of different types in a single request.
+- Performs a random mixed write — multiple non-contiguous items of different types.
 
-### Parameters
+#### Parameters
 
 | Parameter | Type | Description |
-|---|---|---|
-| `items` | `RandomWriteItem[]` | Array of items to write (1-32) |
+|-----------|------|-------------|
+| `items` | `RandomWriteItem[]` | Items to write (see [Random Access Structures](#random-access-structures)) |
 
-### Throws
+#### Notes
 
-- `Exception` - If write fails
+- **ASCII build:** same as [`RandomRead()`](#randomread) — per-item frames in ASCII; single frame in binary.
 
-### Example
+#### Example
 
 ```csharp
 var items = new RandomWriteItem[]
 {
-    new RandomWriteItem { deviceType = 0x44, address = 300, isBit = 0, value = 12345 },
-    new RandomWriteItem { deviceType = 0x4D, address = 100, isBit = 1, value = 1 },
+    new RandomWriteItem { deviceType = 0x44,   address = 300, isBit = 0, value = 12345 },
+    new RandomWriteItem { deviceType = 0x4D,   address = 100, isBit = 1, value = 1 },
     new RandomWriteItem { deviceType = 0x4444, address = 400, isBit = 0, value = 0x12345678 }
 };
-
 client.RandomWrite(items);
-Console.WriteLine("All items written in ONE request!");
 ```
 
-### Related Functions
+#### Related Functions
 
-- [`RandomRead()`](#randomread) - Random mixed read
+- [`RandomRead()`](#randomread) — Random mixed read
 
-----
+---
 
-## Diagnostics & Configuration
+### Diagnostics and Configuration
+
 ### `LoopbackTest()`
 
 ```csharp
-public byte[] LoopbackTest(byte[] testData){
-    byte[] response = new byte[testData.Length];
-    UIntPtr responseLen = new UIntPtr((uint)response.Length);
-    int result = plc_client_loopback_test(_handle, testData, testData.Length, response, ref responseLen);
-    if (result != 0)
-        throw new Exception($"Loopback test failed: {GetLastError()}");
-    
-    int len = (int)responseLen.ToUInt32();
-    Array.Resize(ref response, len);
-    return response; 
-}
+public byte[] LoopbackTest(byte[] testData);
 ```
 
-### Purpose
-- Performs a loopback test - PLC echoes back the sent data.
+#### Purpose
 
-### Parameters
+- Performs a loopback test — the PLC echoes the sent data.
+
+#### Parameters
 
 | Parameter | Type | Description |
-|---|---|---|
-| `testData` | `byte[]` | Data to send |
+|-----------|------|-------------|
+| `testData` | `byte[]` | Data to send (must be non-empty) |
 
-### Return Value
+#### Return Value
 
-- `byte[]` - Echoed data from PLC
+- `byte[]` — Echoed data from the PLC.
 
-### Throws
+#### Throws
 
-- `Exception` - If test fails
+- `PlcException` — If the test fails.
+- `ArgumentException` — If `testData` is `null` or empty.
 
-### Example
+#### Notes
+
+- In the ASCII assembly the echoed bytes are the payload between `frame[5]` and `frame[N-3]` (no ERR byte in loopback responses). In the binary assembly it is the payload after the standard frame header.
+
+#### Example
 
 ```csharp
-byte[] testData = Encoding.ASCII.GetBytes("Hello PLC!");
-byte[] response = client.LoopbackTest(testData);
-
-if (testData.SequenceEqual(response))
-{
+byte[] sendData = Encoding.ASCII.GetBytes("Hello PLC!");
+byte[] response = client.LoopbackTest(sendData);
+if (sendData.SequenceEqual(response))
     Console.WriteLine("Loopback PASSED!");
-}
-else
+```
+
+#### Related Functions
+
+- [`GetLastError()`](#getlasterror) — Read the error message after a failure
+
+---
+
+### `GetLastErrorCode()`
+
+```csharp
+public int GetLastErrorCode();
+```
+
+#### Purpose
+
+- Returns the numeric code of the last error. The range is the same as the binary protocol — ASCII character codes are translated internally.
+
+#### Return Value
+
+- `int` — Last error code.
+
+#### Example
+
+```csharp
+try
 {
-    Console.WriteLine("Loopback FAILED!");
+    client.ReadUInt16(ExtendedDeviceType.D, 100);
+}
+catch (PlcException)
+{
+    Console.WriteLine($"Code: {client.GetLastErrorCode()}");
 }
 ```
+
+#### Related Functions
+
+- [`GetLastError()`](#getlasterror) — Human-readable message
+
 ---
 
 ### `GetLastError()`
 
 ```csharp
-public string GetLastError(){
-    IntPtr errorPtr = plc_client_get_last_error_string(_handle);
-    return Marshal.PtrToStringAnsi(errorPtr) ?? "Unknown error";
-}
+public string GetLastError();
 ```
 
-### Purpose
+#### Purpose
 
-- Returns the last error message.
+- Returns the human-readable message of the last error via `Marshal.PtrToStringAnsi`.
 
-### Parameters
-- None.
+#### Return Value
 
-### Return Value
+- `string` — Error message.
 
-- `string` - Error message
-
-### Example
+#### Example
 
 ```csharp
 try
 {
-    client.ReadRegister(100);
+    client.ReadUInt16(ExtendedDeviceType.D, 100);
 }
-catch (Exception)
+catch (PlcException)
 {
-    Console.WriteLine($"Error: {client.GetLastError()}");
+    Console.WriteLine($"Message: {client.GetLastError()}");
 }
 ```
 
+#### Related Functions
+
+- [`GetLastErrorCode()`](#getlasterrorcode) — Numeric error code
+
 ---
+
 ### `SetTimeout()`
 
 ```csharp
-public void SetTimeout(int timeoutMs){
-    plc_client_set_timeout(_handle, timeoutMs);
-}
+public void SetTimeout(int timeoutMs);
 ```
 
-### Purpose
+#### Purpose
 
 - Sets the timeout for communication operations.
 
-### Parameters
+#### Parameters
 
 | Parameter | Type | Description |
-|---|---|---|
+|-----------|------|-------------|
 | `timeoutMs` | `int` | Timeout in milliseconds |
 
-### Example
+#### Example
 
 ```csharp
 client.SetTimeout(5000);  // 5 second timeout
 ```
 
+#### Related Functions
+
+- [`SetRetryCount()`](#setretrycount) — Set retry attempts
+
 ---
+
 ### `SetRetryCount()`
 
 ```csharp
-public void SetRetryCount(int retryCount){
-    plc_client_set_retry_count(_handle, retryCount);
-}
+public void SetRetryCount(int retryCount);
 ```
 
-### Purpose
+#### Purpose
 
 - Sets the number of retry attempts for failed operations.
 
-### Parameters
+#### Parameters
 
 | Parameter | Type | Description |
-|---|---|---|
+|-----------|------|-------------|
 | `retryCount` | `int` | Number of retries |
 
-### Example
+#### Example
 
 ```csharp
 client.SetRetryCount(5);  // 5 retry attempts
 ```
 
+#### Related Functions
+
+- [`SetTimeout()`](#settimeout) — Set the timeout
+
 ---
+
 ## Complete Usage Example
 
 ```csharp
@@ -2735,32 +2523,22 @@ class Program
 {
     static void Main()
     {
+        Console.WriteLine($"SDK build: {MPlcBuildInfo.ProtocolName}");
+
         using (var client = new PlcClient())
         {
             try
             {
-                // Connect via Ethernet
-                var params = new ConnectionParams();
-                params.ipAddress = "192.168.2.4";
-                params.port = 501;
-                params.timeoutMs = 3000;
-                params.retryCount = 3;
-                params.stationId = 1;
-
-                client.Connect(params);
-                Console.WriteLine("Connected!");
+                // Connect via Ethernet (single-protocol assembly — no protocol arg)
+                client.ConnectEthernet("192.168.2.4", 501);
+                Console.WriteLine($"Connected — active protocol: {client.ProtocolName()}");
 
                 // Read D100
-                ushort d100 = client.ReadRegister(100);
+                ushort d100 = client.ReadUInt16(ExtendedDeviceType.D, 100);
                 Console.WriteLine($"D100 = {d100}");
 
-                // Write to D200
-                client.WriteRegister(200, 12345);
-                Console.WriteLine("D200 = 12345 written");
-
-                // Read WS100
-                ushort ws100 = client.ReadWordDevice(ExtendedDeviceType.WS, 100);
-                Console.WriteLine($"WS100 = {ws100}");
+                // Write D200
+                client.WriteUInt16(ExtendedDeviceType.D, 200, 12345);
 
                 // Read float from DR100
                 float pressure = client.ReadFloat(ExtendedDeviceType.DR, 100);
@@ -2770,28 +2548,112 @@ class Program
                 uint dd100 = client.ReadUInt32("DD100");
                 Console.WriteLine($"DD100 = {dd100} (0x{dd100:X8})");
 
-                // Read float via string address
-                float temperature = client.ReadFloat("DR200");
-                Console.WriteLine($"Temperature = {temperature:F2} °C");
-
-                // Get system status
-                var status = client.GetSystemStatus();
+                // System status
+                SystemStatus status = client.GetSystemStatus();
                 Console.WriteLine($"PLC Running: {status.IsRunning}");
 
-                // Loopback test
+                // Loopback
                 byte[] testData = Encoding.ASCII.GetBytes("Hello PLC!");
                 byte[] response = client.LoopbackTest(testData);
                 Console.WriteLine($"Loopback: {(testData.SequenceEqual(response) ? "PASSED" : "FAILED")}");
 
                 client.Disconnect();
             }
-            catch (Exception ex)
+            catch (PlcException ex)
             {
                 Console.WriteLine($"Error: {ex.Message}");
-                Console.WriteLine($"Last Error: {client.GetLastError()}");
             }
         }
     }
 }
 ```
-Version: 1.0.11 | Last Updated: 2026-09-04
+
+## Complete Usage Example — ASCII (COMBINED assembly only)
+
+```csharp
+using MPlc;
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        using (var client = new PlcClient())
+        {
+            try
+            {
+                // Select ASCII for FBs-Series
+                client.SetProtocol(ProtocolType.ASCII);
+
+                // FBs defaults: 9600 7E1
+                client.ConnectSerial("COM7", 9600, 7, 1, 'E', 1, 3000);
+                Console.WriteLine($"Connected — {client.ProtocolName()}");
+
+                // Read aligned word overlay start (ASCII stride 8)
+                ushort[] ws = client.ReadRegistersEx(ExtendedDeviceType.WS, 96, 5);
+                for (int i = 0; i < 5; i++)
+                    Console.WriteLine($"WS{96 + i} = {ws[i]}");
+
+                // 32-bit round-trip
+                client.WriteUInt32(ExtendedDeviceType.DD, 100, 0x12345678);
+                uint back = client.ReadUInt32(ExtendedDeviceType.DD, 100);
+                Console.WriteLine($"DD100 round-trip: 0x{back:X8}");
+
+                client.Disconnect();
+            }
+            catch (PlcException ex)
+            {
+                Console.WriteLine($"Error: {ex.Message}");
+            }
+        }
+    }
+}
+```
+
+## Build Modes and Command Line
+
+The C# assembly is built with `dotnet build` and inherits its build mode from the native DLLs staged in `csharp_bindings/lib/`.
+
+### Prerequisites (staged native DLLs)
+
+```powershell
+# Stage all native DLLs the assembly will P/Invoke into
+New-Item -ItemType Directory csharp_bindings\lib -Force
+Copy-Item build-binary\bin\client_lib.dll      tools\MPlcDebugTool\bin\ -Force
+Copy-Item build-binary\bin\client_lib.dll      csharp_bindings\lib\
+Copy-Item build-binary\bin\packet_maker.dll    csharp_bindings\lib\
+Copy-Item build-ascii\bin\ascii_protocol.dll   csharp_bindings\lib\
+```
+
+### Build the two assemblies
+
+```powershell
+cd csharp_bindings
+
+# Binary assembly
+dotnet build -c Release -p:FATEK_PROTOCOL=BINARY
+
+# ASCII assembly
+dotnet build -c Release -p:FATEK_PROTOCOL=ASCII
+
+# Run
+dotnet run --no-build -c Release
+```
+
+### Detecting the build mode from C#
+
+```csharp
+Console.WriteLine(MPlcBuildInfo.ProtocolName);
+Console.WriteLine($"Build ID: {MPlcBuildInfo.BuildId}");   // 0, 1, or 3
+
+// Runtime protocol selection only exists in COMBINED assemblies
+#if FATEK_HAS_BOTH_PROTOCOLS
+    client.SetProtocol(ProtocolType.ASCII);
+#endif
+```
+
+> **Note**: The C# assembly does not have a separate "COMBINED" build target — the `FATEK_HAS_BOTH_PROTOCOLS` symbol is only defined when the native `client_lib.dll` was built in combined mode and the C# project defines the matching symbol. Consult the installer's `csharp-binary\` and `csharp-ascii\` prebuilt assemblies for what ships in each installer.
+
+## Version
+
+**Version:** 1.1.0 | **Last Updated:** 2026-11-04

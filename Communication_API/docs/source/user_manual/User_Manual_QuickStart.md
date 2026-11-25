@@ -1,8 +1,8 @@
 # Quick Start Guide
 
-**Version:** 1.0.11  
+**Version:** 1.1.0  
 **Company:** Fatek Automation Corporation  
-**Last Updated:** 2026-09-04
+**Last Updated:** 2026-11-13
 
 ## Table of Contents
 
@@ -13,6 +13,35 @@
    - [C# API](#quick-start-csharp-api)
 2. [Your First Program](#your-first-program)
 3. [Understanding Device Types](#understanding-device-types)
+4. [Choosing a Protocol](#choosing-a-protocol)
+
+---
+## Choosing a Protocol
+
+Two PLC families, two protocols, one API:
+
+| Family | Protocol | Checksum | Installer |
+|---|---|---|---|
+| M-Series | Binary | CRC16-Modbus | `MPlcSDK_Binary_Setup_V1.1.0.exe` |
+| FBs-Series | ASCII | LRC (sum mod 256) | `FBsSDK_ASCII_Setup_V1.1.0.exe` |
+
+Both SDKs install the same `plc_client.h` / `plc_client.dll` shape — the protocol is selected by the installer you run (or by `-DFATEK_PROTOCOL=` if you build from source). The API calls look identical; only the connection defaults differ:
+
+| Setting | Binary (M-Series) | ASCII (FBs-Series) |
+|---|---|---|
+| Ethernet port | 501 | 500 |
+| Serial data bits | 8 | 7 |
+| Serial parity | N | E |
+| Serial stop bits | 1 | 1 |
+| Serial baud rate | 9600 | 9600 |
+| Alignment stride for `WX`/`WY`/`WM` | 16 | 8 |
+| Alignment stride for `DWX`/`DWY`/`DWM` | 32 | 16 |
+
+The wrapper convenience methods use the right defaults automatically:
+- `connectSerial(port)` → `9600 7E1` (FBs / ASCII)
+- `connectEthernet(ip)` → port `500` for both
+
+For M-Series binary over serial, pass `8, 1, 'N'` explicitly.
 
 ---
 
@@ -67,46 +96,53 @@ plc_client_disconnect(client);
 plc_client_destroy(client);
 ```
 
-#### Complete C Example
-
-
+#### Complete C Example (binary / M-Series)
 ```c
 #include <stdio.h>
 #include "plc_client.h"
 
 int main() {
     PlcClient* client = plc_client_create();
-    
+
     ConnectionParams params;
     params.ipAddress = "192.168.2.4";
     params.port = 501;
-    
+
     if (plc_client_connect(client, &params) == 0) {
         uint32_t value;
         plc_client_read_string(client, "D100", &value);
         printf("D100 = %u\n", value);
         plc_client_disconnect(client);
     }
-    
+
     plc_client_destroy(client);
     return 0;
 }
 ```
 
+#### Complete C Example (ASCII / FBs-Series over serial)
+```c
+#include <stdio.h>
+#include "plc_client.h"
+
+int main() {
+    PlcClient* client = plc_client_create();
+
+    /* FBs-Series defaults: COM7, 9600, 7E1, station 1 */
+    if (plc_client_connect_serial(client, "COM7", 9600, 7, 1, 'E', 1, 3000) == 0) {
+        uint32_t value;
+        plc_client_read_string(client, "D100", &value);
+        printf("D100 = %u\n", value);
+        plc_client_disconnect(client);
+    }
+
+    plc_client_destroy(client);
+    return 0;
+}
+```
 ---
 
-## Quick Start Guide
-
-### [`Quick Start C API`](../client_lib/plc_client.md)
-
-#### Step 1: Include the Header
-
-```c
-#include "plc_client.h"
-```
-
 ### [`Quick Start Cpp API`](../cpp_wrapper/MPlcClient.md)
-
 #### Step 1: Include the Header
 
 ```cpp
@@ -156,10 +192,10 @@ int main() {
         MPlc::ConnectionParams params;
         params.ipAddress = "192.168.2.4";
         client.connect(params);
-        
+
         uint16_t value = client.readUInt16("D100");
         std::cout << "D100 = " << value << std::endl;
-        
+
         client.disconnect();
     } catch (const MPlc::PlcException& e) {
         std::cerr << "Error: " << e.what() << std::endl;
@@ -263,7 +299,7 @@ class Program {
         using (var client = new PlcClient()) {
             var params = new ConnectionParams();
             params.ipAddress = "192.168.2.4";
-            
+
             try {
                 client.Connect(params);
                 ushort value = client.ReadUInt16("D100");
@@ -296,19 +332,16 @@ You want to read the value of register **D100** from the PLC at IP **192.168.2.4
    - Add: `client_lib.lib`
 
 ```c
-
 #include <stdio.h>
 #include "plc_client.h"
 
 int main() {
-    // Create client
     PlcClient* client = plc_client_create();
     if (!client) {
         printf("Failed to create client\n");
         return 1;
     }
 
-    // Configure connection
     ConnectionParams params;
     params.ipAddress = "192.168.2.4";
     params.port = 501;
@@ -316,7 +349,6 @@ int main() {
     params.retryCount = 3;
     params.stationId = 1;
 
-    // Connect to PLC
     if (plc_client_connect(client, &params) != 0) {
         printf("Connection failed: %s\n", plc_client_get_last_error_string(client));
         plc_client_destroy(client);
@@ -324,7 +356,6 @@ int main() {
     }
     printf("✅ Connected to PLC!\n");
 
-    // Read D100
     uint32_t value;
     if (plc_client_read_string(client, "D100", &value) == 0) {
         printf("D100 = %u\n", value);
@@ -332,7 +363,6 @@ int main() {
         printf("Read failed: %s\n", plc_client_get_last_error_string(client));
     }
 
-    // Cleanup
     plc_client_disconnect(client);
     plc_client_destroy(client);
 
@@ -409,6 +439,8 @@ uint16_t ws100 = client.readUInt16(MPlc::ExtendedDeviceType::WS, 100);
 uint32_t dd100 = client.readUInt32(MPlc::ExtendedDeviceType::DD, 100);
 ```
 
+### Alignment Note
+- `WX`, `WY`, `WM`, `DWX`, `DWY`, `DWM` require aligned addresses. See the tables at the top of this page. A misaligned read/write throws `MPlc::PlcException` (C++) or returns -1 (C) with the message `"Address not aligned for device 0x.."`.
 
 ### Continue Reading
 - [`Reference Guide`](user_manual_reference.md) → - Connection guide, API reference, tools, troubleshooting

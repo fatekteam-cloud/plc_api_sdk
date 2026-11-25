@@ -1,6 +1,6 @@
 ;--------------------------------
 ; MPlc_Binary — Installer
-;   FATEK M Series / Binary protocol SDK
+; FATEK M Series / Binary protocol SDK
 ;--------------------------------
 
 Unicode true
@@ -23,7 +23,7 @@ Unicode true
 ; General
 Name "${PRODUCT_NAME}"
 OutFile "MPlc_Binary_Setup_V${PRODUCT_VERSION}.exe"
-InstallDir "$PROGRAMFILES64\PLC_SDK\Binary"
+InstallDir "$PROGRAMFILES64\FATEK\PLC_SDK\Binary"
 RequestExecutionLevel admin
 SetCompressor /SOLID lzma
 
@@ -44,8 +44,9 @@ VIAddVersionKey "LegalCopyright"  "Copyright (c) 2026 Fatek Automation"
 !insertmacro MUI_PAGE_COMPONENTS
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
-!define MUI_FINISHPAGE_RUN          "$INSTDIR\docs\index.html"
-!define MUI_FINISHPAGE_RUN_TEXT     "Open Documentation"
+!define MUI_FINISHPAGE_SHOWREADME "$INSTDIR\docs\index.html"
+!define MUI_FINISHPAGE_SHOWREADME_TEXT "Open Documentation in Browser"
+!define MUI_FINISHPAGE_SHOWREADME_FUNCTION ShowReadme
 !insertmacro MUI_PAGE_FINISH
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
@@ -78,12 +79,6 @@ Section "Core SDK (Required)" SecCore
     CreateDirectory "$INSTDIR\MPLC_examples\python"
     CreateDirectory "$INSTDIR\MPLC_examples\csharp"
     CreateDirectory "$INSTDIR\docs"
-
-    ; ========================================
-    ; README
-    ; ========================================
-    SetOutPath "$INSTDIR"
-    File "..\..\README.md"
 
     ; ========================================
     ; Binaries — Binary protocol only
@@ -206,6 +201,7 @@ Section "Core SDK (Required)" SecCore
     File /r "..\docs\build\html\python_binding"
     File /r "..\docs\build\html\csharp_binding"
     File /r "..\docs\build\html\user_manual"
+    File /r "..\docs\build\html\ascii_protocol"
 
     ; ========================================
     ; Registry + environment
@@ -236,7 +232,6 @@ SectionEnd
 Section "Start Menu Shortcuts" SecShortcuts
     CreateDirectory "$SMPROGRAMS\MPLC Binary SDK"
     CreateShortcut "$SMPROGRAMS\MPLC Binary SDK\Documentation.lnk"     "$INSTDIR\docs\index.html"
-    CreateShortcut "$SMPROGRAMS\MPLC Binary SDK\Quick Start.lnk"       "$INSTDIR\README.md"
     CreateShortcut "$SMPROGRAMS\MPLC Binary SDK\Debug Tool.lnk"        "$INSTDIR\MPLC_Debug_tools\MPlcDebugTool.exe"
     CreateShortcut "$SMPROGRAMS\MPLC Binary SDK\Interactive Test.lnk"  "$INSTDIR\MPLC_Debug_tools\mplc_interactive_test_CLI.exe"
     CreateShortcut "$SMPROGRAMS\MPLC Binary SDK\Examples.lnk"          "$INSTDIR\MPLC_examples"
@@ -270,6 +265,15 @@ Section "Uninstall"
     DeleteRegValue HKLM "SYSTEM\CurrentControlSet\Control\Session Manager\Environment" "MPLC_BINARY_SDK_LIB"
     DeleteRegValue HKLM "SYSTEM\CurrentControlSet\Control\Session Manager\Environment" "MPLC_BINARY_SDK_INCLUDE"
 SectionEnd
+
+
+; ========================================
+; Finish page action: Force open in browser
+; ========================================
+Function ShowReadme
+    ; Use the default browser to open the HTML file
+    ExecShell "open" "$INSTDIR\docs\index.html"
+FunctionEnd
 
 ;--------------------------------
 ; Descriptions

@@ -1,0 +1,90 @@
+==============================================================================
+  M-PLC COMMUNICATION SDK - FULL RANGE TEST REPORT
+==============================================================================
+  Generated:    Wed Nov 25 14:11:02 2026
+  PLC Model:    M-Series (Advanced)
+  SDK Version:  V1.1.0
+==============================================================================
+
+TEST CONFIGURATION:
+  Connection Type: Ethernet
+  PLC IP: 192.168.2.4
+  PLC Port: 501
+  Timeout: 3000 ms
+  Verbose: YES
+
+STATISTICS:
+  Total Tests:     178067
+  Passed:          167827
+  Failed:          13
+  Skipped:         10227
+  Reserved:        0
+  Pass Rate:       99.99%
+  Actual Success:  94.25%
+  Duration:        169m 39s
+
+DEVICE BREAKDOWN:
+----------------------------------------------------------------------------------------------------
+Device      Total     Passed    Failed    Skipped   Reserved  Status         
+----------------------------------------------------------------------------------------------------
+C           1280      1280      0         0         0         SUPPORTED - PASS
+D           8000      8000      0         0         0         SUPPORTED - PASS
+DD          8000      8000      0         0         0         SUPPORTED - PASS
+DF          32768     30208     0         2560      0         SUPPORTED - PASS
+DR          39117     36557     5         2555      0         SUPPORTED - PARTIAL
+DRC         8         8         0         0         0         SUPPORTED - PASS
+DRT         32        32        0         0         0         SUPPORTED - PASS
+DWC         39        39        0         0         0         SUPPORTED - PASS
+DWM         285       285       0         0         0         SUPPORTED - PASS
+DWS         96        96        0         0         0         SUPPORTED - PASS
+DWT         31        31        0         0         0         SUPPORTED - PASS
+DWX         31        31        0         0         0         SUPPORTED - PASS
+DWY         31        31        0         0         0         SUPPORTED - PASS
+F           32768     30208     0         2560      0         SUPPORTED - PASS
+M           9120      9120      0         0         0         SUPPORTED - PASS
+R           39120     36560     8         2552      0         SUPPORTED - PARTIAL
+RC          65        65        0         0         0         SUPPORTED - PASS
+RT          64        64        0         0         0         SUPPORTED - PASS
+S           3104      3104      0         0         0         SUPPORTED - PASS
+T           1024      1024      0         0         0         SUPPORTED - PASS
+WC          80        80        0         0         0         SUPPORTED - PASS
+WM          570       570       0         0         0         SUPPORTED - PASS
+WS          194       194       0         0         0         SUPPORTED - PASS
+WT          64        64        0         0         0         SUPPORTED - PASS
+WX          64        64        0         0         0         SUPPORTED - PASS
+WY          64        64        0         0         0         SUPPORTED - PASS
+X           1024      1024      0         0         0         SUPPORTED - PASS
+Y           1024      1024      0         0         0         SUPPORTED - PASS
+----------------------------------------------------------------------------------------------------
+
+FAILED ADDRESSES BY DEVICE (with expected/actual/error):
+--------------------------------------------------------------------------------
+DR  (5 total):
+  DR17152  expected=0xb2a16800  actual=0x0  error="Value mismatch: wrote 0xb2a16800 read 0x0"
+  DR21504  expected=0x2c5f6000  actual=0x0  error="Value mismatch: wrote 0x2c5f6000 read 0x0"
+  DR21505  expected=0x3e93b678  actual=0x0  error="Value mismatch: wrote 0x3e93b678 read 0x0"
+  DR21506  expected=0x50c80cf0  actual=0x0  error="Value mismatch: wrote 0x50c80cf0 read 0x0"
+  DR21507  expected=0x62fc6368  actual=0x0  error="Value mismatch: wrote 0x62fc6368 read 0x0"
+
+R  (8 total):
+  R17152  expected=0x4301  actual=0x0  error="Value mismatch: wrote 0x4301 read 0x0"
+  R17153  expected=0x4302  actual=0x0  error="Value mismatch: wrote 0x4302 read 0x0"
+  R17154  expected=0x4303  actual=0x0  error="Value mismatch: wrote 0x4303 read 0x0"
+  R17155  expected=0x4304  actual=0x0  error="Value mismatch: wrote 0x4304 read 0x0"
+  R21504  expected=0x5401  actual=0x0  error="Value mismatch: wrote 0x5401 read 0x0"
+  R21505  expected=0x5402  actual=0x0  error="Value mismatch: wrote 0x5402 read 0x0"
+  R21506  expected=0x5403  actual=0x0  error="Value mismatch: wrote 0x5403 read 0x0"
+  R21507  expected=0x5404  actual=0x0  error="Value mismatch: wrote 0x5404 read 0x0"
+
+--------------------------------------------------------------------------------
+
+SKIPPED ADDRESSES:
+------------------------------------------------------------
+DF: 17152-17663, 17920-18175, 19712-19967, 20992-21759, 22272-23039 (2560 total)
+DR: 17153-17663, 17920-18175, 19712-19967, 20992-21503, 21508-21759, 22272-23039 (2555 total)
+F: 17152-17663, 17920-18175, 19712-19967, 20992-21759, 22272-23039 (2560 total)
+R: 17156-17663, 17920-18175, 19712-19967, 20992-21503, 21508-21759, 22272-23039 (2552 total)
+------------------------------------------------------------
+
+
+==============================================================================

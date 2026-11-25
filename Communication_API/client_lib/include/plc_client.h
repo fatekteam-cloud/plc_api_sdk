@@ -5,15 +5,22 @@
 #include <stddef.h>
 
 /* ============================================================================
+ * DLL Export / Import Macros
+ * ========================================================================== */
+#if defined(_WIN32) || defined(__CYGWIN__)
+    #if defined(PLC_STATIC_BUILD)
+        #define PLC_CLIENT_API
+    #elif defined(PLC_CLIENT_BUILDING)
+        #define PLC_CLIENT_API __declspec(dllexport)
+    #else
+        #define PLC_CLIENT_API __declspec(dllimport)
+    #endif
+#else
+    #define PLC_CLIENT_API
+#endif
+
+/* ============================================================================
  * Build mode validation
- *
- * The build system must define exactly one of:
- *   FATEK_BUILD_BINARY   — M-Series binary protocol only
- *   FATEK_BUILD_ASCII    — FBs-Series ASCII protocol only
- *   FATEK_BUILD_COMBINED — both protocols, runtime selection
- *
- * COMBINED defines FATEK_BUILD_BINARY *and* FATEK_BUILD_ASCII *and*
- * FATEK_BUILD_COMBINED.
  * ========================================================================== */
 
 #if !defined(FATEK_BUILD_BINARY) && !defined(FATEK_BUILD_ASCII)
@@ -35,8 +42,6 @@
 #endif
 
 #if defined(FATEK_BUILD_ASCII) && !defined(FATEK_BUILD_BINARY)
-    /* ASCII-only build: provide the error-code constants that
-     * plc_client.c uses internally. */
     #define ERR_NO_ERROR                0x00
     #define ERR_ILLEGAL_VALUE           0x02
     #define ERR_ILLEGAL_FORMAT          0x04
@@ -55,9 +60,7 @@ extern "C" {
 /* ==================== Opaque Handle ==================== */
 typedef struct PlcClient PlcClient;
 
-/* ==================== Protocol Type ====================
- * Only present in COMBINED builds.
- */
+/* ==================== Protocol Type ==================== */
 #if FATEK_HAS_BOTH_PROTOCOLS
 typedef enum {
     PROTOCOL_BINARY = 0,
@@ -65,9 +68,7 @@ typedef enum {
 } ProtocolType;
 #endif
 
-/* ==================== Protocol Identification ====================
- * Compile-time string literal describing the current build.
- */
+/* ==================== Protocol Identification ==================== */
 #if defined(FATEK_BUILD_COMBINED)
     #define FATEK_BUILD_NAME "Binary + ASCII (Combined)"
     #define FATEK_BUILD_ID   3
@@ -95,9 +96,7 @@ typedef struct {
     char parity;
 } SerialParams;
 
-/* ==================== Extended Connection Parameters ====================
- * The `protocol` field is only present in COMBINED builds.
- */
+/* ==================== Extended Connection Parameters ==================== */
 typedef struct {
     ConnectionType type;
     union {
@@ -125,18 +124,18 @@ typedef struct {
 } ConnectionParams;
 
 /* ==================== Client Lifecycle ==================== */
-PlcClient* plc_client_create(void);
-void       plc_client_destroy(PlcClient* client);
+PLC_CLIENT_API PlcClient* plc_client_create(void);
+PLC_CLIENT_API void       plc_client_destroy(PlcClient* client);
 
-int plc_client_connect(PlcClient* client, const ConnectionParams* params);
-int plc_client_connect_ex(PlcClient* client, const ExtendedConnectionParams* params);
+PLC_CLIENT_API int plc_client_connect(PlcClient* client, const ConnectionParams* params);
+PLC_CLIENT_API int plc_client_connect_ex(PlcClient* client, const ExtendedConnectionParams* params);
 
-void plc_client_disconnect(PlcClient* client);
-int  plc_client_is_connected(PlcClient* client);
+PLC_CLIENT_API void plc_client_disconnect(PlcClient* client);
+PLC_CLIENT_API int  plc_client_is_connected(PlcClient* client);
 
 /* ==================== Primitive-Only Connect ==================== */
 #if FATEK_HAS_BOTH_PROTOCOLS
-int plc_client_connect_serial(PlcClient* client,
+PLC_CLIENT_API int plc_client_connect_serial(PlcClient* client,
                               const char* portName,
                               int baudRate,
                               int dataBits,
@@ -146,14 +145,14 @@ int plc_client_connect_serial(PlcClient* client,
                               int timeoutMs,
                               ProtocolType protocol);
 
-int plc_client_connect_ethernet(PlcClient* client,
+PLC_CLIENT_API int plc_client_connect_ethernet(PlcClient* client,
                                 const char* ipAddress,
                                 int port,
                                 uint8_t stationId,
                                 int timeoutMs,
                                 ProtocolType protocol);
 #else
-int plc_client_connect_serial(PlcClient* client,
+PLC_CLIENT_API int plc_client_connect_serial(PlcClient* client,
                               const char* portName,
                               int baudRate,
                               int dataBits,
@@ -162,64 +161,62 @@ int plc_client_connect_serial(PlcClient* client,
                               uint8_t stationId,
                               int timeoutMs);
 
-int plc_client_connect_ethernet(PlcClient* client,
+PLC_CLIENT_API int plc_client_connect_ethernet(PlcClient* client,
                                 const char* ipAddress,
                                 int port,
                                 uint8_t stationId,
                                 int timeoutMs);
 #endif
 
-/* ==================== Protocol Selection ====================
- * Present only in COMBINED builds.
- */
+/* ==================== Protocol Selection ==================== */
 #if FATEK_HAS_BOTH_PROTOCOLS
-int          plc_client_set_protocol(PlcClient* client, ProtocolType protocol);
-ProtocolType plc_client_get_protocol(PlcClient* client);
-const char*  plc_client_protocol_name(ProtocolType protocol);
+PLC_CLIENT_API int          plc_client_set_protocol(PlcClient* client, ProtocolType protocol);
+PLC_CLIENT_API ProtocolType plc_client_get_protocol(PlcClient* client);
+PLC_CLIENT_API const char*  plc_client_protocol_name(ProtocolType protocol);
 #endif
 
 /* ==================== Legacy Register Operations (D only) ==================== */
-int plc_client_read_register(PlcClient* client, uint16_t address, uint16_t* value);
-int plc_client_write_register(PlcClient* client, uint16_t address, uint16_t value);
-int plc_client_read_registers(PlcClient* client, uint16_t startAddress,
+PLC_CLIENT_API int plc_client_read_register(PlcClient* client, uint16_t address, uint16_t* value);
+PLC_CLIENT_API int plc_client_write_register(PlcClient* client, uint16_t address, uint16_t value);
+PLC_CLIENT_API int plc_client_read_registers(PlcClient* client, uint16_t startAddress,
                                uint16_t count, uint16_t* values);
-int plc_client_write_registers(PlcClient* client, uint16_t startAddress,
+PLC_CLIENT_API int plc_client_write_registers(PlcClient* client, uint16_t startAddress,
                                 uint16_t count, const uint16_t* values);
 
 /* ==================== Extended Register Operations ==================== */
-int plc_client_read_register_ex(PlcClient* client, uint32_t deviceType,
+PLC_CLIENT_API int plc_client_read_register_ex(PlcClient* client, uint32_t deviceType,
                                  uint16_t address, uint16_t* value);
-int plc_client_write_register_ex(PlcClient* client, uint32_t deviceType,
+PLC_CLIENT_API int plc_client_write_register_ex(PlcClient* client, uint32_t deviceType,
                                   uint16_t address, uint16_t value);
 
-int plc_client_read_register_32(PlcClient* client, uint32_t deviceType,
+PLC_CLIENT_API int plc_client_read_register_32(PlcClient* client, uint32_t deviceType,
                                  uint16_t address, uint32_t* value);
-int plc_client_write_register_32(PlcClient* client, uint32_t deviceType,
+PLC_CLIENT_API int plc_client_write_register_32(PlcClient* client, uint32_t deviceType,
                                   uint16_t address, uint32_t value);
 
-int plc_client_read_registers_ex(PlcClient* client, uint32_t deviceType,
+PLC_CLIENT_API int plc_client_read_registers_ex(PlcClient* client, uint32_t deviceType,
                                    uint16_t startAddress, uint16_t count,
                                    uint16_t* values);
-int plc_client_write_registers_ex(PlcClient* client, uint32_t deviceType,
+PLC_CLIENT_API int plc_client_write_registers_ex(PlcClient* client, uint32_t deviceType,
                                     uint16_t startAddress, uint16_t count,
                                     const uint16_t* values);
 
-int plc_client_read_registers_32(PlcClient* client, uint32_t deviceType,
+PLC_CLIENT_API int plc_client_read_registers_32(PlcClient* client, uint32_t deviceType,
                                    uint16_t startAddress, uint16_t count,
                                    uint32_t* values);
-int plc_client_write_registers_32(PlcClient* client, uint32_t deviceType,
+PLC_CLIENT_API int plc_client_write_registers_32(PlcClient* client, uint32_t deviceType,
                                     uint16_t startAddress, uint16_t count,
                                     const uint32_t* values);
 
 /* ==================== Discrete Operations ==================== */
-int plc_client_read_discrete_single(PlcClient* client, uint8_t deviceType,
+PLC_CLIENT_API int plc_client_read_discrete_single(PlcClient* client, uint8_t deviceType,
                                      uint16_t address, uint8_t* value);
-int plc_client_write_discrete_single(PlcClient* client, uint8_t deviceType,
+PLC_CLIENT_API int plc_client_write_discrete_single(PlcClient* client, uint8_t deviceType,
                                       uint16_t address, uint8_t value);
-int plc_client_read_discrete_batch(PlcClient* client, uint8_t deviceType,
+PLC_CLIENT_API int plc_client_read_discrete_batch(PlcClient* client, uint8_t deviceType,
                                      uint16_t startAddress, uint16_t count,
                                      uint8_t* values);
-int plc_client_write_discrete_batch(PlcClient* client, uint8_t deviceType,
+PLC_CLIENT_API int plc_client_write_discrete_batch(PlcClient* client, uint8_t deviceType,
                                       uint16_t startAddress, uint16_t count,
                                       const uint8_t* values);
 
@@ -243,9 +240,9 @@ typedef struct {
     uint32_t value;
 } RandomReadResult;
 
-int plc_client_random_read(PlcClient* client, const RandomReadItem* items,
+PLC_CLIENT_API int plc_client_random_read(PlcClient* client, const RandomReadItem* items,
                            uint16_t count, RandomReadResult* results);
-int plc_client_random_write(PlcClient* client, const RandomWriteItem* items,
+PLC_CLIENT_API int plc_client_random_write(PlcClient* client, const RandomWriteItem* items,
                             uint16_t count);
 
 /* ==================== PLC Control ==================== */
@@ -267,9 +264,9 @@ typedef enum {
     DISCRETE_RESET   = 0x04
 } DiscreteControlAction;
 
-int plc_client_get_system_status(PlcClient* client, PlcSystemStatus* status);
-int plc_client_set_run_stop(PlcClient* client, uint8_t run);
-int plc_client_control_discrete(PlcClient* client, uint8_t deviceType,
+PLC_CLIENT_API int plc_client_get_system_status(PlcClient* client, PlcSystemStatus* status);
+PLC_CLIENT_API int plc_client_set_run_stop(PlcClient* client, uint8_t run);
+PLC_CLIENT_API int plc_client_control_discrete(PlcClient* client, uint8_t deviceType,
                                  uint16_t address, uint8_t action);
 
 /* ==================== Data Types ==================== */
@@ -285,42 +282,42 @@ typedef enum {
     DATA_TYPE_AUTO  = 255
 } DataType;
 
-int plc_client_read_typed(PlcClient* client, const char* address,
+PLC_CLIENT_API int plc_client_read_typed(PlcClient* client, const char* address,
                           DataType type, void* outValue);
-int plc_client_write_typed(PlcClient* client, const char* address,
+PLC_CLIENT_API int plc_client_write_typed(PlcClient* client, const char* address,
                            DataType type, const void* value);
 
-int plc_client_read_enable_status(PlcClient* client, uint8_t deviceType,
+PLC_CLIENT_API int plc_client_read_enable_status(PlcClient* client, uint8_t deviceType,
                                    uint16_t startAddress, uint16_t count,
                                    uint8_t* enabled);
 
-int plc_client_loopback_test(PlcClient* client, const uint8_t* testData,
+PLC_CLIENT_API int plc_client_loopback_test(PlcClient* client, const uint8_t* testData,
                               size_t dataLen, uint8_t* response,
                               size_t* responseLen);
 
-int plc_client_read_string(PlcClient* client, const char* address, uint32_t* value);
-int plc_client_write_string(PlcClient* client, const char* address, uint32_t value);
-int plc_client_read_multiple_string(PlcClient* client, const char** addresses,
+PLC_CLIENT_API int plc_client_read_string(PlcClient* client, const char* address, uint32_t* value);
+PLC_CLIENT_API int plc_client_write_string(PlcClient* client, const char* address, uint32_t value);
+PLC_CLIENT_API int plc_client_read_multiple_string(PlcClient* client, const char** addresses,
                                      int count, uint32_t* values);
-int plc_client_write_multiple_string(PlcClient* client, const char** addresses,
+PLC_CLIENT_API int plc_client_write_multiple_string(PlcClient* client, const char** addresses,
                                       const uint32_t* values, int count);
 
 /* ==================== Callbacks ==================== */
 typedef void (*ConnectionCallback)(int connected, const char* message, void* userData);
 typedef void (*ErrorCallback)(int errorCode, const char* message, void* userData);
 
-void plc_client_set_connection_callback(PlcClient* client,
+PLC_CLIENT_API void plc_client_set_connection_callback(PlcClient* client,
                                          ConnectionCallback callback,
                                          void* userData);
-void plc_client_set_error_callback(PlcClient* client,
+PLC_CLIENT_API void plc_client_set_error_callback(PlcClient* client,
                                    ErrorCallback callback,
                                    void* userData);
 
-void plc_client_set_timeout(PlcClient* client, int timeoutMs);
-void plc_client_set_retry_count(PlcClient* client, int retryCount);
+PLC_CLIENT_API void plc_client_set_timeout(PlcClient* client, int timeoutMs);
+PLC_CLIENT_API void plc_client_set_retry_count(PlcClient* client, int retryCount);
 
-int         plc_client_get_last_error(PlcClient* client);
-const char* plc_client_get_last_error_string(PlcClient* client);
+PLC_CLIENT_API int         plc_client_get_last_error(PlcClient* client);
+PLC_CLIENT_API const char* plc_client_get_last_error_string(PlcClient* client);
 
 #ifdef __cplusplus
 }

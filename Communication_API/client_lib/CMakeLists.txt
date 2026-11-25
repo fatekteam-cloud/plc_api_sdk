@@ -38,6 +38,12 @@ add_library(client_lib_static STATIC ${CLIENT_SOURCES} ${CLIENT_HEADERS})
 add_library(client_lib        SHARED ${CLIENT_SOURCES} ${CLIENT_HEADERS})
 
 # ============================================================================
+# DLL Export Definitions
+# ============================================================================
+target_compile_definitions(client_lib PRIVATE PLC_CLIENT_BUILDING)
+target_compile_definitions(client_lib_static PRIVATE PLC_STATIC_BUILD)
+
+# ============================================================================
 # Include directories
 # ============================================================================
 target_include_directories(client_lib_static PUBLIC include)
@@ -78,7 +84,7 @@ target_link_libraries(client_lib_static ${PROTOCOL_LIB_STATIC} ${CMAKE_THREAD_LI
 if(WIN32)
     target_link_libraries(client_lib        ws2_32)
     target_link_libraries(client_lib_static ws2_32)
-    set_target_properties(client_lib PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)
+    # NOTE: WINDOWS_EXPORT_ALL_SYMBOLS has been removed in favor of explicit PLC_CLIENT_API macros
 endif()
 
 # ============================================================================

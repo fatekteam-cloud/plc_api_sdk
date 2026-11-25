@@ -41,25 +41,28 @@ include_directories(
 )
 
 # ============================================================================
-# Source Files with absolute paths (INCLUDING fatek_crc.c)
+# Source Files (absolute paths)
 # ============================================================================
+
+# Binary-protocol sources — ONLY used by the Binary test target.
 set(PACKET_MAKER_SOURCES
     ${API_ROOT}/packet_maker/src/fatek_protocol.c
     ${API_ROOT}/packet_maker/src/address_parser.c
-    ${API_ROOT}/packet_maker/src/fatek_crc.c      
+    ${API_ROOT}/packet_maker/src/fatek_crc.c
 )
 
-# Only add if exists
 if(EXISTS ${API_ROOT}/packet_maker/src/packet_maker.c)
     list(APPEND PACKET_MAKER_SOURCES ${API_ROOT}/packet_maker/src/packet_maker.c)
 endif()
 
+# ASCII-protocol sources — ONLY used by the ASCII test target.
 set(ASCII_PROTOCOL_SOURCES
     ${API_ROOT}/ascii_protocol/src/fatek_lrc.c
     ${API_ROOT}/ascii_protocol/src/fatek_ascii_protocol.c
     ${API_ROOT}/ascii_protocol/src/fatek_ascii_address_parser.c
 )
 
+# Shared transport + C API + C++ wrapper
 set(CLIENT_LIB_SOURCES
     ${API_ROOT}/client_lib/src/plc_client.c
     ${API_ROOT}/client_lib/src/serial_transport.c
@@ -71,36 +74,32 @@ set(CPP_WRAPPER_SOURCES
 )
 
 # ============================================================================
-# Create Full Coverage Test Executable
+# Binary Test Executable (MPLC M-series)
 # ============================================================================
 add_executable(full_coverage_test
     ${CMAKE_CURRENT_SOURCE_DIR}/full_coverage_test.cpp
     ${PACKET_MAKER_SOURCES}
-    ${ASCII_PROTOCOL_SOURCES}
     ${CLIENT_LIB_SOURCES}
     ${CPP_WRAPPER_SOURCES}
 )
 
-# ============================================================================
-# Link Libraries
-# ============================================================================
+target_compile_definitions(full_coverage_test PRIVATE
+    FATEK_BUILD_BINARY=1
+)
+
 target_link_libraries(full_coverage_test
     PRIVATE Threads::Threads
 )
 
-# Windows-specific libraries
 if(WIN32)
     target_link_libraries(full_coverage_test
         PRIVATE ws2_32 winmm
     )
 endif()
 
-# ============================================================================
-# Compiler Flags - Disable MSVC security warnings
-# ============================================================================
 if(MSVC)
-    target_compile_options(full_coverage_test PRIVATE 
-        /W4 
+    target_compile_options(full_coverage_test PRIVATE
+        /W4
         /D_CRT_SECURE_NO_WARNINGS
         /D_WINSOCK_DEPRECATED_NO_WARNINGS
     )
@@ -108,23 +107,22 @@ else()
     target_compile_options(full_coverage_test PRIVATE -Wall -Wextra)
 endif()
 
-# ============================================================================
-# Output Directory
-# ============================================================================
 set_target_properties(full_coverage_test PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/bin"
 )
 
-
 # ============================================================================
-# ASCII Protocol Full Coverage Test  (NEW)
+# ASCII Test Executable (FBs series)
 # ============================================================================
 add_executable(ascii_full_coverage_test
     ${CMAKE_CURRENT_SOURCE_DIR}/ascii_full_coverage_test.cpp
-    ${PACKET_MAKER_SOURCES}
     ${ASCII_PROTOCOL_SOURCES}
     ${CLIENT_LIB_SOURCES}
     ${CPP_WRAPPER_SOURCES}
+)
+
+target_compile_definitions(ascii_full_coverage_test PRIVATE
+    FATEK_BUILD_ASCII=1
 )
 
 target_link_libraries(ascii_full_coverage_test PRIVATE Threads::Threads)
@@ -154,14 +152,14 @@ add_custom_target(run_tests
     COMMAND full_coverage_test
     DEPENDS full_coverage_test
     WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/bin
-    COMMENT "Running Full Coverage Test Suite..."
+    COMMENT "Running Full Coverage Test Suite (Binary/MPLC)..."
 )
 
 add_custom_target(run_ascii_tests
     COMMAND ascii_full_coverage_test
     DEPENDS ascii_full_coverage_test
     WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/bin
-    COMMENT "Running ASCII Protocol Full Coverage Test..."
+    COMMENT "Running ASCII Protocol Full Coverage Test (FBs)..."
 )
 
 # ============================================================================

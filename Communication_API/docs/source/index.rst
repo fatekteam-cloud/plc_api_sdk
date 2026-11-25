@@ -1,5 +1,5 @@
 ..
-   M-PLC Communication SDK Documentation - V1.0.11
+   M-PLC Communication SDK Documentation - V1.1.0
    ================================================
    Main index page with inline CSS for guaranteed rendering
 
@@ -25,6 +25,8 @@
        --badge-color: #1d4ed8;
        --tag-core-bg: #dbeafe;
        --tag-core-color: #1d4ed8;
+       --tag-protocol-bg: #e0e7ff;
+       --tag-protocol-color: #3730a3;
        --tag-binding-bg: #fce7f3;
        --tag-binding-color: #be185d;
        --tag-tool-bg: #dcfce7;
@@ -56,6 +58,8 @@
          --badge-color: #60a5fa;
          --tag-core-bg: #1e3a5f;
          --tag-core-color: #60a5fa;
+         --tag-protocol-bg: #1e1b4b;
+         --tag-protocol-color: #a5b4fc;
          --tag-binding-bg: #4a1942;
          --tag-binding-color: #f472b6;
          --tag-tool-bg: #14532d;
@@ -87,6 +91,8 @@
        --badge-color: #60a5fa;
        --tag-core-bg: #1e3a5f;
        --tag-core-color: #60a5fa;
+       --tag-protocol-bg: #1e1b4b;
+       --tag-protocol-color: #a5b4fc;
        --tag-binding-bg: #4a1942;
        --tag-binding-color: #f472b6;
        --tag-tool-bg: #14532d;
@@ -116,6 +122,8 @@
        --badge-color: #1d4ed8;
        --tag-core-bg: #dbeafe;
        --tag-core-color: #1d4ed8;
+       --tag-protocol-bg: #e0e7ff;
+       --tag-protocol-color: #3730a3;
        --tag-binding-bg: #fce7f3;
        --tag-binding-color: #be185d;
        --tag-tool-bg: #dcfce7;
@@ -186,7 +194,7 @@
        margin-top: 0.75rem;
        color: var(--text-secondary);
        font-size: 1.15rem;
-       max-width: 700px;
+       max-width: 800px;
        margin-left: auto;
        margin-right: auto;
        transition: color 0.3s ease;
@@ -217,12 +225,6 @@
        transform: translateY(-6px);
        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12);
        border-color: var(--border-hover);
-     }
-
-     .quick-card .icon {
-       font-size: 2rem;
-       margin-bottom: 0.5rem;
-       display: block;
      }
 
      .quick-card h2 {
@@ -313,7 +315,6 @@
                    box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1),
                    border-color 0.3s ease,
                    background 0.3s ease;
-       /* Force all cards to be the same height */
        display: flex;
        flex-direction: column;
        min-height: 160px;
@@ -342,6 +343,11 @@
      .module-card .tag.core {
        background: var(--tag-core-bg);
        color: var(--tag-core-color);
+     }
+
+     .module-card .tag.protocol {
+       background: var(--tag-protocol-bg);
+       color: var(--tag-protocol-color);
      }
 
      .module-card .tag.binding {
@@ -486,10 +492,11 @@
      <!-- ===== Header ===== -->
      <header class="landing-header">
        <h1>📡 M-PLC Communication SDK</h1>
-       <div class="badge">Version 1.0.11</div>
+       <div class="badge">Version 1.1.0</div>
        <p>
-         Complete Fatek M-Series PLC Communication Solution<br />
-         Supports C, C++, Python, C# with Graphical Debug Tool
+         Complete Fatek PLC Communication Solution<br />
+         <strong>Binary Protocol (M-Series)</strong> &nbsp;+&nbsp; <strong>ASCII Protocol (FBs-Series)</strong><br />
+         Supports C, C++, Python, C# with Debug Tool
        </p>
      </header>
 
@@ -519,29 +526,50 @@
            <li><a href="CLIENT_LIB_TEST.html">Client Library Tests <span class="arrow">→</span></a></li>
            <li><a href="CPP_WRAPPER_TEST.html">C++ Wrapper Tests <span class="arrow">→</span></a></li>
            <li><a href="MULTI_LANGUAGE_TEST.html">Multi-Language Tests <span class="arrow">→</span></a></li>
+
          </ul>
        </div>
 
      </div>
 
-     <!-- ===== Module Overview ===== -->
-     <h2 class="section-title">📦 Module Overview</h2>
+     <!-- ===== Binary Protocol Modules ===== -->
+     <h2 class="section-title">📦 Binary Protocol — M-Series</h2>
 
      <div class="module-grid">
 
        <!-- Packet Maker -->
        <div class="module-card">
-         <span class="tag core">Core</span>
+         <span class="tag protocol">Protocol</span>
          <h3><a href="packet_maker/packet_maker.html">Packet Maker</a></h3>
-         <p>CRC calculation, protocol frame builder/parser, and address string parser</p>
+         <p>CRC16-Modbus, protocol frame builder/parser, and address string parser for M-Series PLCs</p>
          <span class="path">📁 packet_maker/</span>
        </div>
+     </div>
+
+     <!-- ===== ASCII Protocol Modules ===== -->
+     <h2 class="section-title">📦 ASCII Protocol — FBs-Series</h2>
+
+     <div class="module-grid">
+
+       <!-- ASCII Protocol Landing -->
+       <div class="module-card">
+         <span class="tag protocol">Protocol</span>
+         <h3><a href="ascii_protocol/ascii_protocol.html">ASCII Protocol</a></h3>
+         <p>Complete FATEK ASCII text protocol library for FBs-Series PLCs (landing page)</p>
+         <span class="path">📁 ascii_protocol/</span>
+       </div>
+     </div>
+
+     <!-- ===== Core Client & Wrappers ===== -->
+     <h2 class="section-title">📦 Client Libraries & Bindings</h2>
+
+     <div class="module-grid">
 
        <!-- Client Library -->
        <div class="module-card">
          <span class="tag core">Core</span>
          <h3><a href="client_lib/client_lib.html">Client Library</a></h3>
-         <p>C API with connection management, read/write, batch, and random access</p>
+         <p>Protocol-aware C API — connection management, read/write, batch, random access, protocol dispatch</p>
          <span class="path">📁 client_lib/</span>
        </div>
 
@@ -549,7 +577,7 @@
        <div class="module-card">
          <span class="tag core">Core</span>
          <h3><a href="cpp_wrapper/MPlcClient.html">C++ Wrapper</a></h3>
-         <p>RAII, type safety, lambda callbacks, and subscription mechanisms</p>
+         <p>RAII, type safety, lambda callbacks, subscription mechanisms, runtime protocol selection (COMBINED)</p>
          <span class="path">📁 cpp_wrapper/</span>
        </div>
 
@@ -557,7 +585,7 @@
        <div class="module-card">
          <span class="tag binding">Binding</span>
          <h3><a href="python_binding/mplc_bindings.html">Python Bindings</a></h3>
-         <p>mplc module via pybind11 with type-safe operations</p>
+         <p>mplc module via pybind11 with type-safe operations and runtime protocol selection</p>
          <span class="path">📁 library_bindings/python</span>
        </div>
 
@@ -565,24 +593,39 @@
        <div class="module-card">
          <span class="tag binding">Binding</span>
          <h3><a href="csharp_binding/csharp_MPlcClient.html">C# Bindings</a></h3>
-         <p>P/Invoke wrapper with MPlcClient class and full examples</p>
+         <p>P/Invoke wrapper with MPlcClient class, IDisposable pattern, and full examples</p>
          <span class="path">📁 library_bindings/csharp</span>
        </div>
+
+     </div>
+
+     <!-- ===== Tools ===== -->
+     <h2 class="section-title">🛠️ Tools & References</h2>
+
+     <div class="module-grid">
 
        <!-- GUI Debug Tool -->
        <div class="module-card">
          <span class="tag tool">Tool</span>
          <h3><a href="DEBUG_TOOL.html">GUI Debug Tool</a></h3>
-         <p>Qt-based application with 7 tabs for all SDK functionality</p>
-         <span class="path">📁 MPLC_Debug_tools/</span>
+         <p>Qt-based application with 7 tabs for all SDK functionality (auto-detects binary/ASCII at DLL load)</p>
+         <span class="path">📁 M_PLC_Debug_tools/</span>
        </div>
 
-       <!-- DLL Exports (now in the grid with same size) -->
+       <!-- DLL Exports -->
        <div class="module-card">
-         <span class="tag tool">DLL Exports</span>
+         <span class="tag tool">Reference</span>
          <h3><a href="DLL_EXPORTS.html">DLL Exports Reference</a></h3>
-         <p>Complete list of exported functions from client_lib.dll and packet_maker.dll</p>
+         <p>Complete list of exported functions from client_lib.dll, packet_maker.dll, and ascii_protocol.dll</p>
          <span class="path">📁 BIN</span>
+       </div>
+
+       <!-- API Design -->
+       <div class="module-card">
+         <span class="tag core">Spec</span>
+         <h3><a href="API_DESIGN.html">API Design</a></h3>
+         <p>Complete API specification, design principles, and implementation status</p>
+         <span class="path">📁 API_DESIGN</span>
        </div>
 
      </div>
@@ -594,7 +637,7 @@
          <a href="https://www.fatek.com/en" target="_blank">fatek.com</a>
        </p>
        <p class="footer-version">
-         Version 1.0.11 · Last Updated 2026-09-04
+         Version 1.1.0 · Last Updated 2026-09-04
        </p>
      </footer>
 
@@ -616,6 +659,10 @@
    SERIAL_COMMUNICATION
    USB_COMMUNICATION
    DLL_EXPORTS
+   ascii_protocol/ascii_protocol
+   ascii_protocol/fatek_lrc
+   ascii_protocol/fatek_ascii_protocol
+   ascii_protocol/fatek_ascii_address_parser
    packet_maker/packet_maker
    packet_maker/fatek_crc
    packet_maker/fatek_protocol

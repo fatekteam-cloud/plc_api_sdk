@@ -1,3 +1,0 @@
-C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/build-ascii/client_lib/client_lib.dir/Debug/plc_client.obj
-C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/build-ascii/client_lib/client_lib.dir/Debug/tcp_transport.obj
-C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/build-ascii/client_lib/client_lib.dir/Debug/serial_transport.obj

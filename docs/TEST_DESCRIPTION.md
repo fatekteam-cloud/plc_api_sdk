@@ -1,5 +1,5 @@
 # 5. M-PLC SDK Test Suite Documentation
-[![Version](https://img.shields.io/badge/version-1.0.11-blue)]()
+[![Version](https://img.shields.io/badge/version-1.1.0-blue)]()
 
 ## Overview
 
@@ -8,6 +8,8 @@ This document describes all tests in the M-PLC SDK, their purposes, and actual t
 SDK User Manual:[` User_Manual`](user_manual/User_Manual.md)
 
 ## Test Summary
+
+### Binary Protocol Tests
 
 | # | Test | Component | Purpose | Status |
 |---|------|-----------|---------|--------|
@@ -21,7 +23,47 @@ SDK User Manual:[` User_Manual`](user_manual/User_Manual.md)
 | 8 | test_data_types | Packet Maker | Validate data type conversion | ✅ Passed |
 | 9 | test_multi_thread | Client Lib | Validate thread safety | ✅ Passed |
 
+### ASCII Protocol Tests
+
+| # | Test | Component | Purpose | Status |
+|---|------|-----------|---------|--------|
+| 10 | test_ascii_lrc | ASCII Protocol | Validate LRC checksum (STX-inclusive) | ✅ Passed |
+| 11 | test_ascii_address_parser | ASCII Protocol | Validate text address ↔ numeric device parse | ✅ Passed |
+| 12 | test_ascii_protocol | ASCII Protocol | Validate frame builder/parser (all 12 commands) | ✅ Passed |
+| 13 | test_ascii_known_vectors | ASCII Protocol | Bit-exact reference frames against Appendix 1 | ✅ Passed |
+
+## Test Execution
+
+Each protocol mode has its own `ctest` invocation:
+
+```powershell
+# Binary unit tests
+cd build-binary; ctest -C Release; cd ..
+
+# ASCII unit tests
+cd build-ascii; ctest -C Release; cd ..
+
+# Combined unit tests (runs all 13)
+cd build-combined; ctest -C Release; cd ..
+```
+
+To run a specific test in a build directory:
+
+```powershell
+cd build-binary
+ctest -C Release -R test_crc
+ctest -C Release -R test_protocol
+# ... etc.
+
+cd ..\build-ascii
+ctest -C Release -R test_ascii_lrc
+ctest -C Release -R test_ascii_address_parser
+# ... etc.
+```
+
 ---
+
+## Binary Protocol Tests
 
 ## Test 1: CRC Test (`test_crc`)
 ### Purpose
@@ -147,17 +189,6 @@ Items to write:
 ### Actual Output
 ```sh
     === Random Mixed Access Test ===
-    What is Random Mixed Access?
-    Read/Write different types of data in ONE request:
-
-    D100 (16-bit register)
-
-    M50 (bit)
-
-    DD200 (32-bit register)
-
-    Y10 (bit)
-    All in a single network transaction!
 
     Test 1: Build Random Read Frame
     Random Read Frame (4 items):
@@ -168,11 +199,6 @@ Items to write:
     51 10 00 17 01 49 44 00 64 30 39 4D 00 32 01 44 44 00 C8 00 01 E2 40 59 00 0A 00 05 D7 55 AA
 
     ✅ Random mixed access tests passed!
-
-    Device Type Codes for Random Access:
-    Bits: X=0x58, Y=0x59, M=0x4D, S=0x53, T=0x54, C=0x43
-    16-bit: D=0x44, R=0x52, F=0x46
-    32-bit: DD=0x4444, DR=0x4452, DF=0x4446
 ```
 ---
 ## Test 5: PLC Control Test (`test_control`)
@@ -217,11 +243,6 @@ Validate CMD 40H (System Status), CMD 41H (RUN/STOP), CMD 42H (Single Discrete).
     Emergency Stop: NO
 
     ✅ PLC control commands tests passed!
-    Discrete Control Actions:
-    DISCRETE_DISABLE = 0x01 (Force OFF)
-    DISCRETE_ENABLE = 0x02 (Force ON)
-    DISCRETE_SET = 0x03 (Set)
-    DISCRETE_RESET = 0x04 (Reset)
 ```
 
 ---
@@ -247,19 +268,9 @@ Validate CMD 43H (Read Enable Status) and CMD 4EH (Loopback).
     Read Enable Status Frame (8 points from X0):
     51 10 00 06 01 43 08 58 00 00 E1 A6 55 AA
 
-    What is Enable Status?
-    ENABLE (0x00): The point is active and can be controlled
-    DISABLE(0x01): The point is inactive (force OFF)
-    This is different from ON/OFF status (CMD 44H)!
-
     Test 2: Loopback Test (CMD 4EH)
     Loopback Test Frame with data 'ABCDEFG':
     51 10 00 09 01 4E 41 42 43 44 45 46 47 32 79 55 AA
-
-    What is Loopback Test?
-    PLC echoes back exactly what you send
-    Use this to verify communication is working
-    Response data should match request data exactly
 
     Test 3: Parse Loopback Response
     Parsed Loopback Response:
@@ -270,158 +281,23 @@ Validate CMD 43H (Read Enable Status) and CMD 4EH (Loopback).
     ✅ Loopback test PASSED! Data matches.
 
     ✅ Enable status and loopback tests passed!
-    Summary of All Commands Implemented:
-    CMD 40H - System Status ✅
-    CMD 41H - RUN/STOP Control ✅
-    CMD 42H - Single Discrete ✅
-    CMD 43H - Read Enable Status ✅
-    CMD 44H - Read Discrete ✅
-    CMD 45H - Write Discrete ✅
-    CMD 46H - Read Register ✅
-    CMD 47H - Write Register ✅
-    CMD 48H - Random Read ✅
-    CMD 49H - Random Write ✅
-    CMD 4EH - Loopback Test ✅
 ```
 
 ---
 ## Test 7: Address Parser Test (`test_address_parser`)
 
-### Purpose
--Validate address string parsing for all Fatek device types.
+See [`CLIENT_LIB_TEST.md`](CLIENT_LIB_TEST.md) for full address table + expected output. Verifies all 28 device types (including RT, RC, DWX-…-DRC).
 
-### Test Cases
-
-| Input Address | Device Code | Address | Type |
-|---------------|-------------|---------|------|
-| "D100" | 0x44 | 100 | 16-bit |
-| "M0" | 0x4D | 0 | Bit |
-| "X10" | 0x58 | 10 | Bit |
-| "Y20" | 0x59 | 20 | Bit |
-| "DD100" | 0x4444 | 100 | 32-bit |
-| "R500" | 0x52 | 500 | 16-bit |
-| "S5" | 0x53 | 5 | Bit |
-| "T255" | 0x54 | 255 | Bit |
-| "C100" | 0x43 | 100 | Bit |
-| "WX0" | 0x5758 | 0 | 16-bit |
-| "WY10" | 0x5759 | 10 | 16-bit |
-| "WM100" | 0x574D | 100 | 16-bit |
-| "DF500" | 0x4446 | 500 | 32-bit |
-
-### Test Code
-```c
-    typedef struct {
-        const char* input;
-        uint16_t expectedDeviceCode;
-        uint16_t expectedAddress;
-        int expectedIs32Bit;
-    } AddressTestCase;
-
-    AddressTestCase tests[] = {
-        {"D100",   0x44,   100, 0},
-        {"M0",     0x4D,   0,   0},
-        {"X10",    0x58,   10,  0},
-        {"Y20",    0x59,   20,  0},
-        {"DD100",  0x4444, 100, 1},
-        {"R500",   0x52,   500, 0},
-        {"S5",     0x53,   5,   0},
-        {"T255",   0x54,   255, 0},
-        {"C100",   0x43,   100, 0},
-        {"WX0",    0x5758, 0,   0},
-        {"WY10",   0x5759, 10,  0},
-        {"WM100",  0x574D, 100, 0},
-        {"DF500",  0x4446, 500, 1},
-    };
-```
-
-### Actual Output
-```sh
-    === Address Parser Test ===
-
-    Testing address parsing for all Fatek device types:
-
-    Input: "D100"   → Device=0x44, Addr=100,   32-bit=No  ✅
-    Input: "M0"     → Device=0x4D, Addr=0,     32-bit=No  ✅
-    Input: "X10"    → Device=0x58, Addr=10,    32-bit=No  ✅
-    Input: "Y20"    → Device=0x59, Addr=20,    32-bit=No  ✅
-    Input: "DD100"  → Device=0x4444, Addr=100, 32-bit=Yes ✅
-    Input: "R500"   → Device=0x52, Addr=500,   32-bit=No  ✅
-    Input: "S5"     → Device=0x53, Addr=5,     32-bit=No  ✅
-    Input: "T255"   → Device=0x54, Addr=255,   32-bit=No  ✅
-    Input: "C100"   → Device=0x43, Addr=100,   32-bit=No  ✅
-    Input: "WX0"    → Device=0x5758, Addr=0,   32-bit=No  ✅
-    Input: "WY10"   → Device=0x5759, Addr=10,  32-bit=No  ✅
-    Input: "WM100"  → Device=0x574D, Addr=100, 32-bit=No  ✅
-    Input: "DF500"  → Device=0x4446, Addr=500, 32-bit=Yes ✅
-
-    ✅ Bit device parsing tests passed
-    ✅ Register device parsing tests passed
-    ✅ Double word device parsing tests passed
-    ✅ Invalid address tests passed
-
-    ✅ All 13 address patterns parsed correctly!
-```
 ---
 ## Test 8: Data Types Test (`test_data_types`)
 
-### Purpose
-Validate data type conversion between PLC formats and C types.
+See [`CLIENT_LIB_TEST.md`](CLIENT_LIB_TEST.md) for full test table + expected output. Verifies 8 data type conversions (BIT, WORD, INT, DWORD, DINT, FLOAT, BCD).
 
-### Test Cases
-|PLC Data Type	               |C Type	         |Test Value	   |Expected Conversion|
-|------------------------------|-----------------|-----------------|-------------------|
-|Bit (0/1)	                   |bool	         |0x01	           |true|
-|Bit (0/1)	                   |bool	         |0x00	           |false|
-|Word (16-bit unsigned)	       |uint16_t	     |0x1234	       |4660|
-|Int (16-bit signed)	       |int16_t	         |0xFFFF	       | -1|
-|DWord (32-bit unsigned)	   |uint32_t	     |0x12345678	   |305419896|
-|DInt (32-bit signed)	       |int32_t	         |0xFFFFFFFF	   |  -1|
-|Float (32-bit)	               |float	         |0x42F60000	   | 123.0|
-|BCD (Binary Coded Decimal)	   |uint16_t	     |0x1234           | 1234|
-
-### Test Code
-```c
-typedef struct {
-    const char* name;
-    DataType type;
-    uint32_t rawValue;
-    double expectedValue;
-} DataTypeTestCase;
-
-DataTypeTestCase tests[] = {
-    {"Bit ON",     DataType::Bit,   0x01, 1.0},
-    {"Bit OFF",    DataType::Bit,   0x00, 0.0},
-    {"Word",       DataType::Word,  0x1234, 4660.0},
-    {"Int (-1)",   DataType::Int,   0xFFFF, -1.0},
-    {"DWord",      DataType::DWord, 0x12345678, 305419896.0},
-    {"DInt (-1)",  DataType::DInt,  0xFFFFFFFF, -1.0},
-    {"Float",      DataType::Float, 0x42F60000, 123.0},
-    {"BCD",        DataType::BCD,   0x1234, 1234.0},
-};
-```
-
-### Actual Output
-```sh
-    === Data Type Test ===
-
-    Testing data type conversions:
-
-    Bit ON:        raw=0x01 → bool=true   ✅
-    Bit OFF:       raw=0x00 → bool=false  ✅
-    Word:          raw=0x1234 → uint16=4660    ✅
-    Int (-1):      raw=0xFFFF → int16=-1       ✅
-    DWord:         raw=0x12345678 → uint32=305419896 ✅
-    DInt (-1):     raw=0xFFFFFFFF → int32=-1   ✅
-    Float:         raw=0x42F60000 → float=123.00 ✅
-    BCD:           raw=0x1234 → BCD=1234       ✅
-
-    ✅ All 8 data type conversions correct!
-```
 ---
-## Test 9:Multi Thread Test (`test_multi_thread`)
+## Test 9: Multi-Thread Test (`test_multi_thread`)
 
 ### Purpose
-Validate multi thread and thread safety with concurrent read/write operations
+Validate multi-thread and thread-safety with concurrent read/write operations.
 
 ### Test Cases
  1. **Two threads**: One reading, one writing (different addresses)
@@ -471,28 +347,53 @@ D102 = 9999 written
 D103 = 11111 written
 ```
 ---
-## Test Execution Commands
-### Run All Tests
-```bash
-cd build
-ctest -C Release
-```
-### Run Specific Test
-```bash
-    cd build/bin
-    ctest -C Release -R test_crc
-    ctest -C Release -R test_protocol
-    ctest -C Release -R test_discrete
-    ctest -C Release -R test_random
-    ctest -C Release -R test_control
-    ctest -C Release -R test_enable_loopback
-    ctest -C Release -R test_address_parser
-    ctest -C Release -R test_data_types
-    ctest -C Release -R test_multi_thread
+## ASCII Protocol Tests
 
+Full documentation of each ASCII test lives in `tests/ascii_protocol_tests`. The four tests are:
+
+### Test 10: `test_ascii_lrc`
+Validates LRC known vectors (STX-inclusive sum mod 256) + string formatting.
+
+### Test 11: `test_ascii_address_parser`
+Validates round-trip of every prefix (X, Y, …, DWX, DRC) + range rejection (e.g., `"X300"` fails).
+
+### Test 12: `test_ascii_protocol`
+Validates `fatek_ascii_build_query`, `fatek_ascii_parse_response`, `fatek_ascii_verify_frame`, `fatek_ascii_error_string`, `fatek_ascii_format_station`, `fatek_ascii_parse_station`.
+
+### Test 13: `test_ascii_known_vectors`
+Bit-exact reference-frame regression against the FATEK ASCII Appendix 1 vectors (e.g., `02 30 31 34 30 43 37 03` for CMD 40H station 1).
+
+---
+## Full Coverage Test Suite
+
+Beyond the per-file unit tests, the SDK ships two hardware sweep suites for end-to-end validation against a real PLC:
+
+| Test | Purpose | Documentation |
+|------|---------|---------------|
+| `full_coverage_test` | Binary (M-Series) full range sweep | `tests/full_coverage_test` |
+| `ascii_full_coverage_test` | ASCII (FBs-Series) full range sweep | `tests/ascii_full_coverage_test` |
+
+Build each from the `tests_full_coverage/` CMake project:
+
+```powershell
+cd tests_full_coverage
+mkdir build && cd build
+
+# ASCII
+cmake .. -DCMAKE_BUILD_TYPE=Release -DFATEK_PROTOCOL=ASCII
+cmake --build . --config Release --target ascii_full_coverage_test
+.\bin\Release\ascii_full_coverage_test.exe --core
+.\bin\Release\ascii_full_coverage_test.exe --hardware
+
+# Binary
+cmake .. -DCMAKE_BUILD_TYPE=Release -DFATEK_PROTOCOL=BINARY
+cmake --build . --config Release --target full_coverage_test
+.\bin\Release\full_coverage_test.exe --core
 ```
 ---
 ## Test Results
+
+### Binary build
 ```sh
     100% tests passed, 0 tests failed out of 9
 
@@ -505,6 +406,21 @@ ctest -C Release
     Test #7: test_address_parser .......... Passed
     Test #8: test_data_types .............. Passed
     Test #9: test_multi_thread ............ Passed
-
 ```
 
+### ASCII build
+```sh
+    100% tests passed, 0 tests failed out of 4
+
+    Test #1: test_ascii_lrc ................ Passed
+    Test #2: test_ascii_address_parser ..... Passed
+    Test #3: test_ascii_protocol ........... Passed
+    Test #4: test_ascii_known_vectors ...... Passed
+```
+
+### Combined build
+```sh
+    100% tests passed, 0 tests failed out of 13
+```
+
+Version: 1.1.0 | Last Updated: 2026-11-13

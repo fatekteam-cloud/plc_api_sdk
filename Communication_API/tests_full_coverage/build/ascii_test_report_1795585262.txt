@@ -1,0 +1,116 @@
+
+==============================================================================
+  M-PLC COMMUNICATION SDK - ASCII PROTOCOL FULL RANGE TEST REPORT
+==============================================================================
+  PLC Model:    FBs-60MCT2-AC
+  SDK Version:  V1.1.0
+  Protocol:     ASCII (FBs Series)
+==============================================================================
+
+TEST CONFIGURATION:
+  Connection Type: Ethernet
+  COM Port: COM7
+  Baud Rate: 9600
+  PLC IP: 192.168.2.3
+  PLC Port: 500
+  Verbose: YES
+
+STATISTICS:
+  Total Tests:     43086
+  Passed:          43085
+  Failed:          0
+  Skipped:         0
+  Reserved:        1
+  Pass Rate:       100.00%
+  Actual Success:  100.00%
+  Duration:        23m 19s
+
+DEVICE BREAKDOWN:
+----------------------------------------------------------------------------------------------------
+Device      Total     Passed    Failed    Skipped   Reserved  Status              
+----------------------------------------------------------------------------------------------------
+C           256       256       0         0         0         SUPPORTED - PASS    
+D           4096      4096      0         0         0         SUPPORTED - PASS    
+DD          4095      4095      0         0         0         SUPPORTED - PASS    
+DF          8071      8071      0         0         0         SUPPORTED - PASS    
+DR          7038      7038      0         0         0         SUPPORTED - PASS    
+DWC         16        16        0         0         0         SUPPORTED - PASS    
+DWM         120       119       0         0         1         SUPPORTED - PASS    
+DWS         62        62        0         0         0         SUPPORTED - PASS    
+DWT         16        16        0         0         0         SUPPORTED - PASS    
+DWX         16        16        0         0         0         SUPPORTED - PASS    
+DWY         16        16        0         0         0         SUPPORTED - PASS    
+F           8072      8072      0         0         0         SUPPORTED - PASS    
+M           1912      1912      0         0         0         SUPPORTED - PASS    
+R           7040      7040      0         0         0         SUPPORTED - PASS    
+S           1000      1000      0         0         0         SUPPORTED - PASS    
+T           256       256       0         0         0         SUPPORTED - PASS    
+WC          32        32        0         0         0         SUPPORTED - PASS    
+WM          239       239       0         0         0         SUPPORTED - PASS    
+WS          125       125       0         0         0         SUPPORTED - PASS    
+WT          32        32        0         0         0         SUPPORTED - PASS    
+WX          32        32        0         0         0         SUPPORTED - PASS    
+WY          32        32        0         0         0         SUPPORTED - PASS    
+X           256       256       0         0         0         SUPPORTED - PASS    
+Y           256       256       0         0         0         SUPPORTED - PASS    
+----------------------------------------------------------------------------------------------------
+
+
+RESERVED / PROTECTED - DETECTED AT RUN TIME (the PLC itself refused, ignored or changed the write):
+--------------------------------------------------------------------------------
+  DWM  VOLATILE          1904  (1)
+         reason: value changes by itself (system-updated)
+--------------------------------------------------------------------------------
+
+DOCUMENTED vs OBSERVED (ranges that are not plain read/write;
+READ-OK = readable, write probe was not enabled):
+--------------------------------------------------------------------------------
+  X0-255  Input Contact
+      documented: READ-ONLY   observed:  READ-OK=256
+  S0-499  Step Relay (Non-Retentive)
+      documented: UNVERIFIED   observed:  READ-OK=500
+  S500-999  Step Relay (Retentive)
+      documented: UNVERIFIED   observed:  READ-OK=500
+  T0-49  Timer 0.01s
+      documented: UNVERIFIED   observed:  READ-OK=50
+  T50-199  Timer 0.1s
+      documented: UNVERIFIED   observed:  READ-OK=150
+  T200-255  Timer 1s
+      documented: UNVERIFIED   observed:  READ-OK=56
+  C0-139  Counter 16-bit (Retentive)
+      documented: UNVERIFIED   observed:  READ-OK=140
+  C140-199  Counter 16-bit (Non-Retentive)
+      documented: UNVERIFIED   observed:  READ-OK=60
+  C200-239  Counter 32-bit (Retentive)
+      documented: UNVERIFIED   observed:  READ-OK=40
+  C240-255  Counter 32-bit (Non-Retentive)
+      documented: UNVERIFIED   observed:  READ-OK=16
+  R3840-3903  Input Register
+      documented: SYSTEM   observed:  READ-OK=64
+  R3904-3967  Output Register
+      documented: SYSTEM   observed:  READ-OK=64
+  WX0-248  Word Input
+      documented: READ-ONLY   observed:  READ-OK=32
+  WS0-992  Word Step
+      documented: UNVERIFIED   observed:  READ-OK=125
+  WT0-248  Word Timer
+      documented: UNVERIFIED   observed:  READ-OK=32
+  WC0-248  Word Counter
+      documented: UNVERIFIED   observed:  READ-OK=32
+  DR3839-3903  Double over Input Register
+      documented: SYSTEM   observed:  READ-OK=65
+  DR3904-3966  Double over Output Register
+      documented: SYSTEM   observed:  READ-OK=63
+  DWX0-240  Double Word Input
+      documented: READ-ONLY   observed:  READ-OK=16
+  DWM1400-1911  Double Word Internal (Non-Retentive)
+      documented: READ/WRITE   observed:  PASS=31  VOLATILE=1
+  DWS0-984  Double Word Step
+      documented: UNVERIFIED   observed:  READ-OK=62
+  DWT0-240  Double Word Timer
+      documented: UNVERIFIED   observed:  READ-OK=16
+  DWC0-240  Double Word Counter
+      documented: UNVERIFIED   observed:  READ-OK=16
+--------------------------------------------------------------------------------
+
+================================================================================

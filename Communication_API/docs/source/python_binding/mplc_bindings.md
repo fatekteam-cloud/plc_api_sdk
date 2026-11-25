@@ -1,23 +1,27 @@
 # **Python Bindings Overview**
 
-[![Version](https://img.shields.io/badge/version-1.0.11-blue)]()
+[![Version](https://img.shields.io/badge/version-1.1.0-blue)]()
 **Module:** `mplc` | **Language:** Python | **Framework:** Pybind11
 
 ## Overview
 
 The M-PLC Python bindings provide a complete interface to the M-PLC SDK using Pybind11. All C++ functionality is exposed with Pythonic conventions.
 
-- **Pythonic API** - Follows Python conventions
-- **Type Safety** - Strong typing with enums and classes
-- **Callback Support** - Python functions as callbacks
-- **Thread Safety** - GIL management for blocking operations
-- **Zero Dependencies** - Only requires Python 3.8+
+The bindings are **protocol-aware**: every operation works identically for the **Binary protocol (M-Series)** and the **ASCII protocol (FBs-Series)**. The protocol is fixed at compile time (`FATEK_BUILD_BINARY` / `FATEK_BUILD_ASCII`) or selectable at runtime from Python (`FATEK_BUILD_COMBINED`).
+
+- **Pythonic API** — Follows Python conventions
+- **Type Safety** — Strong typing with enums (`ExtendedDeviceType`, `DataType`, `DiscreteAction`, `ConnectionType`, `ProtocolType`)
+- **Callback Support** — Python functions as callbacks
+- **Thread Safety** — GIL management for blocking operations
+- **Runtime Protocol Selection (COMBINED builds)** — `set_protocol()` / `get_protocol()` / `protocol_name()`
+- **Zero Dependencies** — Only requires Python 3.8+
 
 ## Related Examples
 
 > **💡 Note:** All example source files are installed with the SDK.
 ```
-(C:/Program Files/MPlcSDK_V1.0.11/MPLC_examples/)
+C:/Program Files/MPlcSDK_Binary_V1.1.0/MPLC_examples/python/ (binary Python examples)
+C:/Program Files/MPlcSDK_ASCII_V1.1.0/ASCII_examples/python/ (ASCII Python examples)
 ```
 
 | Example | Description |
@@ -38,6 +42,11 @@ The M-PLC Python bindings provide a complete interface to the M-PLC SDK using Py
     │  │  │              Connection Management              │    │    │
     │  │  │             <a href="#connect">connect()</a> / <a href="#connect-ex">connect_ex()</a>            │    │    │
     │  │  │          <a href="#disconnect">disconnect()</a> / <a href="#is-connected">is_connected()</a>          │    │    │
+    │  │  └─────────────────────────────────────────────────┘    │    │
+     │  │  ┌─────────────────────────────────────────────────┐    │    │
+    │  │  │      Protocol Selection (COMBINED only)         │    │    │
+    │  │  │     <a href="#set-protocol">set_protocol()</a> / <a href="#get-protocol">get_protocol()</a>          │    │    │
+    │  │  │            <a href="#protocol-name">protocol_name()</a>                    │    │    │
     │  │  └─────────────────────────────────────────────────┘    │    │
     │  │                                                         │    │
     │  │  ┌─────────────────────────────────────────────────┐    │    │
@@ -131,12 +140,53 @@ The M-PLC Python bindings provide a complete interface to the M-PLC SDK using Py
     │                    C++ Wrapper (MPlcClient)                     │
     │                                                                 │
     │  <a href="../cpp_wrapper/MPlcClient.html#connect">MPlc::Client::connect()</a>  <a href="../cpp_wrapper/MPlcClient.html#connectex">MPlc::Client::connectEx()</a>             │
+    │  <a href="../cpp_wrapper/MPlcClient.html#setprotocol">MPlc::Client::setProtocol()</a>  <a href="../cpp_wrapper/MPlcClient.html#getprotocol">MPlc::Client::getProtocol()</a>    │
     │  <a href="../cpp_wrapper/MPlcClient.html#readregister">MPlc::Client::readRegister()</a>  <a href="../cpp_wrapper/MPlcClient.html#writeregister">MPlc::Client::writeRegister()</a>    │
     │  <a href="../cpp_wrapper/MPlcClient.html#readuint32">MPlc::Client::readUInt32()</a>  <a href="../cpp_wrapper/MPlcClient.html#writeuint32">MPlc::Client::writeUInt32()</a>        │
     │  <a href="../cpp_wrapper/MPlcClient.html#readfloat">MPlc::Client::readFloat()</a>  <a href="../cpp_wrapper/MPlcClient.html#writefloat">MPlc::Client::writeFloat()</a>          │
     │  <a href="../cpp_wrapper/MPlcClient.html#getsystemstatus">MPlc::Client::getSystemStatus()</a>  <a href="../cpp_wrapper/MPlcClient.html#setrunstop">MPlc::Client::setRunStop()</a>    │
     └─────────────────────────────────────────────────────────────────┘
+                                │
+                                ▼
+    ┌─────────────────────────────────────────────────────────────────┐
+    │             Protocol Library (per build mode)                    │
+    │                                                                 │
+    │    Binary (M-Series):  packet_maker                              │
+    │    ASCII  (FBs-Series): ascii_protocol                           │
+    └─────────────────────────────────────────────────────────────────┘
 </pre>
+
+## Version String
+
+- The module reports its version through the `__version__` attribute:
+
+```python
+import mplc
+print(mplc.__version__)   # "1.5.0"
+```
+
+### Protocol Name Constant
+- `mplc.PROTOCOL_NAME` is a compile-time string set from `MPLC_PROTOCOL_NAME` in `MPlcClient.hpp`:
+
+|**Build mode**	            |`mplc.PROTOCOL_NAME` value|
+|-----------------------|------------------------|
+|`FATEK_BUILD_BINARY`	    |`"Binary (M Series)"`|
+|`FATEK_BUILD_ASCII`	    |`"ASCII (FBs Series)"`|
+|`FATEK_BUILD_COMBINED`	|`"Binary + ASCII (Combined)"`|
+
+```python
+import mplc
+print(f"Built for: {mplc.PROTOCOL_NAME}")
+```
+
+### Protocol Type (COMBINED only)
+```python
+# Only present when the SDK is built with -DFATEK_PROTOCOL=COMBINED
+mplc.ProtocolType.BINARY   # 0
+mplc.ProtocolType.ASCII    # 1
+```
+
+- Only available in COMBINED builds. In single-protocol builds `mplc.ProtocolType` does not exist — the protocol is compile-time fixed and `mplc.PROTOCOL_NAME` identifies it.
 
 ## Module Constants
 
@@ -297,6 +347,8 @@ class ConnectionParams:
     timeout_ms: int
     retry_count: int
     station_id: int
+    # protocol: ProtocolType   (COMBINED builds only)
+    ## In COMBINED builds, ConnectionParams also exposes a protocol attribute of type mplc.ProtocolType. In single-protocol builds the attribute is absent.
 ```
 
 ### `SerialParams`
@@ -319,6 +371,7 @@ class ExtendedConnectionParams:
     ip_address: str
     port: int
     serial: SerialParams
+    # protocol: ProtocolType   (COMBINED builds only)
 ```
 
 ### `SystemStatus`
@@ -428,17 +481,43 @@ name = mplc.device_type_to_string(mplc.ExtendedDeviceType.D)
 print(name)  # "D"
 ```
 ---
+### Alignment Rule
+- Two device families require aligned addresses:
+
+|Overlay device      |Binary stride (M-Series)	    |ASCII stride (FBs-Series)|
+|--------------------|---------------------------|------------------------|
+|`WX, WY, WM`	      |multiple of 16	                |multiple of 8|
+|`DWX, DWY, DWM`    |multiple of 32	                |multiple of 16|
+
+A misaligned call raises `mplc.PlcException` with the message:
+
+```text
+"<operation> failed: Address not aligned for device 0x.. at address ..
+ (WX/WY/WM and DWX/DWY/DWM require aligned addresses)"
+```
+
+No alignment requirement for all other device types.
+---
 
 
 ## Class: `Client`
 ## [`Function Reference`](#architecture)
-#### [`Connection Management`](#connection-management-1)
+### [`Connection Management`](#connection-management-1)
 | Method          | Description                        | Link                                         |
 |-----------------|------------------------------------|----------------------------------------------|
 | `connect()`     | Connect via Ethernet (legacy)      | [`Details`](#connect)                 |
 | `connect_ex()`  | Connect via Ethernet/Serial/USB    | [`Details`](#connect_ex)              |
+| `connect_serial()` |Primitive-argument serial connect |	[`Details`](#connect_serial)|
+|`connect_ethernet()` |Primitive-argument Ethernet connect|	[`Details`](#connect_ethernet)|
 | `disconnect()`  | Disconnect from PLC                | [`Details`](#disconnect)                     |
 | `is_connected()`| Check connection status            | [`Details`](#is_connected)                   |
+
+### [`Protocol Selection (COMBINED only)`](#protocol-selection-combined-only)
+|Method         |   Description	        |   Link    |
+|---------------|-----------------------|-----------|
+|`set_protocol()`	|Select active protocol	|Details    |
+|`get_protocol()`	|Query active protocol	|Details    |
+|`protocol_name()`	|Protocol enum → human string	|Details    |
 
 ### [`Legacy Register Operations (D only)`](#legacy-register-operations-d-only-1)
 | Method             | Description              | Link                                |
@@ -564,6 +643,9 @@ def connect(params: ConnectionParams) -> None
 ### Raises
 - `PlcException` - If connection fails
 
+> **Notes**
+In COMBINED builds, `params.protocol` is respected. In single-protocol builds, no `protocol` attribute exists and the protocol is compile-time fixed.
+
 ### Example
 ```python
 params = mplc.ConnectionParams()
@@ -572,6 +654,7 @@ params.port = 501
 params.timeout_ms = 3000
 params.retry_count = 3
 params.station_id = 1
+# params.protocol = mplc.ProtocolType.BINARY   # COMBINED builds only
 
 client.connect(params)
 print("Connected!")
@@ -581,6 +664,8 @@ print("Connected!")
 - [`connect_ex()`](#connect_ex) - Extended connection
 - [`disconnect()`](#disconnect) - Disconnect
 - [`is_connected()`](#is_connected) - Check connection
+- [`connect_serial()`](#connect_serial) — Primitive serial connect
+- [`connect_ethernet()`](#connect_ethernet) — Primitive Ethernet connect
 
 ---
 
@@ -645,10 +730,131 @@ params.serial.parity = 'N'
 client.connect_ex(params)
 ```
 
+### Example: ASCII over Serial (COMBINED build)
+```python
+params = mplc.ExtendedConnectionParams()
+params.type = mplc.ConnectionType.SERIAL
+params.timeout_ms = 3000
+params.retry_count = 3
+params.station_id = 1
+params.serial.port_name = "COM7"
+params.serial.baud_rate = 9600
+params.serial.data_bits = 7
+params.serial.stop_bits = 1
+params.serial.parity = 'E'
+params.protocol = mplc.ProtocolType.ASCII   # COMBINED builds only
+
+client.connect_ex(params)
+```
+
 ### Related Functions
 - [`connect()`](#connect) - Legacy Ethernet connection
 - [`disconnect()`](#disconnect) - Disconnect
+- [`set_protocol()`](#set_protocol) — Change protocol without reconnecting
 
+---
+### `connect_serial()`
+
+```python
+# COMBINED builds
+def connect_serial(port_name: str,
+                   baud_rate: int = 9600,
+                   data_bits: int = 7,
+                   stop_bits: int = 1,
+                   parity: str = 'E',
+                   station_id: int = 1,
+                   timeout_ms: int = 3000,
+                   protocol: ProtocolType = ProtocolType.ASCII) -> None
+
+# Single-protocol builds
+def connect_serial(port_name: str,
+                   baud_rate: int = 9600,
+                   data_bits: int = 7,
+                   stop_bits: int = 1,
+                   parity: str = 'E',
+                   station_id: int = 1,
+                   timeout_ms: int = 3000) -> None
+```
+
+### Purpose
+- Primitive-argument serial connect. Builds an `ExtendedConnectionParams` internally and calls `connect_ex()`.
+
+### Parameters
+|   Parameter	|   Type	            |Description|
+|---------------|-----------------------|------------|
+|   `port_name`	|   `str`	                |COM port name|
+|   `baud_rate`	|   `int`	                |Default 9600|
+|   `data_bits`	|   `int`	                |Default 7 (FBs convention)|
+|   `stop_bits`	|   `int`	                |Default 1|
+|   `parity`	    |   `str`	                |Default 'E' (FBs convention)|
+|   `station_id`	|   `int`	                |Default 1|
+|   `timeout_ms`	|   `int`	                |Default 3000|
+|   `protocol`	|   `ProtocolType`	    |COMBINED only, default ASCII|
+
+### Raises
+- `PlcException` — If connection fails
+
+> Notes
+- Defaults are tuned for FBs-Series PLCs (`7E1`, station 1, ASCII). For M-Series binary, pass `data_bits=8, parity='N', protocol=mplc.ProtocolType.BINARY` explicitly.
+
+- The `protocol` keyword does not exist in single-protocol builds.
+
+### Example
+```python
+# FBs-Series defaults (ASCII)
+client.connect_serial("COM7")
+
+# M-Series over serial (COMBINED build)
+client.connect_serial("COM3", 9600, 8, 1, 'N', 1, 3000,
+                      protocol=mplc.ProtocolType.BINARY)
+```
+
+### Related Functions
+- [`connect_ethernet()`](#connect_ethernet) — Primitive Ethernet connect
+- [`connect_ex()`](#connect_ex) — Generic connect
+
+---
+
+### connect_ethernet()
+
+```python
+# COMBINED builds
+def connect_ethernet(ip_address: str,
+                     port: int = 500,
+                     station_id: int = 1,
+                     timeout_ms: int = 3000,
+                     protocol: ProtocolType = ProtocolType.BINARY) -> None
+
+# Single-protocol builds
+def connect_ethernet(ip_address: str,
+                     port: int = 500,
+                     station_id: int = 1,
+                     timeout_ms: int = 3000) -> None
+```
+
+### Purpose
+Primitive-argument Ethernet connect. Builds an `ExtendedConnectionParams` internally and calls `connect_ex()`.
+
+### Parameters
+|   Parameter	|   Type	        |Description|
+|---------------|-------------------|--------------|
+|   `ip_address`	|   `str`	            |PLC IP address|
+|   `port`	    |   `int`	            |Default 500|
+|   `station_id`	|   `int`	            |Default 1|
+|   `timeout_ms`	|   `int`	            |Default 3000|
+|   `protocol`	|   `ProtocolType`	|COMBINED only, default BINARY|
+
+### Raises
+- `PlcException` — If connection fails
+
+### Example
+```python
+client.connect_ethernet("192.168.2.4", port=501)
+```
+
+### Related Functions
+- [`connect_serial()`](#connect_serial) — Primitive serial connect
+- [`connect_ex()`](#connect_ex) — Generic connect
 ---
 
 ### `disconnect()`
@@ -699,6 +905,75 @@ else:
 - [`connect()`](#connect) - Connect
 - [`connect_ex()`](#connect_ex) - Extended connect
 
+---
+
+## Protocol Selection
+### `set_protocol()`
+
+```python
+# COMBINED builds only
+def set_protocol(protocol: ProtocolType) -> None
+```
+
+### Purpose
+- Selects the active protocol for subsequent operations. COMBINED builds only.
+
+### Parameters
+|Parameter	|Type	        |Description|
+|-------------|--------------|------------|
+|protocol	|ProtocolType	|BINARY or ASCII|
+
+### Raises
+PlcException — If the native call fails
+
+### Example
+```python
+# Only in COMBINED builds:
+client.set_protocol(mplc.ProtocolType.ASCII)
+```
+
+### Related Functions
+get_protocol() — Query current protocol
+protocol_name() — Enum → string
+
+---
+
+### `get_protocol()`
+
+```python
+# COMBINED builds only
+def get_protocol() -> ProtocolType
+```
+
+### Purpose
+- Returns the currently selected protocol. **COMBINED** builds only.
+
+### Return Value
+- Active `ProtocolType`
+
+### Example
+```python
+p = client.get_protocol()
+print(f"Active: {client.protocol_name()}")
+```
+---
+
+### `protocol_name()`
+
+```python
+def protocol_name() -> str
+```
+
+### Purpose
+- Returns the current protocol name. Available in every build mode — returns `mplc.PROTOCOL_NAME` in single-protocol builds, and the active protocol's name in COMBINED builds.
+
+### Return Value
+- `str`
+
+### Example
+```python
+print(f"Protocol: {client.protocol_name()}")
+```
 ---
 
 ## Legacy Register Operations (D only)
@@ -950,7 +1225,7 @@ def write_registers_ex(type: ExtendedDeviceType, start_address: int, values: Lis
 ```python
 # Batch write to RT50-RT52
 values = [111, 222, 333]
-client.write_registers_ex(mplc.ExtendedDeviceType.RT, 50, values)
+client.write_registers_ex(mplc.ExtendedDeviceType.RT, 48, values)
 print("RT50-RT52 written")
 ```
 
@@ -980,6 +1255,9 @@ def read_registers_32(type: ExtendedDeviceType, start_address: int, count: int) 
 
 ### Raises
 - `PlcException` - If read fails
+
+> **Notes — ASCII build**
+In the ASCII build, `read_registers_32()` is implemented as a loop of `read_uint32()` calls (one frame per element). The binary build uses a single frame with `NUM = count * 2`. Results are identical.
 
 ### Example
 ```python
@@ -1011,6 +1289,9 @@ def write_registers_32(type: ExtendedDeviceType, start_address: int, values: Lis
 
 ### Raises
 - `PlcException` - If write fails
+
+> **Notes — ASCII build**
+Same as `read_registers_32()` — the ASCII build loops per element.
 
 ### Example
 ```python
@@ -1283,17 +1564,26 @@ client.write_bit(mplc.ExtendedDeviceType.M, 100, False)  # M100 = OFF
 
 ### `read_uint16()`
 ```python
+# Typed overload
 def read_uint16(type: ExtendedDeviceType, address: int) -> int
+
+# String overload (equivalent to read_uint16_str)
+def read_uint16(address: str) -> int
 ```
 
 ### Purpose
 - Reads a 16-bit unsigned value from any 16-bit device type.
 
-### Parameters
+### Parameters (typed overload)
 | Parameter        | Type                       | Description                          |
 |------------------|----------------------------|--------------------------------------|
 | `type`           | `ExtendedDeviceType`       | Device type                          |
 | `address`        | `int`                      | Device address                       |
+
+### Parameters (string overload)
+| Parameter	| Type	    | Description| 
+|------------|------------|---------------|
+| `address`	    | `str`	        | String address (e.g. "D100")| 
 
 ### Return Value
 - `int` - Read value
@@ -1303,9 +1593,10 @@ def read_uint16(type: ExtendedDeviceType, address: int) -> int
 
 ### Example
 ```python
-d100 = client.read_uint16(mplc.ExtendedDeviceType.D, 100)
+d100  = client.read_uint16(mplc.ExtendedDeviceType.D, 100)
 ws100 = client.read_uint16(mplc.ExtendedDeviceType.WS, 100)
-rt50 = client.read_uint16(mplc.ExtendedDeviceType.RT, 50)
+rt50  = client.read_uint16(mplc.ExtendedDeviceType.RT, 50)
+d200  = client.read_uint16("D200")   # string overload
 ```
 
 ### Related Functions
@@ -1314,18 +1605,28 @@ rt50 = client.read_uint16(mplc.ExtendedDeviceType.RT, 50)
 ---
 ### `write_uint16()`
 ```python
+# Typed overload
 def write_uint16(type: ExtendedDeviceType, address: int, value: int) -> None
+
+# String overload (equivalent to write_uint16_str)
+def write_uint16(address: str, value: int) -> None
 ```
 
 ### Purpose
 - Writes a 16-bit unsigned value to any writable 16-bit device type.
 
-### Parameters
+### Parameters  (typed overload)
 | Parameter        | Type                       | Description                          |
 |------------------|----------------------------|--------------------------------------|
 | `type`           | `ExtendedDeviceType`       | Device type                          |
 | `address`        | `int`                      | Device address                       |
 | `value`          | `int`                      | Value to write (0-65535)             |
+
+### Parameters (string overload)
+|   Parameter	|   Type	|Description|
+|---------------|-----------|-------------|
+|   `address`	    |   `str`  |String address|
+|   `value`	    |   `int`	    |Value to write|
 
 ### Raises
 - `PlcException` - If write fails
@@ -1334,6 +1635,7 @@ def write_uint16(type: ExtendedDeviceType, address: int, value: int) -> None
 ```python
 client.write_uint16(mplc.ExtendedDeviceType.D, 200, 12345)
 client.write_uint16(mplc.ExtendedDeviceType.WS, 200, 5678)
+client.write_uint16("D300", 4321)
 ```
 
 ### Related Functions
@@ -1343,17 +1645,26 @@ client.write_uint16(mplc.ExtendedDeviceType.WS, 200, 5678)
 
 ### `read_uint32()`
 ```python
+# Typed overload
 def read_uint32(type: ExtendedDeviceType, address: int) -> int
+
+# String overload (equivalent to read_uint32_str)
+def read_uint32(address: str) -> int
 ```
 
 ### Purpose
 - Reads a 32-bit unsigned value from any 32-bit device type.
 
-### Parameters
+### Parameters (typed overload)
 | Parameter        | Type                       | Description                          |
 |------------------|----------------------------|--------------------------------------|
 | `type`           | `ExtendedDeviceType`       | Device type                          |
 | `address`        | `int`                      | Device address                       |
+
+### Parameters (string overload)
+|   Parameter	|Type	|Description|
+|---------------|-------|-------------|
+|   address	    |str	|String address|
 
 ### Return Value
 - `int` - Read value
@@ -1361,10 +1672,14 @@ def read_uint32(type: ExtendedDeviceType, address: int) -> int
 ### Raises
 - `PlcException` - If read fails
 
+### **Behaviour note — ASCII wire semantics**
+On the ASCII build, `read_uint32()` uses `CMD 46H` with `NUM=01` on the literal `DDn/DRn/DFn` address (one 32-bit element = 8 hex chars). The binary build uses `NUM=02` (two 16-bit word reads, combined high-word-first). Both paths produce identical results — handled transparently by the C library.
+
 ### Example
 ```python
 dd100 = client.read_uint32(mplc.ExtendedDeviceType.DD, 100)
 dr200 = client.read_uint32(mplc.ExtendedDeviceType.DR, 200)
+d     = client.read_uint32("DD300")
 ```
 
 ### Related Functions
@@ -1374,7 +1689,11 @@ dr200 = client.read_uint32(mplc.ExtendedDeviceType.DR, 200)
 
 ### `write_uint32()`
 ```python
+# Typed overload
 def write_uint32(type: ExtendedDeviceType, address: int, value: int) -> None
+
+# String overload (equivalent to write_uint32_str)
+def write_uint32(address: str, value: int) -> None
 ```
 
 ### Purpose
@@ -1389,6 +1708,9 @@ def write_uint32(type: ExtendedDeviceType, address: int, value: int) -> None
 
 ### Raises
 - `PlcException` - If write fails
+
+### **Behaviour note — ASCII wire semantics**
+Same as `read_uint32()` — internal ASCII NUM=01 + 8 hex chars; binary NUM=02 + 4 bytes.
 
 ### Example
 ```python
@@ -2081,6 +2403,9 @@ def loopback_test(data: bytes) -> bytes
 ### Raises
 - `PlcException` - If test fails
 
+> **Notes**
+In the ASCII build the echoed bytes are the payload between `frame[5]` and `frame[N-3]` (no ERR byte in the loopback response). In the binary build, the payload after the standard frame header.
+
 ### Example
 ```python
 response = client.loopback_test(b"Hello PLC!")
@@ -2158,10 +2483,14 @@ import time
 def on_change(address, value):
     print(f"{address} changed to: {value}")
 
+# Identify the build
+print(f"SDK built for: {mplc.PROTOCOL_NAME}")
+print(f"Python binding version: {mplc.__version__}")
+
 # Create client
 client = mplc.Client()
 
-# Connect via Ethernet
+# Connect via Ethernet (binary build)
 params = mplc.ConnectionParams()
 params.ip_address = "192.168.2.4"
 params.port = 501
@@ -2169,30 +2498,64 @@ params.timeout_ms = 3000
 
 try:
     client.connect(params)
-    print("Connected!")
-    
+    print(f"Connected — active protocol: {client.protocol_name()}")
+
     # Read D100
     d100 = client.read_register(100)
     print(f"D100 = {d100}")
-    
+
     # Write to D200
     client.write_register(200, 12345)
     print("D200 = 12345 written")
-    
+
     # Read float from DR100
     pressure = client.read_float(mplc.ExtendedDeviceType.DR, 100)
     print(f"Pressure = {pressure:.2f} kPa")
-    
+
     # Subscribe with callback
     handle = client.subscribe_register(100, on_change, 500)
-    
+
     time.sleep(5)
     client.unsubscribe(handle)
-    
+
     client.disconnect()
-    
+
 except mplc.PlcException as e:
     print(f"PLC Error: {e}")
+```
+---
+### Complete Usage Example — ASCII (COMBINED build only)
+```python
+import mplc
+import time
+
+# Only in COMBINED builds — protocol can be selected at runtime
+client = mplc.Client()
+client.set_protocol(mplc.ProtocolType.ASCII)
+
+# Serial to a FBs-Series PLC
+client.connect_serial("COM7", baud_rate=9600, data_bits=7,
+                      stop_bits=1, parity='E', station_id=1,
+                      timeout_ms=3000,
+                      protocol=mplc.ProtocolType.ASCII)
+
+try:
+    # Read WS96 (aligned start for ASCII stride 8)
+    values = client.read_registers_ex(mplc.ExtendedDeviceType.WS, 96, 5)
+    for i, v in enumerate(values):
+        print(f"WS{96+i} = {v}")
+
+    # Write a 32-bit value to DD
+    client.write_uint32(mplc.ExtendedDeviceType.DD, 100, 0x12345678)
+    back = client.read_uint32(mplc.ExtendedDeviceType.DD, 100)
+    print(f"DD100 round-trip: 0x{back:08X}")
+
+    # Loopback
+    echo = client.loopback_test(b"ABCDEFG")
+    assert echo == b"ABCDEFG", "Loopback failed!"
+
+finally:
+    client.disconnect()
 ```
 ---
 
@@ -2204,7 +2567,47 @@ try:
 except mplc.PlcException as e:
     print(f"PLC Error: {e}")
 ```
+All PLC operations raise `mplc.PlcException` on failure. The exception message is the same string returned by `get_last_error()`.
+
 ---
+### Build Modes and Command Line
+- The Python extension module `(mplc.pyd)` is compiled from `mplc_bindings.cpp` and inherits its build mode from the C client library.
+
+### Build commands
+```powershell
+# BINARY (M-Series only)
+cmake -S . -B build-binary   -DFATEK_PROTOCOL=BINARY
+cmake --build build-binary   --config Release
+
+# ASCII (FBs-Series only)
+cmake -S . -B build-ascii    -DFATEK_PROTOCOL=ASCII
+cmake --build build-ascii    --config Release
+
+# COMBINED (both protocols, runtime selectable)
+cmake -S . -B build-combined -DFATEK_PROTOCOL=COMBINED
+cmake --build build-combined --config Release
+```
+
+The extension module lands in `build-<mode>/python/mplc.pyd`. Import it by adding the appropriate folder to `PYTHONPATH`:
+
+```powershell
+$env:PYTHONPATH = "C:\Program Files\MPlcSDK_Binary_V1.1.0\python"
+python -c "import mplc; print(mplc.__version__)"
+```
+
+#### Detecting the build mode from Python
+```python
+import mplc
+
+# Always available
+print(mplc.PROTOCOL_NAME)          # "Binary (M Series)" | "ASCII (FBs Series)" | "Binary + ASCII (Combined)"
+
+# Available only in COMBINED builds
+if hasattr(mplc, "ProtocolType"):
+    print("Runtime protocol selection: YES")
+else:
+    print("Runtime protocol selection: NO")
+```
 
 ## Version 
-Version: 1.0.11 | Last Updated: 2026-09-04
+Version: 1.1.0 | Last Updated: 2026-11-04

@@ -1,3 +1,0 @@
-C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/build-ascii/ascii_protocol/ascii_protocol.dir/Debug/fatek_lrc.obj
-C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/build-ascii/ascii_protocol/ascii_protocol.dir/Debug/fatek_ascii_address_parser.obj
-C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/build-ascii/ascii_protocol/ascii_protocol.dir/Debug/fatek_ascii_protocol.obj

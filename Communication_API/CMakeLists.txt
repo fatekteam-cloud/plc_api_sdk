@@ -2,17 +2,6 @@ cmake_minimum_required(VERSION 3.16)
 project(Communication_API VERSION 1.1.0 LANGUAGES C CXX)
 
 # ==================== Protocol Selection ====================
-#
-# FATEK_PROTOCOL selects which protocol this build produces:
-#   BINARY   — M-Series binary protocol with CRC16  (produces packet_maker.dll)
-#   ASCII    — FBs-Series ASCII protocol with LRC   (produces ascii_protocol.dll)
-#   COMBINED — both protocols, runtime selection    (internal QA only)
-#
-# Two packaged installers are built from the same source tree:
-#   MPlcSDK_Binary_Setup_V1.1.0.exe   → FATEK_PROTOCOL=BINARY
-#   MPlcSDK_ASCII_Setup_V1.1.0.exe    → FATEK_PROTOCOL=ASCII
-#
-
 set(FATEK_PROTOCOL "BINARY" CACHE STRING
     "Which protocol to build: BINARY, ASCII, or COMBINED")
 set_property(CACHE FATEK_PROTOCOL PROPERTY STRINGS BINARY ASCII COMBINED)
@@ -52,36 +41,11 @@ set(PRODUCT_VERSION_BUILD 0)
 set(PRODUCT_VERSION_STRING "${PRODUCT_VERSION_MAJOR}.${PRODUCT_VERSION_MINOR}.${PRODUCT_VERSION_PATCH}.${PRODUCT_VERSION_BUILD}")
 
 # ==================== Configure Version Resources ====================
-# Configure each version resource separately
-configure_file(
-    ${CMAKE_CURRENT_SOURCE_DIR}/resources/client_lib_version.rc.in
-    ${CMAKE_CURRENT_BINARY_DIR}/client_lib_version.rc
-    @ONLY
-)
-
-configure_file(
-    ${CMAKE_CURRENT_SOURCE_DIR}/resources/packet_maker_version.rc.in
-    ${CMAKE_CURRENT_BINARY_DIR}/packet_maker_version.rc
-    @ONLY
-)
-
-configure_file(
-    ${CMAKE_CURRENT_SOURCE_DIR}/resources/interactive_test_version.rc.in
-    ${CMAKE_CURRENT_BINARY_DIR}/interactive_test_version.rc
-    @ONLY
-)
-
-configure_file(
-    ${CMAKE_CURRENT_SOURCE_DIR}/resources/mplc_version.rc.in
-    ${CMAKE_CURRENT_BINARY_DIR}/mplc_version.rc
-    @ONLY
-)
-
-configure_file(
-    ${CMAKE_CURRENT_SOURCE_DIR}/resources/test_version.rc.in
-    ${CMAKE_CURRENT_BINARY_DIR}/test_version.rc
-    @ONLY
-)
+configure_file(${CMAKE_CURRENT_SOURCE_DIR}/resources/client_lib_version.rc.in ${CMAKE_CURRENT_BINARY_DIR}/client_lib_version.rc @ONLY)
+configure_file(${CMAKE_CURRENT_SOURCE_DIR}/resources/packet_maker_version.rc.in ${CMAKE_CURRENT_BINARY_DIR}/packet_maker_version.rc @ONLY)
+configure_file(${CMAKE_CURRENT_SOURCE_DIR}/resources/interactive_test_version.rc.in ${CMAKE_CURRENT_BINARY_DIR}/interactive_test_version.rc @ONLY)
+configure_file(${CMAKE_CURRENT_SOURCE_DIR}/resources/mplc_version.rc.in ${CMAKE_CURRENT_BINARY_DIR}/mplc_version.rc @ONLY)
+configure_file(${CMAKE_CURRENT_SOURCE_DIR}/resources/test_version.rc.in ${CMAKE_CURRENT_BINARY_DIR}/test_version.rc @ONLY)
 
 # ==================== Build Options ====================
 option(BUILD_TESTS            "Build unit tests"             ON)
@@ -116,8 +80,6 @@ include_directories(
 )
 
 # ==================== Protocol Libraries ====================
-# Only the protocol(s) selected by FATEK_PROTOCOL get built and linked.
-
 if(FATEK_PROTOCOL STREQUAL "BINARY" OR FATEK_PROTOCOL STREQUAL "COMBINED")
     add_subdirectory(packet_maker)
     message(STATUS "packet_maker (Binary protocol) will be built")
@@ -154,13 +116,36 @@ if(BUILD_DEBUG_TOOL)
 endif()
 
 # ==================== Install ====================
-if(FATEK_PROTOCOL STREQUAL "BINARY" OR FATEK_PROTOCOL STREQUAL "COMBINED")
-    install(DIRECTORY packet_maker/include/ DESTINATION include)
-endif()
-
-if(FATEK_PROTOCOL STREQUAL "ASCII" OR FATEK_PROTOCOL STREQUAL "COMBINED")
-    install(DIRECTORY ascii_protocol/include/ DESTINATION include)
-endif()
-
+# Install shared headers
 install(DIRECTORY client_lib/include/  DESTINATION include)
-install(DIRECTORY cpp_wrapper/include/ DESTINATION include)
+
+if(BUILD_CPP_WRAPPER)
+    install(DIRECTORY cpp_wrapper/include/ DESTINATION include)
+endif()
+
+# Install protocol-specific headers and libraries into respective subfolders
+if(FATEK_PROTOCOL STREQUAL "BINARY")
+    install(DIRECTORY packet_maker/include/ DESTINATION include)
+    
+    install(TARGETS client_lib packet_maker
+            RUNTIME DESTINATION bin/Binary
+            LIBRARY DESTINATION lib/Binary
+            ARCHIVE DESTINATION lib/Binary)
+
+elseif(FATEK_PROTOCOL STREQUAL "ASCII")
+    install(DIRECTORY ascii_protocol/include/ DESTINATION include)
+    
+    install(TARGETS client_lib ascii_protocol
+            RUNTIME DESTINATION bin/ASCII
+            LIBRARY DESTINATION lib/ASCII
+            ARCHIVE DESTINATION lib/ASCII)
+
+elseif(FATEK_PROTOCOL STREQUAL "COMBINED")
+    install(DIRECTORY packet_maker/include/ DESTINATION include)
+    install(DIRECTORY ascii_protocol/include/ DESTINATION include)
+    
+    install(TARGETS client_lib packet_maker ascii_protocol
+            RUNTIME DESTINATION bin/Combined
+            LIBRARY DESTINATION lib/Combined
+            ARCHIVE DESTINATION lib/Combined)
+endif()

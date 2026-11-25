@@ -7,6 +7,7 @@
  * ========================================================================== */
 
 #if defined(FATEK_BUILD_BINARY)
+    #include "fatek_protocol.h"
     #include "address_parser.h"
 #endif
 
@@ -86,6 +87,89 @@ static int get_device_data_size(uint32_t deviceType, uint8_t isBit) {
         default:
             return -1;
     }
+}
+
+/* ============================================================================
+ * Word / double-word overlay alignment rules
+ *   MPLC (binary, M-series):  WX / WY / WM      -> multiple of 16
+ *                             DWX / DWY / DWM   -> multiple of 32
+ *   FBs  (ASCII, FBs-series): WX / WY / WM      -> multiple of 8
+ *                             DWX / DWY / DWM   -> multiple of 16
+ * ========================================================================== */
+static int check_word_alignment(uint32_t deviceType, uint16_t address)
+{
+    uint8_t align = 0;
+
+    switch (deviceType) {
+        case 0x5758: /* WX */
+        case 0x5759: /* WY */
+        case 0x574D: /* WM */
+#if FATEK_HAS_BOTH_PROTOCOLS
+            return -2;
+#elif defined(FATEK_BUILD_ASCII)
+            align = 8;
+#else
+            align = 16;
+#endif
+            break;
+
+        case 0x445758: /* DWX */
+        case 0x445759: /* DWY */
+        case 0x44574D: /* DWM */
+#if FATEK_HAS_BOTH_PROTOCOLS
+            return -2;
+#elif defined(FATEK_BUILD_ASCII)
+            align = 16;
+#else
+            align = 32;
+#endif
+            break;
+
+        default:
+            return 0;
+    }
+
+    return (address % align) ? -1 : 0;
+}
+
+#if FATEK_HAS_BOTH_PROTOCOLS
+static int check_word_alignment_proto(uint32_t deviceType, uint16_t address,
+                                       ProtocolType protocol)
+{
+    uint8_t align = 0;
+
+    switch (deviceType) {
+        case 0x5758: case 0x5759: case 0x574D:
+            align = (protocol == PROTOCOL_ASCII) ? 8 : 16;
+            break;
+        case 0x445758: case 0x445759: case 0x44574D:
+            align = (protocol == PROTOCOL_ASCII) ? 16 : 32;
+            break;
+        default:
+            return 0;
+    }
+    return (address % align) ? -1 : 0;
+}
+#endif
+
+static int validate_alignment(PlcClient* client, uint32_t deviceType,
+                               uint16_t address)
+{
+    int rc;
+#if FATEK_HAS_BOTH_PROTOCOLS
+    rc = check_word_alignment_proto(deviceType, address, client->protocol);
+#else
+    rc = check_word_alignment(deviceType, address);
+#endif
+    if (rc == -1) {
+        client->lastError = -1;
+        snprintf(client->errorString, sizeof(client->errorString),
+                 "Address not aligned for device 0x%X at address %u "
+                 "(WX/WY/WM and DWX/DWY/DWM require aligned addresses)",
+                 deviceType, address);
+        return -1;
+    }
+    return 0;
 }
 
 static int transport_send(PlcClient* client, const uint8_t* data, size_t len) {
@@ -342,7 +426,7 @@ static int binary_write_register_ex_nolock(PlcClient* client, uint32_t deviceTyp
     return 0;
 }
 
-/* Binary batch read (16-bit) — inlined because it's used by multiple callers */
+/* Binary batch read (16-bit) */
 static int binary_read_registers_ex_nolock(PlcClient* client, uint32_t deviceType,
                                             uint16_t startAddress, uint16_t count,
                                             uint16_t* values) {
@@ -478,6 +562,23 @@ static int ascii_command_to_string(uint8_t cmd, char out[3]) {
     return 0;
 }
 
+#ifdef FATEK_ASCII_TRACE
+/* Build with -DFATEK_ASCII_TRACE to print every ASCII frame on stderr. */
+static void ascii_trace(const char* tag, const uint8_t* buf, size_t len) {
+    fprintf(stderr, "[ASCII %s] %zu bytes: ", tag, len);
+    for (size_t i = 0; i < len; i++) {
+        uint8_t c = buf[i];
+        if (c == 0x02)      fputs("<STX>", stderr);
+        else if (c == 0x03) fputs("<ETX>", stderr);
+        else if (c >= 0x20 && c < 0x7F) fputc((int)c, stderr);
+        else fprintf(stderr, "<%02X>", c);
+    }
+    fputc('\n', stderr);
+}
+#else
+#define ascii_trace(tag, buf, len) ((void)0)
+#endif
+
 static int ascii_send_and_receive_nolock(PlcClient* client,
                                          uint8_t command,
                                          const char* dataStr,
@@ -497,6 +598,7 @@ static int ascii_send_and_receive_nolock(PlcClient* client,
         strcpy(client->errorString, "ASCII: failed to build query");
         return -1;
     }
+    ascii_trace("TX", frame, frameLen);
     if (transport_send(client, frame, frameLen) != (int)frameLen) {
         free(frame);
         client->lastError = -1;
@@ -512,6 +614,7 @@ static int ascii_send_and_receive_nolock(PlcClient* client,
         strcpy(client->errorString, "ASCII: receive failed");
         return -1;
     }
+    ascii_trace("RX", response, received);
     if (received == 0) {
         client->lastError = -1;
         strcpy(client->errorString,
@@ -617,6 +720,9 @@ static int ascii_read_register_32_nolock(PlcClient* client, uint32_t deviceType,
         return -1;
     }
     char dataStr[32];
+    /* NUM counts ELEMENTS of the named type, not 16-bit words: one DD/DR/DF
+     * element is already 32 bits (8 hex chars). NUM=02 would mean two
+     * elements and require 16 hex chars on write -> "Illegal format". */
     snprintf(dataStr, sizeof(dataStr), "01%s", addrStr);
     char* respData = NULL; size_t respDataLen = 0;
     if (ascii_send_and_receive_nolock(client, 0x46, dataStr,
@@ -1107,8 +1213,6 @@ int plc_client_is_connected(PlcClient* client) {
 
 /* ============================================================================
  * Register / discrete / control dispatchers
- *
- * Each dispatcher chooses one of three paths based on build macros.
  * ========================================================================== */
 
 int plc_client_read_register_ex(PlcClient* client, uint32_t deviceType,
@@ -1119,6 +1223,7 @@ int plc_client_read_register_ex(PlcClient* client, uint32_t deviceType,
         strcpy(client->errorString, "32-bit device type requires read_register_32");
         return -1;
     }
+    if (validate_alignment(client, deviceType, address) != 0) return -1;
     EnterCriticalSection(&client->mutex);
     if (!plc_client_is_connected(client)) {
         LeaveCriticalSection(&client->mutex);
@@ -1148,6 +1253,7 @@ int plc_client_write_register_ex(PlcClient* client, uint32_t deviceType,
         strcpy(client->errorString, "32-bit device type requires write_register_32");
         return -1;
     }
+    if (validate_alignment(client, deviceType, address) != 0) return -1;
     EnterCriticalSection(&client->mutex);
     if (!plc_client_is_connected(client)) {
         LeaveCriticalSection(&client->mutex);
@@ -1172,6 +1278,7 @@ int plc_client_write_register_ex(PlcClient* client, uint32_t deviceType,
 int plc_client_read_register_32(PlcClient* client, uint32_t deviceType,
                                  uint16_t address, uint32_t* value) {
     if (!client || !value) return -1;
+    if (validate_alignment(client, deviceType, address) != 0) return -1;
     EnterCriticalSection(&client->mutex);
     if (!plc_client_is_connected(client)) {
         LeaveCriticalSection(&client->mutex);
@@ -1196,6 +1303,7 @@ int plc_client_read_register_32(PlcClient* client, uint32_t deviceType,
 int plc_client_write_register_32(PlcClient* client, uint32_t deviceType,
                                   uint16_t address, uint32_t value) {
     if (!client) return -1;
+    if (validate_alignment(client, deviceType, address) != 0) return -1;
     EnterCriticalSection(&client->mutex);
     if (!plc_client_is_connected(client)) {
         LeaveCriticalSection(&client->mutex);
@@ -1221,6 +1329,7 @@ int plc_client_read_registers_ex(PlcClient* client, uint32_t deviceType,
                                    uint16_t startAddress, uint16_t count,
                                    uint16_t* values) {
     if (!client || !values || count == 0 || count > 64) return -1;
+    if (validate_alignment(client, deviceType, startAddress) != 0) return -1;
     EnterCriticalSection(&client->mutex);
     if (!plc_client_is_connected(client)) {
         LeaveCriticalSection(&client->mutex);
@@ -1250,6 +1359,7 @@ int plc_client_write_registers_ex(PlcClient* client, uint32_t deviceType,
                                     uint16_t startAddress, uint16_t count,
                                     const uint16_t* values) {
     if (!client || !values || count == 0 || count > 64) return -1;
+    if (validate_alignment(client, deviceType, startAddress) != 0) return -1;
     EnterCriticalSection(&client->mutex);
     if (!plc_client_is_connected(client)) {
         LeaveCriticalSection(&client->mutex);
@@ -1279,6 +1389,7 @@ int plc_client_read_registers_32(PlcClient* client, uint32_t deviceType,
                                    uint16_t startAddress, uint16_t count,
                                    uint32_t* values) {
     if (!client || !values || count == 0 || count > 32) return -1;
+    if (validate_alignment(client, deviceType, startAddress) != 0) return -1;
     EnterCriticalSection(&client->mutex);
     if (!plc_client_is_connected(client)) {
         LeaveCriticalSection(&client->mutex);
@@ -1286,8 +1397,6 @@ int plc_client_read_registers_32(PlcClient* client, uint32_t deviceType,
     }
 
 #if defined(FATEK_BUILD_ASCII) && !defined(FATEK_BUILD_BINARY)
-    /* ASCII: single-frame 32-bit batch read is not implemented as a single
-     * frame in the ASCII protocol; iterate per register. */
     for (uint16_t i = 0; i < count; i++) {
         if (ascii_read_register_32_nolock(client, deviceType,
                                           startAddress + i,
@@ -1299,7 +1408,6 @@ int plc_client_read_registers_32(PlcClient* client, uint32_t deviceType,
     LeaveCriticalSection(&client->mutex);
     return 0;
 #else
-    /* Binary and COMBINED: use the binary batch frame */
 #  if defined(FATEK_BUILD_BINARY)
     {
         uint8_t typeBytes[4];
@@ -1357,7 +1465,6 @@ int plc_client_read_registers_32(PlcClient* client, uint32_t deviceType,
         return 0;
     }
 #  else
-    /* COMBINED but binary branch selected at runtime */
     {
         uint8_t typeBytes[4];
         int typeLen = get_device_type_bytes(deviceType, typeBytes);
@@ -1420,6 +1527,7 @@ int plc_client_write_registers_32(PlcClient* client, uint32_t deviceType,
                                     uint16_t startAddress, uint16_t count,
                                     const uint32_t* values) {
     if (!client || !values || count == 0 || count > 32) return -1;
+    if (validate_alignment(client, deviceType, startAddress) != 0) return -1;
     EnterCriticalSection(&client->mutex);
     if (!plc_client_is_connected(client)) {
         LeaveCriticalSection(&client->mutex);
@@ -1557,7 +1665,6 @@ int plc_client_read_discrete_batch(PlcClient* client, uint8_t deviceType,
 #endif
 
 #if defined(FATEK_BUILD_BINARY)
-    /* Binary path */
     {
         uint8_t payload[4];
         payload[0] = (uint8_t)count;
@@ -2727,6 +2834,10 @@ int plc_client_read_typed(PlcClient* client, const char* address,
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
+    if (!isBit && validate_alignment(client, deviceType, addr) != 0) {
+        LeaveCriticalSection(&client->mutex);
+        return -1;
+    }
 
     int result = -1;
     if (isBit) {
@@ -2799,6 +2910,10 @@ int plc_client_write_typed(PlcClient* client, const char* address,
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
+    if (!isBit && validate_alignment(client, deviceType, addr) != 0) {
+        LeaveCriticalSection(&client->mutex);
+        return -1;
+    }
 
     int result = -1;
     if (isBit) {
@@ -2862,6 +2977,10 @@ int plc_client_read_string(PlcClient* client, const char* address, uint32_t* val
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
+    if (!isBit && validate_alignment(client, deviceType, addr) != 0) {
+        LeaveCriticalSection(&client->mutex);
+        return -1;
+    }
 
     int result = -1;
     if (isBit) {
@@ -2914,6 +3033,10 @@ int plc_client_write_string(PlcClient* client, const char* address, uint32_t val
     if (parse_plc_address_string(address, &deviceType, &addr, &isBit) != 0) {
         client->lastError = -1;
         strcpy(client->errorString, "Invalid address format");
+        LeaveCriticalSection(&client->mutex);
+        return -1;
+    }
+    if (!isBit && validate_alignment(client, deviceType, addr) != 0) {
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
@@ -2990,7 +3113,6 @@ int plc_client_write_multiple_string(PlcClient* client, const char** addresses,
     LeaveCriticalSection(&client->mutex);
     return 0;
 }
-
 
 /* ============================================================================
  * Callbacks and configuration

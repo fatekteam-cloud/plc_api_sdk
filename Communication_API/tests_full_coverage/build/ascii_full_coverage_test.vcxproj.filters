@@ -4,15 +4,6 @@
     <ClCompile Include="C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\tests_full_coverage\ascii_full_coverage_test.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\packet_maker\src\fatek_protocol.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\packet_maker\src\address_parser.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\packet_maker\src\fatek_crc.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\ascii_protocol\src\fatek_lrc.c">
       <Filter>Source Files</Filter>
     </ClCompile>

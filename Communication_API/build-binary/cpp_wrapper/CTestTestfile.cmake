@@ -1,6 +1,0 @@
-# CMake generated Testfile for 
-# Source directory: C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/cpp_wrapper
-# Build directory: C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/build-binary/cpp_wrapper
-# 
-# This file includes the relevant testing commands required for 
-# testing this directory and lists subdirectories to be tested as well.

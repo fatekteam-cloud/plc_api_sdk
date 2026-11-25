@@ -1,30 +1,35 @@
 # **Modern C++ Wrapper**
 
-[![Version](https://img.shields.io/badge/version-1.0.11-blue)]()
+[![Version](https://img.shields.io/badge/version-1.1.0-blue)]()
 **File:** `MPlcClient.hpp` / `MPlcClient.cpp` | **Module:** cpp_wrapper
 
 ## Overview
 
-The M-PLC C++ Wrapper provides a **modern, type-safe, RAII-based interface** for the C client library. It features:
+The M-PLC C++ Wrapper provides a **modern, type-safe, RAII-based interface** for the C client library. It is **protocol-aware**: every method works identically for the **Binary protocol (M-Series)** and the **ASCII protocol (FBs-Series)**, with the protocol fixed at compile time (`FATEK_BUILD_BINARY` / `FATEK_BUILD_ASCII`) or selected at runtime (`FATEK_BUILD_COMBINED`).
+It features:
 
-- **RAII Pattern** - Automatic resource cleanup
-- **Exception Handling** - `PlcException` for error reporting
-- **Type Safety** - Strongly typed enums and templates
-- **Lambda Callbacks** - Modern C++ callback support
-- **Thread-Safe Subscriptions** - Background polling with callbacks
-- **Zero External Dependencies** - Uses only C++17 standard library
+- **RAII Pattern** — Automatic resource cleanup
+- **Exception Handling** — `PlcException` for error reporting (carries both message and numeric error code)
+- **Type Safety** — Strongly typed enums (`ExtendedDeviceType`, `DataType`, `ConnectionType`, `ProtocolType`) and `std::vector` batches instead of raw pointers
+- **Lambda Callbacks** — `std::function` callbacks for subscriptions, connection events, and errors
+- **Thread-Safe Subscriptions** — Background polling threads with change callbacks
+- **Runtime Protocol Selection (COMBINED builds)** — `setProtocol()` / `getProtocol()` / `protocolName()`
+- **Zero External Dependencies** — Uses only C++17 standard library
 
 ## Related Examples
 
 > **💡 Note:** All example source files are installed with the SDK.
 ```
-(C:/Program Files/MPlcSDK_V1.0.11/MPLC_examples/)
+C:/Program Files/MPlcSDK_Binary_V1.1.0/MPLC_examples/cpp/ (binary C++ examples)
+C:/Program Files/MPlcSDK_ASCII_V1.1.0/ASCII_examples/cpp/ (ASCII C++ examples)
 ```
 
 | Example | Description |
 |---------|-------------|
 | `cpp_example.cpp`| Modern C++ with RAII, templates, and all operations |
 | `cpp_callbacks_example.cpp`| Lambda callbacks and subshtmliptions with polling threads |
+| `ascii_cpp_example.cpp` | Modern C++ using ASCII protocol (FBs-Series) |
+
 ## Architecture
 
 <pre>
@@ -40,6 +45,13 @@ The M-PLC C++ Wrapper provides a **modern, type-safe, RAII-based interface** for
     │  │  │            <a href="#connect">connect()</a> / <a href="#connectex">connectEx()</a>              │    │    │
     │  │  │          <a href="#disconnect">disconnect()</a> / <a href="#isconnected">isConnected()</a>           │    │    │
     │  │  └─────────────────────────────────────────────────┘    │    │
+    │  │                                                         │    │
+    │  │  ┌─────────────────────────────────────────────────┐    │    │
+    │  │  │      Protocol Selection (COMBINED only)         │    │    │
+    │  │  │       <a href="#setprotocol">setProtocol()</a> / <a href="#getprotocol">getProtocol()</a>             │    │    │
+    │  │  │              <a href="#protocolname">protocolName()</a>                     │    │    │
+    │  │  └─────────────────────────────────────────────────┘    │    │
+    │  │                                                         │    │
     │  │                                                         │    │
     │  │  ┌─────────────────────────────────────────────────┐    │    │
     │  │  │       Legacy Register Operations (D only)       │    │    │
@@ -127,7 +139,7 @@ The M-PLC C++ Wrapper provides a **modern, type-safe, RAII-based interface** for
 │                                                                          │
 │               <a href="../client_lib/plc_client.html#plc-client-create">plc_client_create()</a>   <a href="../client_lib/plc_client.html#plc-client-destroy">plc_client_destroy()</a>                 │
 │               <a href="../client_lib/plc_client.html#plc-client-connect">plc_client_connect()</a>  <a href="../client_lib/plc_client.html#plc-client-connect-ex">plc_client_connect_ex()</a>              │
-│         <a href="../client_lib/plc_client.html#plc_client-read-register">plc_client_read_register()</a>  <a href="../client_lib/plc_client.html#plc-client-write-register">plc_client_write_register()</a>          │
+│         <a href="../client_lib/plc_client.html#plc_client-read-register">plc_client_read_register()</a>  <a href="../client_lib/plc_client.html#plc-client-write-register">plc_client_write_register()</a>          │                            |                        <a href="../client_lib/plc_client.html#plc-client-set-protocol">plc_client_set_protocol()</a>  (COMBINED)             |
 │         <a href="../client_lib/plc_client.html#plc-client-read-register-32">plc_client_read_register_32()</a>  <a href="../client_lib/plc_client.html#plc-client-write-register-32">plc_client_write_register_32()</a>    │
 │         <a href="../client_lib/plc_client.html#plc-client-random-read">plc_client_random_read()</a>  <a href="../client_lib/plc_client.html#plc-client-random-write">plc_client_random_write()</a>              │
 │         <a href="../client_lib/plc_client.html#plc-client-get-system-status">plc_client_get_system_status()</a>  <a href="../client_lib/plc_client.html#plc-client-set-run-stop">plc_client_set_run_stop()</a>        │
@@ -135,11 +147,76 @@ The M-PLC C++ Wrapper provides a **modern, type-safe, RAII-based interface** for
 └──────────────────────────────────────────────────────────────────────────┘
 </pre>
 
+## Protocol Name Constant
+
+```cpp
+// Defined in MPlcClient.hpp
+#if defined(FATEK_BUILD_COMBINED)
+    #define MPLC_PROTOCOL_NAME "Binary + ASCII (Combined)"
+#elif defined(FATEK_BUILD_ASCII)
+    #define MPLC_PROTOCOL_NAME "ASCII (FBs Series)"
+#else
+    #define MPLC_PROTOCOL_NAME "Binary (M Series)"
+#endif
+```
+- `MPLC_PROTOCOL_NAME` is a compile-time string describing the current build. It is always defined; `Client::protocolName()` returns it in single-protocol builds (where `setProtocol / getProtocol` do not exist). In COMBINED builds, `protocolName()` returns the currently selected protocol's name.
+
+## Protocol Type (COMBINED only)
+```cpp
+#if defined(FATEK_BUILD_COMBINED)
+enum class ProtocolType {
+    BINARY = 0,   // M-Series (packet_maker)
+    ASCII  = 1    // FBs-Series (ascii_protocol)
+};
+#endif
+```
+
+- Only defined when the SDK is built with `-DFATEK_PROTOCOL=COMBINED`. See `setProtocol()` for runtime protocol selection.
+
+## Extended Connection Parameters
+```cpp
+struct ExtendedConnectionParams {
+    ConnectionType type = ConnectionType::ETHERNET;
+    int timeoutMs = 3000;
+    int retryCount = 3;
+    uint8_t stationId = 1;
+
+    // Ethernet parameters
+    std::string ipAddress = "192.168.2.4";
+    int port = 501;
+
+    // Serial/USB parameters
+    SerialParams serial;
+
+#if defined(FATEK_BUILD_COMBINED)
+    ProtocolType protocol = ProtocolType::BINARY;
+#endif
+};
+```
+
+- The `protocol` field is only present in COMBINED builds. In single-protocol builds the protocol is compile-time fixed.
+
+- The legacy `MPlc::ConnectionParams` struct (used by `connect()`) also carries an optional `protocol` field in COMBINED builds:
+
+```cpp
+struct ConnectionParams {
+    std::string ipAddress = "192.168.1.100";
+    int port = 500;
+    int timeoutMs = 3000;
+    int retryCount = 3;
+    uint8_t stationId = 1;
+#if defined(FATEK_BUILD_COMBINED)
+    ProtocolType protocol = ProtocolType::BINARY;
+#endif
+};
+```
+
 ## Function Reference
 
 | Category | Methods | Link |
 |----------|---------|------|
 | **Connection Management** | `connect()`, `connectEx()`, `disconnect()`, `isConnected()` | [Details](#connection-management) |
+| **Protocol Selection** | `setProtocol()`, `getProtocol()`, `protocolName()` | [Details](#protocol-selection) |
 | **Legacy Register Ops** | `readRegister()`, `writeRegister()`, `readRegisters()`, `writeRegisters()` | [Details](#legacy-register-operations) |
 | **Word Device Ops** | `readWordDevice()`, `writeWordDevice()` | [Details](#word-device-operations) |
 | **Batch 16-bit Ops** | `readRegistersEx()`, `writeRegistersEx()` | [Details](#batch-16-bit-operations) |
@@ -153,6 +230,24 @@ The M-PLC C++ Wrapper provides a **modern, type-safe, RAII-based interface** for
 | **Subscriptions** | `subscribeRegister()`, `subscribeRegisterEx()`, `subscribeDiscrete()`, `unsubscribe()`, `unsubscribeAll()` | [Details](#subscriptions) |
 | **Callbacks** | `setConnectionCallback()`, `setErrorCallback()` | [Details](#callbacks) |
 | **Diagnostics & Config** | `loopbackTest()`, `getLastError()`, `setTimeout()`, `setRetryCount()` | [Details](#diagnostics--configuration) |
+
+---
+## Alignment Rule
+Two device families — the word overlays (`WX, WY, WM`) and the double-word overlays (`DWX, DWY, DWM`) — require their addresses to be multiples of a per-protocol stride:
+
+| **Overlay device**	| **Binary stride (M-Series)**	| **ASCII stride (FBs-Series)**| 
+|-------------------|-------------------------|------------------|
+| `WX`, `WY`, `WM`	| multiple of 16	| multiple of 8| 
+| `DWX`, `DWY`, `DWM`	| multiple of 32	| multiple of 16| 
+
+- The C++ wrapper propagates the alignment check from `plc_client.c::validate_alignment()` — a misaligned call throws `MPlc::PlcException` with the message:
+
+```text
+"<operation> failed: Address not aligned for device 0x.. at address ..
+ (WX/WY/WM and DWX/DWY/DWM require aligned addresses)"
+```
+- No alignment requirement for: `X, Y, M, S, T, C, D, R, F, WS, WT, WC, RT, RC, DD, DR, DF, DWS, DWT, DWC, DRT, DRC`.
+- In COMBINED builds the stride is chosen per call from `client->protocol`.
 
 ---
 
@@ -173,7 +268,7 @@ void MPlc::Client::connect(const ConnectionParams& params){
 }
 ```
 ### Purpose
-- Connects to a PLC via Ethernet (TCP/IP). This is the legacy connection method.
+- Connects to a PLC via Ethernet (TCP/IP). This is the legacy connection method wraps `connectEx()` internally.
 
 ### Parameters
 | Parameter | Type                     | Description               |
@@ -192,6 +287,9 @@ params.port = 501;
 params.timeoutMs = 3000;
 params.retryCount = 3;
 params.stationId = 1;
+#if defined(FATEK_BUILD_COMBINED)
+    params.protocol = MPlc::ProtocolType::BINARY;
+#endif
 
 client.connect(params);
 std::cout << "Connected!" << std::endl;
@@ -217,7 +315,7 @@ void MPlc::Client::connectEx(const ExtendedConnectionParams& params){
 ```
 
 ### Purpose
-- Connects to a PLC via Ethernet, Serial, or USB.
+- Connects to a PLC via Ethernet, Serial, or USB. In COMBINED builds, `params.protocol` selects the protocol; in single-protocol builds the protocol is compile-time fixed.
 
 ### Parameters
 | Parameter | Type                           | Description                   |
@@ -237,6 +335,9 @@ params.port = 501;
 params.timeoutMs = 3000;
 params.retryCount = 3;
 params.stationId = 1;
+#if defined(FATEK_BUILD_COMBINED)
+    params.protocol = MPlc::ProtocolType::BINARY;
+#endif
 
 client.connectEx(params);
 ```
@@ -253,6 +354,9 @@ params.serial.baudRate = 9600;
 params.serial.dataBits = 8;
 params.serial.stopBits = 1;
 params.serial.parity = 'N';
+#if defined(FATEK_BUILD_COMBINED)
+    params.protocol = MPlc::ProtocolType::BINARY;
+#endif
 
 client.connectEx(params);
 ```
@@ -270,6 +374,28 @@ params.serial.baudRate = 9600;
 params.serial.dataBits = 8;
 params.serial.stopBits = 1;
 params.serial.parity = 'N';
+#if defined(FATEK_BUILD_COMBINED)
+    params.protocol = MPlc::ProtocolType::BINARY;
+#endif
+
+client.connectEx(params);
+```
+---
+### Example: ASCII over Serial (COMBINED build)
+```cpp
+MPlc::ExtendedConnectionParams params;
+params.type = MPlc::ConnectionType::SERIAL;
+params.timeoutMs = 3000;
+params.retryCount = 3;
+params.stationId = 1;
+params.serial.portName = "COM7";
+params.serial.baudRate = 9600;
+params.serial.dataBits = 7;
+params.serial.stopBits = 1;
+params.serial.parity = 'E';
+#if defined(FATEK_BUILD_COMBINED)
+    params.protocol = MPlc::ProtocolType::ASCII;
+#endif
 
 client.connectEx(params);
 ```
@@ -278,9 +404,120 @@ client.connectEx(params);
 - [`connect()`](#connect) - Legacy Ethernet connection
 - [`disconnect()`](#disconnect) - Disconnect
 - [`isConnected()`](#isconnected) - Check connection
+- [`setProtocol()`](#setprotocol) — Change protocol without reconnecting (COMBINED only)
+---
+
+### `connectSerial()`
+```cpp
+// COMBINED build
+void MPlc::Client::connectSerial(const std::string& portName,
+                                 int baudRate = 9600,
+                                 int dataBits = 7,
+                                 int stopBits = 1,
+                                 char parity  = 'E',
+                                 uint8_t stationId = 1,
+                                 int timeoutMs = 3000,
+                                 ProtocolType protocol = ProtocolType::ASCII);
+
+// Single-protocol build
+void MPlc::Client::connectSerial(const std::string& portName,
+                                 int baudRate = 9600,
+                                 int dataBits = 7,
+                                 int stopBits = 1,
+                                 char parity  = 'E',
+                                 uint8_t stationId = 1,
+                                 int timeoutMs = 3000);
+```
+### Purpose
+- Primitive-argument serial connect. Builds an `ExtendedConnectionParams` internally and calls `connectEx()`.
+
+### Parameters
+| Parameter	        |Type	           |Description|
+|------------------|-------------------|------------|
+| `portName`	        |const std::string&	    |COM port name|
+| `baudRate`	        |int	                    |Default 9600|
+| `dataBits`	        |int	                    |Default 7 (FBs convention)|
+| `stopBits`	        |int	                    |Default 1|
+| `parity`	        |char	               | Default 'E' (FBs convention)|
+| `stationId`	        |uint8_t	                |Default 1|
+| `timeoutMs`	        |int	                    |Default 3000|
+| `protocol`	        |ProtocolType	       | COMBINED only, default ASCII|
+
+### Throws
+- `PlcException` — If connection fails
+
+> **Notes**
+- The default arguments are tuned for FBs-Series PLCs (7E1, station 1, ASCII protocol in COMBINED builds). For M-Series binary, pass `dataBits=8, parity='N', protocol=ProtocolType::BINARY`explicitly (in COMBINED builds).
+
+- The trailing `protocol` parameter does not exist in single-protocol builds.
+
+### Example
+```cpp
+// FBs-Series defaults (ASCII)
+client.connectSerial("COM7");
+
+// M-Series over serial (COMBINED build)
+#if defined(FATEK_BUILD_COMBINED)
+    client.connectSerial("COM3", 9600, 8, 1, 'N', 1, 3000,
+                         MPlc::ProtocolType::BINARY);
+#endif
+```
+
+### Related Functions
+- [`connectEthernet()`](#connectethernet) — Primitive Ethernet connect
+- [`connectEx()`](#connectex) — Generic connect
+
+---
+
+### `connectEthernet()`
+
+```cpp
+// COMBINED build
+void MPlc::Client::connectEthernet(const std::string& ipAddress,
+                                   int port = 500,
+                                   uint8_t stationId = 1,
+                                   int timeoutMs = 3000,
+                                   ProtocolType protocol = ProtocolType::BINARY);
+
+// Single-protocol build
+void MPlc::Client::connectEthernet(const std::string& ipAddress,
+                                   int port = 500,
+                                   uint8_t stationId = 1,
+                                   int timeoutMs = 3000);
+```
+
+### Purpose
+- Primitive-argument Ethernet connect. Builds an `ExtendedConnectionParams` internally and calls `connectEx()`.
+
+### Parameters
+| Parameter	    |Type	                |Description|
+|---------------|-----------------------|-----------|
+| `ipAddress`	    |`const std::string&`	|PLC IP address|
+| `port`	        |`int`	                |    Default 500|
+| `stationId`	    |`uint8_t`	            |    Default 1|
+| `timeoutMs`	    |`int`	                |    Default 3000|
+| `protocol`	    |`ProtocolType`	        |COMBINED only, default BINARY|
+
+### Throws
+- `PlcException` — If connection fails
+
+> **Notes**
+- The default `protocol` in COMBINED builds is `BINARY` — different from `connectSerial()`(which defaults to `ASCII`). This reflects the fact that Ethernet is most commonly used with M-Series PLCs.
+
+- Port `500` is the SDK default; some M-Series models use 501. Pass port = 501 for those.
+
+### Example
+```cpp
+client.connectEthernet("192.168.2.4");
+```
+
+### Related Functions
+- [`connectSerial()`](#connectserial) — Primitive serial connect
+- [`connectEx()`](#connectex) — Generic connect
 ---
 
 ### `disconnect()`
+
 ```cpp
 void MPlc::Client::disconnect(){
     plc_client_disconnect(m_impl->client);
@@ -336,6 +573,101 @@ if (client.isConnected()) {
 - [`connect()`](#connect) - Connect
 - [`connectEx()`](#connectex) - Extended connect
 - [`disconnect()`](#disconnect) - Disconnect
+
+---
+
+## Protocol Selection
+
+### `setProtocol()`
+```cpp
+#if defined(FATEK_BUILD_COMBINED)
+void MPlc::Client::setProtocol(ProtocolType protocol);
+#endif
+```
+### Purpose
+- Selects the active protocol for subsequent operations. COMBINED builds only.
+
+### Parameters
+|Parameter	|Type	|Description|
+|-----------|-------|------------|
+|`protocol`	|`ProtocolType`	|`BINARY or ASCII`|
+
+### Throws
+- None (`setProtocol` on the C side returns 0/-1; the C++ wrapper currently ignores the return value but the call cannot fail for a valid enum).
+
+> Notes
+- Recommended: call before `connect() / connectEx()` so the first frame is emitted with the correct protocol.
+
+- Can also be called while connected to switch protocols between operation groups.
+
+### Example
+```cpp
+#if defined(FATEK_BUILD_COMBINED)
+    client.setProtocol(MPlc::ProtocolType::ASCII);
+#endif
+```
+
+### Related Functions
+- [`getProtocol()`](#getprotocol) — Query current protocol
+- [`protocolName()`](#protocolname) — Enum → string
+- [`connectEx()`](#connectex) — Set protocol during connect
+---
+
+### `getProtocol()`
+```cpp
+#if defined(FATEK_BUILD_COMBINED)
+ProtocolType MPlc::Client::getProtocol() const noexcept;
+#endif
+```
+
+### Purpose
+-Returns the currently selected protocol. **COMBINED builds only.**
+
+### Return Value
+- Active `ProtocolType`.
+
+### Example
+```cpp
+#if defined(FATEK_BUILD_COMBINED)
+    auto p = client.getProtocol();
+    std::cout << "Active: " << (p == MPlc::ProtocolType::ASCII
+                                ? "ASCII" : "Binary") << "\n";
+#endif
+```
+
+### Related Functions
+- [`setProtocol()`](#setprotocol) — Set protocol
+- [`protocolName()`](#protocolname) — Enum → string
+
+----
+
+### `protocolName()`
+```cpp
+// COMBINED build
+std::string MPlc::Client::protocolName() const;
+
+// Single-protocol build
+std::string MPlc::Client::protocolName() const;   // returns MPLC_PROTOCOL_NAME
+```
+
+### Purpose
+- Returns a human-readable string for the active protocol. Present in every build mode — in single-protocol builds it returns the compile-time constant `MPLC_PROTOCOL_NAME`.
+
+### Return Value
+Build mode	Returned string
+FATEK_BUILD_BINARY	"Binary (M Series)"
+FATEK_BUILD_ASCII	"ASCII (FBs Series)"
+FATEK_BUILD_COMBINED + BINARY	"Binary (M Series)"
+FATEK_BUILD_COMBINED + ASCII	"ASCII (FBs Series)"
+
+### Example
+```cpp
+std::cout << "Protocol: " << client.protocolName() << "\n";
+```
+
+### Related Functions
+- [`setProtocol()`](#setprotocol) — Set protocol
+- [`getProtocol()`](#getprotocol) — Query current protocol
 
 ---
 
@@ -545,7 +877,6 @@ void MPlc::Client::writeWordDevice(ExtendedDeviceType type, uint16_t address, ui
     int result = plc_client_write_register_ex(m_impl->client, deviceTypeVal, address, value);
     m_impl->checkResult(result, "Write word device");
 }
-}
 ```
 
 ### Purpose
@@ -657,15 +988,19 @@ std::cout << "RT50-RT52 written" << std::endl;
 ## Batch 32-bit Operations
 ###  `readRegisters32()`
 ```cpp
-std::vector<uint32_t> MPlc::Client::readRegisters32(ExtendedDeviceType type, 
-                                                     uint16_t startAddress, 
-                                                     uint16_t count)
+std::vector<uint32_t> MPlc::Client::readRegisters32(ExtendedDeviceType type,
+                                                     uint16_t startAddress,
+                                                     uint16_t count);
+void MPlc::Client::readRegisters32(uint32_t deviceType,
+                                    uint16_t startAddress,
+                                    uint16_t count,
+                                    std::vector<uint32_t>& values);
 ```
 
 ### Purpose
 - Batch reads multiple 32-bit values from any 32-bit device type.
 
-### Parameters
+### Parameters (overload 1 — typed)
 | Parameter    | Type               | Description             |
 |--------------|--------------------|-------------------------|
 | type         | ExtendedDeviceType | Device type             |
@@ -675,8 +1010,22 @@ std::vector<uint32_t> MPlc::Client::readRegisters32(ExtendedDeviceType type,
 ### Return Value
 - `std::vector<uint32_t>` - Vector of read values
 
+### Parameters (overload 2 — raw)
+|   Parameter	     |   Type	              |  Description|
+|--------------------|------------------------|-------------------|
+|   deviceType	      | `uint32_t`	           | Device type code|
+|   startAddress	  | `uint16_t`	           | Starting address|
+|   count	          | `uint16_t`	           | Number of values (1-32)|
+|   values	          | `std::vector<uint32_t>&`|	Output vector|
+
 ### Throws
 - `PlcException` - If read fails
+
+> Notes — **ASCII build**
+On the ASCII build, `readRegisters32()` is implemented as a loop of `readUInt32()` calls (one frame per element) because the FATEK ASCII element counter (`NUM`) is per-type. On the **binary build**, a single frame with `NUM = count * 2` is used. Results are identical.
+
+#### Alignment
+- `DWX`, `DWY`, `DWM` require aligned addresses. See Alignment Rule.
 
 ### Example
 ```cpp
@@ -690,28 +1039,44 @@ for (int i = 0; i < 4; i++) {
 ### Related Functions
 - [`writeRegisters32()`](#writeregisters32) - Batch write 32-bit
 - [`readRegistersEx()`](#readregistersex) - Batch read 16-bit
+- [`readUInt32()`](#readuint32) — Single 32-bit read
 
 ---
 
 ### `writeRegisters32()`
 ```cpp
-void MPlc::Client::writeRegisters32(ExtendedDeviceType type, 
-                                     uint16_t startAddress, 
-                                     const std::vector<uint32_t>& values)
+void MPlc::Client::writeRegisters32(ExtendedDeviceType type,
+                                     uint16_t startAddress,
+                                     const std::vector<uint32_t>& values);
+void MPlc::Client::writeRegisters32(uint32_t deviceType,
+                                     uint16_t startAddress,
+                                     uint16_t count,
+                                     const uint32_t* values);
 ```
 
 ### Purpose
 - Batch writes multiple 32-bit values to any 32-bit device type.
 
-### Parameters
+### Parameters (overload 1 — typed, vector)
 | Parameter    | Type                          | Description             |
 |--------------|-------------------------------|-------------------------|
 | type         | ExtendedDeviceType            | Device type             |
 | startAddress | uint16_t                      | Starting address        |
 | values       | const std::vector<uint32_t>&  | Values to write (1-32)  |
 
+### Parameters (overload 2 — raw)
+|Parameter	       | Type	        |Description|
+|-----------------|----------------|-----------------------|
+|`deviceType`	      |  `uint32_t`	    |Device type code|
+|`startAddress`	    |`uint16_t`	    |Starting address|
+|`count`	           | `uint16_t`	    |Number of values (1-32)|
+|`values`	          |  `const uint32_t*`	|Values to write|
+
 ### Throws
 - `PlcException` - If write fails
+
+> **Notes — ASCII build**
+Same as `readRegisters32()` — the ASCII build loops one frame per element. Binary build uses a single frame with `NUM = count * 2`.
 
 ### Example
 ```cpp
@@ -723,6 +1088,7 @@ std::cout << "DD200-DD202 written" << std::endl;
 ### Related Functions
 - [`readRegisters32()`](#readregisters32) - Batch read 32-bit
 - [`writeRegistersEx()`](#writeregistersex) - Batch write 16-bit
+- [writeUInt32()`](#writeuint32) — Single 32-bit write
 
 ---
 
@@ -1142,6 +1508,10 @@ uint32_t MPlc::Client::readUInt32(ExtendedDeviceType type, uint16_t address){
 ### Throws
 - `PlcException` - If read fails
 
+### Behaviour note — ASCII wire semantics
+- On the **ASCII build**, `readUInt32()` → `plc_client_read_register_32()` uses `CMD 46H` with `NUM=01` on the literal `DDn/DRn/DFn` address (one 32-bit element = 8 hex chars). The binary build uses NUM=02 on the same address (two 16-bit word reads, combined high-word-first). Both produce identical results — the difference is transparent to the caller.
+
+
 ### Example
 ```cpp
 uint32_t dd100 = client.readUInt32(MPlc::ExtendedDeviceType::DD, 100);
@@ -1176,6 +1546,9 @@ void MPlc::Client::writeUInt32(ExtendedDeviceType type, uint16_t address, uint32
 
 ### Throws
 - `PlcException` - If write fails
+
+### Behaviour note — ASCII wire semantics
+- On the ASCII build, writes use `CMD 47H` with `NUM=01` + literal address + 8 hex chars. On the binary build, NUM=02 + address + 4 bytes. Both are handled internally — callers pass (`type, address, uint32_t`) identically.
 
 ### Example
 ```cpp
@@ -1214,6 +1587,9 @@ float MPlc::Client::readFloat(ExtendedDeviceType type, uint16_t address){
 ### Throws
 - `PlcException` - If read fails
 
+### Behaviour note — ASCII wire semantics
+- Inherits the same wire behaviour as `readUInt32()` — internal ASCII `NUM=01` on the literal `DDn/DRn` address; binary `NUM=02`. Transparent to the caller.
+
 ### Example
 ```cpp
 // Most common use case: Read DR as float
@@ -1248,6 +1624,9 @@ void MPlc::Client::writeFloat(ExtendedDeviceType type, uint16_t address, float v
 
 ### Throws
 - `PlcException` - If write fails
+
+### Behaviour note — ASCII wire semantics
+- Inherits the same wire behaviour as `writeUInt32()` — internal ASCII `NUM=01` + 8 hex chars on the literal address; binary `NUM=02` + 4 bytes. Transparent to the caller.
 
 ### Example
 ```cpp
@@ -1294,6 +1673,11 @@ PlcValue MPlc::Client::readTyped(const std::string& address){
 
 ### Throws
 - `PlcException` - If read fails
+
+> Notes
+- The wrapper's `parseAddress()` supports all 28 device types, including the previously-missing `RT` and `RC`.
+
+- Address parsing uses longest-prefix-first — `"DWX0000"` is correctly parsed as `DWX (not as D + WX0000)`.
 
 ### Example
 ```cpp
@@ -1393,6 +1777,13 @@ uint32_t MPlc::Client::read(const std::string& address){
 ### Throws
 - `PlcException` - If read fails
 
+> Notes
+- The string address accepts all 28 device types — `"D100"`, `"DD200"`, `"DWX0000"`, `"WS96"`, `"RT50"`, etc.
+- `read()` dispatches to the correct underlying 16-bit or 32-bit primitive based on the parsed device type — you do not need to know which one to call.
+
+### Alignment
+- `WX`, `WY`, `WM`, `DWX`, `DWY`, `DWM` require aligned addresses. See [Alignment Rule](#alignment-rule).
+
 ### Example
 ```cpp
 uint32_t d100 = client.read("D100");
@@ -1426,7 +1817,17 @@ void MPlc::Client::write(const std::string& address, uint32_t value){
 | `value`     | `uint32_t`            | Value to write               |
 
 ### Throws
-- `PlcException` - If write fails
+- `PlcException` - If write fails, if the address string cannot be parsed, or if a bit device receives a value > 1
+
+> Notes
+- For bit devices (`X`, `Y`, `M`, `S`, `T`, `C`), the value must be `0` or `1` — any other value throws.
+
+- For 16-bit devices, values `0..0xFFFF` are accepted; larger values throw.
+
+- For 32-bit devices, the full `uint32_t` range is accepted.
+
+#### Alignment
+`WY`, `WM`, `DWY`, `DWM` require aligned addresses. See Alignment Rule.
 
 ### Example
 ```cpp
@@ -1608,6 +2009,9 @@ uint32_t MPlc::Client::readUInt32(const std::string& address){
 ### Throws
 - `PlcException` - If read fails
 
+### Behaviour note — ASCII wire semantics
+- Under the hood this calls `plc_client_read_string()`, which for 32-bit devices uses the ASCII `NUM=01` protocol path described in readUInt32().
+
 ### Example
 ```cpp
 uint32_t dd100 = client.readUInt32("DD100");
@@ -1637,6 +2041,9 @@ void MPlc::Client::writeUInt32(const std::string& address, uint32_t value){
 
 ### Throws
 - `PlcException` - If write fails
+
+### Behaviour note — ASCII wire semantics
+- Same as `readUInt32()_str` — inherits the ASCII `NUM=01` behaviour.
 
 ### Example
 ```cpp
@@ -1869,6 +2276,11 @@ SubscriptionHandle MPlc::Client::subscribeRegisterEx(uint32_t deviceType,
 ### Throws
 - `PlcException` - If subscription fails
 
+> Notes
+- The subscription thread uses `plc_client_read_register_ex()` internally — same protocol dispatch as a normal read.
+
+- The initial value is read at subscription time so the callback does not fire with 0 on the first change of a nonzero register.
+
 ### Example
 ```cpp
 // Subscribe to WS100
@@ -2093,6 +2505,9 @@ std::vector<uint8_t> MPlc::Client::loopbackTest(const std::vector<uint8_t>& data
 ### Throws
 - `PlcException` - If test fails
 
+> Notes
+- In the ASCII build the echoed bytes are the payload between `frame[5]` and `frame[N-3]`(no ERR byte in the loopback response). In the binary build, the payload after the standard frame header.
+
 ### Example
 ```cpp
 std::vector<uint8_t> sendData = {'H', 'e', 'l', 'l', 'o'};
@@ -2175,6 +2590,49 @@ void MPlc::Client::setRetryCount(int retryCount){
 ```cpp
 client.setRetryCount(5);  // 5 retry attempts
 ```
+---
+## Build Modes and Command Line
+- The C++ wrapper is a header-only public interface on top of the C client library. It inherits the build mode from the C library — you do not build the wrapper separately.
 
+### Build commands
+```powershell
+# BINARY (M-Series only)
+cmake -S . -B build-binary   -DFATEK_PROTOCOL=BINARY
+cmake --build build-binary   --config Release
 
-Version: 1.0.11 | Last Updated: 2026-09-04
+# ASCII (FBs-Series only)
+cmake -S . -B build-ascii    -DFATEK_PROTOCOL=ASCII
+cmake --build build-ascii    --config Release
+
+# COMBINED (both protocols, runtime selectable)
+cmake -S . -B build-combined -DFATEK_PROTOCOL=COMBINED
+cmake --build build-combined --config Release
+```
+
+### Compile-time detection in user code
+```cpp
+#include "MPlcClient.hpp"
+
+int main() {
+    std::cout << "Built for: " << MPLC_PROTOCOL_NAME << "\n";
+
+#if defined(FATEK_BUILD_COMBINED)
+    // ProtocolType is available; can select protocol at runtime
+    MPlc::Client client;
+    client.setProtocol(MPlc::ProtocolType::ASCII);
+    // ...
+#elif defined(FATEK_BUILD_ASCII)
+    // ASCII only — ProtocolType does not exist
+    MPlc::Client client;
+    client.connectSerial("COM7");  // FBs defaults
+#else
+    // Binary only — ProtocolType does not exist
+    MPlc::Client client;
+    client.connectEthernet("192.168.2.4", 501);
+#endif
+
+    return 0;
+}
+```
+
+Version: 1.1.0 | Last Updated: 2026-10-31

@@ -203,6 +203,9 @@ CMAKE_STATIC_LINKER_FLAGS_RELWITHDEBINFO:STRING=
 // Studio IDE projects all commands are done without /nologo.
 CMAKE_VERBOSE_MAKEFILE:BOOL=FALSE
 
+//No help, variable specified on the command line.
+FATEK_PROTOCOL:UNINITIALIZED=BINARY
+
 //Value Computed by CMake
 MPlcFullCoverageTest_BINARY_DIR:STATIC=C:/Users/Fatek/Desktop/VS_proj/fatek_com_api/Communication_API/tests_full_coverage/build
 

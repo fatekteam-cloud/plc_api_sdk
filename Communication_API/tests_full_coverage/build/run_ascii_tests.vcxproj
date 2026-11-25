@@ -106,7 +106,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <CustomBuild Include="C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\tests_full_coverage\build\CMakeFiles\fa7799e3ca15cf2610bd1082686a618e\run_ascii_tests.rule">
-      <Message Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Running ASCII Protocol Full Coverage Test...</Message>
+      <Message Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Running ASCII Protocol Full Coverage Test (FBs)...</Message>
       <Command Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">setlocal
 cd C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\tests_full_coverage\build\bin
 if %errorlevel% neq 0 goto :cmEnd
@@ -124,7 +124,7 @@ if %errorlevel% neq 0 goto :VCEnd</Command>
       <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\tests_full_coverage\build\CMakeFiles\run_ascii_tests</Outputs>
       <LinkObjects Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</LinkObjects>
       <VerifyInputsAndOutputsExist Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</VerifyInputsAndOutputsExist>
-      <Message Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Running ASCII Protocol Full Coverage Test...</Message>
+      <Message Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Running ASCII Protocol Full Coverage Test (FBs)...</Message>
       <Command Condition="'$(Configuration)|$(Platform)'=='Release|x64'">setlocal
 cd C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\tests_full_coverage\build\bin
 if %errorlevel% neq 0 goto :cmEnd
@@ -142,7 +142,7 @@ if %errorlevel% neq 0 goto :VCEnd</Command>
       <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\tests_full_coverage\build\CMakeFiles\run_ascii_tests</Outputs>
       <LinkObjects Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</LinkObjects>
       <VerifyInputsAndOutputsExist Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</VerifyInputsAndOutputsExist>
-      <Message Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">Running ASCII Protocol Full Coverage Test...</Message>
+      <Message Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">Running ASCII Protocol Full Coverage Test (FBs)...</Message>
       <Command Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">setlocal
 cd C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\tests_full_coverage\build\bin
 if %errorlevel% neq 0 goto :cmEnd
@@ -160,7 +160,7 @@ if %errorlevel% neq 0 goto :VCEnd</Command>
       <Outputs Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\tests_full_coverage\build\CMakeFiles\run_ascii_tests</Outputs>
       <LinkObjects Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">false</LinkObjects>
       <VerifyInputsAndOutputsExist Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">false</VerifyInputsAndOutputsExist>
-      <Message Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">Running ASCII Protocol Full Coverage Test...</Message>
+      <Message Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">Running ASCII Protocol Full Coverage Test (FBs)...</Message>
       <Command Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">setlocal
 cd C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\tests_full_coverage\build\bin
 if %errorlevel% neq 0 goto :cmEnd

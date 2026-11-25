@@ -1,6 +1,6 @@
 # Reference Guide
 
-**Version:** 1.0.11  
+**Version:** 1.1.0  
 **Company:** Fatek Automation Corporation  
 **Last Updated:** 2026-09-04
 
@@ -10,6 +10,7 @@
    - [Ethernet Connection](#ethernet-connection)
    - [Serial Connection](#serial-connection)
    - [USB Connection](#usb-connection)
+   - [Choosing a Protocol](#choosing-a-protocol)
 2. [API Reference](#api-reference)
    - [Register Operations](#register-operations)
    - [Discrete Operations](#discrete-operations)
@@ -18,6 +19,7 @@
 3. [Tools & Utilities](#tools--utilities)
    - [Interactive Test Tool](#interactive-test-tool)
    - [Qt Debug Tool](#qt-debug-tool)
+   - [Full Coverage Test Suites](#full-coverage-test-suites)
 4. [Example Programs](#example-programs)
 5. [Troubleshooting](#troubleshooting)
 6. [FAQs](#faqs)
@@ -28,12 +30,33 @@
 
 ## Connection Guide
 
+### Choosing a Protocol
+
+| PLC Family | Protocol | Installer | Wire format |
+|---|---|---|---|
+| M-Series | Binary (`packet_maker`) | `MPlcSDK_Binary_Setup_V1.1.0.exe` | Binary frames + CRC16-Modbus |
+| FBs-Series | ASCII (`ascii_protocol`) | `FBsSDK_ASCII_Setup_V1.1.0.exe` | `STX…ETX` + LRC |
+
+Protocol is fixed at compile time (`-DFATEK_PROTOCOL=BINARY|ASCII|COMBINED`). COMBINED builds allow runtime selection via `plc_client_set_protocol()` (C), `Client::setProtocol()` (C++), `client.set_protocol()` (Python), `PlcClient.SetProtocol()` (C#).
+
+### Connection Defaults per Protocol
+
+| Setting | Binary (M-Series) | ASCII (FBs-Series) |
+|---|---|---|
+| Default Ethernet port | 501 | 500 |
+| Default Serial baud | 9600 | 9600 |
+| Default Serial data bits | 8 | 7 |
+| Default Serial stop bits | 1 | 1 |
+| Default Serial parity | `N` | `E` |
+| Alignment `WX`/`WY`/`WM` stride | 16 | 8 |
+| Alignment `DWX`/`DWY`/`DWM` stride | 32 | 16 |
+
 ### Ethernet Connection
 
 #### Default Settings
 
 - **IP Address:** 192.168.2.4 (set in PLC)
-- **Port:** 501 (default Fatek port)
+- **Port:** 501 (binary), 500 (ASCII)
 - **Timeout:** 3000ms
 
 #### C API
@@ -87,16 +110,18 @@ client.Connect(params);
 
 #### Default Settings
 
-- **Port:** COM3 (change to your COM port)
-- **Baud Rate:** 9600
-- **Data Bits:** 8
-- **Stop Bits:** 1
-- **Parity:** None
+| Protocol | Port | Baud | Data | Stop | Parity |
+|---|---|---|---|---|---|
+| Binary (M-Series) | COM3 | 9600 | 8 | 1 | N |
+| ASCII (FBs-Series) | COM7 | 9600 | 7 | 1 | E |
 
 #### C API
 
+**Binary:**
+
 ```c
 ExtendedConnectionParams params;
+memset(&params, 0, sizeof(params));
 params.type = CONNECTION_SERIAL;
 params.timeoutMs = 3000;
 params.retryCount = 3;
@@ -110,6 +135,27 @@ params.connection.serial.parity = 'N';
 plc_client_connect_ex(client, &params);
 ```
 
+**ASCII (COMBINED build):**
+
+```c
+ExtendedConnectionParams params;
+memset(&params, 0, sizeof(params));
+params.type = CONNECTION_SERIAL;
+params.timeoutMs = 3000;
+params.retryCount = 3;
+params.stationId = 1;
+strcpy(params.connection.serial.portName, "COM7");
+params.connection.serial.baudRate = 9600;
+params.connection.serial.dataBits = 7;
+params.connection.serial.stopBits = 1;
+params.connection.serial.parity = 'E';
+#if FATEK_HAS_BOTH_PROTOCOLS
+    params.protocol = PROTOCOL_ASCII;
+#endif
+
+plc_client_connect_ex(client, &params);
+```
+
 #### C++ API
 
 ```cpp
@@ -118,11 +164,11 @@ params.type = MPlc::ConnectionType::SERIAL;
 params.timeoutMs = 3000;
 params.retryCount = 3;
 params.stationId = 1;
-params.serial.portName = "COM3";
+params.serial.portName = "COM7";
 params.serial.baudRate = 9600;
-params.serial.dataBits = 8;
+params.serial.dataBits = 7;
 params.serial.stopBits = 1;
-params.serial.parity = 'N';
+params.serial.parity = 'E';
 
 client.connectEx(params);
 ```
@@ -132,11 +178,11 @@ client.connectEx(params);
 ```python
 params = mplc.ExtendedConnectionParams()
 params.type = mplc.ConnectionType.SERIAL
-params.serial.port_name = "COM3"
+params.serial.port_name = "COM7"
 params.serial.baud_rate = 9600
-params.serial.data_bits = 8
+params.serial.data_bits = 7
 params.serial.stop_bits = 1
-params.serial.parity = 'N'
+params.serial.parity = 'E'
 client.connect_ex(params)
 ```
 
@@ -150,6 +196,7 @@ USB uses the same connection as Serial but with `CONNECTION_USB` type and automa
 
 ```c
 ExtendedConnectionParams params;
+memset(&params, 0, sizeof(params));
 params.type = CONNECTION_USB;
 params.timeoutMs = 3000;
 params.retryCount = 3;
@@ -215,6 +262,8 @@ RandomReadResult results[3];
 plc_client_random_read(client, items, 3, results);
 ```
 
+**Note:** in ASCII builds, `plc_client_random_read()` expands to one frame per item (CMD 44H/46H). Result layout unchanged.
+
 ---
 
 ## Tools & Utilities
@@ -223,7 +272,10 @@ plc_client_random_read(client, items, 3, results);
 
 The Interactive Test Tool (`mplc_interactive_test_CLI.exe`) is a command-line utility that lets you test all SDK functionality interactively.
 
-**Location:** `C:\Program Files\MPlcSDK_V1.0.11\M_PLC_Debug_tools\mplc_interactive_test_CLI.exe`
+**Location:**
+
+- Binary: `C:\Program Files\MPlcSDK_Binary_V1.1.0\M_PLC_Debug_tools\mplc_interactive_test_CLI.exe`
+- ASCII: `C:\Program Files\MPlcSDK_ASCII_V1.1.0\M_PLC_Debug_tools\mplc_interactive_test_CLI.exe`
 
 #### How to Use
 
@@ -263,9 +315,12 @@ The Interactive Test Tool (`mplc_interactive_test_CLI.exe`) is a command-line ut
 
 ### Qt Debug Tool
 
-The Qt Debug Tool `(`MPlcDebugTool.exe`)` is a graphical utility with 7 tabs for testing all SDK functionality.
+The Qt Debug Tool (`MPlcDebugTool.exe`) is a graphical utility with 7 tabs for testing all SDK functionality. It auto-detects which protocol DLL is present next to `client_lib.dll` at load time.
 
-**Location:** `C:\Program Files\MPlcSDK_V1.0.11\M_PLC_Debug_tools\MPlcDebugTool.exe`
+**Location:**
+
+- Binary: `C:\Program Files\MPlcSDK_Binary_V1.1.0\M_PLC_Debug_tools\MPlcDebugTool.exe`
+- ASCII: `C:\Program Files\MPlcSDK_ASCII_V1.1.0\M_PLC_Debug_tools\MPlcDebugTool.exe`
 
 **Launch via:** Start Menu → M-PLC SDK → Debug Tool
 
@@ -301,14 +356,46 @@ The Qt Debug Tool `(`MPlcDebugTool.exe`)` is a graphical utility with 7 tabs for
 
 ---
 
+### Full Coverage Test Suites
+
+Two hardware sweep suites for end-to-end validation:
+
+| Test | Binary / ASCII | Location |
+|------|----------------|----------|
+| **full_coverage_test.exe** | Binary (M-Series) | `tests_full_coverage/build/bin/Release/` |
+| **ascii_full_coverage_test.exe** | ASCII (FBs-Series) | `tests_full_coverage/build/bin/Release/` |
+
+Build commands:
+
+```powershell
+cd tests_full_coverage
+mkdir build && cd build
+
+# ASCII
+cmake .. -DCMAKE_BUILD_TYPE=Release -DFATEK_PROTOCOL=ASCII
+cmake --build . --config Release --target ascii_full_coverage_test
+.\bin\Release\ascii_full_coverage_test.exe --core
+.\bin\Release\ascii_full_coverage_test.exe --hardware
+
+# Binary
+cmake .. -DCMAKE_BUILD_TYPE=Release -DFATEK_PROTOCOL=BINARY
+cmake --build . --config Release --target full_coverage_test
+.\bin\Release\full_coverage_test.exe --core
+```
+
+See `tests/ascii_full_coverage_test` and `tests/full_coverage_test` for full documentation.
+
+---
+
 ## Example Programs
 
 > **💡 Note:** All example source files are installed with the SDK.
-```
-(C:/Program Files/MPlcSDK_V1.0.11/MPLC_examples/)
+```text
+Binary:   C:/Program Files/MPlcSDK_Binary_V1.1.0/MPLC_examples/
+ASCII:    C:/Program Files/MPlcSDK_ASCII_V1.1.0/ASCII_examples/
 ```
 
-### C Examples
+### C Examples — Binary
 
 | Example | Description | Location |
 |---------|-------------|----------|
@@ -321,24 +408,34 @@ The Qt Debug Tool `(`MPlcDebugTool.exe`)` is a graphical utility with 7 tabs for
 | **loopback_test.c** | Communication test | `MPLC_examples/c/` |
 | **mplc_interactive_test_CLI.c** | Interactive test program | `MPLC_examples/c/` |
 
+### C Examples — ASCII
+
+| Example | Description | Location |
+|---------|-------------|----------|
+| **ascii_basic_read.c** | Read a register over ASCII | `ASCII_examples/c/` |
+| **ascii_basic_write.c** | Write a register over ASCII | `ASCII_examples/c/` |
+| **ascii_discrete.c** | Discrete I/O over ASCII | `ASCII_examples/c/` |
+| **ascii_loopback.c** | Loopback over ASCII | `ASCII_examples/c/` |
+
 ### C++ Examples
 
 | Example | Description | Location |
 |---------|-------------|----------|
 | **cpp_example.cpp** | Modern C++ with RAII | `MPLC_examples/cpp/` |
 | **cpp_callbacks_example.cpp** | Lambda callbacks and subscriptions | `MPLC_examples/cpp/` |
+| **ascii_cpp_example.cpp** | ASCII protocol C++ example | `ASCII_examples/cpp/` |
 
 ### Python Examples
 
 | Example | Description | Location |
 |---------|-------------|----------|
-| **python_example.py** | Python bindings example | `MPLC_examples/python/` |
+| **python_example.py** | Python bindings example | `MPLC_examples/python/` (or `ASCII_examples/python/`) |
 
 ### C# Examples
 
 | Example | Description | Location |
 |---------|-------------|----------|
-| **Program.cs** | C# .NET example | `MPLC_examples/csharp/` |
+| **Program.cs** | C# .NET example | `MPLC_examples/csharp/` (or `ASCII_examples/csharp/`) |
 
 ---
 
@@ -348,12 +445,14 @@ The Qt Debug Tool `(`MPlcDebugTool.exe`)` is a graphical utility with 7 tabs for
 
 | Symptom | Possible Cause | Solution |
 |---------|----------------|----------|
-| Connection timeout | Wrong IP address | Verify PLC IP in UperLogic |
-| Connection timeout | Wrong port | Check PLC communication port (default 501) |
+| Connection timeout | Wrong IP address | Verify PLC IP in UperLogic (M) / WinProladder (FBs) |
+| Connection timeout | Wrong port | 501 for binary, 500 for ASCII |
 | Connection timeout | Cable disconnected | Check Ethernet connection |
 | Connection timeout | Firewall blocking | Allow port in Windows Firewall |
 | COM port not found | Wrong COM port | Check Device Manager |
 | USB device not found | Driver issues | Install USB-to-Serial drivers |
+| Garbled ASCII responses | Data bits / parity mismatch | FBs default is 9600 7E1 — set `dataBits=7`, `parity='E'` |
+| No response after RUN command | Wrong protocol | Verify `client->protocol` (COMBINED) or rebuild for correct protocol |
 
 ### Read/Write Issues
 
@@ -363,6 +462,7 @@ The Qt Debug Tool `(`MPlcDebugTool.exe`)` is a graphical utility with 7 tabs for
 | Illegal value error | Value out of range | Check value range for device |
 | No response | PLC in STOP mode | Set PLC to RUN |
 | No response | Connection lost | Reconnect and retry |
+| "Address not aligned for device 0x.." | `WX`/`WY`/`WM`/`DWX`/`DWY`/`DWM` misaligned | Use a multiple of 16 (binary) / 8 (ASCII) for word overlays, 32 / 16 for double-word |
 
 ### Common Error Codes
 
@@ -371,12 +471,13 @@ The Qt Debug Tool `(`MPlcDebugTool.exe`)` is a graphical utility with 7 tabs for
 | **0x00** | No error | Success |
 | **0x02** | Illegal value | Check value range |
 | **0x04** | Illegal format | Check command format |
-| **0x05** | Checksum error | Check CRC calculation |
+| **0x05** | Checksum error | Check CRC / LRC calculation |
 | **0x06** | ID mismatch | Check PLC ID |
 | **0x07** | Syntax error | Check PLC program |
 | **0x09** | Function not supported | Check command support |
 | **0x0A** | Illegal address | Check address range |
 
+In ASCII builds, the FATEK character codes (`'0'`, `'2'`, `'4'`, `'5'`, `'6'`, `'7'`, `'9'`, `'A'`) are translated internally to the numeric codes above by the C library.
 
 ### Common Error Scenarios
 
@@ -405,10 +506,10 @@ Solution: Use M (internal) bit for testing, or STOP the PLC first
 
 ### Q1: What PLC models are supported?
 
-**A:** The SDK supports all Fatek M-Series PLCs including:
+**A:** The SDK supports all Fatek M-Series PLCs (binary protocol) and FBs-Series PLCs (ASCII protocol). Examples:
 
-- M Series
-- FB's Series
+- M Series — binary
+- FBs Series — ASCII
 
 ---
 
@@ -426,13 +527,13 @@ Solution: Use M (internal) bit for testing, or STOP the PLC first
 
 ### Q4: How do I find my PLC's IP address?
 
-**A:** Use UperLogic software to check the PLC's communication settings. The default IP is `192.168.2.4` with port `501`.
+**A:** Use UperLogic (M-Series) or WinProladder (FBs-Series) to check the PLC's communication settings. The default IP is `192.168.2.4` with port `501` (binary) / `500` (ASCII).
 
 ---
 
 ### Q5: What is the default station ID?
 
-**A:** The default station ID is `1`.
+**A:** The default station ID is `1` for both protocols.
 
 ---
 
@@ -450,6 +551,8 @@ Or in C++:
 ```cpp
 float value = client.readFloat("DR100");
 ```
+
+The ASCII wire semantics (`NUM=01` on the literal `DRn` address vs `NUM=02` on binary) are handled internally — no code change needed.
 
 ---
 
@@ -476,12 +579,19 @@ float value = client.readFloat("DR100");    // Interpreted as float
 
 ---
 
-### Q10: Where can I find more examples?
+### Q10: Can I use both binary and ASCII in one program?
+
+**A:** Only in a **COMBINED** build. In COMBINED builds call `plc_client_set_protocol()` (or `setProtocol()` in C++) before each operation group. In single-protocol builds, the protocol is fixed at compile time.
+
+---
+
+### Q11: Where can I find more examples?
 
 **A:** All examples are installed to:
 
-```
-C:\Program Files\MPlcSDK_V1.0.11\MPLC_examples\
+```text
+C:\Program Files\MPlcSDK_Binary_V1.1.0\MPLC_examples\
+C:\Program Files\MPlcSDK_ASCII_V1.1.0\ASCII_examples\
 ```
 
 ---
@@ -491,8 +601,9 @@ C:\Program Files\MPlcSDK_V1.0.11\MPLC_examples\
 ### Documentation
 
 Full documentation is available at:
-```
-- `C:\Program Files\MPlcSDK_V1.0.11\docs\index.html`
+```text
+- C:\Program Files\MPlcSDK_Binary_V1.1.0\docs\index.html
+- C:\Program Files\MPlcSDK_ASCII_V1.1.0\docs\index.html
 - Start Menu → M-PLC SDK → Documentation
 ```
 
@@ -508,6 +619,7 @@ Full documentation is available at:
 
 | Version | Date | Changes |
 |---------|------|---------|
+| **1.1.0** | 2026-11-13 | ASCII protocol (FBs-Series) fully integrated; protocol dispatch (BINARY/ASCII/COMBINED); runtime protocol selection; alignment enforcement; ASCII full-coverage test suite; unified protocol-aware documentation |
 | **1.0.11** | 2026-09-04 | Full coverage test using ethernet and usb |
 | **1.0.10** | 2026-08-13 | Added FULL RANGE testing for all 28 device types |
 | **1.0.9** | 2026-08-06 |updated the documentation|
@@ -522,7 +634,7 @@ Full documentation is available at:
 
 ## Copyright & License
 
-**M-PLC Communication SDK - Version 1.0.11**
+**M-PLC Communication SDK - Version 1.1.0**
 
 **Last Updated:** 2026-09-04 
 

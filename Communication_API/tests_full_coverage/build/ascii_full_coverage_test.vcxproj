@@ -101,12 +101,12 @@
       <SupportJustMyCode></SupportJustMyCode>
       <UseFullPaths>false</UseFullPaths>
       <WarningLevel>Level4</WarningLevel>
-      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;_CRT_SECURE_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS;CMAKE_INTDIR="Debug"</PreprocessorDefinitions>
+      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;_CRT_SECURE_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS;FATEK_BUILD_ASCII=1;CMAKE_INTDIR="Debug"</PreprocessorDefinitions>
       <ObjectFileName>$(IntDir)</ObjectFileName>
       <ScanSourceForModuleDependencies>false</ScanSourceForModuleDependencies>
     </ClCompile>
     <ResourceCompile>
-      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_DEBUG;_WINDOWS;_CRT_SECURE_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS;CMAKE_INTDIR=\"Debug\"</PreprocessorDefinitions>
+      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_DEBUG;_WINDOWS;_CRT_SECURE_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS;FATEK_BUILD_ASCII=1;CMAKE_INTDIR=\"Debug\"</PreprocessorDefinitions>
       <AdditionalIncludeDirectories>C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\tests_full_coverage\..\packet_maker\include;C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\tests_full_coverage\..\packet_maker\src;C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\tests_full_coverage\..\client_lib\include;C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\tests_full_coverage\..\client_lib\src;C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\tests_full_coverage\..\cpp_wrapper\include;C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\tests_full_coverage\..\cpp_wrapper\src;C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\tests_full_coverage\..\ascii_protocol\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ResourceCompile>
     <Midl>
@@ -147,14 +147,14 @@
       <SupportJustMyCode></SupportJustMyCode>
       <UseFullPaths>false</UseFullPaths>
       <WarningLevel>Level4</WarningLevel>
-      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;_CRT_SECURE_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS;CMAKE_INTDIR="Release"</PreprocessorDefinitions>
+      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;_CRT_SECURE_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS;FATEK_BUILD_ASCII=1;CMAKE_INTDIR="Release"</PreprocessorDefinitions>
       <ObjectFileName>$(IntDir)</ObjectFileName>
       <DebugInformationFormat>
       </DebugInformationFormat>
       <ScanSourceForModuleDependencies>false</ScanSourceForModuleDependencies>
     </ClCompile>
     <ResourceCompile>
-      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;_CRT_SECURE_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS;CMAKE_INTDIR=\"Release\"</PreprocessorDefinitions>
+      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;_CRT_SECURE_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS;FATEK_BUILD_ASCII=1;CMAKE_INTDIR=\"Release\"</PreprocessorDefinitions>
       <AdditionalIncludeDirectories>C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\tests_full_coverage\..\packet_maker\include;C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\tests_full_coverage\..\packet_maker\src;C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\tests_full_coverage\..\client_lib\include;C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\tests_full_coverage\..\client_lib\src;C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\tests_full_coverage\..\cpp_wrapper\include;C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\tests_full_coverage\..\cpp_wrapper\src;C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\tests_full_coverage\..\ascii_protocol\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ResourceCompile>
     <Midl>
@@ -195,14 +195,14 @@
       <SupportJustMyCode></SupportJustMyCode>
       <UseFullPaths>false</UseFullPaths>
       <WarningLevel>Level4</WarningLevel>
-      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;_CRT_SECURE_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS;CMAKE_INTDIR="MinSizeRel"</PreprocessorDefinitions>
+      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;_CRT_SECURE_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS;FATEK_BUILD_ASCII=1;CMAKE_INTDIR="MinSizeRel"</PreprocessorDefinitions>
       <ObjectFileName>$(IntDir)</ObjectFileName>
       <DebugInformationFormat>
       </DebugInformationFormat>
       <ScanSourceForModuleDependencies>false</ScanSourceForModuleDependencies>
     </ClCompile>
     <ResourceCompile>
-      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;_CRT_SECURE_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS;CMAKE_INTDIR=\"MinSizeRel\"</PreprocessorDefinitions>
+      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;_CRT_SECURE_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS;FATEK_BUILD_ASCII=1;CMAKE_INTDIR=\"MinSizeRel\"</PreprocessorDefinitions>
       <AdditionalIncludeDirectories>C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\tests_full_coverage\..\packet_maker\include;C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\tests_full_coverage\..\packet_maker\src;C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\tests_full_coverage\..\client_lib\include;C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\tests_full_coverage\..\client_lib\src;C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\tests_full_coverage\..\cpp_wrapper\include;C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\tests_full_coverage\..\cpp_wrapper\src;C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\tests_full_coverage\..\ascii_protocol\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ResourceCompile>
     <Midl>
@@ -244,12 +244,12 @@
       <SupportJustMyCode></SupportJustMyCode>
       <UseFullPaths>false</UseFullPaths>
       <WarningLevel>Level4</WarningLevel>
-      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;_CRT_SECURE_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS;CMAKE_INTDIR="RelWithDebInfo"</PreprocessorDefinitions>
+      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;_CRT_SECURE_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS;FATEK_BUILD_ASCII=1;CMAKE_INTDIR="RelWithDebInfo"</PreprocessorDefinitions>
       <ObjectFileName>$(IntDir)</ObjectFileName>
       <ScanSourceForModuleDependencies>false</ScanSourceForModuleDependencies>
     </ClCompile>
     <ResourceCompile>
-      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;_CRT_SECURE_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS;CMAKE_INTDIR=\"RelWithDebInfo\"</PreprocessorDefinitions>
+      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;_CRT_SECURE_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS;FATEK_BUILD_ASCII=1;CMAKE_INTDIR=\"RelWithDebInfo\"</PreprocessorDefinitions>
       <AdditionalIncludeDirectories>C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\tests_full_coverage\..\packet_maker\include;C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\tests_full_coverage\..\packet_maker\src;C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\tests_full_coverage\..\client_lib\include;C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\tests_full_coverage\..\client_lib\src;C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\tests_full_coverage\..\cpp_wrapper\include;C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\tests_full_coverage\..\cpp_wrapper\src;C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\tests_full_coverage\..\ascii_protocol\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ResourceCompile>
     <Midl>
@@ -333,9 +333,6 @@ if %errorlevel% neq 0 goto :VCEnd</Command>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\tests_full_coverage\ascii_full_coverage_test.cpp" />
-    <ClCompile Include="C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\packet_maker\src\fatek_protocol.c" />
-    <ClCompile Include="C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\packet_maker\src\address_parser.c" />
-    <ClCompile Include="C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\packet_maker\src\fatek_crc.c" />
     <ClCompile Include="C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\ascii_protocol\src\fatek_lrc.c" />
     <ClCompile Include="C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\ascii_protocol\src\fatek_ascii_protocol.c" />
     <ClCompile Include="C:\Users\Fatek\Desktop\VS_proj\fatek_com_api\Communication_API\ascii_protocol\src\fatek_ascii_address_parser.c" />

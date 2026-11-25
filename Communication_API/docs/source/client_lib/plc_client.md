@@ -1,33 +1,40 @@
 # Main C API
 
-[![Version](https://img.shields.io/badge/version-1.0.11-blue)]()
+[![Version](https://img.shields.io/badge/version-1.1.0-blue)]()
 **File:** `plc_client.h` / `plc_client.c` | **Module:** [`client_lib`](client_lib.md)
 
 ## Overview
 
 This is the **main C API** for M-PLC communication. It provides a complete interface for all PLC operations with thread-safe implementation.
 
+The API works identically for both protocols — **Binary (M-Series)** and **ASCII (FBs-Series)** — with the protocol fixed at compile time (`FATEK_BUILD_BINARY` / `FATEK_BUILD_ASCII`) or selectable at runtime (`FATEK_BUILD_COMBINED`). Every public function dispatches to the correct backend (`packet_maker` or `ascii_protocol`) without exposing that choice to the caller. See [`client_lib`](client_lib.md#protocol-dispatch) for the dispatch architecture.
+
 ## Related Examples
 > **💡 Note:** All example source files are installed with the SDK.
 ```
-(C:/Program Files/MPlcSDK_V1.0.11/MPLC_examples/)
+C:/Program Files/MPlcSDK_Binary_V1.1.0/MPLC_examples/ (binary examples)
+C:/Program Files/MPlcSDK_ASCII_V1.1.0/ASCII_examples/ (ASCII examples)
 ```
 
 | Example | Description |
 |---------|-------------|
-| `basic_read.c` | Read registers from PLC |
-| `basic_write.c` | Write registers to PLC |
-| `batch_operations.c` | Batch operations |
-| `discrete_operations.c`| Discrete operations |
-| `discrete_write_verify.c` | Write-verify cycle for bits |
-| `random_access.c` | Random mixed access |
-| `plc_control.c` | PLC control commands |
-| `enable_status.c` | Enable/disable status |
-| `loopback_test.c` | Communication test |
-| `register_write_verify.c` | Complete register write-verify |
-| `full_test.c` | Complete hardware test |
-| `test_real_plc.c` | Real PLC test suite |
-| `mplc_interactive_test_CLI.c`| Interactive test program |
+| `basic_read.c` | Read registers from PLC (binary) |
+| `basic_write.c` | Write registers to PLC (binary) |
+| `batch_operations.c` | Batch operations (binary) |
+| `discrete_operations.c`| Discrete operations (binary) |
+| `discrete_write_verify.c` | Write-verify cycle for bits (binary) |
+| `random_access.c` | Random mixed access (binary) |
+| `plc_control.c` | PLC control commands (binary) |
+| `enable_status.c` | Enable/disable status (binary) |
+| `loopback_test.c` | Communication test (binary) |
+| `register_write_verify.c` | Complete register write-verify (binary) |
+| `full_test.c` | Complete hardware test (binary) |
+| `test_real_plc.c` | Real PLC test suite (binary) |
+| `mplc_interactive_test_CLI.c`| Interactive test program (binary) |
+| `ascii_basic_read.c` | Read registers over ASCII (FBs-Series) |
+| `ascii_basic_write.c` | Write registers over ASCII (FBs-Series) |
+| `ascii_discrete.c` | Discrete I/O over ASCII (FBs-Series) |
+| `ascii_loopback.c` | Loopback test over ASCII (FBs-Series) |
 
 ## Opaque Handle
 
@@ -35,6 +42,59 @@ This is the **main C API** for M-PLC communication. It provides a complete inter
 typedef struct PlcClient PlcClient;
 ```
 - All functions operate on this opaque pointer. Do not access its members directly.
+
+### Build Modes
+- The header validates that exactly one build mode is set:
+
+```c
+#if !defined(FATEK_BUILD_BINARY) && !defined(FATEK_BUILD_ASCII)
+    #error "FATEK protocol build mode not set. Define FATEK_BUILD_BINARY, FATEK_BUILD_ASCII, or FATEK_BUILD_COMBINED."
+#endif
+```
+
+| Macro	                  |      Meaning|
+|------------------|---------------------|
+| FATEK_BUILD_BINARY	  |  Binary protocol only (M-Series)|
+| FATEK_BUILD_ASCII	      |  ASCII protocol only (FBs-Series)|
+| FATEK_BUILD_COMBINED	  |  Both protocols, runtime selectable|
+
+- `FATEK_BUILD_COMBINED` implies both `FATEK_BUILD_BINARY` and `FATEK_BUILD_ASCII`, and additionally sets:
+
+```c
+#define FATEK_HAS_BOTH_PROTOCOLS 1
+```
+
+- Every API that depends on runtime protocol selection is guarded by `#if FATEK_HAS_BOTH_PROTOCOLS`.
+
+### Compile-time build identification
+```c
+#if defined(FATEK_BUILD_COMBINED)
+    #define FATEK_BUILD_NAME "Binary + ASCII (Combined)"
+    #define FATEK_BUILD_ID   3
+#elif defined(FATEK_BUILD_ASCII)
+    #define FATEK_BUILD_NAME "ASCII (FBs Series)"
+    #define FATEK_BUILD_ID   1
+#else
+    #define FATEK_BUILD_NAME "Binary (M Series)"
+    #define FATEK_BUILD_ID   0
+#endif
+```
+
+### Build commands
+```ps
+# BINARY (M-Series only)
+cmake -S . -B build-binary   -DFATEK_PROTOCOL=BINARY
+cmake --build build-binary   --config Release
+
+# ASCII (FBs-Series only)
+cmake -S . -B build-ascii    -DFATEK_PROTOCOL=ASCII
+cmake --build build-ascii    --config Release
+
+# COMBINED (both protocols, runtime selectable)
+cmake -S . -B build-combined -DFATEK_PROTOCOL=COMBINED
+cmake --build build-combined --config Release
+```
+---
 
 ### Connection Types
 ```c
@@ -56,6 +116,7 @@ typedef struct {
     char parity;         // 'N', 'E', 'O'
 } SerialParams;
 ```
+> **Note:** FBs-Series PLCs typically use 7 data bits, Even parity, 1 stop bit (7E1). M-Series PLCs typically use 8N1 (8 data bits, None parity, 1 stop bit). See [SERIAL_COMMUNICATION](../SERIAL_COMMUNICATION.md).
 
 #### Extended Connection Parameters
 ```c
@@ -73,6 +134,7 @@ typedef struct {
     uint8_t stationId;
 } ExtendedConnectionParams;
 ```
+> **Note:** The `protocol` field is only present when the SDK is built with `-DFATEK_PROTOCOL=COMBINED` (`FATEK_HAS_BOTH_PROTOCOLS`). In single-protocol builds the protocol is compile-time fixed and this field does not exist.
 
 #### Legacy Connection Parameters
 ```c
@@ -113,6 +175,18 @@ typedef enum {
     DATA_TYPE_AUTO = 255  // Auto-detect
 } DataType;
 ```
+#### Protocol Type (COMBINED only)
+```c
+#if FATEK_HAS_BOTH_PROTOCOLS
+typedef enum {
+    PROTOCOL_BINARY = 0,   // M-Series (packet_maker)
+    PROTOCOL_ASCII  = 1    // FBs-Series (ascii_protocol)
+} ProtocolType;
+#endif
+```
+
+- Only present when the SDK is built with `-DFATEK_PROTOCOL=COMBINED` . See `plc_client_set_protocol` for runtime protocol selection.
+
 ---
 
 ## Function Reference
@@ -125,6 +199,21 @@ typedef enum {
 | `plc_client_connect_ex()`	    |Connect via Ethernet/Serial/USB	    |[Details](plc_client.md#plc_client_connect_ex)|
 | `plc_client_disconnect()`	    |Disconnect from PLC	                |[Details](plc_client.md#plc_client_disconnect)|
 | `plc_client_is_connected()`	|Check connection status	            |[Details](plc_client.md#plc_client_is_connected)|
+
+
+### Primitive-Only Connect
+|Function|	|Description	|Link|
+|-----------|----------|----------|
+`plc_client_connect_serial()`	|Connect via serial with primitive arguments	|[Details](plc_client.md/#plc_client_connect_serial)|
+`plc_client_connect_ethernet()`	|Connect via Ethernet with primitive arguments	|[Details](plc_client.md/#plc_client_connect_ethernet)|
+
+
+### Protocol Selection (COMBINED only)
+| Function|	Description	|Link|
+|------------|-----------|-------|
+| `plc_client_set_protocol()`	|Select active protocol at runtime|	[Details](plc_client.md/#plc_client_set_protocol)|
+| `plc_client_get_protocol()`	|Query active protocol|	[Details](plc_client.md/#plc_client_get_protocol)|
+| `plc_client_protocol_name()`	|Protocol enum → human string|	[Details](plc_client.md/#plc_client_protocol_name)|
 
 
 ### Register Operations (Legacy - D only)
@@ -246,7 +335,27 @@ int main() {
 - [`Serial Transport`](serial_transport.md) - Serial communication implementation
 - [`TCP Transport`](tcp_transport.md) - TCP/IP communication implementation
 - [`Packet Maker`](../packet_maker/packet_maker.md) - Protocol frame builder
+- [`ASCII Protocol`](../ascii_protocol/ascii_protocol.md) - ASCII protocol frame builder
+---
+## Alignment Rule
+- Two device families — the word overlays (`WX, WY, WM`) and the double-word overlays (`DWX, DWY, DWM`) — require their addresses to be multiples of a stride. The stride differs per protocol:
 
+|Overlay device	   |Binary stride (M-Series)	 | ASCII stride (FBs-Series)|
+|-----------------|-------------|-----------|
+|`WX, WY, WM`	          |multiple of 16	      | multiple of 8|
+|`DWX, DWY, DWM`    |multiple of 32	      | multiple of 16|
+
+
+The enforcement lives in `plc_client.c::validate_alignment()`, called before any frame is built. A misaligned call returns `-1` and stores:
+
+```text
+"Address not aligned for device 0x.. at address ..
+ (WX/WY/WM and DWX/DWY/DWM require aligned addresses)"
+```
+
+**No alignment requirement**: all other devices (`X, Y, M, S, T, C, D, R, F, WS, WT, WC, RT, RC, DD, DR, DF, DWS, DWT, DWC, DRT, DRC`).
+
+In COMBINED builds the stride is selected per call from `client->protocol`; single-protocol builds have the stride fixed at compile time.
 
 ---
 
@@ -327,8 +436,7 @@ None.
 PlcClient* client = plc_client_create();
 // Use client...
 plc_client_destroy(client);  // Auto-disconnect and free
-Related Functions
-plc_client_create() - Create client
+
 ```
 
 ### Related Functions
@@ -423,17 +531,26 @@ int plc_client_connect_ex(PlcClient* client, const ExtendedConnectionParams* par
 |`CONNECTION_ETHERNET`	    |[`tcp_connect()`](tcp_transport.md)|
 |`CONNECTION_SERIAL`	    |[`serial_open()`](serial_transport.md)|
 |`CONNECTION_USB`	        |[`serial_open()`](serial_transport.md)|
+
+> **Notes — Protocol field (COMBINED builds)**
+- In **single-protocol builds** (`FATEK_BUILD_BINARY` or `FATEK_BUILD_ASCII`), `ExtendedConnectionParams` has no `protocol` field. The protocol is compile-time fixed.
+
+- In **COMBINED builds** (`FATEK_BUILD_COMBINED` / `FATEK_HAS_BOTH_PROTOCOLS`), `ExtendedConnectionParams.protocol` selects the protocol for this connection. The value is copied into `client->protocol` at connect time.
 ---
 
 ### Example: Ethernet
 ```c
 ExtendedConnectionParams params;
+memset(&params, 0, sizeof(params));
 params.type = CONNECTION_ETHERNET;
 params.timeoutMs = 3000;
 params.retryCount = 3;
 params.stationId = 1;
 params.connection.ethernet.ipAddress = "192.168.2.4";
 params.connection.ethernet.port = 501;
+#if FATEK_HAS_BOTH_PROTOCOLS
+    params.protocol = PROTOCOL_BINARY;
+#endif
 
 plc_client_connect_ex(client, &params);
 ```
@@ -441,6 +558,7 @@ plc_client_connect_ex(client, &params);
 ### Example: Serial
 ```c
 ExtendedConnectionParams params;
+memset(&params, 0, sizeof(params));
 params.type = CONNECTION_SERIAL;
 params.timeoutMs = 3000;
 params.retryCount = 3;
@@ -450,6 +568,9 @@ params.connection.serial.baudRate = 9600;
 params.connection.serial.dataBits = 8;
 params.connection.serial.stopBits = 1;
 params.connection.serial.parity = 'N';
+#if FATEK_HAS_BOTH_PROTOCOLS
+    params.protocol = PROTOCOL_BINARY;
+#endif
 
 plc_client_connect_ex(client, &params);
 ```
@@ -457,6 +578,7 @@ plc_client_connect_ex(client, &params);
 ### Example: USB
 ```c
 ExtendedConnectionParams params;
+memset(&params, 0, sizeof(params));
 params.type = CONNECTION_USB;
 params.timeoutMs = 3000;
 params.retryCount = 3;
@@ -466,6 +588,29 @@ params.connection.serial.baudRate = 9600;
 params.connection.serial.dataBits = 8;
 params.connection.serial.stopBits = 1;
 params.connection.serial.parity = 'N';
+#if FATEK_HAS_BOTH_PROTOCOLS
+    params.protocol = PROTOCOL_BINARY;
+#endif
+
+plc_client_connect_ex(client, &params);
+```
+
+### Example: ASCII over Serial (COMBINED build)
+```c
+ExtendedConnectionParams params;
+memset(&params, 0, sizeof(params));
+params.type = CONNECTION_SERIAL;
+params.timeoutMs = 3000;
+params.retryCount = 3;
+params.stationId = 1;
+strcpy(params.connection.serial.portName, "COM7");
+params.connection.serial.baudRate = 9600;
+params.connection.serial.dataBits = 7;
+params.connection.serial.stopBits = 1;
+params.connection.serial.parity = 'E';
+#if FATEK_HAS_BOTH_PROTOCOLS
+    params.protocol = PROTOCOL_ASCII;
+#endif
 
 plc_client_connect_ex(client, &params);
 ```
@@ -473,6 +618,7 @@ plc_client_connect_ex(client, &params);
 ### Related Functions
 - [`plc_client_connect()`](plc_client.md#plc_client_connect) - Legacy Ethernet only
 - [`plc_client_disconnect()`](plc_client.md#plc_client_disconnect) - Disconnect
+- [`plc_client_set_protocol()`](plc_client.md/#plc_client_set_protocol) - Change protocol without reconnecting (COMBINED only)
 
 ---
 ### `plc_client_disconnect()`
@@ -522,6 +668,247 @@ plc_client_disconnect(client);
 ### Related Functions
 - [`plc_client_connect()`](plc_client.md#plc_client_connect) - Connect
 - [`plc_client_connect_ex()`](plc_client.md#plc_client_connect_ex) - Extended connect
+---
+
+### `plc_client_connect_serial()`
+```c
+#if FATEK_HAS_BOTH_PROTOCOLS
+int plc_client_connect_serial(PlcClient* client,
+                              const char* portName,
+                              int baudRate,
+                              int dataBits,
+                              int stopBits,
+                              char parity,
+                              uint8_t stationId,
+                              int timeoutMs,
+                              ProtocolType protocol);
+#else
+int plc_client_connect_serial(PlcClient* client,
+                              const char* portName,
+                              int baudRate,
+                              int dataBits,
+                              int stopBits,
+                              char parity,
+                              uint8_t stationId,
+                              int timeoutMs);
+#endif
+```
+
+### Purpose
+- Primitive-argument serial connect. Builds an `ExtendedConnectionParams` internally and calls `plc_client_connect_ex()`. Convenient when every serial parameter is already at hand.
+
+### Parameters
+|Parameter	|   Type   |  Description |
+|----------|-----------|--------------|
+|`client`	    |PlcClient*	    |Client instance|
+|`portName`	|`const char*`	   | COM port name (e.g. `"COM3"`, `"/dev/ttyUSB0"`)|
+|`baudRate`	|`int`	            |9600, 19200, 38400, 57600, 115200|
+|`dataBits`	|`int`	            |`7` or `8`|
+|`stopBits`	|`int`	            |`1` or `2`|
+|`parity`	    |`char`	        |'N', 'E', 'O'|
+|`stationId`	|`uint8_t`     	|1–254|
+|`timeoutMs`	|`int`	            |Timeout in milliseconds|
+|`protocol`	|`ProtocolType`	|COMBINED builds only — `PROTOCOL_BINARY` or `PROTOCOL_ASCII`|
+
+### Return Value
+- `0`- Success
+- `-1` - Connection failed
+
+> Notes
+- **COMBINED build**: 9 arguments — the extra trailing `ProtocolType` selects the protocol.
+- **Single-protocol build**: 8 arguments — protocol is compile-time fixed.
+- `retryCount` is fixed at 3 by this convenience function.
+
+### Example (COMBINED build, ASCII / FBs defaults)
+```c
+if (plc_client_connect_serial(client, "COM7", 9600, 7, 1, 'E', 1, 3000,
+                              PROTOCOL_ASCII) == 0) {
+    printf("Connected to FBs via COM7 (ASCII)\n");
+}
+```
+
+### Example (single-protocol build)
+```c
+if (plc_client_connect_serial(client, "COM3", 9600, 8, 1, 'N', 1, 3000) == 0) {
+    printf("Connected via COM3\n");
+}
+```
+
+### Related Functions
+-[`plc_client_connect_ethernet()`](plc_client.md/#plc_client_connect_ethernet) - Primitive Ethernet connect
+-[`plc_client_connect_ex()`](plc_client.md/#plc_client_connect_ex) - Generic connect
+
+---
+
+### `plc_client_connect_ethernet()`
+```c
+#if FATEK_HAS_BOTH_PROTOCOLS
+int plc_client_connect_ethernet(PlcClient* client,
+                                const char* ipAddress,
+                                int port,
+                                uint8_t stationId,
+                                int timeoutMs,
+                                ProtocolType protocol);
+#else
+int plc_client_connect_ethernet(PlcClient* client,
+                                const char* ipAddress,
+                                int port,
+                                uint8_t stationId,
+                                int timeoutMs);
+#endif
+```
+
+### Purpose
+- Primitive-argument Ethernet connect. Builds an `ExtendedConnectionParams` internally and calls `plc_client_connect_ex()`.
+
+### Parameters
+|Parameter	|     Type	   |Description|
+|------------|-------------|------------|
+|`client`	 |   `PlcClient*`	|    Client instance|
+|`ipAddress`|	`const char*`	|    PLC IP address|
+|`port`	|    `int`	      |      Port number (501 for M-Series, 500 for FBs with Ethernet)|
+|`stationId`|	`uint8_t	`  |      1–254|
+|`timeoutMs`|	`int`	    |        Timeout in milliseconds|
+|`protocol`|	`ProtocolType`|	COMBINED builds only — `PROTOCOL_BINARY` or `PROTOCOL_ASCII`|
+
+### Return Value
+- `0`- Success
+- `-1` - Connection failed
+
+> **Notes**
+- **COMBINED build**: 6 arguments — the extra trailing `ProtocolType` selects the protocol.
+- **Single-protocol build**: 5 arguments — protocol is compile-time fixed.
+- `retryCount` is fixed at 3 by this convenience function.
+
+### Example
+```c
+if (plc_client_connect_ethernet(client, "192.168.2.4", 501, 1, 3000
+#if FATEK_HAS_BOTH_PROTOCOLS
+                                , PROTOCOL_BINARY
+#endif
+                                ) == 0) {
+    printf("Connected!\n");
+}
+```
+
+### Related Functions
+- [`plc_client_connect_serial()`](plc_client.md/#plc_client_connect_serial) - Primitive serial connect
+- [`plc_client_connect_ex()`](plc_client.md/#plc_client_connect_ex) - Generic connect
+
+---
+
+### `plc_client_set_protocol()`
+```c
+#if FATEK_HAS_BOTH_PROTOCOLS
+int plc_client_set_protocol(PlcClient* client, ProtocolType protocol);
+#endif
+```
+
+### Purpose
+- Selects the active protocol for subsequent operations. **COMBINED builds only.**
+
+### Parameters
+|Parameter	  |Type	            |Description |
+|------|------------|--------------|
+|`client`	      |`PlcClient*`	    |Client instance|
+|`protocol`	  |`ProtocolType`	    |`PROTOCOL_BINARY` (0) or `PROTOCOL_ASCII` (1)|
+
+### Return Value
+- `0` — Success
+- `-1` — Error (NULL client, or invalid protocol enum value)
+
+> Notes
+- Recommended: call before `plc_client_connect()` / `plc_client_connect_ex()`so the first frame is emitted with the correct protocol.
+
+- Can also be called while connected to switch protocols between operation groups.
+
+- Thread-safe — protected by the client mutex.
+
+- Not available in single-protocol builds (link error if called).
+
+### Example
+```c
+#if FATEK_HAS_BOTH_PROTOCOLS
+    plc_client_set_protocol(client, PROTOCOL_ASCII);
+#endif
+```
+
+### Related Functions
+- [`plc_client_get_protocol()'](plc_client.md/#plc_client_get_protocol) - Query current protocol
+- [`plc_client_protocol_name()'](plc_client.md/#plc_client_protocol_name) - Enum → string
+- [`plc_client_connect_ex()'](plc_client.md/#plc_client_connect_ex) - Set protocol during connect
+
+---
+
+### `plc_client_get_protocol()`
+
+```c
+#if FATEK_HAS_BOTH_PROTOCOLS
+ProtocolType plc_client_get_protocol(PlcClient* client);
+#endif
+```
+
+### Purpose
+- Returns the currently selected protocol. `COMBINED builds only.`
+
+### Parameters
+|Parameter	|Type	|Description|
+|-----------|---------|-------------|
+|`client`	|`PlcClient*`	|Client instance|
+
+### Return Value
+- Active `ProtocolType` (`PROTOCOL_BINARY` or `PROTOCOL_ASCII`).
+- Returns `PROTOCOL_BINARY` if `client` is NULL.
+
+### Example
+```c
+#if FATEK_HAS_BOTH_PROTOCOLS
+    ProtocolType p = plc_client_get_protocol(client);
+    printf("Active protocol: %s\n", plc_client_protocol_name(p));
+#endif
+```
+
+### Related Functions
+- [`plc_client_set_protocol()`](plc_client.md/#plc_client_set_protocol) - Set protocol
+- [`plc_client_protocol_name()`](plc_client.md/#plc_client_protocol_name) - Enum → string
+
+---
+
+### `plc_client_protocol_name()`
+```c
+#if FATEK_HAS_BOTH_PROTOCOLS
+const char* plc_client_protocol_name(ProtocolType protocol);
+#endif
+```
+
+### Purpose
+- Converts a `ProtocolType` enum value into a human-readable string. **COMBINED builds only.**
+
+### Parameters
+|Parameter	|Type	|Description|
+|------------|---------|-------------|
+|`protocol`	|`ProtocolType`	|Protocol enum value|
+
+### Return Value
+- Static, read-only string (do not free).
+
+### String mapping
+|Enum	             |    Returned string    |
+|-------------------|------------------------|
+|`PROTOCOL_BINARY`	|`"Binary (M Series)"`|
+|`PROTOCOL_ASCII`|`"ASCII (FBs Series)"`|
+|other	|`"Unknown"`|
+
+### Example
+```c
+#if FATEK_HAS_BOTH_PROTOCOLS
+    printf("%s\n", plc_client_protocol_name(PROTOCOL_ASCII));
+    // Output: "ASCII (FBs Series)"
+#endif
+```
+
+### Related Functions
+-[`plc_client_get_protocol()`](plc_client.md/#plc_client_get_protocol) - Query current protocol
 
 ---
 ### `plc_client_is_connected()`
@@ -773,6 +1160,8 @@ static int plc_client_read_register_ex_nolock(PlcClient* client, uint32_t device
 | `RT`   | `0x5254`| Retentive timer    |
 | `RC`   | `0x5243`| Retentive counter  |
 
+### Alignment
+- `WX, WY, WM` require address to be a multiple of **16** (binary) / **8** (ASCII). Other devices have no alignment requirement. See Alignment Rule.
 
 ### Example
 ```c
@@ -842,6 +1231,9 @@ int plc_client_write_register_ex(PlcClient* client, uint32_t deviceType,uint16_t
 
 **Note**: **WX (Word Input) is read-only.*
 
+### Alignment
+- `WY` and `WM` require aligned addresses (**16** binary / **8** ASCII). See Alignment Rule
+
 ### Example
 ```c
 // Write to WS200
@@ -905,6 +1297,11 @@ int plc_client_read_register_32(PlcClient* client, uint32_t deviceType,uint16_t 
 | `DRT`  | `0x445254` | Double retentive timer |
 | `DRC`  | `0x445243` | Double retentive counter|
 
+### Behaviour note — ASCII wire semantics
+- On the **ASCII build**, 32-bit reads use `CMD 46H` with `NUM=01` on the literal `DDn / DRn / DFn / DWXn` … address. NUM counts elements of the named type — one `DD` element is already 32 bits (8 hex chars). This differs from the binary build, which sends NUM=02 on the same DDn address (two 16-bit word reads, combined high-word-first). Both paths produce identical results — the difference is only on the wire and is handled transparently by `plc_client.c`.
+
+### Alignment
+- `DWX`, `DWY`, `DWM` require aligned addresses (32 binary / 16 ASCII). `DD`, `DR`, `DF`, `DWS`, `DWT`, `DWC`, `DRT`, `DRC` have no alignment requirement. See Alignment Rule.
 
 ### Example
 ```c
@@ -978,6 +1375,12 @@ int plc_client_write_register_32(PlcClient* client, uint32_t deviceType,uint16_t
 
 **Note**: **DWX (Double Word Input) is read-only.*
 
+### Behaviour note — ASCII wire semantics
+- On the **ASCII build**, writes use `CMD 47H` with `NUM=01` + the literal `DDn / DRn / DFn` … address + 8 hex chars (high-word first, then low-word). On the binary build, NUM=02 + address + 4 bytes (low-word first, then high-word) is used. Both are handled internally — callers pass (`deviceType, address, uint32_t`) in both builds.
+
+### Alignment
+- `DWY` and `DWM` require aligned addresses (**32 binary** / **16 ASCII**). See Alignment Rule.
+
 ### Example
 ```c
 // Write to DD300
@@ -1027,6 +1430,9 @@ int plc_client_read_registers_ex(PlcClient* client, uint32_t deviceType,uint16_t
 - 0 - Success
 - -1 - Error
 
+### Alignment
+- `WX, WY, WM`: `startAddress` must be aligned. See Alignment Rule.
+
 ### Example
 ```c
 uint16_t values[5];
@@ -1074,8 +1480,11 @@ int plc_client_write_registers_ex(PlcClient* client, uint32_t deviceType,uint16_
 
 
 ### Return Value
-- 0 - Success
-- -1 - Error
+- `0` - Success
+- `-1` - Error
+
+### Alignment
+- `WY, WM`: `startAddress` must be aligned. See Alignment Rule.
 
 ### Example
 ```c
@@ -1123,6 +1532,9 @@ int plc_client_read_registers_32(PlcClient* client, uint32_t deviceType,uint16_t
 - 0 - Success
 - -1 - Error
 
+### Alignment
+- `DWX, DWY, DWM`: `startAddress` must be aligned (**32** binary / **16** ASCII). See Alignment Rule.
+
 ### Example
 ```c
 uint32_t values[4];
@@ -1138,6 +1550,7 @@ if (plc_client_read_registers_32(client, 0x4444, 100, 4, values) == 0) {
 ### Related Functions
 - [`plc_client_write_registers_32()`](plc_client.md#plc_client_write_registers_32) - Batch write 32-bit devices
 - [`plc_client_read_registers_ex()`](plc_client.md#plc_client_read_registers_ex) - Batch read 16-bit devices
+- [`plc_client_read_register_32()`](plc_client.md/#plc_client_read_register_32) - Single 32-bit read
 ---
 
 ### `plc_client_write_registers_32()`
@@ -1182,7 +1595,8 @@ int plc_client_write_registers_32(PlcClient* client, uint32_t deviceType,uint16_
 - 0 - Success
 - -1 - Error
 
-Example
+
+### Example
 ```c
 uint32_t values[3] = {0x11111111, 0x22222222, 0x33333333};
 
@@ -1195,6 +1609,7 @@ if (plc_client_write_registers_32(client, 0x4444, 200, 3, values) == 0) {
 ### Related Functions
 - [`plc_client_read_registers_32()`](plc_client.md#plc_client_read_registers_32) - Batch read 32-bit devices
 - [`plc_client_write_registers_ex()`](plc_client.md#plc_client_write_registers_ex) - Batch write 16-bit devices
+- [`plc_client_write_register_32()`](plc_client.md/#plc_client_write_register_32) - Single 32-bit write
 
 ---
 ### `plc_client_read_discrete_single()`
@@ -1422,6 +1837,11 @@ int plc_client_get_system_status(PlcClient* client, PlcSystemStatus* status){
 - 0 - Success
 - -1 - Error
 
+### Protocol behaviour
+- **Binary build**: sends `CMD 40H`; reads a 3-byte status payload — the first byte carries the flag bits listed below.
+
+- **ASCII build**: sends `CMD 40H`; reads a 6-hex-char payload (`"290000"` etc.) — the first two hex chars are parsed as byte-0 and map to the same flag bits.
+
 ### Status Fields
 | Field              | Bit | Description                  |
 |--------------------|-----|------------------------------|
@@ -1432,6 +1852,7 @@ int plc_client_get_system_status(PlcClient* client, PlcSystemStatus* status){
 | watchdogTimeout    | 4   | 1=WDT timeout                |
 | idSet              | 5   | 1=ID configured              |
 | emergencyStop      | 6   | 1=Emergency stop active      |
+| reserved           | 7   | Reserved                     |
 
 ### Example
 ```c
@@ -1462,7 +1883,7 @@ int plc_client_set_run_stop(PlcClient* client, uint8_t run){
 ```
 
 ### Purpose
-- Controls PLC execution state (RUN or STOP) using command 41H.
+- Controls PLC execution state (RUN or STOP) using command `41H`.
 
 ### Parameters
 | Parameter | Type       | Description           |
@@ -1477,6 +1898,10 @@ int plc_client_set_run_stop(PlcClient* client, uint8_t run){
 
 ### ⚠️ Warning
 - Use this function with caution! Stopping a PLC will halt program execution, which may affect connected machinery.
+
+### Protocol behaviour
+- `Binary`: payload is a single byte (`0x01` = RUN, `0x00` = STOP).
+- `ASCII`: payload is the single character `"1"` (RUN) or `"0"`(STOP).
 
 ### Example
 ```c
@@ -1515,7 +1940,7 @@ int plc_client_control_discrete(PlcClient* client, uint8_t deviceType, uint16_t 
 }
 ```
 ### Purpose
-- Performs single discrete control operations (ENABLE, DISABLE, SET, RESET) using command 42H.
+- Performs single discrete control operations (ENABLE, DISABLE, SET, RESET) using command `42H`.
 
 ### Parameters
 | Parameter   | Type       | Description       |
@@ -1525,6 +1950,9 @@ int plc_client_control_discrete(PlcClient* client, uint8_t deviceType, uint16_t 
 | address     | uint16_t   | Device address    |
 | action      | uint8_t    | Control action    |
 
+### Return Value
+- `0` - Success
+- `-1` - Error
 
 ### Control Actions
 | Action            | Value | Description            |
@@ -1533,6 +1961,11 @@ int plc_client_control_discrete(PlcClient* client, uint8_t deviceType, uint16_t 
 | DISCRETE_ENABLE   | 0x02  | Force ON (enabled)     |
 | DISCRETE_SET      | 0x03  | Set (toggle)           |
 | DISCRETE_RESET    | 0x04  | Reset                  |
+
+### Protocol behaviour
+- `Binary`: 4-byte payload `[action][deviceType][addrH][addrL]`.
+
+- `ASCII`: text payload `"%02X%s%04d"` — action byte in hex, then prefix string, then zero-padded 4-digit address.
 
 ### Example
 ```c
@@ -1596,6 +2029,10 @@ int plc_client_read_enable_status(PlcClient* client, uint8_t deviceType,uint16_t
     - DISABLE (0): Point is inactive (forced OFF)
     - ON/OFF (CMD 44H): Actual output state
 
+### Protocol behaviour
+- **Binary**: response is a byte array where `0x00` = ENABLED, non-zero = DISABLED.
+
+- **ASCII**: response is a text array where '0' = ENABLED, '1' = DISABLED. The API normalises to `1=ENABLED / 0=DISABLED` in both builds.
 
 ### Example
 ```c
@@ -1652,7 +2089,7 @@ int plc_client_loopback_test(PlcClient* client, const uint8_t* testData,size_t d
 ```
 
 ### Purpose
-- Performs a loopback test using command 4EH. The PLC echoes back the sent data for communication verification.
+- Performs a loopback test using command `4EH`. The PLC echoes back the sent data for communication verification.
 
 ### Parameters
 | Parameter   | Type           | Description                       |
@@ -1730,6 +2167,9 @@ typedef struct {
 } RandomReadResult;
 ```
 
+> **Notes — ASCII build**
+The FATEK ASCII protocol does not implement the binary `CMD 48H` "mixed random read in one frame" semantics identically. In the ASCII build, `plc_client_random_read()` iterates the item list and emits one `CMD 44H`(per bit) or `CMD 46H` (per register) per item. Result layout in `results[]` is identical — `success / errorCode / value` — so callers are unaffected. Only the wire traffic differs (multiple frames instead of one).
+
 ### Example
 ```c
 RandomReadItem items[4];
@@ -1779,7 +2219,7 @@ int plc_client_random_write(PlcClient* client, const RandomWriteItem* items, uin
 }
 ```
 ### Purpose
-- Performs random mixed write using command 49H. Writes multiple non-contiguous items of different types in a single request.
+- Performs random mixed write using command `49H`. Writes multiple non-contiguous items of different types in a single request.
 
 ### Parameters
 | Parameter | Type                   | Description                |
@@ -1797,6 +2237,9 @@ typedef struct {
     uint32_t value;       // Value to write
 } RandomWriteItem;
 ```
+
+> **Notes — ASCII build**
+Like `plc_client_random_read()`, the ASCII build emits one `CMD 45H` (per bit) or `CMD 47H`(per register) per item. The caller sees the same all-or-nothing semantics — the first failure aborts the call and returns `-1`.
 
 ### Example
 ```c
@@ -1863,11 +2306,17 @@ int plc_client_read_typed(PlcClient* client, const char* address, DataType type,
 | Type            | Size    | Description          |
 |-----------------|---------|----------------------|
 | DATA_TYPE_BIT   | 1 byte  | Boolean (0 or 1)     |
+| DATA_TYPE_BYTE  |	1 byte	| 8-bit unsigned       |
 | DATA_TYPE_WORD  | 2 bytes | 16-bit unsigned      |
 | DATA_TYPE_INT   | 2 bytes | 16-bit signed        |
 | DATA_TYPE_DWORD | 4 bytes | 32-bit unsigned      |
 | DATA_TYPE_DINT  | 4 bytes | 32-bit signed        |
 | DATA_TYPE_FLOAT | 4 bytes | IEEE 754 float       |
+| DATA_TYPE_BCD	  | 2 bytes	|Binary Coded Decimal  |
+| DATA_TYPE_AUTO  |  	—	|Auto-detect from the address |
+
+### Alignment
+- If the address refers to `WX, WY, WM, DWX, DWY, DWM,` it must be aligned. See Alignment Rule.
 
 ### Example
 ```c
@@ -2333,6 +2782,22 @@ int plc_client_get_last_error(PlcClient* client){
 ### Return Value
 - Error code (0 = no error)
 
+> **Notes — ASCII build**
+On the ASCII build the character error codes returned by the PLC ('0', '2', '4', '5', '6', '7', '9', 'A') are translated into the same numeric error codes the binary protocol uses:
+
+| ASCII char	|Numeric code	|Meaning|
+|---------------|---------------|---------|
+| '0'	       | `0x00`	       | No error|
+| '2'	       | `0x02`	       | Illegal value|
+| '4'	       | `0x04`	       | Illegal format|
+| '5'	       | `0x05`	       | Checksum error|
+| '6'	       | `0x06`	       | ID mismatch|
+| '7'	       | `0x07`	       | Syntax error|
+| '9'	       | `0x09`	       | Function not supported|
+| 'A'	       | `0x0A`	       | Illegal address|
+
+- So `plc_client_get_last_error()` returns the same numeric range in both builds, letting application code that already branches on `ERR_ILLEGAL_ADDRESS` (for example) work unchanged.
+
 ### Example
 ```c
 int error = plc_client_get_last_error(client);
@@ -2368,6 +2833,15 @@ const char* plc_client_get_last_error_string(PlcClient* client){
 ### Return Value
 - Error description string
 
+###  Common error strings
+|   Source	|            Example message|
+|-----------|----------------------------|
+| Alignment failure	|`"Address not aligned for device 0x5758 at address 1 (WX/WY/WM and DWX/DWY/DWM require aligned addresses)"`|
+| Protocol error (binary or ASCII)|`"Illegal address" / "Illegal format" / "Illegal value"`|
+| ASCII no response|	`"ASCII: no response from PLC (check RUN mode, station ID, baud rate, cable)"`|
+| ASCII address too large|	`"Address not representable in ASCII protocol"`|
+| Connection lost|	`"Connection failed" `|
+
 ### Example
 ```c
 const char* error = plc_client_get_last_error_string(client);
@@ -2379,4 +2853,4 @@ printf("Error: %s\n", error);
 
 ---
 ## Version 
-Version: 1.0.11 | Last Updated: 2026-09-04
+Version: 1.1.0 | Last Updated: 2026-10-30
