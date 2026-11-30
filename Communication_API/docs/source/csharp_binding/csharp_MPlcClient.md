@@ -1,6 +1,6 @@
 # **C# Bindings Overview**
 
-[![Version](https://img.shields.io/badge/version-1.1.0-blue)]()
+[![Version](https://img.shields.io/badge/version-1.2.0-blue)]()
 **File:** `MPlcClient.cs` | **Language:** C# | **Framework:** .NET 8.0+
 
 ## Overview
@@ -20,8 +20,8 @@ The bindings are **protocol-aware**: every method works identically for the **Bi
 ## Related Examples
 
 > **💡 Note:** All example source files are installed with the SDK.
-> `C:/Program Files/MPlcSDK_Binary_V1.1.0/library_bindings/csharp/` (binary C# examples)
-> `C:/Program Files/MPlcSDK_ASCII_V1.1.0/library_bindings/csharp/` (ASCII C# examples)
+> `C:/Program Files/MPlcSDK_Binary_V1.2.0/library_bindings/csharp/` (binary C# examples)
+> `C:/Program Files/MPlcSDK_ASCII_V1.2.0/library_bindings/csharp/` (ASCII C# examples)
 
 | Example | Description |
 |---------|-------------|
@@ -2656,4 +2656,4 @@ Console.WriteLine($"Build ID: {MPlcBuildInfo.BuildId}");   // 0, 1, or 3
 
 ## Version
 
-**Version:** 1.1.0 | **Last Updated:** 2026-11-04
+**Version:** 1.2.0 | **Last Updated:** 2026-11-04

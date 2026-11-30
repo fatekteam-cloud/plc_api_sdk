@@ -25,7 +25,7 @@ else()
 endif()
 
 # Create Python module
-pybind11_add_module(mplc mplc_bindings.cpp)
+pybind11_add_module(mplc ${SOURCES})
 target_link_libraries(mplc PRIVATE cpp_wrapper)
 
 # Set output directory
@@ -39,19 +39,8 @@ set_target_properties(mplc PROPERTIES
 set(PYTHON_OUTPUT_DIR ${CMAKE_BINARY_DIR}/python)
 file(MAKE_DIRECTORY ${PYTHON_OUTPUT_DIR})
 
-# Copy the pyd file to python directory
-add_custom_command(TARGET mplc POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E make_directory ${PYTHON_OUTPUT_DIR}
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        $<TARGET_FILE:mplc> ${PYTHON_OUTPUT_DIR}/mplc.pyd
-    COMMENT "Copying Python module to python directory"
-)
-
-# ----------------------------------------------------------------------------
-# Build the list of DLLs to copy dynamically, depending on which protocol
-# library exists in this build.
-# ----------------------------------------------------------------------------
-set(PYTHON_DLLS $<TARGET_FILE:client_lib>)
+# Copy the .pyd and all required DLLs
+set(PYTHON_DLLS $<TARGET_FILE:client_lib> $<TARGET_FILE:cpp_wrapper>)
 
 if(TARGET packet_maker)
     list(APPEND PYTHON_DLLS $<TARGET_FILE:packet_maker>)
@@ -62,7 +51,8 @@ if(TARGET ascii_protocol)
 endif()
 
 add_custom_command(TARGET mplc POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        ${PYTHON_DLLS} ${PYTHON_OUTPUT_DIR}/
-    COMMENT "Copying DLLs to Python directory"
+    COMMAND ${CMAKE_COMMAND} -E make_directory ${PYTHON_OUTPUT_DIR}
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:mplc> ${PYTHON_OUTPUT_DIR}/mplc.pyd
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different ${PYTHON_DLLS} ${PYTHON_OUTPUT_DIR}/
+    COMMENT "Copying Python module and DLLs to python directory"
 )

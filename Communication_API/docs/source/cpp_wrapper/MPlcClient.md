@@ -1,6 +1,6 @@
 # **Modern C++ Wrapper**
 
-[![Version](https://img.shields.io/badge/version-1.1.0-blue)]()
+[![Version](https://img.shields.io/badge/version-1.2.0-blue)]()
 **File:** `MPlcClient.hpp` / `MPlcClient.cpp` | **Module:** cpp_wrapper
 
 ## Overview
@@ -20,8 +20,8 @@ It features:
 
 > **💡 Note:** All example source files are installed with the SDK.
 ```
-C:/Program Files/MPlcSDK_Binary_V1.1.0/MPLC_examples/cpp/ (binary C++ examples)
-C:/Program Files/MPlcSDK_ASCII_V1.1.0/ASCII_examples/cpp/ (ASCII C++ examples)
+C:/Program Files/MPlcSDK_Binary_V1.2.0/MPLC_examples/cpp/ (binary C++ examples)
+C:/Program Files/MPlcSDK_ASCII_V1.2.0/ASCII_examples/cpp/ (ASCII C++ examples)
 ```
 
 | Example | Description |
@@ -2635,4 +2635,4 @@ int main() {
 }
 ```
 
-Version: 1.1.0 | Last Updated: 2026-10-31
+Version: 1.2.0 | Last Updated: 2026-10-31

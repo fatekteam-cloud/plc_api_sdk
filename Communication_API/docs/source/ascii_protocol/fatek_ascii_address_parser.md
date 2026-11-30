@@ -1,6 +1,6 @@
 # **ASCII Address String Parser**
 
-[![Version](https://img.shields.io/badge/version-1.1.0-blue)]()
+[![Version](https://img.shields.io/badge/version-1.2.0-blue)]()
 **File:** `fatek_ascii_address_parser.h` / `fatek_ascii_address_parser.c` | **Module:** [`ascii_protocol`](ascii_protocol.md)
 
 ## Overview
@@ -17,7 +17,7 @@ The ASCII protocol **requires the text-address form on the wire** — there is n
 ## Related Examples
 
 > **💡 Note:** All example source files are installed with the SDK.
-> `C:/Program Files/MPlcSDK_ASCII_V1.1.0/ASCII_examples/`
+> `C:/Program Files/MPlcSDK_ASCII_V1.2.0/ASCII_examples/`
 
 | Example | Description |
 |---------|-------------|
@@ -391,4 +391,4 @@ int u = fatek_ascii_get_address_width(0x445758, 0);   // 4  → "DWX0000"
 
 ## Version
 
-**Version:** 1.1.0 | **Last Updated:** 2026-10-28
+**Version:** 1.2.0 | **Last Updated:** 2026-10-28

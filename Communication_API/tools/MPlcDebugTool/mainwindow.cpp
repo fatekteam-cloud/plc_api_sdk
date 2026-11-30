@@ -367,12 +367,12 @@ void MainWindow::applyProtocolToUI()
 {
     if (m_protocol == 0) {
         // MPLC — full UI unchanged.
-        setWindowTitle("M-PLC Debug Tool - 1.1.0 (MPLC / M Series)");
+        setWindowTitle("M-PLC Debug Tool - 1.2.0 (MPLC / M Series)");
         return;
     }
 
     // ---- FBs mode ----
-    setWindowTitle("FBs-PLC Debug Tool - 1.1.0 (FBs Series)");
+    setWindowTitle("FBs-PLC Debug Tool - 1.2.0 (FBs Series)");
 
     // Connection tab: no Ethernet.
     if (ui->rbEthernet) {

@@ -1,8 +1,8 @@
-# **M-PLC SDK User Manual**
+# **Fatek SDK User Manual**
 
-**Version:** 1.1.0  
+[![Version](https://img.shields.io/badge/version-1.2.0-blue)]()
 **Company:** Fatek Automation Corporation  
-**Last Updated:** 2026-09-04
+**Last Updated:** 2026-11-28
 
 ---
 
@@ -17,11 +17,11 @@
 
 ## Introduction
 
-Welcome to the **M-PLC Communication SDK**! This SDK provides a complete solution for communicating with Fatek PLCs.
+Welcome to the **Fatek SDK Communication SDK**! This SDK provides a complete solution for communicating with Fatek PLCs.
 
-### What is M-PLC SDK?
+### What is Fatek SDK?
 
-The M-PLC SDK is a professional-grade software development kit that allows you to:
+The Fatek SDK is a professional-grade software development kit that allows you to:
 
 - ✅ Read and write data from Fatek M-Series (binary) and FBs-Series (ASCII) PLCs
 - ✅ Control PLC execution (RUN/STOP)
@@ -73,16 +73,16 @@ The M-PLC SDK is a professional-grade software development kit that allows you t
 
 | Installer | Target PLCs | Protocols | Install folder |
 |---|---|---|---|
-| `MPlcSDK_Binary_Setup_V1.1.0.exe` | M-Series only | Binary | `C:\Program Files\MPlcSDK_Binary_V1.1.0\` |
-| `FBsSDK_ASCII_Setup_V1.1.0.exe` | FBs-Series only | ASCII | `C:\Program Files\MPlcSDK_ASCII_V1.1.0\` |
-| Combined (optional) | Both | Binary + ASCII | `C:\Program Files\MPlcSDK_Combined_V1.1.0\` |
+| `MPlcSDK_Binary_Setup_V1.2.0.exe` | M-Series only | Binary | `C:\Program Files\FATEK\MPlcSDK_Binary_V1.2.0\` |
+| `FBsSDK_ASCII_Setup_V1.2.0.exe` | FBs-Series only | ASCII | `C:\Program Files\FATEK\MPlcSDK_ASCII_V1.2.0\` |
+| Combined (optional) | Both | Binary + ASCII | `C:\Program Files\FATEK\MPlcSDK_Combined_V1.2.0\` |
 
 The **combined** installer is optional — most customers will use either the binary or the ASCII installer depending on their PLC family.
 
 ### Installer Setup
 
 #### Step 1: Run the Installer
-Double-click the appropriate installer (`MPlcSDK_Binary_Setup_V1.1.0.exe` or `FBsSDK_ASCII_Setup_V1.1.0.exe`) and click **Yes** if prompted by User Account Control.
+Double-click the appropriate installer (`MPlcSDK_Binary_Setup_V1.2.0.exe` or `FBsSDK_ASCII_Setup_V1.2.0.exe`) and click **Yes** if prompted by User Account Control.
 
 **Tip:** Right-click and select "Run as Administrator" if you have permission issues.
 
@@ -96,17 +96,11 @@ Read the license agreement and click **I Agree**.
 ☑ Start Menu Shortcuts       - Start menu shortcuts
 ☑ Desktop Shortcuts          - Desktop shortcuts
 ```
-
-#### Step 4: Choose Installation Directory
-Default location:
-- Binary: `C:\Program Files\MPlcSDK_Binary_V1.1.0`
-- ASCII: `C:\Program Files\MPlcSDK_ASCII_V1.1.0`
-
 **Tip:** You can change this if needed, but the default is recommended.
-#### Step 5: Install
+#### Step 4: Install
 Click **Install** and wait for the installation to complete.
 
-#### Step 6: Finish
+#### Step 5: Finish
 Click **Finish** to close the installer.
 
 ### Manual Setup (Advanced Users)
@@ -115,20 +109,20 @@ If you prefer to install manually:
 
 ```bash
 # Extract the SDK to your preferred location
-# Example: C:\Program Files\MPlcSDK_Binary_V1.1.0
+# Example: C:\Program Files\FATEK\MPlcSDK_Binary_V1.2.0
 
 # Add bin folder to PATH
 # Windows: Set Environment Variables
 # Linux: export PATH=$PATH:/opt/mplc/bin
 ```
 
-### Environment Variables
+### Environment Variables [Optional]
 
 The installer automatically sets these environment variables:
 
 | Variable | Binary value | ASCII value | Purpose |
 |----------|--------------|-------------|---------|
-| **MPLC_SDK_ROOT** | `C:\Program Files\MPlcSDK_Binary_V1.1.0` | `C:\Program Files\MPlcSDK_ASCII_V1.1.0` | SDK root directory |
+| **MPLC_SDK_ROOT** | `C:\Program Files\MPlcSDK_Binary_V1.2.0` | `C:\Program Files\MPlcSDK_ASCII_V1.2.0` | SDK root directory |
 | **MPLC_SDK_BIN** | `...\bin` | `...\bin` | Runtime DLLs |
 | **MPLC_SDK_LIB** | `...\library` | `...\library` | Static libraries |
 | **MPLC_SDK_INCLUDE** | `...\include` | `...\include` | Header files |
@@ -141,7 +135,7 @@ The installer automatically sets these environment variables:
 Windows:
   System Properties → Advanced → Environment Variables → System Variables
   Add:
-    MPLC_SDK_ROOT = C:\Program Files\MPlcSDK_Binary_V1.1.0
+    MPLC_SDK_ROOT = C:\Program Files\MPlcSDK_Binary_V1.2.0
 
 Linux:
   export MPLC_SDK_ROOT=/opt/mplc
@@ -155,7 +149,7 @@ Linux:
 After installing the binary SDK, you will see this folder structure:
 
 ```
-C:\Program Files\MPlcSDK_Binary_V1.1.0\
+C:\Program Files\MPlcSDK_Binary_V1.2.0\
 │\
 ├── bin\                                        # Runtime Binaries (DLLs)\
 │ ├── client_lib.dll                            # Core C client library\

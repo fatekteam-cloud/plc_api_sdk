@@ -1,9 +1,9 @@
-# **M-PLC Communication SDK**
-[![Version](https://img.shields.io/badge/version-1.1.0-blue)]()
+# **Fatek Communication SDK**
+[![Version](https://img.shields.io/badge/version-1.2.0-blue)]()
 
 ## Overview
 
-The **M-PLC Communication SDK** is a professional-grade software development kit for communicating with Fatek PLCs. It provides a complete solution for industrial automation applications.
+The **Fatek Communication SDK** is a professional-grade software development kit for communicating with Fatek PLCs. It provides a complete solution for industrial automation applications.
 
 In simple terms: This SDK lets your software talk to Fatek PLCs.
 
@@ -29,6 +29,21 @@ SDK User Manual:[` User_Manual`](user_manual/User_Manual.md)
 | **Python Bindings** | [`mplc`](python_binding/mplc_bindings.md) | Python interface |
 | **C# Bindings** | [`MPlcClient`](csharp_binding/csharp_MPlcClient.md) | C# interface |
 | **DLL Exports** | [`DLL_EXPORTS`](DLL_EXPORTS.md) | DLL export reference for `client_lib.dll`, `packet_maker.dll`, `ascii_protocol.dll` |
+
+## Installation
+1. Run `MPlc_Binary_Setup_V1.2.0.exe` or `FBsSDK_ASCII_Setup_V1.2.0.exe` as Administrator.
+2. Follow the installation wizard. You can optionally check "Add to System Environment Variables".
+3. SDK is installed to:
+   - Binary SDK: `C:\Program Files\FATEK\PLC_SDK\Binary`
+   - ASCII SDK: `C:\Program Files\FATEK\PLC_SDK\ASCII`
+
+## Example Programs
+
+> **💡 Note:** All example source files are installed with the SDK.
+```text
+Binary:   C:\Program Files\FATEK\PLC_SDK\Binary\MPLC_examples\
+ASCII:    C:\Program Files\FATEK\PLC_SDK\ASCII\FBs_ASCII_examples\
+```
 
 ## Build Modes
 
@@ -153,7 +168,7 @@ See [`DEBUG_TOOL.md`](DEBUG_TOOL.md) for complete documentation.
 
 A command-line utility to test all SDK functionality interactively.
 ```
-Location (binary): C:\Program Files\MPlcSDK_Binary_V1.1.0\M_PLC_Debug_tools\mplc_interactive_test_CLI.exe
+Location (binary): C:\Program Files\MPlcSDK_Binary_V1.2.0\M_PLC_Debug_tools\mplc_interactive_test_CLI.exe
 ```
 How to Launch: Start Menu → M-PLC SDK → Interactive Test
 ---
@@ -300,9 +315,9 @@ class Program {
 
 > **💡 Note:** All example source files are installed with the SDK.
 ```text
-Binary:   C:\Program Files\MPlcSDK_Binary_V1.1.0\MPLC_examples\
-ASCII:    C:\Program Files\MPlcSDK_ASCII_V1.1.0\ASCII_examples\
-Combined: C:\Program Files\MPlcSDK_Combined_V1.1.0\  (both trees)
+Binary:   C:\Program Files\MPlcSDK_Binary_V1.2.0\MPLC_examples\
+ASCII:    C:\Program Files\MPlcSDK_ASCII_V1.2.0\ASCII_examples\
+Combined: C:\Program Files\MPlcSDK_Combined_V1.2.0\  (both trees)
 ```
 
 ### C Examples — Binary
@@ -414,11 +429,11 @@ Combined: C:\Program Files\MPlcSDK_Combined_V1.1.0\  (both trees)
 
 
 ## Installation
-1. Run `MPlcSDK_Binary_Setup_V1.1.0.exe` or `FBsSDK_ASCII_Setup_V1.1.0.exe` as Administrator
+1. Run `MPlcSDK_Binary_Setup_V1.2.0.exe` or `FBsSDK_ASCII_Setup_V1.2.0.exe` as Administrator
 2. Follow the installation wizard
 3. SDK installed to:
-   - Binary SDK: `C:\Program Files\MPlcSDK_Binary_V1.1.0`
-   - ASCII SDK: `C:\Program Files\MPlcSDK_ASCII_V1.1.0`
+   - Binary SDK: `C:\Program Files\MPlcSDK_Binary_V1.2.0`
+   - ASCII SDK: `C:\Program Files\MPlcSDK_ASCII_V1.2.0`
 ---
 
 ## Building from Source [FOR DEVELOPERS]
@@ -458,4 +473,4 @@ ctest -C Release
 - Documentation: [`Full Documentation`](https://www.fatek.com/en/download.php)
 
 
-**Version:** 1.1.0 | **Last Updated:** 2026-11-14
+**Version:** 1.2.0 | **Last Updated:** 2026-11-28

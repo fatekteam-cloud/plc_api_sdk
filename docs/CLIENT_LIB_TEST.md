@@ -1,5 +1,5 @@
 # **2. Client Library Overview**
-[![Version](https://img.shields.io/badge/version-1.1.0-blue)]()
+[![Version](https://img.shields.io/badge/version-1.2.0-blue)]()
 
 ## Purpose
 
@@ -362,4 +362,4 @@ cd build-combined; ctest -C Release; cd ..
     ... binary 9 + ASCII 4 all Passed ...
 ```
 
-Version: 1.1.0 | Last Updated: 2026-11-13
+Version: 1.2.0 | Last Updated: 2026-11-28

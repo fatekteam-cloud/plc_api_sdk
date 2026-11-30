@@ -7,7 +7,7 @@
 #   COMBINED — link against both
 # ============================================================================
 
-project(client_lib VERSION 1.1.0 LANGUAGES C)
+project(client_lib VERSION 1.2.0 LANGUAGES C)
 
 find_package(Threads REQUIRED)
 
@@ -46,8 +46,14 @@ target_compile_definitions(client_lib_static PRIVATE PLC_STATIC_BUILD)
 # ============================================================================
 # Include directories
 # ============================================================================
-target_include_directories(client_lib_static PUBLIC include)
-target_include_directories(client_lib        PUBLIC include)
+target_include_directories(client_lib_static PUBLIC 
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+    $<INSTALL_INTERFACE:include>
+)
+target_include_directories(client_lib PUBLIC 
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+    $<INSTALL_INTERFACE:include>
+)
 target_include_directories(client_lib        PRIVATE src)
 target_include_directories(client_lib_static PRIVATE src)
 

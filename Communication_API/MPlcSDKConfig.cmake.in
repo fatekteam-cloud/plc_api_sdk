@@ -1,0 +1,13 @@
+@PACKAGE_INIT@
+
+# Ensure any dependencies the exported targets need are available
+include(CMakeFindDependencyMacro)
+find_dependency(Threads)
+
+include("${CMAKE_CURRENT_LIST_DIR}/MPlcSDKTargets.cmake")
+
+# Set traditional variables
+set_and_check(MPlcSDK_INCLUDE_DIR "${PACKAGE_PREFIX_DIR}/include")
+set_and_check(MPlcSDK_LIBRARY_DIR "${PACKAGE_PREFIX_DIR}/library")
+
+check_required_components(MPlcSDK)

@@ -1,6 +1,6 @@
 /*
 ================================================================================
-  M-PLC COMMUNICATION SDK - ASCII PROTOCOL FULL COVERAGE TEST SUITE
+  Fatek Communication SDK - ASCII PROTOCOL FULL COVERAGE TEST SUITE
   PURPOSE:
     A parallel test for the FATEK ASCII protocol (FBs series) that mirrors
     the structure of the existing Binary full_coverage_test.cpp.
@@ -50,6 +50,7 @@
 #include <mutex>
 #include <cctype>
 #include <cstdio>
+#include <filesystem>
 
 #ifdef _WIN32
 #include <winsock2.h>   /* must precede windows.h */
@@ -1074,7 +1075,7 @@ public:
 
     std::chrono::steady_clock::time_point startTime;
     std::string plcModel = "FBs-60MCT2-AC";
-    std::string sdkVersion = "V1.1.0";
+    std::string sdkVersion = "V1.2.0";
     int connectionType = 3;
     std::string comPort = "COM7";
     int baudRate = 9600;
@@ -1338,7 +1339,7 @@ public:
 
         f << "\n";
         f << "==============================================================================\n";
-        f << "  M-PLC COMMUNICATION SDK - ASCII PROTOCOL FULL RANGE TEST REPORT\n";
+        f << "  Fatek Communication SDK - ASCII PROTOCOL FULL RANGE TEST REPORT\n";
         f << "==============================================================================\n";
         f << "  PLC Model:    " << plcModel << "\n";
         f << "  SDK Version:  " << sdkVersion << "\n";
@@ -2506,10 +2507,33 @@ static void runAsciiHardwareTest() {
     g_rep.verbose = g_cfg.verbose;
     g_rep.printSummary();
 
-    std::string reportFile = "ascii_test_report_"
-                             + std::to_string((long long)std::time(nullptr))
-                             + ".txt";
-    g_rep.writeReport(reportFile);
+    std::string reportFile = "ascii_test_report_" + g_rep.plcModel + "_" + std::to_string(std::time(nullptr)) + ".txt";
+    
+    // =========================================================
+    // NEW: Create reports folder one level up from the bin folder
+    // =========================================================
+    std::filesystem::path currentPath = std::filesystem::current_path();
+    std::filesystem::path projectRoot = currentPath;
+
+    while (projectRoot.has_parent_path() && projectRoot.filename() != "tests_full_coverage") {
+        projectRoot = projectRoot.parent_path();
+    }
+    
+    if (projectRoot.filename() != "tests_full_coverage") {
+        projectRoot = currentPath;
+    }
+    
+    std::filesystem::path reportsDir = projectRoot / "reports";
+    
+    // Create the folder if it doesn't exist
+    if (!std::filesystem::exists(reportsDir)) {
+        std::filesystem::create_directories(reportsDir);
+    }
+    
+    std::filesystem::path fullReportPath = reportsDir / reportFile;
+    
+    // Pass the full path to the generator
+    g_rep.writeReport(fullReportPath.string());
 
     std::cout << "\n========================================\n";
     std::cout << "  ASCII FULL RANGE TEST COMPLETE\n";

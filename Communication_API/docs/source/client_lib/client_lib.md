@@ -1,6 +1,6 @@
 # **Client Library**
 
-[![Version](https://img.shields.io/badge/version-1.1.0-blue)]()
+[![Version](https://img.shields.io/badge/version-1.2.0-blue)]()
 **Module:** `client_lib` | **Language:** C
 
 ## Overview
@@ -22,8 +22,8 @@ It implements:
 
 > **💡 Note:** All example source files are installed with the SDK.
 ```
-C:/Program Files/MPlcSDK_Binary_V1.1.0/MPLC_examples/ (binary examples)
-C:/Program Files/MPlcSDK_ASCII_V1.1.0/ASCII_examples/ (ASCII examples)
+C:/Program Files/MPlcSDK_Binary_V1.2.0/MPLC_examples/ (binary examples)
+C:/Program Files/MPlcSDK_ASCII_V1.2.0/ASCII_examples/ (ASCII examples)
 ```
 
 | Example | Description |
@@ -209,7 +209,7 @@ cmake -S . -B build-combined -DFATEK_PROTOCOL=COMBINED
 cmake --build build-combined --config Release
 ```
 
-- **DLL names never change** — always `client_lib.dll`, `packet_maker.dll` (binary), `ascii_protocol.dll` (ASCII). Only the install folder differs (`MPlcSDK_Binary_V1.1.0\`, `MPlcSDK_ASCII_V1.1.0\`).
+- **DLL names never change** — always `client_lib.dll`, `packet_maker.dll` (binary), `ascii_protocol.dll` (ASCII). Only the install folder differs (`MPlcSDK_Binary_V1.2.0\`, `MPlcSDK_ASCII_V1.2.0\`).
 
 ## Dependencies
 
@@ -229,4 +229,4 @@ cmake --build build-combined --config Release
 - [C# Bindings](../csharp_binding/csharp_MPlcClient.md) — C# interface
 
 ## Version
-Version: 1.1.0| Last Updated: 2026-10-29
+Version: 1.2.0| Last Updated: 2026-11-28

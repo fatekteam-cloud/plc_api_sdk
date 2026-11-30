@@ -1,5 +1,5 @@
 # **3. C++ Wrapper Overview**
-[![Version](https://img.shields.io/badge/version-1.1.0-blue)]()
+[![Version](https://img.shields.io/badge/version-1.2.0-blue)]()
 
 ## Purpose
 Validate the modern C++ wrapper functionality including RAII pattern, exception handling, type-safe interfaces, and lambda callbacks — across both binary and ASCII builds.
@@ -247,4 +247,4 @@ cd ..\build-combined; ctest -C Release
 
 ---
 
-Version: 1.1.0 | Last Updated: 2026-11-13
+Version: 1.2.0 | Last Updated: 2026-11-28

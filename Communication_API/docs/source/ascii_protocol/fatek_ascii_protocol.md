@@ -1,6 +1,6 @@
 # **ASCII Protocol Frame Builder/Parser**
 
-[![Version](https://img.shields.io/badge/version-1.1.0-blue)]()
+[![Version](https://img.shields.io/badge/version-1.2.0-blue)]()
 **File:** `fatek_ascii_protocol.h` / `fatek_ascii_protocol.c` | **Module:** [`ascii_protocol`](ascii_protocol.md)
 
 ## Overview
@@ -18,7 +18,7 @@ All framing, LRC computation, and response decoding flow through this module; hi
 ## Related Examples
 
 > **💡 Note:** All example source files are installed with the SDK.
-> `C:/Program Files/MPlcSDK_ASCII_V1.1.0/ASCII_examples/`
+> `C:/Program Files/MPlcSDK_ASCII_V1.2.0/ASCII_examples/`
 
 | Example | Description |
 |---------|-------------|
@@ -556,4 +556,4 @@ The response echoes the same DATA with ERR=`'0'`.
 
 ## Version
 
-**Version:** 1.1.0 | **Last Updated:** 2026-10-28
+**Version:** 1.2.0 | **Last Updated:** 2026-10-28

@@ -13,8 +13,8 @@ Unicode true
 !define PRODUCT_NAME        "MPLC Binary SDK (M Series)"
 !define PRODUCT_SHORTNAME   "MPlc_Binary"
 !define PROTOCOL_NAME       "Binary (M Series)"
-!define PRODUCT_VERSION     "1.1.0"
-!define PRODUCT_VERSION_NUM "1.1.0.0"
+!define PRODUCT_VERSION     "1.2.0"
+!define PRODUCT_VERSION_NUM "1.2.0.0"
 
 !define BUILD_DIR           "..\build-binary"
 !define CSHARP_BUILD_DIR    "..\csharp_bindings\bin\Release\net10.0"
@@ -106,6 +106,14 @@ Section "Core SDK (Required)" SecCore
     File "..\packet_maker\include\fatek_protocol.h"
     File "..\packet_maker\include\address_parser.h"
     File "..\cpp_wrapper\include\MPlcClient.hpp"
+
+    ; ========================================
+    ; CMake Package Configuration Files
+    ; ========================================
+    SetOutPath "$INSTDIR\lib\cmake\MPlcSDK"
+    File "${BUILD_DIR}\MPlcSDKConfig.cmake"
+    File "${BUILD_DIR}\MPlcSDKConfigVersion.cmake"
+    File "${BUILD_DIR}\lib\cmake\MPlcSDK\MPlcSDKTargets.cmake"
 
     ; ========================================
     ; Debug tools
@@ -204,7 +212,7 @@ Section "Core SDK (Required)" SecCore
     File /r "..\docs\build\html\ascii_protocol"
 
     ; ========================================
-    ; Registry + environment
+    ; Registry
     ; ========================================
     WriteRegStr HKLM "Software\MPlcSDK\Binary" "Install_Dir" "$INSTDIR"
     WriteRegStr HKLM "Software\MPlcSDK\Binary" "Version"     "${PRODUCT_VERSION}"
@@ -217,12 +225,18 @@ Section "Core SDK (Required)" SecCore
     WriteRegDWORD HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\MPlc_Binary" "NoModify" 1
     WriteRegDWORD HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\MPlc_Binary" "NoRepair" 1
 
+    WriteUninstaller "$INSTDIR\Uninstall.exe"
+SectionEnd
+
+;--------------------------------
+; Environment Variables (Optional)
+;--------------------------------
+Section "Add to System Environment Variables" SecEnvVars
+    ; For Binary Installer:
     WriteRegExpandStr HKLM "SYSTEM\CurrentControlSet\Control\Session Manager\Environment" "MPLC_BINARY_SDK_ROOT"    "$INSTDIR"
     WriteRegExpandStr HKLM "SYSTEM\CurrentControlSet\Control\Session Manager\Environment" "MPLC_BINARY_SDK_BIN"     "$INSTDIR\bin"
     WriteRegExpandStr HKLM "SYSTEM\CurrentControlSet\Control\Session Manager\Environment" "MPLC_BINARY_SDK_LIB"     "$INSTDIR\library"
     WriteRegExpandStr HKLM "SYSTEM\CurrentControlSet\Control\Session Manager\Environment" "MPLC_BINARY_SDK_INCLUDE" "$INSTDIR\include"
-
-    WriteUninstaller "$INSTDIR\Uninstall.exe"
 SectionEnd
 
 ;--------------------------------

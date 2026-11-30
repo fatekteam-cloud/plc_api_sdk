@@ -22,8 +22,14 @@ add_library(packet_maker_static STATIC ${SOURCES} ${HEADERS})
 add_library(packet_maker SHARED ${SOURCES} ${HEADERS})
 
 target_include_directories(packet_maker_static PUBLIC include)
-target_include_directories(packet_maker PUBLIC include)
-target_include_directories(packet_maker PRIVATE src)
+target_include_directories(packet_maker PUBLIC 
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+    $<INSTALL_INTERFACE:include>
+)
+target_include_directories(packet_maker_static PUBLIC 
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+    $<INSTALL_INTERFACE:include>
+)
 
 # Alias for easy linking
 add_library(packet_maker::packet_maker ALIAS packet_maker)

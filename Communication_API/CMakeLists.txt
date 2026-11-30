@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(Communication_API VERSION 1.1.0 LANGUAGES C CXX)
+project(Communication_API VERSION 1.2.0 LANGUAGES C CXX)
 
 # ==================== Protocol Selection ====================
 set(FATEK_PROTOCOL "BINARY" CACHE STRING
@@ -42,6 +42,7 @@ set(PRODUCT_VERSION_STRING "${PRODUCT_VERSION_MAJOR}.${PRODUCT_VERSION_MINOR}.${
 
 # ==================== Configure Version Resources ====================
 configure_file(${CMAKE_CURRENT_SOURCE_DIR}/resources/client_lib_version.rc.in ${CMAKE_CURRENT_BINARY_DIR}/client_lib_version.rc @ONLY)
+configure_file(${CMAKE_CURRENT_SOURCE_DIR}/resources/ascii_protocol_version.rc.in ${CMAKE_CURRENT_BINARY_DIR}/ascii_protocol_version.rc @ONLY)
 configure_file(${CMAKE_CURRENT_SOURCE_DIR}/resources/packet_maker_version.rc.in ${CMAKE_CURRENT_BINARY_DIR}/packet_maker_version.rc @ONLY)
 configure_file(${CMAKE_CURRENT_SOURCE_DIR}/resources/interactive_test_version.rc.in ${CMAKE_CURRENT_BINARY_DIR}/interactive_test_version.rc @ONLY)
 configure_file(${CMAKE_CURRENT_SOURCE_DIR}/resources/mplc_version.rc.in ${CMAKE_CURRENT_BINARY_DIR}/mplc_version.rc @ONLY)
@@ -52,8 +53,6 @@ option(BUILD_TESTS            "Build unit tests"             ON)
 option(BUILD_EXAMPLES         "Build example applications"   ON)
 option(BUILD_CPP_WRAPPER      "Build C++ wrapper"            ON)
 option(BUILD_PYTHON_BINDINGS  "Build Python bindings"        ON)
-option(BUILD_CSHARP_BINDINGS  "Build C# bindings"            OFF)
-option(BUILD_DEBUG_TOOL       "Build GUI Debug Tool"         OFF)
 
 # ==================== Global Settings ====================
 set(CMAKE_C_STANDARD 11)
@@ -93,6 +92,14 @@ endif()
 # ==================== Client Library ====================
 add_subdirectory(client_lib)
 
+if(BUILD_CPP_WRAPPER)
+    add_subdirectory(cpp_wrapper)
+endif()
+
+if(BUILD_PYTHON_BINDINGS)
+    add_subdirectory(python_bindings)
+endif()
+
 # ==================== Tests / Examples / Bindings ====================
 if(BUILD_TESTS)
     enable_testing()
@@ -103,49 +110,82 @@ if(BUILD_EXAMPLES)
     add_subdirectory(examples)
 endif()
 
-if(BUILD_CPP_WRAPPER)
-    add_subdirectory(cpp_wrapper)
-endif()
-
-if(BUILD_PYTHON_BINDINGS)
-    add_subdirectory(python_bindings)
-endif()
-
 if(BUILD_DEBUG_TOOL)
     add_subdirectory(tools/MPlcDebugTool)
 endif()
 
-# ==================== Install ====================
+# ==================== Install & CMake Package Config ====================
 # Install shared headers
 install(DIRECTORY client_lib/include/  DESTINATION include)
 
 if(BUILD_CPP_WRAPPER)
     install(DIRECTORY cpp_wrapper/include/ DESTINATION include)
 endif()
-
-# Install protocol-specific headers and libraries into respective subfolders
-if(FATEK_PROTOCOL STREQUAL "BINARY")
+if(FATEK_PROTOCOL STREQUAL "BINARY" OR FATEK_PROTOCOL STREQUAL "COMBINED")
     install(DIRECTORY packet_maker/include/ DESTINATION include)
-    
-    install(TARGETS client_lib packet_maker
-            RUNTIME DESTINATION bin/Binary
-            LIBRARY DESTINATION lib/Binary
-            ARCHIVE DESTINATION lib/Binary)
-
-elseif(FATEK_PROTOCOL STREQUAL "ASCII")
-    install(DIRECTORY ascii_protocol/include/ DESTINATION include)
-    
-    install(TARGETS client_lib ascii_protocol
-            RUNTIME DESTINATION bin/ASCII
-            LIBRARY DESTINATION lib/ASCII
-            ARCHIVE DESTINATION lib/ASCII)
-
-elseif(FATEK_PROTOCOL STREQUAL "COMBINED")
-    install(DIRECTORY packet_maker/include/ DESTINATION include)
-    install(DIRECTORY ascii_protocol/include/ DESTINATION include)
-    
-    install(TARGETS client_lib packet_maker ascii_protocol
-            RUNTIME DESTINATION bin/Combined
-            LIBRARY DESTINATION lib/Combined
-            ARCHIVE DESTINATION lib/Combined)
 endif()
+if(FATEK_PROTOCOL STREQUAL "ASCII" OR FATEK_PROTOCOL STREQUAL "COMBINED")
+    install(DIRECTORY ascii_protocol/include/ DESTINATION include)
+endif()
+
+
+# 2. Install Targets and Export them
+if(FATEK_PROTOCOL STREQUAL "BINARY")
+    target_compile_definitions(client_lib INTERFACE FATEK_BUILD_BINARY=1)
+    install(TARGETS client_lib packet_maker EXPORT MPlcSDKTargets
+            RUNTIME DESTINATION bin LIBRARY DESTINATION lib ARCHIVE DESTINATION library)
+    set_target_properties(client_lib PROPERTIES EXPORT_NAME Client)
+    set_target_properties(packet_maker PROPERTIES EXPORT_NAME Binary)
+elseif(FATEK_PROTOCOL STREQUAL "ASCII")
+    target_compile_definitions(client_lib INTERFACE FATEK_BUILD_ASCII=1)
+    install(TARGETS client_lib ascii_protocol EXPORT MPlcSDKTargets
+            RUNTIME DESTINATION bin LIBRARY DESTINATION lib ARCHIVE DESTINATION library)
+    set_target_properties(client_lib PROPERTIES EXPORT_NAME Client)
+    set_target_properties(ascii_protocol PROPERTIES EXPORT_NAME ASCII)
+elseif(FATEK_PROTOCOL STREQUAL "COMBINED")
+    target_compile_definitions(client_lib INTERFACE FATEK_BUILD_BINARY=1 FATEK_BUILD_ASCII=1 FATEK_BUILD_COMBINED=1)
+    install(TARGETS client_lib packet_maker ascii_protocol EXPORT MPlcSDKTargets
+            RUNTIME DESTINATION bin LIBRARY DESTINATION lib ARCHIVE DESTINATION library)
+    set_target_properties(client_lib PROPERTIES EXPORT_NAME Client)
+    set_target_properties(packet_maker PROPERTIES EXPORT_NAME Binary)
+    set_target_properties(ascii_protocol PROPERTIES EXPORT_NAME ASCII)
+endif()
+
+if(BUILD_CPP_WRAPPER)
+    install(TARGETS cpp_wrapper EXPORT MPlcSDKTargets
+            RUNTIME DESTINATION bin LIBRARY DESTINATION lib ARCHIVE DESTINATION library)
+    set_target_properties(cpp_wrapper PROPERTIES EXPORT_NAME CppWrapper)
+endif()
+
+# 3. Generate and Install CMake Package Configs
+# Generate CMake Package Config
+include(CMakePackageConfigHelpers)
+
+write_basic_package_version_file(
+    "${CMAKE_CURRENT_BINARY_DIR}/MPlcSDKConfigVersion.cmake"
+    VERSION ${PROJECT_VERSION}
+    COMPATIBILITY SameMajorVersion
+)
+
+configure_package_config_file(
+    "${CMAKE_CURRENT_SOURCE_DIR}/MPlcSDKConfig.cmake.in"
+    "${CMAKE_CURRENT_BINARY_DIR}/MPlcSDKConfig.cmake"
+    INSTALL_DESTINATION lib/cmake/MPlcSDK
+)
+
+install(EXPORT MPlcSDKTargets
+    FILE MPlcSDKTargets.cmake
+    NAMESPACE MPlcSDK::
+    DESTINATION lib/cmake/MPlcSDK
+)
+
+install(FILES
+    "${CMAKE_CURRENT_BINARY_DIR}/MPlcSDKConfig.cmake"
+    "${CMAKE_CURRENT_BINARY_DIR}/MPlcSDKConfigVersion.cmake"
+    DESTINATION lib/cmake/MPlcSDK
+)
+
+export(EXPORT MPlcSDKTargets
+    FILE "${CMAKE_CURRENT_BINARY_DIR}/lib/cmake/MPlcSDK/MPlcSDKTargets.cmake"
+    NAMESPACE MPlcSDK::
+)

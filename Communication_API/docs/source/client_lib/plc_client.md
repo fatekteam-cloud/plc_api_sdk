@@ -1,6 +1,6 @@
 # Main C API
 
-[![Version](https://img.shields.io/badge/version-1.1.0-blue)]()
+[![Version](https://img.shields.io/badge/version-1.2.0-blue)]()
 **File:** `plc_client.h` / `plc_client.c` | **Module:** [`client_lib`](client_lib.md)
 
 ## Overview
@@ -12,8 +12,8 @@ The API works identically for both protocols — **Binary (M-Series)** and **ASC
 ## Related Examples
 > **💡 Note:** All example source files are installed with the SDK.
 ```
-C:/Program Files/MPlcSDK_Binary_V1.1.0/MPLC_examples/ (binary examples)
-C:/Program Files/MPlcSDK_ASCII_V1.1.0/ASCII_examples/ (ASCII examples)
+C:/Program Files/MPlcSDK_Binary_V1.2.0/MPLC_examples/ (binary examples)
+C:/Program Files/MPlcSDK_ASCII_V1.2.0/ASCII_examples/ (ASCII examples)
 ```
 
 | Example | Description |
@@ -2853,4 +2853,4 @@ printf("Error: %s\n", error);
 
 ---
 ## Version 
-Version: 1.1.0 | Last Updated: 2026-10-30
+Version: 1.2.0 | Last Updated: 2026-10-30

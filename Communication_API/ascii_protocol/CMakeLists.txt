@@ -6,6 +6,11 @@ set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
+# Add version resource for Windows
+if(WIN32)
+    list(APPEND SOURCES ${CMAKE_BINARY_DIR}/ascii_protocol_version.rc)
+endif()
+
 # Source files
 set(SOURCES
     src/fatek_lrc.c

@@ -1,6 +1,6 @@
 # **Packet Maker Library**
 
-[![Version](https://img.shields.io/badge/version-1.1.0-blue)]()
+[![Version](https://img.shields.io/badge/version-1.2.0-blue)]()
 **Module:** `packet_maker` | **Language:** C
 
 ## Overview
@@ -109,4 +109,4 @@ cmake --build build-combined --config Release
 - [C++ Wrapper (MPlcClient)](../cpp_wrapper/MPlcClient.md) - High-level interface
 
 ## Version 
-Version: 1.1.0 | Last Updated: 2026-11-05
+Version: 1.2.0 | Last Updated: 2026-11-05

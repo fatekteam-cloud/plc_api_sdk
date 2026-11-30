@@ -2,7 +2,7 @@
 # C++ Wrapper Library
 # ============================================================================
 
-project(cpp_wrapper VERSION 1.1.0 LANGUAGES CXX)
+project(cpp_wrapper VERSION 1.2.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -18,8 +18,17 @@ set(HEADERS
 
 add_library(cpp_wrapper STATIC ${SOURCES} ${HEADERS})
 
-target_include_directories(cpp_wrapper PUBLIC include)
+target_include_directories(cpp_wrapper PUBLIC 
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+    $<INSTALL_INTERFACE:include>
+)
 target_include_directories(cpp_wrapper PRIVATE src)
+
+# Ensure Windows exports symbols properly for the DLL
+target_compile_definitions(cpp_wrapper PRIVATE CPP_WRAPPER_BUILDING)
+if(WIN32)
+    set_target_properties(cpp_wrapper PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)
+endif()
 
 # Only add the ASCII include path if ASCII is being built
 if(FATEK_PROTOCOL STREQUAL "ASCII" OR FATEK_PROTOCOL STREQUAL "COMBINED")

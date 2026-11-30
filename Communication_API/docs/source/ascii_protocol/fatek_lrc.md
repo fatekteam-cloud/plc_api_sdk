@@ -1,6 +1,6 @@
 # **LRC Checksum Calculation**
 
-[![Version](https://img.shields.io/badge/version-1.1.0-blue)]()
+[![Version](https://img.shields.io/badge/version-1.2.0-blue)]()
 **File:** `fatek_lrc.h` / `fatek_lrc.c` | **Module:** [`ascii_protocol`](ascii_protocol.md)
 
 ## Overview
@@ -12,7 +12,7 @@ This module provides the LRC calculation, string formatting, and frame verificat
 ## Related Examples
 
 > **💡 Note:** All example source files are installed with the SDK.
-> `C:/Program Files/MPlcSDK_ASCII_V1.1.0/ASCII_examples/`
+> `C:/Program Files/MPlcSDK_ASCII_V1.2.0/ASCII_examples/`
 
 | Example | Description |
 |---------|-------------|
@@ -279,4 +279,4 @@ Complete frames with LRC appended (before ETX):
 
 ## Version
 
-**Version:** 1.1.0 | **Last Updated:** 2026-10-28
+**Version:** 1.2.0 | **Last Updated:** 2026-10-28

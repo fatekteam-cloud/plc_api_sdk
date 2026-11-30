@@ -1,6 +1,6 @@
 # **ASCII Protocol Library**
 
-[![Version](https://img.shields.io/badge/version-1.1.0-blue)]()
+[![Version](https://img.shields.io/badge/version-1.2.0-blue)]()
 **Module:** `ascii_protocol` | **Language:** C
 
 ## Overview
@@ -16,7 +16,7 @@ Both `packet_maker` and `ascii_protocol` are consumed by the same client library
 ## Related Examples
 
 > **💡 Note:** All example source files are installed with the SDK.
-> `C:/Program Files/MPlcSDK_ASCII_V1.1.0/ASCII_examples/`
+> `C:/Program Files/MPlcSDK_ASCII_V1.2.0/ASCII_examples/`
 
 | Example | Description |
 |---------|-------------|
@@ -114,7 +114,7 @@ The ASCII protocol library is compiled only when the SDK is built for ASCII or C
 | `-DFATEK_PROTOCOL=ASCII` | ASCII only. `ascii_protocol.dll` built. `packet_maker.dll` **not** built | `FATEK_BUILD_ASCII` |
 | `-DFATEK_PROTOCOL=COMBINED` | Both DLLs built. Runtime protocol selection via `plc_client_set_protocol()` | `FATEK_BUILD_BINARY` + `FATEK_BUILD_ASCII` + `FATEK_BUILD_COMBINED` + `FATEK_HAS_BOTH_PROTOCOLS` |
 
-The library filename (`ascii_protocol.dll`) is identical in every build mode that compiles it. Only the installer path differs (`MPlcSDK_ASCII_V1.1.0/` vs `MPlcSDK_Combined_V1.1.0/`).
+The library filename (`ascii_protocol.dll`) is identical in every build mode that compiles it. Only the installer path differs (`MPlcSDK_ASCII_V1.2.0/` vs `MPlcSDK_Combined_V1.2.0/`).
 
 ## Dependencies
 
@@ -130,4 +130,4 @@ The library filename (`ascii_protocol.dll`) is identical in every build mode tha
 
 ## Version
 
-**Version:** 1.1.0 | **Last Updated:** 2026-09-04
+**Version:** 1.2.0 | **Last Updated:** 2026-09-04

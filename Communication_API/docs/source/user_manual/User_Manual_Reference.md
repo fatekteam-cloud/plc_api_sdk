@@ -1,6 +1,6 @@
 # Reference Guide
 
-**Version:** 1.1.0  
+**Version:** 1.2.0  
 **Company:** Fatek Automation Corporation  
 **Last Updated:** 2026-09-04
 
@@ -34,8 +34,8 @@
 
 | PLC Family | Protocol | Installer | Wire format |
 |---|---|---|---|
-| M-Series | Binary (`packet_maker`) | `MPlcSDK_Binary_Setup_V1.1.0.exe` | Binary frames + CRC16-Modbus |
-| FBs-Series | ASCII (`ascii_protocol`) | `FBsSDK_ASCII_Setup_V1.1.0.exe` | `STX…ETX` + LRC |
+| M-Series | Binary (`packet_maker`) | `MPlcSDK_Binary_Setup_V1.2.0.exe` | Binary frames + CRC16-Modbus |
+| FBs-Series | ASCII (`ascii_protocol`) | `FBsSDK_ASCII_Setup_V1.2.0.exe` | `STX…ETX` + LRC |
 
 Protocol is fixed at compile time (`-DFATEK_PROTOCOL=BINARY|ASCII|COMBINED`). COMBINED builds allow runtime selection via `plc_client_set_protocol()` (C), `Client::setProtocol()` (C++), `client.set_protocol()` (Python), `PlcClient.SetProtocol()` (C#).
 
@@ -274,8 +274,8 @@ The Interactive Test Tool (`mplc_interactive_test_CLI.exe`) is a command-line ut
 
 **Location:**
 
-- Binary: `C:\Program Files\MPlcSDK_Binary_V1.1.0\M_PLC_Debug_tools\mplc_interactive_test_CLI.exe`
-- ASCII: `C:\Program Files\MPlcSDK_ASCII_V1.1.0\M_PLC_Debug_tools\mplc_interactive_test_CLI.exe`
+- Binary: `C:\Program Files\MPlcSDK_Binary_V1.2.0\M_PLC_Debug_tools\mplc_interactive_test_CLI.exe`
+- ASCII: `C:\Program Files\MPlcSDK_ASCII_V1.2.0\M_PLC_Debug_tools\mplc_interactive_test_CLI.exe`
 
 #### How to Use
 
@@ -319,8 +319,8 @@ The Qt Debug Tool (`MPlcDebugTool.exe`) is a graphical utility with 7 tabs for t
 
 **Location:**
 
-- Binary: `C:\Program Files\MPlcSDK_Binary_V1.1.0\M_PLC_Debug_tools\MPlcDebugTool.exe`
-- ASCII: `C:\Program Files\MPlcSDK_ASCII_V1.1.0\M_PLC_Debug_tools\MPlcDebugTool.exe`
+- Binary: `C:\Program Files\MPlcSDK_Binary_V1.2.0\M_PLC_Debug_tools\MPlcDebugTool.exe`
+- ASCII: `C:\Program Files\MPlcSDK_ASCII_V1.2.0\M_PLC_Debug_tools\MPlcDebugTool.exe`
 
 **Launch via:** Start Menu → M-PLC SDK → Debug Tool
 
@@ -391,8 +391,8 @@ See `tests/ascii_full_coverage_test` and `tests/full_coverage_test` for full doc
 
 > **💡 Note:** All example source files are installed with the SDK.
 ```text
-Binary:   C:/Program Files/MPlcSDK_Binary_V1.1.0/MPLC_examples/
-ASCII:    C:/Program Files/MPlcSDK_ASCII_V1.1.0/ASCII_examples/
+Binary:   C:/Program Files/MPlcSDK_Binary_V1.2.0/MPLC_examples/
+ASCII:    C:/Program Files/MPlcSDK_ASCII_V1.2.0/ASCII_examples/
 ```
 
 ### C Examples — Binary
@@ -590,8 +590,8 @@ float value = client.readFloat("DR100");    // Interpreted as float
 **A:** All examples are installed to:
 
 ```text
-C:\Program Files\MPlcSDK_Binary_V1.1.0\MPLC_examples\
-C:\Program Files\MPlcSDK_ASCII_V1.1.0\ASCII_examples\
+C:\Program Files\MPlcSDK_Binary_V1.2.0\MPLC_examples\
+C:\Program Files\MPlcSDK_ASCII_V1.2.0\ASCII_examples\
 ```
 
 ---
@@ -602,8 +602,8 @@ C:\Program Files\MPlcSDK_ASCII_V1.1.0\ASCII_examples\
 
 Full documentation is available at:
 ```text
-- C:\Program Files\MPlcSDK_Binary_V1.1.0\docs\index.html
-- C:\Program Files\MPlcSDK_ASCII_V1.1.0\docs\index.html
+- C:\Program Files\MPlcSDK_Binary_V1.2.0\docs\index.html
+- C:\Program Files\MPlcSDK_ASCII_V1.2.0\docs\index.html
 - Start Menu → M-PLC SDK → Documentation
 ```
 
@@ -619,7 +619,7 @@ Full documentation is available at:
 
 | Version | Date | Changes |
 |---------|------|---------|
-| **1.1.0** | 2026-11-13 | ASCII protocol (FBs-Series) fully integrated; protocol dispatch (BINARY/ASCII/COMBINED); runtime protocol selection; alignment enforcement; ASCII full-coverage test suite; unified protocol-aware documentation |
+| **1.1.0** | 2026-11-28 | ASCII protocol (FBs-Series) fully integrated; protocol dispatch (BINARY/ASCII/COMBINED); runtime protocol selection; alignment enforcement; ASCII full-coverage test suite; unified protocol-aware documentation |
 | **1.0.11** | 2026-09-04 | Full coverage test using ethernet and usb |
 | **1.0.10** | 2026-08-13 | Added FULL RANGE testing for all 28 device types |
 | **1.0.9** | 2026-08-06 |updated the documentation|
@@ -634,8 +634,8 @@ Full documentation is available at:
 
 ## Copyright & License
 
-**M-PLC Communication SDK - Version 1.1.0**
+**Fatek Communication SDK - Version 1.2.0**
 
-**Last Updated:** 2026-09-04 
+**Last Updated:** 2026-11-28 
 
 Copyright © 2026 Fatek Automation Corporation. All rights reserved.

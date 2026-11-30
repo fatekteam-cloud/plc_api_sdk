@@ -1,6 +1,6 @@
 # **Python Bindings Overview**
 
-[![Version](https://img.shields.io/badge/version-1.1.0-blue)]()
+[![Version](https://img.shields.io/badge/version-1.2.0-blue)]()
 **Module:** `mplc` | **Language:** Python | **Framework:** Pybind11
 
 ## Overview
@@ -20,8 +20,8 @@ The bindings are **protocol-aware**: every operation works identically for the *
 
 > **💡 Note:** All example source files are installed with the SDK.
 ```
-C:/Program Files/MPlcSDK_Binary_V1.1.0/MPLC_examples/python/ (binary Python examples)
-C:/Program Files/MPlcSDK_ASCII_V1.1.0/ASCII_examples/python/ (ASCII Python examples)
+C:/Program Files/MPlcSDK_Binary_V1.2.0/MPLC_examples/python/ (binary Python examples)
+C:/Program Files/MPlcSDK_ASCII_V1.2.0/ASCII_examples/python/ (ASCII Python examples)
 ```
 
 | Example | Description |
@@ -2591,7 +2591,7 @@ cmake --build build-combined --config Release
 The extension module lands in `build-<mode>/python/mplc.pyd`. Import it by adding the appropriate folder to `PYTHONPATH`:
 
 ```powershell
-$env:PYTHONPATH = "C:\Program Files\MPlcSDK_Binary_V1.1.0\python"
+$env:PYTHONPATH = "C:\Program Files\MPlcSDK_Binary_V1.2.0\python"
 python -c "import mplc; print(mplc.__version__)"
 ```
 
@@ -2610,4 +2610,4 @@ else:
 ```
 
 ## Version 
-Version: 1.1.0 | Last Updated: 2026-11-04
+Version: 1.2.0 | Last Updated: 2026-11-04

@@ -1,6 +1,6 @@
 /*
 ================================================================================
-  M-PLC COMMUNICATION SDK - COMPLETE TEST SUITE
+  Fatek Communication SDK - COMPLETE TEST SUITE
 
   PURPOSE:
     Unified test application with two modes:
@@ -33,6 +33,7 @@
 #include <sstream>
 #include <functional>
 #include <cmath>
+#include <filesystem>
 
 #ifdef _WIN32
 #include <windows.h>
@@ -913,7 +914,7 @@ public:
     int totalTests = 0, passedTests = 0, failedTests = 0, skippedTests = 0, reservedTests = 0;
     std::chrono::steady_clock::time_point startTime;
     std::string plcModel = "Unknown";
-    std::string sdkVersion = "V1.1.0";
+    std::string sdkVersion = "V1.2.0";
     int connectionType = 1;
     std::string ipAddress = "192.168.2.4";
     int port = 501;
@@ -1095,7 +1096,7 @@ public:
         seconds = seconds % 60;
 
         file << "==============================================================================\n";
-        file << "  M-PLC COMMUNICATION SDK - FULL RANGE TEST REPORT\n";
+        file << "  Fatek Communication SDK - FULL RANGE TEST REPORT\n";
         file << "==============================================================================\n";
         file << "  Generated:    " << getCurrentTime() << "\n";
         file << "  PLC Model:    " << plcModel << "\n";
@@ -2107,7 +2108,32 @@ void runFullCoverageHardwareTest() {
     g_hwReporter.printSummary();
 
     std::string reportFile = "test_report_" + g_hwReporter.plcModel + "_" + std::to_string(std::time(nullptr)) + ".txt";
-    g_hwReporter.generateReport(reportFile);
+    
+    // =========================================================
+    // NEW: Create reports folder one level up from the bin folder
+    // =========================================================
+    std::filesystem::path currentPath = std::filesystem::current_path();
+    std::filesystem::path projectRoot = currentPath;
+
+    while (projectRoot.has_parent_path() && projectRoot.filename() != "tests_full_coverage") {
+        projectRoot = projectRoot.parent_path();
+    }
+    
+    if (projectRoot.filename() != "tests_full_coverage") {
+        projectRoot = currentPath;
+    }
+    
+    std::filesystem::path reportsDir = projectRoot / "reports";
+    
+    // Create the folder if it doesn't exist
+    if (!std::filesystem::exists(reportsDir)) {
+        std::filesystem::create_directories(reportsDir);
+    }
+    
+    std::filesystem::path fullReportPath = reportsDir / reportFile;
+    
+    // Pass the full path to the generator
+    g_hwReporter.generateReport(fullReportPath.string());
 
     std::cout << "\n========================================\n";
     std::cout << "  FULL RANGE TEST COMPLETE\n";
@@ -2121,7 +2147,7 @@ void runFullCoverageHardwareTest() {
 void printMainMenu() {
     std::cout << "\n";
     std::cout << "==============================================================================\n";
-    std::cout << "  M-PLC COMMUNICATION SDK - COMPLETE TEST SUITE v3.4\n";
+    std::cout << "  Fatek Communication SDK - COMPLETE TEST SUITE v3.4\n";
     std::cout << "==============================================================================\n";
     std::cout << "  \n";
     std::cout << "  |=============================================================|\n";

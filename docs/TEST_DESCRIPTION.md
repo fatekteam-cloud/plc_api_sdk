@@ -1,5 +1,5 @@
 # 5. M-PLC SDK Test Suite Documentation
-[![Version](https://img.shields.io/badge/version-1.1.0-blue)]()
+[![Version](https://img.shields.io/badge/version-1.2.0-blue)]()
 
 ## Overview
 
@@ -423,4 +423,4 @@ cmake --build . --config Release --target full_coverage_test
     100% tests passed, 0 tests failed out of 13
 ```
 
-Version: 1.1.0 | Last Updated: 2026-11-13
+Version: 1.2.0 | Last Updated: 2026-11-28

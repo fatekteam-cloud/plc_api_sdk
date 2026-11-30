@@ -1,8 +1,8 @@
 # Quick Start Guide
 
-**Version:** 1.1.0  
+**Version:** 1.2.0  
 **Company:** Fatek Automation Corporation  
-**Last Updated:** 2026-11-13
+**Last Updated:** 2026-11-28
 
 ## Table of Contents
 
@@ -22,8 +22,8 @@ Two PLC families, two protocols, one API:
 
 | Family | Protocol | Checksum | Installer |
 |---|---|---|---|
-| M-Series | Binary | CRC16-Modbus | `MPlcSDK_Binary_Setup_V1.1.0.exe` |
-| FBs-Series | ASCII | LRC (sum mod 256) | `FBsSDK_ASCII_Setup_V1.1.0.exe` |
+| M-Series | Binary | CRC16-Modbus | `MPlcSDK_Binary_Setup_V1.2.0.exe` |
+| FBs-Series | ASCII | LRC (sum mod 256) | `FBsSDK_ASCII_Setup_V1.2.0.exe` |
 
 Both SDKs install the same `plc_client.h` / `plc_client.dll` shape — the protocol is selected by the installer you run (or by `-DFATEK_PROTOCOL=` if you build from source). The API calls look identical; only the connection defaults differ:
 

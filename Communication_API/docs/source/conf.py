@@ -2,10 +2,10 @@ import os
 import sys
 import shutil
 
-project = 'M-PLC Communication SDK - V1.0.11'
+project = 'Fatek Communication SDK - V1.2.0'
 
-version = '1.0.11'
-release = '1.0.11'
+version = '1.2.0'
+release = '1.2.0'
 
 extensions = [
     'myst_parser',
@@ -69,8 +69,9 @@ html_sidebars = {
 html_copy_source = False
 html_show_sourcelink = False
 
-html_title = 'M-PLC SDK Documentation - V1.0.11'
-html_short_title = 'M-PLC SDK'
+
+html_title = 'Fatek SDK Documentation - V1.2.0'
+html_short_title = 'Fatek SDK'
 
 html_theme_options = {
     'sidebar_width': '220px',
@@ -81,6 +82,9 @@ html_theme_options = {
     'prev_next_buttons_location': 'both',
     'style_external_links': False,
     'footer_theme_attribution': False,
+    "sidebar_hide_name": False,
+    "navigation_with_keys": True,
+    "top_of_page_buttons": ["view", "edit"],
 }
 
 html_show_copyright = False
@@ -88,7 +92,7 @@ html_show_copyright = False
 todo_include_todos = True
 
 rst_epilog = """
-.. |version| replace:: 1.0.11
+.. |version| replace:: 1.2.0
 .. |year| replace:: 2026
 """
 
@@ -126,6 +130,11 @@ def copy_custom_files(app, exception):
     else:
         print(f"✗ WARNING: custom.js not found at {src_js}")
 
+
+# ============================================================
+# CUSTOM SIDEBAR STYLING
+def setup_custom_sidebar(app):
+    app.add_css_file('sidebar_custom.css')
+
 def setup(app):
-    """Register Sphinx hook"""
-    app.connect('build-finished', copy_custom_files)
+    app.connect('builder-inited', setup_custom_sidebar)

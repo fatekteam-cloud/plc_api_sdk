@@ -1,5 +1,5 @@
 ..
-   M-PLC Communication SDK Documentation - V1.1.0
+   Fatek SDK Communication SDK Documentation - V1.2.0
    ================================================
    Main index page with inline CSS for guaranteed rendering
 
@@ -491,8 +491,8 @@
 
      <!-- ===== Header ===== -->
      <header class="landing-header">
-       <h1>📡 M-PLC Communication SDK</h1>
-       <div class="badge">Version 1.1.0</div>
+       <h1>📡 Fatek Communication SDK</h1>
+       <div class="badge">Version 1.2.0</div>
        <p>
          Complete Fatek PLC Communication Solution<br />
          <strong>Binary Protocol (M-Series)</strong> &nbsp;+&nbsp; <strong>ASCII Protocol (FBs-Series)</strong><br />
@@ -637,7 +637,7 @@
          <a href="https://www.fatek.com/en" target="_blank">fatek.com</a>
        </p>
        <p class="footer-version">
-         Version 1.1.0 · Last Updated 2026-09-04
+         Version 1.2.0 · Last Updated 2026-09-04
        </p>
      </footer>
 
@@ -645,13 +645,51 @@
 
 .. toctree::
    :hidden:
+   :maxdepth: 2
+   :caption: User Manual
 
    user_manual/User_Manual
-   user_manual/User_Manual_QuickStart
-   user_manual/User_Manual_Reference
+   user_manual/index
+
+.. toctree::
+   :hidden:
+   :maxdepth: 1
+   :caption: Main Page & Setup
+
    mainpage
    installed_folder_structure
+
+.. toctree::
+   :hidden:
+   :maxdepth: 2
+   :caption: Binary Protocol (M-Series)
+
    API_DESIGN
+   client_lib/index
+   cpp_wrapper/MPlcClient
+   packet_maker/index
+
+.. toctree::
+   :hidden:
+   :maxdepth: 2
+   :caption: ASCII Protocol (FBs-Series)
+
+   ascii_protocol/ascii_protocol
+   ascii_protocol/index
+
+.. toctree::
+   :hidden:
+   :maxdepth: 1
+   :caption: Language Bindings
+
+   python_binding/mplc_bindings
+   csharp_binding/csharp_MPlcClient
+
+.. toctree::
+   :hidden:
+   :maxdepth: 1
+   :caption: Reference & Tools
+
    CLIENT_LIB_TEST
    CPP_WRAPPER_TEST
    MULTI_LANGUAGE_TEST
@@ -659,18 +697,3 @@
    SERIAL_COMMUNICATION
    USB_COMMUNICATION
    DLL_EXPORTS
-   ascii_protocol/ascii_protocol
-   ascii_protocol/fatek_lrc
-   ascii_protocol/fatek_ascii_protocol
-   ascii_protocol/fatek_ascii_address_parser
-   packet_maker/packet_maker
-   packet_maker/fatek_crc
-   packet_maker/fatek_protocol
-   packet_maker/address_parser
-   client_lib/client_lib
-   client_lib/plc_client
-   client_lib/serial_transport
-   client_lib/tcp_transport
-   cpp_wrapper/MPlcClient
-   python_binding/mplc_bindings
-   csharp_binding/csharp_MPlcClient

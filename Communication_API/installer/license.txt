@@ -1,4 +1,4 @@
-M-PLC Communication SDK License Agreement
+Fatek Communication SDK License Agreement
 
 Copyright (c) 2026 Fatek Automation Corporation
 

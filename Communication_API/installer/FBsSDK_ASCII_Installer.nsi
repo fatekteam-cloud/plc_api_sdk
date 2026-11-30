@@ -13,8 +13,8 @@ Unicode true
 !define PRODUCT_NAME        "FBs ASCII SDK (FBs Series)"
 !define PRODUCT_SHORTNAME   "FBsSDK_ASCII"
 !define PROTOCOL_NAME       "ASCII (FBs Series)"
-!define PRODUCT_VERSION     "1.1.0"
-!define PRODUCT_VERSION_NUM "1.1.0.0"
+!define PRODUCT_VERSION     "1.2.0"
+!define PRODUCT_VERSION_NUM "1.2.0.0"
 
 ; Where this build's CMake output lives, relative to this .nsi
 !define BUILD_DIR           "..\build-ascii"
@@ -108,6 +108,16 @@ Section "Core SDK (Required)" SecCore
     File "..\ascii_protocol\include\fatek_lrc.h"
     File "..\cpp_wrapper\include\MPlcClient.hpp"
 
+        ; ========================================
+    ; CMake Package Configuration Files
+    ; ========================================
+    SetOutPath "$INSTDIR\lib\cmake\MPlcSDK"
+    File "${BUILD_DIR}\MPlcSDKConfig.cmake"
+    File "${BUILD_DIR}\MPlcSDKConfigVersion.cmake"
+    
+    ; Targets files from the CMAKE SUBFOLDER
+    File "${BUILD_DIR}\lib\cmake\MPlcSDK\MPlcSDKTargets.cmake"
+    
     ; ========================================
     ; Debug tools — the folder name matches CreateDirectory above
     ; ========================================
@@ -199,7 +209,7 @@ Section "Core SDK (Required)" SecCore
     File /r "..\docs\build\html\ascii_protocol"
 
     ; ========================================
-    ; Registry + environment
+    ; Registry
     ; ========================================
     WriteRegStr HKLM "Software\FBsSDK\ASCII" "Install_Dir" "$INSTDIR"
     WriteRegStr HKLM "Software\FBsSDK\ASCII" "Version"     "${PRODUCT_VERSION}"
@@ -212,12 +222,21 @@ Section "Core SDK (Required)" SecCore
     WriteRegDWORD HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\FBsSDK_ASCII" "NoModify" 1
     WriteRegDWORD HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\FBsSDK_ASCII" "NoRepair" 1
 
+    
+    WriteUninstaller "$INSTDIR\Uninstall.exe"
+SectionEnd
+
+;--------------------------------
+; Environment Variables (Optional)
+;--------------------------------
+Section "Add to System Environment Variables" SecEnvVars
+
+    ; For ASCII Installer
     WriteRegExpandStr HKLM "SYSTEM\CurrentControlSet\Control\Session Manager\Environment" "FBs_ASCII_SDK_ROOT"    "$INSTDIR"
     WriteRegExpandStr HKLM "SYSTEM\CurrentControlSet\Control\Session Manager\Environment" "FBs_ASCII_SDK_BIN"     "$INSTDIR\bin"
     WriteRegExpandStr HKLM "SYSTEM\CurrentControlSet\Control\Session Manager\Environment" "FBs_ASCII_SDK_LIB"     "$INSTDIR\library"
     WriteRegExpandStr HKLM "SYSTEM\CurrentControlSet\Control\Session Manager\Environment" "FBs_ASCII_SDK_INCLUDE" "$INSTDIR\include"
 
-    WriteUninstaller "$INSTDIR\Uninstall.exe"
 SectionEnd
 
 ;--------------------------------

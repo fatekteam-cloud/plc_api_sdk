@@ -3,58 +3,71 @@ project(MPlc_CPP_Examples CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 
-# ========================================
-# Detect SDK installation path
-# ========================================
-if(CMAKE_SOURCE_DIR AND EXISTS "${CMAKE_SOURCE_DIR}/client_lib/include/plc_client.h")
-    # Building from source
-    set(MPLC_INCLUDE_DIR "${CMAKE_SOURCE_DIR}/client_lib/include;${CMAKE_SOURCE_DIR}/packet_maker/include;${CMAKE_SOURCE_DIR}/cpp_wrapper/include")
-    set(MPLC_LIB_DIR "${CMAKE_BINARY_DIR}/lib")
-    message(STATUS "Building C++ examples from source")
-else()
-    # Installed SDK
-    if(EXISTS "C:/Program Files/MPlcSDK_V1.1.0/include")
-        set(MPLC_SDK_DIR "C:/Program Files/MPlcSDK_V1.1.0")
-    elseif(EXISTS "$ENV{MPLC_SDK_ROOT}/include")
-        set(MPLC_SDK_DIR "$ENV{MPLC_SDK_ROOT}")
-    else()
-        message(FATAL_ERROR "M-PLC SDK not found! Please install SDK first.")
+# ============================================================================
+# 1. Setup SDK Paths (Source Tree vs Installed SDK)
+# ============================================================================
+if(TARGET client_lib)
+    message(STATUS "Building C++ examples from source tree - using local targets")
+    add_library(MPlcSDK::Client ALIAS client_lib)
+    add_library(MPlcSDK::CppWrapper ALIAS cpp_wrapper)
+    if(TARGET packet_maker)
+        add_library(MPlcSDK::Binary ALIAS packet_maker)
     endif()
-    set(MPLC_INCLUDE_DIR "${MPLC_SDK_DIR}/include")
-    set(MPLC_LIB_DIR "${MPLC_SDK_DIR}/lib")
-    message(STATUS "Using installed SDK at: ${MPLC_SDK_DIR}")
+    if(TARGET ascii_protocol)
+        add_library(MPlcSDK::ASCII ALIAS ascii_protocol)
+    endif()
+    set(MPLC_INCLUDE_DIRS
+        ${CMAKE_SOURCE_DIR}/client_lib/include
+        ${CMAKE_SOURCE_DIR}/packet_maker/include
+        ${CMAKE_SOURCE_DIR}/ascii_protocol/include
+        ${CMAKE_SOURCE_DIR}/cpp_wrapper/include
+    )
+else()
+    message(STATUS "Using installed SDK via find_package")
+    find_package(MPlcSDK REQUIRED)
+    set(MPLC_INCLUDE_DIRS ${MPlcSDK_INCLUDE_DIRS})
 endif()
 
-# ========================================
-# Helper: add a C++ example that links cpp_wrapper + client_lib + one protocol lib.
-# ========================================
+include_directories(${MPLC_INCLUDE_DIRS})
+
+# ============================================================================
+# 2. Helper: add a C++ example
+# ============================================================================
 function(add_mplc_cpp_example EXAMPLE_NAME SOURCE_FILE PROTOCOL)
+    # 1. Check if the protocol target exists BEFORE creating the executable
     if(PROTOCOL STREQUAL "binary")
-        if(NOT TARGET packet_maker)
+        if(NOT TARGET MPlcSDK::Binary)
+            message(STATUS "Skipping ${EXAMPLE_NAME} (Binary protocol not found)")
             return()
         endif()
-        set(_proto_lib packet_maker)
     elseif(PROTOCOL STREQUAL "ascii")
-        if(NOT TARGET ascii_protocol)
+        if(NOT TARGET MPlcSDK::ASCII)
+            message(STATUS "Skipping ${EXAMPLE_NAME} (ASCII protocol not found)")
             return()
         endif()
-        set(_proto_lib ascii_protocol)
-    else()
-        message(FATAL_ERROR "add_mplc_cpp_example: PROTOCOL must be 'binary' or 'ascii', got '${PROTOCOL}'")
     endif()
 
+    # 2. Create the executable
     add_executable(${EXAMPLE_NAME} ${SOURCE_FILE})
-    target_link_libraries(${EXAMPLE_NAME} cpp_wrapper client_lib ${_proto_lib})
+    
+    # 3. Link everything
+    target_link_libraries(${EXAMPLE_NAME} MPlcSDK::Client MPlcSDK::CppWrapper)
+    
+    if(PROTOCOL STREQUAL "binary")
+        target_link_libraries(${EXAMPLE_NAME} MPlcSDK::Binary)
+    elseif(PROTOCOL STREQUAL "ascii")
+        target_link_libraries(${EXAMPLE_NAME} MPlcSDK::ASCII)
+    endif()
 endfunction()
 
-# ========================================
-# C++ Examples
-# ========================================
+# ============================================================================
+# 3. Define Executables
+# ============================================================================
 add_mplc_cpp_example(cpp_example            cpp_example.cpp            binary)
 add_mplc_cpp_example(cpp_callbacks_example  cpp_callbacks_example.cpp  binary)
 add_mplc_cpp_example(ascii_cpp_example      ascii_cpp_example.cpp      ascii)
 
-# ========================================
-# Set output directory
-# ========================================
+# ============================================================================
+# 4. Set Output Directory
+# ============================================================================
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")

@@ -3,7 +3,7 @@
   M-PLC COMMUNICATION SDK - ASCII PROTOCOL FULL RANGE TEST REPORT
 ==============================================================================
   PLC Model:    FBs-60MCT2-AC
-  SDK Version:  V1.1.0
+  SDK Version:  V1.2.0
   Protocol:     ASCII (FBs Series)
 ==============================================================================
 

@@ -1,9 +1,9 @@
 ==============================================================================
   M-PLC COMMUNICATION SDK - FULL RANGE TEST REPORT
 ==============================================================================
-  Generated:    Wed Nov 25 14:11:02 2026
+  Generated:    Fri Nov 27 14:25:52 2026
   PLC Model:    M-Series (Advanced)
-  SDK Version:  V1.1.0
+  SDK Version:  V1.2.0
 ==============================================================================
 
 TEST CONFIGURATION:
@@ -21,7 +21,7 @@ STATISTICS:
   Reserved:        0
   Pass Rate:       99.99%
   Actual Success:  94.25%
-  Duration:        169m 39s
+  Duration:        169m 52s
 
 DEVICE BREAKDOWN:
 ----------------------------------------------------------------------------------------------------

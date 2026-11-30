@@ -1,4 +1,4 @@
-# M-PLC Communication SDK
+# Fatek Communication SDK
 
 [![Tests](https://img.shields.io/badge/tests-8%2F8-brightgreen)]()
 [![Version](https://img.shields.io/badge/version-1.0.11-blue)]()
