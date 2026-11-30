@@ -646,7 +646,7 @@
 .. toctree::
    :hidden:
    :maxdepth: 2
-   :caption: User Manual
+   :caption: 1. User Manual
 
    user_manual/User_Manual
    user_manual/index
@@ -654,7 +654,7 @@
 .. toctree::
    :hidden:
    :maxdepth: 1
-   :caption: Main Page & Setup
+   :caption: 2. Main Page & Setup
 
    mainpage
    installed_folder_structure
@@ -662,7 +662,7 @@
 .. toctree::
    :hidden:
    :maxdepth: 2
-   :caption: Binary Protocol (M-Series)
+   :caption: 3. Binary Protocol (M-Series)
 
    API_DESIGN
    client_lib/index
@@ -672,7 +672,7 @@
 .. toctree::
    :hidden:
    :maxdepth: 2
-   :caption: ASCII Protocol (FBs-Series)
+   :caption: 4. ASCII Protocol (FBs-Series)
 
    ascii_protocol/ascii_protocol
    ascii_protocol/index
@@ -680,7 +680,7 @@
 .. toctree::
    :hidden:
    :maxdepth: 1
-   :caption: Language Bindings
+   :caption: 5. Language Bindings
 
    python_binding/mplc_bindings
    csharp_binding/csharp_MPlcClient
@@ -688,7 +688,7 @@
 .. toctree::
    :hidden:
    :maxdepth: 1
-   :caption: Reference & Tools
+   :caption: 6. Reference & Tools
 
    CLIENT_LIB_TEST
    CPP_WRAPPER_TEST

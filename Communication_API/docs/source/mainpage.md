@@ -315,9 +315,9 @@ class Program {
 
 > **💡 Note:** All example source files are installed with the SDK.
 ```text
-Binary:   C:\Program Files\MPlcSDK_Binary_V1.2.0\MPLC_examples\
-ASCII:    C:\Program Files\MPlcSDK_ASCII_V1.2.0\ASCII_examples\
-Combined: C:\Program Files\MPlcSDK_Combined_V1.2.0\  (both trees)
+Binary:   C:\Program Files\FATEK\PLC_SDK\Binary\MPLC_examples\
+ASCII:    C:\Program Files\FATEK\PLC_SDK\ASCII\FBs_ASCII_examples\
+Combined: C:\Program Files\FATEK\PLC_SDK\Combined  (both trees)[optional]
 ```
 
 ### C Examples — Binary

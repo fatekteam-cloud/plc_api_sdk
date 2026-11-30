@@ -1,4 +1,4 @@
-# **4. Multi-Language Bindings Overview**
+# **Multi-Language Bindings Overview**
 [![Version](https://img.shields.io/badge/version-1.2.0-blue)]()
 
 ## Purpose

@@ -28,6 +28,14 @@
 
 ---
 
+## Example Programs
+> **💡 Note:** All example source files are installed with the SDK.
+```text
+Binary:   C:/Program Files/FATEK/PLC_SDK/Binary/MPLC_examples/
+ASCII:    C:/Program Files/FATEK/PLC_SDK/ASCII/FBs_ASCII_examples/
+```
+--- 
+
 ## Connection Guide
 
 ### Choosing a Protocol
@@ -386,14 +394,6 @@ cmake --build . --config Release --target full_coverage_test
 See `tests/ascii_full_coverage_test` and `tests/full_coverage_test` for full documentation.
 
 ---
-
-## Example Programs
-
-> **💡 Note:** All example source files are installed with the SDK.
-```text
-Binary:   C:/Program Files/MPlcSDK_Binary_V1.2.0/MPLC_examples/
-ASCII:    C:/Program Files/MPlcSDK_ASCII_V1.2.0/ASCII_examples/
-```
 
 ### C Examples — Binary
 

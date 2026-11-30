@@ -17,7 +17,7 @@ The ASCII protocol **requires the text-address form on the wire** — there is n
 ## Related Examples
 
 > **💡 Note:** All example source files are installed with the SDK.
-> `C:/Program Files/MPlcSDK_ASCII_V1.2.0/ASCII_examples/`
+> `C:/Program Files/FATEK/PLC_SDK/ASCII/FBs_ASCII_examples/`
 
 | Example | Description |
 |---------|-------------|

@@ -20,8 +20,8 @@ The bindings are **protocol-aware**: every method works identically for the **Bi
 ## Related Examples
 
 > **💡 Note:** All example source files are installed with the SDK.
-> `C:/Program Files/MPlcSDK_Binary_V1.2.0/library_bindings/csharp/` (binary C# examples)
-> `C:/Program Files/MPlcSDK_ASCII_V1.2.0/library_bindings/csharp/` (ASCII C# examples)
+> `C:/Program Files/FATEK/PLC_SDK/Binary/library_bindings/csharp/` (binary C# examples)
+> `C:/Program Files/FATEK/PLC_SDK/ASCII/library_bindings/csharp/` (ASCII C# examples)
 
 | Example | Description |
 |---------|-------------|

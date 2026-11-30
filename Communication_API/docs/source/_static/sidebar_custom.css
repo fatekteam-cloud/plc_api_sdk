@@ -21,9 +21,9 @@ body[data-theme="dark"] .sidebar-tree .caption {
    2. PARENT CHAPTERS (Blue Bold)
    ============================================================ */
 .sidebar-tree li.toctree-l1 > a {
-    font-weight: 500 !important;
+    font-weight: 300 !important;
     color: #256aeb !important; /* Blue */
-    font-size: 0.85rem !important;
+    font-size: 0.80rem !important;
 }
 
 /* ============================================================
@@ -35,9 +35,9 @@ body[data-theme="dark"] .sidebar-tree .caption {
 }
 
 .sidebar-tree li.toctree-l1 > a {
-    font-weight: 535 !important;
+    font-weight: 400 !important;
     color: #2563eb !important;
-    font-size: 1rem !important;
+    font-size: 0.95rem !important;
     cursor: pointer !important; /* Keep it looking clickable for UX, but JS stops it */
 }
 

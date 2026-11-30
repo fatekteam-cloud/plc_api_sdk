@@ -1,4 +1,4 @@
-# **8. Using DLLs Dynamically**
+# **Using DLLs Dynamically**
 [![Version](https://img.shields.io/badge/version-1.2.0-blue)]()
 
 ## Understanding Dynamic Loading

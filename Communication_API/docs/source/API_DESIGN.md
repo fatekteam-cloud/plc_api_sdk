@@ -1,4 +1,4 @@
-# **1. API - Design Overview**
+# **API - Design Overview**
 [![Version](https://img.shields.io/badge/version-1.2.0-blue)]()
 
 ## 1. Project Objective

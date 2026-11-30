@@ -18,7 +18,7 @@ All framing, LRC computation, and response decoding flow through this module; hi
 ## Related Examples
 
 > **💡 Note:** All example source files are installed with the SDK.
-> `C:/Program Files/MPlcSDK_ASCII_V1.2.0/ASCII_examples/`
+> `C:/Program Files/FATEK/PLC_SDK/ASCII/FBs_ASCII_examples/`
 
 | Example | Description |
 |---------|-------------|

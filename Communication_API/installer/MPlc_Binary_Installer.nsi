@@ -231,7 +231,7 @@ SectionEnd
 ;--------------------------------
 ; Environment Variables (Optional)
 ;--------------------------------
-Section "Add to System Environment Variables" SecEnvVars
+Section /o "Add to System Environment Variables" SecEnvVars
     ; For Binary Installer:
     WriteRegExpandStr HKLM "SYSTEM\CurrentControlSet\Control\Session Manager\Environment" "MPLC_BINARY_SDK_ROOT"    "$INSTDIR"
     WriteRegExpandStr HKLM "SYSTEM\CurrentControlSet\Control\Session Manager\Environment" "MPLC_BINARY_SDK_BIN"     "$INSTDIR\bin"

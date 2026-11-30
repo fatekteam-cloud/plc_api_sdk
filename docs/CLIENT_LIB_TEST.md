@@ -1,4 +1,4 @@
-# **2. Client Library Overview**
+# **Client Library Overview**
 [![Version](https://img.shields.io/badge/version-1.2.0-blue)]()
 
 ## Purpose

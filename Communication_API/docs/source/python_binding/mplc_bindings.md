@@ -20,8 +20,8 @@ The bindings are **protocol-aware**: every operation works identically for the *
 
 > **💡 Note:** All example source files are installed with the SDK.
 ```
-C:/Program Files/MPlcSDK_Binary_V1.2.0/MPLC_examples/python/ (binary Python examples)
-C:/Program Files/MPlcSDK_ASCII_V1.2.0/ASCII_examples/python/ (ASCII Python examples)
+C:/Program Files/FATEK/PLC_SDK/Binary/MPLC_examples/python/ (binary Python examples)
+C:/Program Files/FATEK/PLC_SDK/ASCII/FBs_ASCII_examples/python/ (ASCII Python examples)
 ```
 
 | Example | Description |

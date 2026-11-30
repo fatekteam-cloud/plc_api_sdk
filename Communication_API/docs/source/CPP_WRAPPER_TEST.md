@@ -1,4 +1,4 @@
-# **3. C++ Wrapper Overview**
+# **C++ Wrapper Overview**
 [![Version](https://img.shields.io/badge/version-1.2.0-blue)]()
 
 ## Purpose

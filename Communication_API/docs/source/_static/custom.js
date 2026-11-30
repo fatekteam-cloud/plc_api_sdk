@@ -31,3 +31,31 @@ document.addEventListener('DOMContentLoaded', function() {
         console.log('✓ Index page detected - sidebar hidden, main expanded');
     }
 });
+
+// ============================================================
+// Keep Sidebar Scroll Position on Navigation
+// ============================================================
+document.addEventListener("DOMContentLoaded", function() {
+    const sidebar = document.querySelector('.sidebar-scroll');
+    
+    if (sidebar) {
+        // 1. Restore scroll position if it exists in session storage
+        const savedScrollPos = sessionStorage.getItem('sidebarScrollPos');
+        if (savedScrollPos !== null) {
+            sidebar.scrollTop = parseInt(savedScrollPos, 10);
+        }
+
+        // 2. Save scroll position when a link in the sidebar is clicked
+        const sidebarLinks = document.querySelectorAll('.sidebar-tree a');
+        sidebarLinks.forEach(link => {
+            link.addEventListener('click', function() {
+                sessionStorage.setItem('sidebarScrollPos', sidebar.scrollTop);
+            });
+        });
+        
+        // 3. Also save scroll position when the page is about to unload (backup)
+        window.addEventListener('beforeunload', function() {
+            sessionStorage.setItem('sidebarScrollPos', sidebar.scrollTop);
+        });
+    }
+});

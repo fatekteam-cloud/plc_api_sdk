@@ -20,8 +20,8 @@ It features:
 
 > **💡 Note:** All example source files are installed with the SDK.
 ```
-C:/Program Files/MPlcSDK_Binary_V1.2.0/MPLC_examples/cpp/ (binary C++ examples)
-C:/Program Files/MPlcSDK_ASCII_V1.2.0/ASCII_examples/cpp/ (ASCII C++ examples)
+C:/Program Files/Fatek/Binary/MPLC_examples/cpp/ (binary C++ examples)
+C:/Program Files/Fatek/ASCII/ASCII_examples/cpp/ (ASCII C++ examples)
 ```
 
 | Example | Description |

@@ -229,8 +229,7 @@ SectionEnd
 ;--------------------------------
 ; Environment Variables (Optional)
 ;--------------------------------
-Section "Add to System Environment Variables" SecEnvVars
-
+Section /o "Add to System Environment Variables" SecEnvVars
     ; For ASCII Installer
     WriteRegExpandStr HKLM "SYSTEM\CurrentControlSet\Control\Session Manager\Environment" "FBs_ASCII_SDK_ROOT"    "$INSTDIR"
     WriteRegExpandStr HKLM "SYSTEM\CurrentControlSet\Control\Session Manager\Environment" "FBs_ASCII_SDK_BIN"     "$INSTDIR\bin"

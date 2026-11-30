@@ -1,4 +1,4 @@
-# **5. Debug Tool - GUI Application**
+# **Debug Tool - GUI Application**
 [![Version](https://img.shields.io/badge/version-1.0.11-blue)]()
 
 ## Overview

@@ -11,7 +11,7 @@ This module provides cross-platform TCP/IP socket communication for Windows and 
 
 > **💡 Note:** All example source files are installed with the SDK.
 ```
-(C:/Program Files/MPlcSDK_V1.0.11/MPLC_examples/)
+(C:/Program Files/FATEK/PLC_SDK/Binary/MPLC_examples/)
 ```
 
 | Example | Description |

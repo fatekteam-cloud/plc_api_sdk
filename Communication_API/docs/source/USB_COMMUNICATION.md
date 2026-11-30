@@ -1,4 +1,4 @@
-# **7. USB Communication Implementation**
+# **USB Communication Implementation**
 [![Version](https://img.shields.io/badge/version-1.0.11-blue)]()
 
 ## Overview

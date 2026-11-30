@@ -12,8 +12,8 @@ The API works identically for both protocols — **Binary (M-Series)** and **ASC
 ## Related Examples
 > **💡 Note:** All example source files are installed with the SDK.
 ```
-C:/Program Files/MPlcSDK_Binary_V1.2.0/MPLC_examples/ (binary examples)
-C:/Program Files/MPlcSDK_ASCII_V1.2.0/ASCII_examples/ (ASCII examples)
+C:/Program Files/FATEK/PLC_SDK/Binary/MPLC_examples/ (binary examples)
+C:/Program Files/FATEK/PLC_SDK/ASCII/FBs_ASCII_examples/ (ASCII examples)
 ```
 
 | Example | Description |

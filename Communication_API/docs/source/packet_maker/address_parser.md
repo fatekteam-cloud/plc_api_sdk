@@ -9,7 +9,7 @@ This module parses PLC address strings (e.g., "D100", "Y10", "DD200") into devic
 ## Related Examples
 > **💡 Note:** All example source files are installed with the SDK.
 ```
-(C:/Program Files/MPlcSDK_V1.0.11/MPLC_examples/)
+(C:/Program Files/FATEK/PLC_SDK/Binary/MPLC_examples/)
 ```
 
 | Example | Description |

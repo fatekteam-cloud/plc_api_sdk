@@ -10,7 +10,7 @@ This module implements the complete Fatek binary protocol frame building and par
 ## Related Examples
 > **💡 Note:** All example source files are installed with the SDK.
 ```
-(C:/Program Files/MPlcSDK_V1.0.11/MPLC_examples/)
+(C:/Program Files/FATEK/PLC_SDK/Binary/MPLC_examples/)
 ```
 
 | Example | Description |
