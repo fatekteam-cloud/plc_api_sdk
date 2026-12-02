@@ -1,5 +1,5 @@
 # Packet Maker Library
-project(packet_maker VERSION 1.0.11 LANGUAGES C)
+project(packet_maker VERSION 1.2.0 LANGUAGES C)
 
 set(SOURCES 
     src/fatek_protocol.c 

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.10)
-project(MPlcFullCoverageTest VERSION 1.0.8 LANGUAGES C CXX)
+project(MPlcFullCoverageTest VERSION 1.2.0 LANGUAGES C CXX)
 
 # ============================================================================
 # Set C++ Standard

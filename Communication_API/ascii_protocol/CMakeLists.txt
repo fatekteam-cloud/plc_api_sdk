@@ -6,11 +6,6 @@ set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
-# Add version resource for Windows
-if(WIN32)
-    list(APPEND SOURCES ${CMAKE_BINARY_DIR}/ascii_protocol_version.rc)
-endif()
-
 # Source files
 set(SOURCES
     src/fatek_lrc.c
@@ -24,6 +19,11 @@ set(HEADERS
     include/fatek_ascii_address_parser.h
     include/fatek_ascii_protocol.h
 )
+
+# Add version resource for Windows
+if(WIN32)
+    list(APPEND SOURCES ${CMAKE_BINARY_DIR}/ascii_protocol_version.rc)
+endif()
 
 # Create both static and shared libraries
 add_library(ascii_protocol_static STATIC ${SOURCES} ${HEADERS})

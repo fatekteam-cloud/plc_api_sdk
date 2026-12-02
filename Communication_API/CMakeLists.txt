@@ -35,7 +35,7 @@ message(STATUS "=========================================================")
 
 # ==================== Version Information ====================
 set(PRODUCT_VERSION_MAJOR 1)
-set(PRODUCT_VERSION_MINOR 1)
+set(PRODUCT_VERSION_MINOR 2)
 set(PRODUCT_VERSION_PATCH 0)
 set(PRODUCT_VERSION_BUILD 0)
 set(PRODUCT_VERSION_STRING "${PRODUCT_VERSION_MAJOR}.${PRODUCT_VERSION_MINOR}.${PRODUCT_VERSION_PATCH}.${PRODUCT_VERSION_BUILD}")
