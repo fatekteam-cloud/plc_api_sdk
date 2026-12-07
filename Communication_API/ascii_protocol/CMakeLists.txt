@@ -6,6 +6,12 @@ set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
+# Sources are UTF-8; MSVC would otherwise decode them as the ANSI code page
+# (C4819) on a Traditional Chinese Windows. The root project sets this too.
+if(MSVC)
+    add_compile_options(/utf-8)
+endif()
+
 # Source files
 set(SOURCES
     src/fatek_lrc.c
@@ -90,21 +96,28 @@ endif()
 # Alias
 add_library(ascii_protocol::ascii_protocol ALIAS ascii_protocol)
 
+# ============================================================================
 # Install
-install(TARGETS ascii_protocol ascii_protocol_static
-    EXPORT ascii_protocolTargets
-    ARCHIVE DESTINATION lib
-    LIBRARY DESTINATION lib
-    RUNTIME DESTINATION bin
-)
+# ============================================================================
+# Only when configured standalone. As part of the root Communication_API
+# project the root CMakeLists owns the install rules (single MPlcSDK package,
+# one library/ folder); installing here too would duplicate the .lib files and
+# ship a second, conflicting ascii_protocolConfig.cmake.
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+    install(TARGETS ascii_protocol ascii_protocol_static
+        EXPORT ascii_protocolTargets
+        ARCHIVE DESTINATION lib
+        LIBRARY DESTINATION lib
+        RUNTIME DESTINATION bin
+    )
 
-install(FILES ${HEADERS}
-    DESTINATION include
-)
+    install(FILES ${HEADERS}
+        DESTINATION include
+    )
 
-# Export targets
-install(EXPORT ascii_protocolTargets
-    DESTINATION lib/cmake/ascii_protocol
-    FILE ascii_protocolConfig.cmake
-    NAMESPACE ascii_protocol::
-)
+    install(EXPORT ascii_protocolTargets
+        DESTINATION lib/cmake/ascii_protocol
+        FILE ascii_protocolConfig.cmake
+        NAMESPACE ascii_protocol::
+    )
+endif()

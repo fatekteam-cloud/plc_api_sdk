@@ -11,6 +11,10 @@ if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
     set(CMAKE_C_STANDARD 11)
     set(CMAKE_C_STANDARD_REQUIRED ON)
     set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+    # Sources are UTF-8; MSVC would otherwise decode them as the ANSI code page (C4819).
+    if(MSVC)
+        add_compile_options(/utf-8)
+    endif()
 else()
     # Subdirectory build: inherit version from the parent project when the
     # module is not given its own, so there is a single source of truth.
@@ -65,12 +69,11 @@ endif()
 add_library(packet_maker_static STATIC ${SOURCES} ${HEADERS})
 add_library(packet_maker SHARED ${SOURCES} ${HEADERS})
 
-target_include_directories(packet_maker_static PUBLIC include)
-target_include_directories(packet_maker PUBLIC 
+target_include_directories(packet_maker PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
     $<INSTALL_INTERFACE:include>
 )
-target_include_directories(packet_maker_static PUBLIC 
+target_include_directories(packet_maker_static PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
     $<INSTALL_INTERFACE:include>
 )

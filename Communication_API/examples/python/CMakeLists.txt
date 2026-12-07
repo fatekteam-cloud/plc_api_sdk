@@ -26,7 +26,49 @@ else()
     endif()
     
     set(MPLC_BIN_DIR "${MPLC_SDK_ROOT}/bin")
-    set(MPLC_PYTHON_DIR "${MPLC_SDK_ROOT}/library_bindings/python")
+
+    # The Python binding is installed into its OWN prefix (install_binding/…),
+    # not into the SDK tree. Look it up in the candidate locations, newest
+    # layout first, so the examples keep working with older SDK drops too.
+    set(_mplc_python_candidates "")
+    if(DEFINED MPLC_BINDING_INSTALL_PREFIX AND MPLC_BINDING_INSTALL_PREFIX)
+        list(APPEND _mplc_python_candidates
+            "${MPLC_BINDING_INSTALL_PREFIX}/python")      # same build, separate prefix
+    endif()
+    list(APPEND _mplc_python_candidates
+        "${MPLC_SDK_ROOT}/python"                         # prefix == binding prefix
+        "${MPLC_SDK_ROOT}/library_bindings/python"        # legacy layout
+    )
+    # Sibling binding prefix next to the SDK tree: replace the FIRST path
+    # component named "install" (case-insensitive) with "install_binding":
+    #   <root>/install/x86/binary  -> <root>/install_binding/x86/binary
+    #   <root>/<flavour>           -> <root>/install_binding/<flavour>
+    file(TO_CMAKE_PATH "${MPLC_SDK_ROOT}" _mplc_sdk_cmake)
+    set(_mplc_bind_root "")
+    if(_mplc_sdk_cmake MATCHES "^(.*)/[iI]nstall(/.*)?$")
+        set(_mplc_bind_root "${CMAKE_MATCH_1}/install_binding${CMAKE_MATCH_2}")
+    else()
+        get_filename_component(_mplc_sdk_parent "${_mplc_sdk_cmake}" DIRECTORY)
+        get_filename_component(_mplc_sdk_leaf   "${_mplc_sdk_cmake}" NAME)
+        set(_mplc_bind_root "${_mplc_sdk_parent}/install_binding/${_mplc_sdk_leaf}")
+    endif()
+    list(APPEND _mplc_python_candidates "${_mplc_bind_root}/python")
+
+    set(MPLC_PYTHON_DIR "")
+    foreach(_cand IN LISTS _mplc_python_candidates)
+        if(_cand AND (EXISTS "${_cand}/mplc.pyd" OR EXISTS "${_cand}/mplc.so"))
+            set(MPLC_PYTHON_DIR "${_cand}")
+            break()
+        endif()
+    endforeach()
+    if(NOT MPLC_PYTHON_DIR)
+        # Nothing found yet: fall back to the first candidate and let
+        # copy_if_present() report exactly what is missing.
+        list(GET _mplc_python_candidates 0 MPLC_PYTHON_DIR)
+        message(STATUS "Python binding not found; expected under one of: "
+                       "${_mplc_python_candidates}")
+    endif()
+    message(STATUS "Python binding dir: ${MPLC_PYTHON_DIR}")
 endif()
 
 set(EXAMPLE_SRC "${CMAKE_CURRENT_SOURCE_DIR}/python_example.py")

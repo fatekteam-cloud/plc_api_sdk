@@ -113,3 +113,64 @@ add_custom_command(TARGET mplc POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_if_different ${PYTHON_DLLS} ${PYTHON_OUTPUT_DIR}/
     COMMENT "Copying Python module and DLLs to python directory"
 )
+
+# ============================================================================
+# Install (separate binding prefix)
+# ============================================================================
+# The Python binding is NOT installed into the SDK tree (<prefix>/bin etc.).
+# It goes to <MPLC_BINDING_INSTALL_PREFIX>, which is a prefix of its own:
+#   <binding_prefix>/python/            mplc.pyd + the runtime DLLs it loads
+#   <binding_prefix>/src/python_bindings/  binding source (optional)
+# so the bindings can be deployed and versioned independently of the SDK.
+#
+# The destination prefix comes from the root project; a standalone configure
+# falls back to its own CMAKE_INSTALL_PREFIX.
+set(_mplc_py_install_root "${MPLC_BINDING_INSTALL_PREFIX}")
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+    if(NOT DEFINED MPLC_BINDING_INSTALL_PREFIX OR MPLC_BINDING_INSTALL_PREFIX STREQUAL "")
+        set(_mplc_py_install_root "${CMAKE_INSTALL_PREFIX}")
+    endif()
+endif()
+option(INSTALL_BINDINGS "Install Python/C# bindings into a separate prefix" ON)
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+    # The root project declares this option; standalone builds need their own.
+    option(INSTALL_LIBRARY_SOURCES "Install binding source code with the bindings" ON)
+endif()
+
+if(INSTALL_BINDINGS AND _mplc_py_install_root)
+    # Runtime DLLs only. cpp_wrapper is a STATIC library (its TARGET_FILE is a
+    # .lib) and is already linked into mplc.pyd, so it must not be shipped here.
+    set(_mplc_py_runtime_files "$<TARGET_FILE:mplc>")
+    foreach(_t client_lib packet_maker ascii_protocol)
+        if(TARGET ${_t})
+            list(APPEND _mplc_py_runtime_files "$<TARGET_FILE:${_t}>")
+        endif()
+    endforeach()
+
+    install(CODE "
+        set(_dest \"${_mplc_py_install_root}/python\")
+        set(_files ${_mplc_py_runtime_files})
+        foreach(_f IN LISTS _files)
+            if(EXISTS \"\${_f}\")
+                message(STATUS \"Installing: \${_f} -> \${_dest}\")
+                file(INSTALL DESTINATION \"\${_dest}\" TYPE FILE FILES \"\${_f}\")
+            endif()
+        endforeach()
+    ")
+
+    if(INSTALL_LIBRARY_SOURCES)
+        install(CODE "
+            set(_dest \"${_mplc_py_install_root}/src/python_bindings\")
+            file(INSTALL DESTINATION \"\${_dest}\" TYPE FILE FILES
+                \"${CMAKE_CURRENT_SOURCE_DIR}/mplc_bindings.cpp\"
+                \"${CMAKE_CURRENT_SOURCE_DIR}/CMakeLists.txt\")
+            # The module CMakeLists configures ../resources/mplc_version.rc.in,
+            # so ship that template too or the installed source cannot build.
+            if(EXISTS \"${CMAKE_CURRENT_SOURCE_DIR}/../resources/mplc_version.rc.in\")
+                file(INSTALL DESTINATION \"\${_dest}/../resources\" TYPE FILE FILES
+                    \"${CMAKE_CURRENT_SOURCE_DIR}/../resources/mplc_version.rc.in\")
+            endif()
+        ")
+    endif()
+endif()
+unset(_mplc_py_install_root)

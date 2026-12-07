@@ -143,28 +143,59 @@ add_custom_target(csharp_bindings ALL
 )
 
 # ============================================================================
-# Install
+# Install (separate binding prefix)
 # ============================================================================
-# The managed assembly is placed under the SDK's bin\ next to the native DLLs,
-# which is exactly what a C# consumer needs at runtime.
-install(FILES
-    ${CSHARP_OUTPUT_DIR}/MPlcSDK.dll
-    ${CSHARP_OUTPUT_DIR}/MPlcSDK.runtimeconfig.json
-    DESTINATION bin
-    OPTIONAL
-)
-
-install(DIRECTORY ${CSHARP_NATIVE_DLL_DIR}/
-    DESTINATION bin
-    OPTIONAL
-    FILES_MATCHING PATTERN "*.dll"
-)
-
-# Ship the C# source so the SDK stays inspectable, mirroring INSTALL_LIBRARY_SOURCES.
-if(INSTALL_LIBRARY_SOURCES)
-    install(FILES
-        ${CMAKE_CURRENT_SOURCE_DIR}/MPlcClient.cs
-        ${CMAKE_CURRENT_SOURCE_DIR}/MPlcSDK.csproj
-        DESTINATION src/csharp_bindings
-    )
+# The C# binding is NOT installed into the SDK tree. It goes to
+# <MPLC_BINDING_INSTALL_PREFIX>, a prefix of its own (see the root
+# CMakeLists.txt):
+#   <binding_prefix>/csharp/                MPlcSDK.dll + runtimeconfig + native DLLs
+#   <binding_prefix>/src/csharp_bindings/   .cs / .csproj / CMakeLists.txt
+#
+# The destination prefix comes from the root project; a standalone configure
+# falls back to its own CMAKE_INSTALL_PREFIX.
+set(_mplc_csharp_install_root "${MPLC_BINDING_INSTALL_PREFIX}")
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+    if(NOT DEFINED MPLC_BINDING_INSTALL_PREFIX OR MPLC_BINDING_INSTALL_PREFIX STREQUAL "")
+        set(_mplc_csharp_install_root "${CMAKE_INSTALL_PREFIX}")
+    endif()
 endif()
+option(INSTALL_BINDINGS "Install Python/C# bindings into a separate prefix" ON)
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+    # The root project declares this option; standalone builds need their own.
+    option(INSTALL_LIBRARY_SOURCES "Install binding source code with the bindings" ON)
+endif()
+
+if(INSTALL_BINDINGS AND _mplc_csharp_install_root)
+    # MPlcSDK.dll P/Invokes client_lib.dll, which in turn loads the protocol
+    # DLL, so all of them must sit next to the assembly.
+    set(_mplc_csharp_runtime_files
+        "${CSHARP_OUTPUT_DIR}/MPlcSDK.dll"
+        "${CSHARP_OUTPUT_DIR}/MPlcSDK.runtimeconfig.json")
+    foreach(_t client_lib packet_maker ascii_protocol)
+        if(TARGET ${_t})
+            list(APPEND _mplc_csharp_runtime_files "$<TARGET_FILE:${_t}>")
+        endif()
+    endforeach()
+
+    install(CODE "
+        set(_dest \"${_mplc_csharp_install_root}/csharp\")
+        set(_files ${_mplc_csharp_runtime_files})
+        foreach(_f IN LISTS _files)
+            if(EXISTS \"\${_f}\")
+                message(STATUS \"Installing: \${_f} -> \${_dest}\")
+                file(INSTALL DESTINATION \"\${_dest}\" TYPE FILE FILES \"\${_f}\")
+            endif()
+        endforeach()
+    ")
+
+    if(INSTALL_LIBRARY_SOURCES)
+        install(CODE "
+            set(_dest \"${_mplc_csharp_install_root}/src/csharp_bindings\")
+            file(INSTALL DESTINATION \"\${_dest}\" TYPE FILE FILES
+                \"${CMAKE_CURRENT_SOURCE_DIR}/MPlcClient.cs\"
+                \"${CMAKE_CURRENT_SOURCE_DIR}/MPlcSDK.csproj\"
+                \"${CMAKE_CURRENT_SOURCE_DIR}/CMakeLists.txt\")
+        ")
+    endif()
+endif()
+unset(_mplc_csharp_install_root)

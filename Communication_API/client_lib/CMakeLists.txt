@@ -30,6 +30,11 @@ string(TOUPPER "${FATEK_PROTOCOL}" FATEK_PROTOCOL)
 # Standalone builds must locate the protocol library themselves.
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
     set(CMAKE_C_STANDARD 11)
+    # Sources are UTF-8; MSVC would otherwise decode them as the ANSI code page
+    # (C4819) on a Traditional Chinese Windows. The root project sets this too.
+    if(MSVC)
+        add_compile_options(/utf-8)
+    endif()
     set(CMAKE_C_STANDARD_REQUIRED ON)
     set(CMAKE_POSITION_INDEPENDENT_CODE ON)
     # Keep .dll in bin/ and .lib in lib/, matching the root project's layout.
