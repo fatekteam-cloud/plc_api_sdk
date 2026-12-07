@@ -14,7 +14,7 @@
 cmake_minimum_required(VERSION 3.16)
 
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
-    project(csharp_bindings VERSION 1.2.0 LANGUAGES C)
+    project(csharp_bindings VERSION 1.3.0 LANGUAGES C)
     # The root project declares this option; standalone builds need their own.
     option(INSTALL_LIBRARY_SOURCES "Install library source code with the SDK" ON)
     set(CMAKE_C_STANDARD 11)

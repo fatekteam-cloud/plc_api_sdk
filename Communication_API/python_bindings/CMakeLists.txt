@@ -1,7 +1,7 @@
 # Python Bindings using pybind11
 cmake_minimum_required(VERSION 3.16)
 
-project(mplc_bindings VERSION 1.2.0 LANGUAGES CXX)
+project(mplc_bindings VERSION 1.3.0 LANGUAGES CXX)
 
 # Standalone builds must locate the libraries they link against.
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
@@ -33,7 +33,89 @@ if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
                      ${CMAKE_CURRENT_BINARY_DIR}/cpp_wrapper)
 endif()
 
-# Find or download pybind11
+# ============================================================================
+# Python detection
+# ============================================================================
+# pybind11 has two ways of locating Python:
+#   legacy  - its own tools/FindPythonLibsNew.cmake
+#   modern  - CMake's own FindPython, when PYBIND11_FINDPYTHON is ON
+# With the legacy path pybind11 can resolve a DIFFERENT interpreter than the
+# find_package(Python) below, which silently produces a .pyd built against the
+# wrong Python version. Forcing the modern path makes both use one interpreter
+# and one set of libraries.
+set(PYBIND11_FINDPYTHON ON)
+
+# The interpreter must match the target architecture: a .pyd is a DLL and can
+# only be imported by a Python process of the same bitness. Selecting the wrong
+# one is the most common cause of "DLL load failed" at import time, so report
+# it here with an actionable message instead of failing later.
+if(NOT DEFINED CMAKE_SIZEOF_VOID_P)
+    enable_language(C)
+endif()
+math(EXPR _mplc_target_bits "${CMAKE_SIZEOF_VOID_P} * 8")
+if(_mplc_target_bits EQUAL 64)
+    set(_mplc_arch_tag "amd64")
+else()
+    set(_mplc_arch_tag "win32")
+endif()
+
+# Pass -DPython_ROOT_DIR=<path> to pick a specific interpreter, e.g. a 32-bit
+# one for an x86 build.
+#
+# QUIET + explicit handling: FindPython refuses an interpreter whose bitness
+# does not match the target, and its generic "Could NOT find Python" message
+# hides the real reason. Report the architecture mismatch ourselves.
+find_package(Python COMPONENTS Interpreter Development QUIET)
+if(NOT Python_FOUND)
+    message(FATAL_ERROR
+        "Could not find a ${_mplc_target_bits}-bit Python installation.\n"
+        "A .pyd can only be imported by a Python of the same bitness, so a "
+        "${_mplc_target_bits}-bit build needs a ${_mplc_target_bits}-bit "
+        "Python.\n"
+        "Fix one of these and re-run CMake:\n"
+        "  * install a ${_mplc_target_bits}-bit Python (e.g. "
+        "python-3.12.x-${_mplc_arch_tag}.exe) and point at it with "
+        "-DPython_ROOT_DIR=<path>\n"
+        "  * or build for the architecture that matches your existing "
+        "Python\n"
+        "  * or disable the bindings with -DBUILD_PYTHON_BINDINGS=OFF")
+endif()
+if(Python_VERSION VERSION_LESS 3.8)
+    message(FATAL_ERROR
+        "Python ${Python_VERSION} found at ${Python_EXECUTABLE}, but the "
+        "bindings need Python 3.8 or newer.")
+endif()
+# CMake 4.x no longer sets Python_SIZEOF_VOID_P, so ask the interpreter
+# directly. struct.calcsize('P') is the pointer size in bytes.
+set(_mplc_python_bits 0)
+execute_process(
+    COMMAND "${Python_EXECUTABLE}" -c "import struct;print(struct.calcsize('P')*8)"
+    OUTPUT_VARIABLE _mplc_python_bits_out
+    RESULT_VARIABLE _mplc_python_bits_rc
+    OUTPUT_STRIP_TRAILING_WHITESPACE
+    ERROR_QUIET)
+if(_mplc_python_bits_rc EQUAL 0 AND _mplc_python_bits_out MATCHES "^[0-9]+$")
+    set(_mplc_python_bits "${_mplc_python_bits_out}")
+endif()
+
+if(_mplc_python_bits GREATER 0)
+    if(NOT _mplc_python_bits EQUAL _mplc_target_bits)
+        message(FATAL_ERROR
+            "Python bitness mismatch: ${Python_EXECUTABLE} is "
+            "${_mplc_python_bits}-bit but the target compiler is "
+            "${_mplc_target_bits}-bit. "
+            "A .pyd can only be imported by a Python of the same bitness. "
+            "Fix one of these and re-run CMake: "
+            "(1) point at a ${_mplc_target_bits}-bit Python with "
+            "-DPython_ROOT_DIR=<path>; "
+            "(2) or build for the ${_mplc_python_bits}-bit architecture; "
+            "(3) or disable the bindings with -DBUILD_PYTHON_BINDINGS=OFF.")
+    endif()
+    message(STATUS "Python bindings: ${Python_EXECUTABLE} "
+                   "(${_mplc_python_bits}-bit, ${Python_VERSION})")
+endif()
+
+# Find or download pybind11 (after Python, so the modern path sees it).
 find_package(pybind11 CONFIG QUIET)
 if(NOT pybind11_FOUND)
     message(STATUS "pybind11 not found, downloading...")
@@ -41,13 +123,11 @@ if(NOT pybind11_FOUND)
     FetchContent_Declare(
         pybind11
         GIT_REPOSITORY https://github.com/pybind/pybind11.git
-        GIT_TAG v2.12.0
+        # 2.13.x is the first line that supports Python 3.13/3.14.
+        GIT_TAG v2.13.6
     )
     FetchContent_MakeAvailable(pybind11)
 endif()
-
-# Find Python
-find_package(Python REQUIRED COMPONENTS Interpreter Development)
 
 # ==================== Version Resource (Windows) ====================
 # Generate the .rc here, in this module's own binary dir, so that this

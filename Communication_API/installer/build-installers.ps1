@@ -1,43 +1,60 @@
 <#
 .SYNOPSIS
-    Build the two independent FATEK SDK installers (Binary and ASCII).
+    Build the FATEK SDK installers (Binary and ASCII, x86 and x64).
 
 .DESCRIPTION
-    Each protocol is configured, built and installed into its own CMake
-    install trees, then packaged by its own NSIS script:
+    Each protocol/architecture combination is configured, built and installed
+    into its own CMake install trees, then packaged by its own NSIS script:
 
         install/<arch>/binary            install_binding/<arch>/binary
         install/<arch>/ascii             install_binding/<arch>/ascii
 
     The NSIS scripts only copy those trees verbatim, so nothing is packaged
-    from the build directory or from the source tree.
+    from the build directory or from the source tree. Documentation is not
+    packaged.
 
-    Two separate .exe files are produced:
-        installer\MPlc_Binary_Setup_V<ver>.exe
-        installer\FBsSDK_ASCII_Setup_V<ver>.exe
+    Up to four independent .exe files are produced:
+        installer\Fatek_Binary_x86_Setup_V<ver>.exe
+        installer\Fatek_Binary_x64_Setup_V<ver>.exe
+        installer\Fatek_ASCII_x86_Setup_V<ver>.exe
+        installer\Fatek_ASCII_x64_Setup_V<ver>.exe
 
 .PARAMETER Arch
-    x86 or x64 (default x64). Python bindings require the target bitness to
-    match the installed Python; with x86 they are skipped automatically.
+    x64 (default), x86, or Both. Python bindings need a Python whose bitness
+    matches the target; when none is found for an architecture the bindings
+    are disabled for that architecture (the SDK still builds).
 
 .PARAMETER Config
     Release (default), Debug, RelWithDebInfo, MinSizeRel.
 
 .PARAMETER Protocol
-    Both (default), Binary or Ascii — which installer(s) to produce.
+    Both (default), Binary or Ascii - which installer(s) to produce.
+
+.PARAMETER PythonRootX64
+    Root of the 64-bit Python to build the bindings against, e.g.
+    C:\Python312. Empty = let CMake auto-detect.
+
+.PARAMETER PythonRootX86
+    Root of the 32-bit Python for x86 builds, e.g. C:\Python312-32.
+    When empty, an x86 build falls back to auto-detection and disables the
+    Python bindings if no 32-bit interpreter is present.
 
 .PARAMETER Clean
     Remove the build/install trees first.
 
-.EXAMPLE
-    powershell -ExecutionPolicy Bypass -File installer\build-installers.ps1
+.PARAMETER PackageOnly
+    Skip the CMake build/install and only re-run makensis on existing trees.
 
 .EXAMPLE
-    powershell -ExecutionPolicy Bypass -File installer\build-installers.ps1 -Arch x86 -Protocol Binary
+    powershell -ExecutionPolicy Bypass -File installer\build-installers.ps1 -Arch Both
+
+.EXAMPLE
+    powershell -ExecutionPolicy Bypass -File installer\build-installers.ps1 -Arch Both `
+    -PythonRootX64 C:\Python312 -PythonRootX86 C:\Python312-32
 #>
 [CmdletBinding()]
 param(
-    [ValidateSet('x86', 'x64')]
+    [ValidateSet('x86', 'x64', 'Both')]
     [string]$Arch = 'x64',
 
     [ValidateSet('Debug', 'Release', 'RelWithDebInfo', 'MinSizeRel')]
@@ -46,14 +63,18 @@ param(
     [ValidateSet('Both', 'Binary', 'Ascii')]
     [string]$Protocol = 'Both',
 
+    # Python used for the bindings, per architecture. Empty = auto-detect.
+    [string]$PythonRootX64 = '',
+    [string]$PythonRootX86 = '',
+
+    # Qt runtime bundled next to the debug tool. Empty = skip.
+    [string]$QtPathBinary = 'C:\Qt\Qt5.15.17\5.15.17\msvc2019\bin',
+    [string]$QtPathAscii  = 'C:\Qt\6.8.3\msvc2022_64\bin',
+
     [switch]$Clean,
 
     # Skip the CMake build/install and only re-run makensis on existing trees.
-    [switch]$PackageOnly,
-
-    # Qt runtime folders bundled next to the debug tool. Pass empty to skip.
-    [string]$QtPathBinary = 'C:\Qt\Qt5.15.17\5.15.17\msvc2019\bin',
-    [string]$QtPathAscii  = 'C:\Qt\6.8.3\msvc2022_64\bin'
+    [switch]$PackageOnly
 )
 
 $ErrorActionPreference = 'Stop'
@@ -94,7 +115,7 @@ $scriptDir  = Split-Path -Parent $MyInvocation.MyCommand.Path   # ...\installer
 $srcDir     = Split-Path -Parent $scriptDir                     # ...\Communication_API
 $installerDir = $scriptDir
 
-$vsPlatform = switch ($Arch) { 'x86' { 'Win32' } 'x64' { 'x64' } }
+function Get-VsPlatform([string]$a) { if ($a -eq 'x86') { 'Win32' } else { 'x64' } }
 
 function Find-NSIS {
     $candidates = @(
@@ -114,123 +135,183 @@ if (-not $makensis) {
 }
 
 # ------------------------------------------------------------- protocols ---
-$targets = @()
+# The .nsi filenames are fixed; the architecture is passed via /DARCH.
+$protocols = @()
 if ($Protocol -eq 'Both' -or $Protocol -eq 'Binary') {
-    $targets += [pscustomobject]@{
-        Name       = 'Binary'
-        Protocol   = 'BINARY'
-        Flavour    = 'binary'
-        Nsi        = 'MPlc_Binary_Installer.nsi'
-        ExePrefix  = 'MPlc_Binary'
-        QtPath     = $QtPathBinary
+    $protocols += [pscustomobject]@{
+        Name      = 'Binary'
+        Protocol  = 'BINARY'
+        Flavour   = 'binary'
+        Nsi       = 'Fatek_Binary_Installer.nsi'
+        ExePrefix = 'Fatek_Binary'
+        QtPath    = $QtPathBinary
     }
 }
 if ($Protocol -eq 'Both' -or $Protocol -eq 'Ascii') {
-    $targets += [pscustomobject]@{
-        Name       = 'ASCII'
-        Protocol   = 'ASCII'
-        Flavour    = 'ascii'
-        Nsi        = 'FBsSDK_ASCII_Installer.nsi'
-        ExePrefix  = 'FBsSDK_ASCII'
-        QtPath     = $QtPathAscii
+    $protocols += [pscustomobject]@{
+        Name      = 'ASCII'
+        Protocol  = 'ASCII'
+        Flavour   = 'ascii'
+        Nsi       = 'Fatek_ASCII_Installer.nsi'
+        ExePrefix = 'Fatek_ASCII'
+        QtPath    = $QtPathAscii
     }
 }
+
+$arches = switch ($Arch) { 'Both' { @('x86', 'x64') } default { @($Arch) } }
 
 # --------------------------------------------------------------- builder ---
 $produced = @()
 
-foreach ($t in $targets) {
-    Write-Step "Building $($t.Name) ($Arch / $Config)"
+foreach ($a in $arches) {
+    $vsPlatform = Get-VsPlatform $a
+    $pythonRoot = if ($a -eq 'x86') { $PythonRootX86 } else { $PythonRootX64 }
+    $targetBits = if ($a -eq 'x86') { 32 } else { 64 }
 
-    $buildDir   = Join-Path $srcDir "build-$($t.Flavour)-$Arch"
-    $installDir = Join-Path $srcDir "install\$Arch\$($t.Flavour)"
+    foreach ($t in $protocols) {
+        Write-Step "Building $($t.Name) ($a / $Config)"
 
-    if ($Clean -and -not $PackageOnly) {
-        foreach ($d in @($buildDir, $installDir)) {
-            if (Test-Path -LiteralPath $d) {
-                Write-Info "removing $d"
-                Remove-Item -LiteralPath $d -Recurse -Force
+        $buildDir   = Join-Path $srcDir "build-$($t.Flavour)-$a"
+        $installDir = Join-Path $srcDir "install\$a\$($t.Flavour)"
+
+        if ($Clean -and -not $PackageOnly) {
+            foreach ($d in @($buildDir, $installDir)) {
+                if (Test-Path -LiteralPath $d) {
+                    Write-Info "removing $d"
+                    Remove-Item -LiteralPath $d -Recurse -Force
+                }
             }
         }
-    }
 
-    if (-not $PackageOnly) {
-        # Python bindings: pybind11 needs the Python bitness to match the target.
-        $targetBits = if ($Arch -eq 'x86') { 32 } else { 64 }
-        $pythonBits = 0
+        if (-not $PackageOnly) {
+            # ---- Python bindings ----
+            # The interpreter must match the target architecture. Prefer an
+            # explicit -PythonRootX86/-PythonRootX64; otherwise auto-detect and
+            # disable the bindings when no matching interpreter is present.
+            $bindingsArg = @()
+
+            if ($pythonRoot) {
+                if (-not (Test-Path -LiteralPath $pythonRoot)) {
+                    Write-Err "Python root not found: $pythonRoot"
+                    exit 1
+                }
+                $exe = Join-Path $pythonRoot 'python.exe'
+                if (-not (Test-Path -LiteralPath $exe)) {
+                    $exe = Join-Path $pythonRoot 'tools\python.exe'
+                }
+                if (Test-Path -LiteralPath $exe) {
+                    $bits = & $exe -c "import struct;print(struct.calcsize('P')*8)" 2>$null
+                    if ($bits -and ([int]$bits.Trim() -ne $targetBits)) {
+                        Write-Err "$exe is $($bits.Trim())-bit but the target is $targetBits-bit."
+                        exit 1
+                    }
+                }
+                Write-Info "python ($a): $pythonRoot"
+                $bindingsArg = @("-DPython_ROOT_DIR=$pythonRoot")
+            }
+            else {
+                # Auto-detect, then pin the interpreter we verified. CMake's
+                # FindPython also searches the registry, so leaving it to its
+                # own devices can pick a different install than the one whose
+                # bitness we just checked (and the resulting .pyd then fails to
+                # import). Passing Python_ROOT_DIR removes that ambiguity.
+                $auto = $null
+                foreach ($cand in @((Get-Command python  -ErrorAction SilentlyContinue).Source,
+                                    (Get-Command python3 -ErrorAction SilentlyContinue).Source)) {
+                    if (-not $cand) { continue }
+                    $bits = & $cand -c "import struct;print(struct.calcsize('P')*8)" 2>$null
+                    if ($bits -and ([int]$bits.Trim() -eq $targetBits)) { $auto = $cand; break }
+                }
+                if ($auto) {
+                    # A venv or the py launcher reports the interpreter that
+                    # is really used, but CMake needs the base installation
+                    # (the one that has Lib\ and python3xx.dll). Ask Python
+                    # for sys.base_prefix instead of guessing from the path.
+                    $autoRoot = Split-Path -Parent $auto
+                    $baseRoot = & $auto -c "import sys;print(sys.base_prefix)" 2>$null
+                    if ($baseRoot) { $baseRoot = $baseRoot.Trim() }
+                    if ($baseRoot -and (Test-Path -LiteralPath (Join-Path $baseRoot 'Lib'))) {
+                        $autoRoot = $baseRoot
+                    }
+
+                    if (Test-Path -LiteralPath (Join-Path $autoRoot 'Lib')) {
+                        Write-Info "python ($a): auto-detected $autoRoot"
+                        $bindingsArg = @("-DPython_ROOT_DIR=$autoRoot")
+                    }
+                    else {
+                        Write-Info "python ($a): auto-detected $auto (no Lib beside it, letting CMake resolve)"
+                    }
+                }
+                else {
+                    Write-Info "python ($a): no $targetBits-bit interpreter found -> BUILD_PYTHON_BINDINGS=OFF"
+                    $bindingsArg = @('-DBUILD_PYTHON_BINDINGS=OFF')
+                }
+            }
+
+            # ---- configure ----
+            $cfgArgs = @(
+                '-S', $srcDir,
+                '-B', $buildDir,
+                '-G', 'Visual Studio 18 2026',
+                '-A', $vsPlatform,
+                "-DFATEK_PROTOCOL=$($t.Protocol)",
+                "-DCMAKE_INSTALL_PREFIX=$installDir",
+                '-DINSTALL_LIBRARY_SOURCES=ON',
+                '-DINSTALL_BINDINGS=ON'
+            ) + $bindingsArg
+            Write-Info ('cmake ' + ($cfgArgs -join ' '))
+            Invoke-Native cmake @cfgArgs
+            Assert-ExitCode 'configure'
+
+            # ---- build ----
+            Write-Info "cmake --build $buildDir --config $Config --parallel"
+            Invoke-Native cmake --build $buildDir --config $Config --parallel
+            Assert-ExitCode 'build'
+
+            # ---- install (SDK + separate binding prefix) ----
+            Write-Info "cmake --install $buildDir --config $Config"
+            Invoke-Native cmake --install $buildDir --config $Config
+            Assert-ExitCode 'install'
+            Write-Ok "installed -> $installDir (+ install_binding\$a\$($t.Flavour))"
+        }
+
+        # ---- package ----
+        Write-Step "Packaging $($t.Name) ($a)"
+        $nsi = Join-Path $installerDir $t.Nsi
+        if (-not (Test-Path -LiteralPath $nsi)) { Write-Err "missing $nsi"; exit 1 }
+
+        Push-Location $installerDir
         try {
-            $pyExe = (Get-Command python -ErrorAction Stop).Source
-            $bits = & $pyExe -c "import struct,sys;print(struct.calcsize('P')*8)"
-            if ($bits) { $pythonBits = [int]$bits.Trim() }
-        }
-        catch { $pythonBits = 0 }
-
-        $bindingsArg = @()
-        if ($pythonBits -ne 0 -and $pythonBits -ne $targetBits) {
-            Write-Info "python is $pythonBits-bit, target is $targetBits-bit -> BUILD_PYTHON_BINDINGS=OFF"
-            $bindingsArg = @('-DBUILD_PYTHON_BINDINGS=OFF')
-        }
-
-        # ---- configure ----
-        $cfgArgs = @(
-            '-S', $srcDir,
-            '-B', $buildDir,
-            '-G', 'Visual Studio 18 2026',
-            '-A', $vsPlatform,
-            "-DFATEK_PROTOCOL=$($t.Protocol)",
-            "-DCMAKE_INSTALL_PREFIX=$installDir",
-            '-DINSTALL_LIBRARY_SOURCES=ON',
-            '-DINSTALL_BINDINGS=ON'
-        ) + $bindingsArg
-        Write-Info ('cmake ' + ($cfgArgs -join ' '))
-        Invoke-Native cmake @cfgArgs
-        Assert-ExitCode 'configure'
-
-        # ---- build ----
-        Write-Info "cmake --build $buildDir --config $Config --parallel"
-        Invoke-Native cmake --build $buildDir --config $Config --parallel
-        Assert-ExitCode 'build'
-
-        # ---- install (SDK + separate binding prefix) ----
-        Write-Info "cmake --install $buildDir --config $Config"
-        Invoke-Native cmake --install $buildDir --config $Config
-        Assert-ExitCode 'install'
-        Write-Ok "installed -> $installDir (+ install_binding\$Arch\$($t.Flavour))"
-    }
-
-    # ---- package ----
-    Write-Step "Packaging $($t.Name)"
-    $nsi = Join-Path $installerDir $t.Nsi
-    if (-not (Test-Path -LiteralPath $nsi)) { Write-Err "missing $nsi"; exit 1 }
-
-    Push-Location $installerDir
-    try {
-        $nsisArgs = @("/DARCH=$Arch")
-        if ($t.QtPath) {
-            if (Test-Path -LiteralPath (Join-Path $t.QtPath '..\plugins\platforms')) {
+            $nsisArgs = @("/DARCH=$a")
+            if ($t.QtPath -and (Test-Path -LiteralPath (Join-Path $t.QtPath '..\plugins\platforms'))) {
                 $nsisArgs += "/DQT_PATH=$($t.QtPath)"
             }
             else {
-                Write-Info "Qt runtime not found at '$($t.QtPath)' -> packaging without it"
+                if ($t.QtPath) {
+                    Write-Info "Qt runtime not found at '$($t.QtPath)' -> packaging without it"
+                }
                 $nsisArgs += '/DNO_QT'
             }
+
+            $nsisArgs += $t.Nsi
+            Write-Info ('makensis ' + ($nsisArgs -join ' '))
+            Invoke-Native $makensis @nsisArgs
+            Assert-ExitCode 'makensis'
         }
-        else { $nsisArgs += '/DNO_QT' }
+        finally { Pop-Location }
 
-        $nsisArgs += $t.Nsi
-        Write-Info ('makensis ' + ($nsisArgs -join ' '))
-        Invoke-Native $makensis @nsisArgs
-        Assert-ExitCode 'makensis'
+        # OutFile is "<Prefix>_<arch>_Setup_V<version>.exe".
+        $exe = Get-ChildItem -LiteralPath $installerDir -Filter "$($t.ExePrefix)_${a}_Setup_V*.exe" |
+               Sort-Object LastWriteTime -Descending |
+               Select-Object -First 1
+        if ($exe) {
+            $produced += $exe.FullName
+            Write-Ok "package: $($exe.FullName)"
+        }
+        else {
+            Write-Err "no installer produced for $($t.Name) $a"
+        }
     }
-    finally { Pop-Location }
-
-    # OutFile is "<Base>_Setup_V<version>.exe"; match this protocol's prefix so
-    # packaging Binary never reports the ASCII .exe and vice versa.
-    $exe = Get-ChildItem -LiteralPath $installerDir -Filter "$($t.ExePrefix)_Setup_V*.exe" |
-           Sort-Object LastWriteTime -Descending |
-           Select-Object -First 1
-    if ($exe) { $produced += $exe.FullName; Write-Ok "package: $($exe.FullName)" }
-    else { Write-Err "no installer produced for $($t.Name)" }
 }
 
 Write-Step 'DONE'

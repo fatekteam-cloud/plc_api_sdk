@@ -20,10 +20,11 @@
 ;   SDK_DIR               "..\install\x64\binary"          ; CMake install tree
 ;   BINDING_DIR           "..\install_binding\x64\binary"  ; CMake binding tree
 ;
+;   ARCH_TAG              "x86" or "x64"
 ;   EXAMPLES_SUBDIR       "MPLC_examples"      ; public folder name
 ;   TOOLS_SUBDIR          "MPLC_Debug_tools"   ; public folder name
-;   REG_ROOT              "Software\MPlcSDK\Binary"
-;   ENV_PREFIX            "MPLC_BINARY_SDK"    ; <prefix>_ROOT / _BIN / _LIB / _INCLUDE
+;   REG_ROOT              "Software\Fatek\BinarySDKd"
+;   ENV_PREFIX            "FATEK_BINARY_SDK_x64" ; <prefix>_ROOT / _BIN / ...
 ;   QT_PATH               "C:\Qt\...\bin"      ; Qt runtime for the debug tool
 ;   QT_MAJOR              "5" or "6"
 ;
@@ -60,7 +61,6 @@ Section "Core SDK (Required)" SecCore
     CreateDirectory "$INSTDIR\${EXAMPLES_SUBDIR}\cpp"
     CreateDirectory "$INSTDIR\${EXAMPLES_SUBDIR}\python"
     CreateDirectory "$INSTDIR\${EXAMPLES_SUBDIR}\csharp"
-    CreateDirectory "$INSTDIR\docs"
 
     ; ------------------------------------------------------------------
     ; Runtime DLLs
@@ -103,6 +103,7 @@ Section "Core SDK (Required)" SecCore
 
     ; Qt runtime is optional: it is only bundled when the Qt folder exists at
     ; packaging time (checked at compile time, so no noisy warnings).
+    !ifndef NO_QT
     !if /FileExists "${QT_PATH}\Qt${QT_MAJOR}Core.dll"
         File "${QT_PATH}\Qt${QT_MAJOR}Core.dll"
         File "${QT_PATH}\Qt${QT_MAJOR}Widgets.dll"
@@ -115,6 +116,7 @@ Section "Core SDK (Required)" SecCore
             File "${QT_PATH}\..\plugins\platforms\qwindows.dll"
         !endif
         SetOutPath "$INSTDIR\${TOOLS_SUBDIR}"
+    !endif
     !endif
 
     ; ------------------------------------------------------------------
@@ -146,14 +148,6 @@ Section "Core SDK (Required)" SecCore
 
     SetOutPath "$INSTDIR\${EXAMPLES_SUBDIR}\csharp"
     File /r "${SDK_DIR}\examples\csharp\*.*"
-
-    ; ------------------------------------------------------------------
-    ; Documentation (HTML)
-    ; ------------------------------------------------------------------
-    !if /FileExists "${SDK_DIR}\docs\index.html"
-        SetOutPath "$INSTDIR\docs"
-        File /r "${SDK_DIR}\docs\*.*"
-    !endif
 
     ; ------------------------------------------------------------------
     ; Registry
@@ -188,7 +182,6 @@ SectionEnd
 ; ============================================================================
 Section "Start Menu Shortcuts" SecShortcuts
     CreateDirectory "$SMPROGRAMS\${PRODUCT_SHORTNAME}"
-    CreateShortcut "$SMPROGRAMS\${PRODUCT_SHORTNAME}\Documentation.lnk"    "$INSTDIR\docs\index.html"
     CreateShortcut "$SMPROGRAMS\${PRODUCT_SHORTNAME}\Debug Tool.lnk"       "$INSTDIR\${TOOLS_SUBDIR}\MPlcDebugTool.exe"
     CreateShortcut "$SMPROGRAMS\${PRODUCT_SHORTNAME}\Interactive Test.lnk" "$INSTDIR\${TOOLS_SUBDIR}\mplc_interactive_test_CLI.exe"
     CreateShortcut "$SMPROGRAMS\${PRODUCT_SHORTNAME}\Examples.lnk"         "$INSTDIR\${EXAMPLES_SUBDIR}"
@@ -196,7 +189,6 @@ Section "Start Menu Shortcuts" SecShortcuts
 SectionEnd
 
 Section "Desktop Shortcuts" SecDesktop
-    CreateShortcut "$DESKTOP\${PRODUCT_SHORTNAME} Documentation.lnk" "$INSTDIR\docs\index.html"
     CreateShortcut "$DESKTOP\${PRODUCT_SHORTNAME} Debug Tool.lnk"    "$INSTDIR\${TOOLS_SUBDIR}\MPlcDebugTool.exe"
 SectionEnd
 
@@ -211,13 +203,16 @@ Section "Uninstall"
 
     RMDir /r "$SMPROGRAMS\${PRODUCT_SHORTNAME}"
 
-    Delete "$DESKTOP\${PRODUCT_SHORTNAME} Documentation.lnk"
     Delete "$DESKTOP\${PRODUCT_SHORTNAME} Debug Tool.lnk"
 
     DeleteRegKey HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${PRODUCT_SHORTNAME}"
     DeleteRegKey HKLM "${REG_ROOT}"
-    DeleteRegKey /ifempty HKLM "Software\MPlcSDK"
-    DeleteRegKey /ifempty HKLM "Software\FBsSDK"
+    DeleteRegKey /ifempty HKLM "Software\Fatek\BinarySDK"
+    DeleteRegKey /ifempty HKLM "Software\Fatek\AsciiSDK"
+    DeleteRegKey /ifempty HKLM "Software\Fatek"
+    ; Keys left behind by installers from before 1.3.
+    DeleteRegKey HKLM "Software\MPlcSDK"
+    DeleteRegKey HKLM "Software\FBsSDK"
 
     DeleteRegValue HKLM "SYSTEM\CurrentControlSet\Control\Session Manager\Environment" "${ENV_PREFIX}_ROOT"
     DeleteRegValue HKLM "SYSTEM\CurrentControlSet\Control\Session Manager\Environment" "${ENV_PREFIX}_BIN"
@@ -225,13 +220,6 @@ Section "Uninstall"
     DeleteRegValue HKLM "SYSTEM\CurrentControlSet\Control\Session Manager\Environment" "${ENV_PREFIX}_INCLUDE"
     DeleteRegValue HKLM "SYSTEM\CurrentControlSet\Control\Session Manager\Environment" "${ENV_PREFIX}_BINDINGS"
 SectionEnd
-
-; ============================================================================
-; Finish page action
-; ============================================================================
-Function ShowReadme
-    ExecShell "open" "$INSTDIR\docs\index.html"
-FunctionEnd
 
 ; ============================================================================
 ; Descriptions

@@ -7,7 +7,7 @@ cmake_minimum_required(VERSION 3.16)
 
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
     # Standalone build: we are the top-level project.
-    project(packet_maker VERSION 1.2.0 LANGUAGES C)
+    project(packet_maker VERSION 1.3.0 LANGUAGES C)
     set(CMAKE_C_STANDARD 11)
     set(CMAKE_C_STANDARD_REQUIRED ON)
     set(CMAKE_POSITION_INDEPENDENT_CODE ON)

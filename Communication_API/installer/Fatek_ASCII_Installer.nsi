@@ -1,10 +1,11 @@
 ﻿;--------------------------------
-; FBsSDK_ASCII - Installer
+; Fatek_ASCII - Installer
 ; FATEK FBs Series / ASCII protocol SDK
 ;
 ; Packages exactly one build: the ASCII configuration's CMake install tree
-; plus its language bindings. The Binary package is a separate, independent
-; installer (MPlc_Binary_Installer.nsi) built from its own install tree.
+; plus its language bindings, for one architecture (x86 or x64).
+; The Binary package is a separate, independent installer
+; (Fatek_Binary_Installer.nsi) built from its own install tree.
 ;--------------------------------
 
 Unicode true
@@ -12,26 +13,39 @@ Unicode true
 !include "x64.nsh"
 
 ;--------------------------------
+; Architecture
+;--------------------------------
+; x86 and x64 produce four separate packages in total:
+;   Fatek_Binary_x86_Setup_V<ver>.exe   Fatek_Binary_x64_Setup_V<ver>.exe
+;   Fatek_ASCII_x86_Setup_V<ver>.exe    Fatek_ASCII_x64_Setup_V<ver>.exe
+;
+;   makensis /DARCH=x86 Fatek_ASCII_Installer.nsi
+!ifndef ARCH
+  !define ARCH "x64"
+!endif
+!if "${ARCH}" == "x86"
+  !define ARCH_TAG    "x86"
+  !define PROGRAMFILES   "$PROGRAMFILES32"
+!else
+  !define ARCH_TAG    "x64"
+  !define PROGRAMFILES   "$PROGRAMFILES64"
+!endif
+
+;--------------------------------
 ; Product identity
 ;--------------------------------
-!define PRODUCT_NAME        "FBs ASCII SDK (FBs Series)"
-!define PRODUCT_SHORTNAME   "FBsSDK_ASCII"
+!define PRODUCT_NAME        "FATEK ASCII SDK (FBs Series)"
+!define PRODUCT_SHORTNAME   "Fatek_ASCII_${ARCH_TAG}"
 !define PROTOCOL_NAME       "ASCII (FBs Series)"
-!define PRODUCT_VERSION     "1.2.0"
-!define PRODUCT_VERSION_NUM "1.2.0.0"
+!define PRODUCT_VERSION     "1.3.0"
+!define PRODUCT_VERSION_NUM "1.3.0.0"
 
 ;--------------------------------
 ; Source trees (produced by CMake, see installer/build-installers.ps1)
 ;
 ;   SDK_DIR     <root>/install/<arch>/ascii
 ;   BINDING_DIR <root>/install_binding/<arch>/ascii
-;
-; Override on the command line when packaging a different configuration:
-;   makensis /DARCH=x86 FBsSDK_ASCII_Installer.nsi
 ;--------------------------------
-!ifndef ARCH
-  !define ARCH "x64"
-!endif
 !ifndef SDK_ROOT
   !define SDK_ROOT "..\install"
 !endif
@@ -47,10 +61,11 @@ Unicode true
 ;--------------------------------
 !define EXAMPLES_SUBDIR  "FBs_ASCII_examples"
 !define TOOLS_SUBDIR     "FBs_ASCII_Debug_tools"
-!define REG_ROOT         "Software\FBsSDK\ASCII"
-!define ENV_PREFIX       "FBs_ASCII_SDK"
+!define REG_ROOT         "Software\Fatek\AsciiSDK\${ARCH_TAG}"
+!define ENV_PREFIX       "FATEK_ASCII_SDK_${ARCH_TAG}"
 
 ; Qt runtime shipped next to the debug tool (Qt6 for the ASCII package).
+; Override with /DQT_PATH=... ; set NO_QT to skip it entirely.
 !ifndef QT_PATH
   !define QT_PATH   "C:\Qt\6.8.3\msvc2022_64\bin"
 !endif
@@ -60,32 +75,32 @@ Unicode true
 
 ;--------------------------------
 ; General
-Name "${PRODUCT_NAME}"
-OutFile "FBsSDK_ASCII_Setup_V${PRODUCT_VERSION}.exe"
-InstallDir "$PROGRAMFILES64\FATEK\PLC_SDK\ASCII"
+;--------------------------------
+Name "${PRODUCT_NAME} (${ARCH_TAG})"
+OutFile "Fatek_ASCII_${ARCH_TAG}_Setup_V${PRODUCT_VERSION}.exe"
+InstallDir "${PROGRAMFILES}\FATEK\PLC_SDK\ASCII\${ARCH_TAG}"
 RequestExecutionLevel admin
 SetCompressor /SOLID lzma
 
 ;--------------------------------
 ; Version Information
+;--------------------------------
 VIProductVersion "${PRODUCT_VERSION_NUM}"
-VIAddVersionKey "ProductName"     "FBs ASCII SDK"
+VIAddVersionKey "ProductName"     "FATEK ASCII SDK (${ARCH_TAG})"
 VIAddVersionKey "CompanyName"     "Fatek Automation"
-VIAddVersionKey "FileDescription" "FBs ASCII SDK Installer"
+VIAddVersionKey "FileDescription" "FATEK ASCII SDK Installer (${ARCH_TAG})"
 VIAddVersionKey "FileVersion"     "${PRODUCT_VERSION_NUM}"
 VIAddVersionKey "ProductVersion"  "${PRODUCT_VERSION_NUM}"
 VIAddVersionKey "LegalCopyright"  "Copyright (c) 2026 Fatek Automation"
 
 ;--------------------------------
 ; Interface Settings
+;--------------------------------
 !define MUI_ABORTWARNING
 !insertmacro MUI_PAGE_LICENSE "license.txt"
 !insertmacro MUI_PAGE_COMPONENTS
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
-!define MUI_FINISHPAGE_SHOWREADME "$INSTDIR\docs\index.html"
-!define MUI_FINISHPAGE_SHOWREADME_TEXT "Open Documentation in Browser"
-!define MUI_FINISHPAGE_SHOWREADME_FUNCTION ShowReadme
 !insertmacro MUI_PAGE_FINISH
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES

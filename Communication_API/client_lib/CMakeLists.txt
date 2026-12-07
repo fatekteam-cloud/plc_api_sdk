@@ -9,7 +9,7 @@
 
 cmake_minimum_required(VERSION 3.16)
 
-project(client_lib VERSION 1.2.0 LANGUAGES C)
+project(client_lib VERSION 1.3.0 LANGUAGES C)
 
 # ============================================================================
 # Protocol selection

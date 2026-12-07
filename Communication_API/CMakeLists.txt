@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(Communication_API VERSION 1.2.0 LANGUAGES C CXX)
+project(Communication_API VERSION 1.3.0 LANGUAGES C CXX)
 
 # ==================== Protocol Selection ====================
 set(FATEK_PROTOCOL "BINARY" CACHE STRING
@@ -35,7 +35,7 @@ message(STATUS "=========================================================")
 
 # ==================== Version Information ====================
 set(PRODUCT_VERSION_MAJOR 1)
-set(PRODUCT_VERSION_MINOR 2)
+set(PRODUCT_VERSION_MINOR 3)
 set(PRODUCT_VERSION_PATCH 0)
 set(PRODUCT_VERSION_BUILD 0)
 set(PRODUCT_VERSION_STRING "${PRODUCT_VERSION_MAJOR}.${PRODUCT_VERSION_MINOR}.${PRODUCT_VERSION_PATCH}.${PRODUCT_VERSION_BUILD}")
