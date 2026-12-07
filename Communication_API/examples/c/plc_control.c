@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <windows.h>
 #include "plc_client.h"
 
 int main() {

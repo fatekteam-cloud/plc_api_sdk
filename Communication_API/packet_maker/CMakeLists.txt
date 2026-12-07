@@ -1,5 +1,25 @@
 # Packet Maker Library
-project(packet_maker VERSION 1.2.0 LANGUAGES C)
+#
+# This directory is normally added via add_subdirectory() from the top-level
+# Communication_API project. It also supports being configured standalone:
+#   cmake -S packet_maker -B build
+cmake_minimum_required(VERSION 3.16)
+
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+    # Standalone build: we are the top-level project.
+    project(packet_maker VERSION 1.2.0 LANGUAGES C)
+    set(CMAKE_C_STANDARD 11)
+    set(CMAKE_C_STANDARD_REQUIRED ON)
+    set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+else()
+    # Subdirectory build: inherit version from the parent project when the
+    # module is not given its own, so there is a single source of truth.
+    if(NOT DEFINED PROJECT_VERSION_MAJOR OR PROJECT_VERSION_MAJOR STREQUAL "")
+        set(PROJECT_VERSION_MAJOR 1)
+        set(PROJECT_VERSION_MINOR 2)
+        set(PROJECT_VERSION_PATCH 0)
+    endif()
+endif()
 
 set(SOURCES 
     src/fatek_protocol.c 
@@ -12,9 +32,33 @@ set(HEADERS
     src/fatek_crc.h
 )
 
-# Add version resource for Windows
+# ==================== Version Resource (Windows) ====================
+# Generate the .rc here, in this module's own binary dir, so that this
+# library owns its version resource and can be built standalone.
 if(WIN32)
-    list(APPEND SOURCES ${CMAKE_BINARY_DIR}/packet_maker_version.rc)
+    # Fallback: when built standalone, PRODUCT_VERSION_* is not defined
+    # by the top-level project, so derive it from PROJECT_VERSION.
+    if(NOT DEFINED PRODUCT_VERSION_MAJOR)
+        set(PRODUCT_VERSION_MAJOR ${PROJECT_VERSION_MAJOR})
+        set(PRODUCT_VERSION_MINOR ${PROJECT_VERSION_MINOR})
+        set(PRODUCT_VERSION_PATCH ${PROJECT_VERSION_PATCH})
+        set(PRODUCT_VERSION_TWEAK ${PROJECT_VERSION_TWEAK})
+    endif()
+    if(NOT DEFINED PRODUCT_VERSION_BUILD)
+        set(PRODUCT_VERSION_BUILD 0)
+    endif()
+    if(NOT DEFINED PRODUCT_VERSION_STRING)
+        set(PRODUCT_VERSION_STRING
+            "${PRODUCT_VERSION_MAJOR}.${PRODUCT_VERSION_MINOR}.${PRODUCT_VERSION_PATCH}.${PRODUCT_VERSION_BUILD}")
+    endif()
+
+    set(PACKET_MAKER_RC ${CMAKE_CURRENT_BINARY_DIR}/packet_maker_version.rc)
+    configure_file(
+        ${CMAKE_CURRENT_SOURCE_DIR}/../resources/packet_maker_version.rc.in
+        ${PACKET_MAKER_RC}
+        @ONLY
+    )
+    list(APPEND SOURCES ${PACKET_MAKER_RC})
 endif()
 
 # Create both static and shared libraries

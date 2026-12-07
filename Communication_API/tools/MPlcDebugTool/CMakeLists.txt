@@ -1,6 +1,12 @@
 cmake_minimum_required(VERSION 3.16)
 project(MPlcDebugTool VERSION 1.2.0)
 
+if (MSVC)
+    add_compile_options(/utf-8)
+endif()
+
+
+
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
@@ -14,8 +20,12 @@ set(PRODUCT_VERSION_BUILD 0)
 set(PRODUCT_VERSION_STRING
     "${PRODUCT_VERSION_MAJOR}.${PRODUCT_VERSION_MINOR}.${PRODUCT_VERSION_PATCH}.${PRODUCT_VERSION_BUILD}")
 
+set(QT_PATH_PREFIX "C:/Qt/Qt5.15.17/5.15.17/msvc2019")#QT_5.15.2_OUT_nonD3D")#QT_5.15_2_OUT_X86_FULL")#QT_5.15_OUT")#F:/Github/QtStatic/QT_5.15.1_OUT")
+
+set(Qt5_DIR "${QT_PATH_PREFIX}/lib/cmake/Qt5")
+
 # Find Qt6
-find_package(Qt6 REQUIRED COMPONENTS Widgets Network Core SerialPort)
+find_package(Qt5 REQUIRED COMPONENTS Widgets Network Core SerialPort)
 
 set(SDK_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../client_lib/include")
 
@@ -36,7 +46,7 @@ set(SOURCES
     sdkloader.cpp
 )
 
-qt6_add_executable(MPlcDebugTool
+add_executable(MPlcDebugTool
     ${SOURCES}
     mainwindow.ui
 )
@@ -75,10 +85,10 @@ target_compile_definitions(MPlcDebugTool PRIVATE
 # ============================================================
 target_link_libraries(MPlcDebugTool
     PRIVATE
-    Qt6::Core
-    Qt6::Widgets
-    Qt6::Network
-    Qt6::SerialPort
+    Qt5::Core
+    Qt5::Widgets
+    Qt5::Network
+    Qt5::SerialPort
 )
 
 if(WIN32)

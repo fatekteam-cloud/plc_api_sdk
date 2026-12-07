@@ -1,3 +1,7 @@
+if (MSVC)
+    add_compile_options(/utf-8)
+endif()
+
 # Unit Tests
 project(tests LANGUAGES C)
 

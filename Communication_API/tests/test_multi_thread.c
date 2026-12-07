@@ -1,4 +1,4 @@
-/**
+﻿/**
  * @file test_multi_thread.c
  * @brief Multi-threading test for M-PLC SDK
  * 

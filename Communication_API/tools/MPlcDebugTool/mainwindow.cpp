@@ -55,7 +55,7 @@ MainWindow::MainWindow(QWidget *parent)
     }
 
     // Initialize results table
-    m_resultsHeaders = {"Address", "Type", "Value", "Status"};
+    m_resultsHeaders = QStringList{"Address", "Type", "Value", "Status"};
 
     if (ui->twRegResults) {
         ui->twRegResults->setColumnCount(4);

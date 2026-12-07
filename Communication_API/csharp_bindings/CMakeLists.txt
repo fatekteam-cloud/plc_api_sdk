@@ -1,0 +1,170 @@
+# ============================================================================
+# C# Bindings (MPlcSDK.dll)
+#
+# This module is driven by the .NET SDK, not by a C/C++ compiler, so there is
+# nothing to compile with MSVC here. CMake is only used to:
+#   * hook `dotnet build` into the normal configure/build/install pipeline
+#   * pass FATEK_PROTOCOL and the native DLL location down to MSBuild
+#   * place the managed assembly next to the native DLLs it P/Invokes
+#
+# Works both ways:
+#   * added via add_subdirectory() from the root Communication_API project
+#   * configured standalone:  cmake -S csharp_bindings -B build
+# ============================================================================
+cmake_minimum_required(VERSION 3.16)
+
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+    project(csharp_bindings VERSION 1.2.0 LANGUAGES C)
+    # The root project declares this option; standalone builds need their own.
+    option(INSTALL_LIBRARY_SOURCES "Install library source code with the SDK" ON)
+    set(CMAKE_C_STANDARD 11)
+    set(CMAKE_C_STANDARD_REQUIRED ON)
+    set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+
+    # Mirror the root project's output layout. Without these, the Visual Studio
+    # generator puts the .dll in <target>/<Config>/ but expects the import
+    # library (.lib) elsewhere, so the DLL's import library never lands and any
+    # consumer fails with LNK1181.
+    set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+    set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE ${CMAKE_BINARY_DIR}/bin)
+    set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+    set(CMAKE_LIBRARY_OUTPUT_DIRECTORY_RELEASE ${CMAKE_BINARY_DIR}/bin)
+    set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
+    set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY_RELEASE ${CMAKE_BINARY_DIR}/lib)
+
+    # Standalone builds have no root project to declare FATEK_PROTOCOL, and no
+    # root project to build the native DLLs, so do both here.
+    if(NOT DEFINED FATEK_PROTOCOL OR FATEK_PROTOCOL STREQUAL "")
+        set(FATEK_PROTOCOL "BINARY" CACHE STRING
+            "Which protocol to build: BINARY, ASCII, or COMBINED")
+        set_property(CACHE FATEK_PROTOCOL PROPERTY STRINGS BINARY ASCII COMBINED)
+        message(STATUS "csharp_bindings standalone build: defaulting FATEK_PROTOCOL to BINARY")
+    endif()
+    string(TOUPPER "${FATEK_PROTOCOL}" FATEK_PROTOCOL)
+
+    if(FATEK_PROTOCOL STREQUAL "BINARY")
+        add_compile_definitions(FATEK_BUILD_BINARY=1)
+    elseif(FATEK_PROTOCOL STREQUAL "ASCII")
+        add_compile_definitions(FATEK_BUILD_ASCII=1)
+    elseif(FATEK_PROTOCOL STREQUAL "COMBINED")
+        add_compile_definitions(FATEK_BUILD_BINARY=1 FATEK_BUILD_ASCII=1 FATEK_BUILD_COMBINED=1)
+    endif()
+
+    if(FATEK_PROTOCOL STREQUAL "BINARY" OR FATEK_PROTOCOL STREQUAL "COMBINED")
+        add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../packet_maker
+                         ${CMAKE_CURRENT_BINARY_DIR}/packet_maker)
+    endif()
+    if(FATEK_PROTOCOL STREQUAL "ASCII" OR FATEK_PROTOCOL STREQUAL "COMBINED")
+        add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../ascii_protocol
+                         ${CMAKE_CURRENT_BINARY_DIR}/ascii_protocol)
+    endif()
+    add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../client_lib
+                     ${CMAKE_CURRENT_BINARY_DIR}/client_lib)
+else()
+    if(NOT DEFINED FATEK_PROTOCOL OR FATEK_PROTOCOL STREQUAL "")
+        message(FATAL_ERROR "FATEK_PROTOCOL is not set (expected BINARY, ASCII or COMBINED).")
+    endif()
+    string(TOUPPER "${FATEK_PROTOCOL}" FATEK_PROTOCOL)
+endif()
+
+# ============================================================================
+# Locate the .NET SDK
+# ============================================================================
+find_program(DOTNET_EXECUTABLE NAMES dotnet
+    DOC "The .NET SDK CLI used to build the C# bindings")
+if(NOT DOTNET_EXECUTABLE)
+    message(WARNING
+        "dotnet was not found on PATH. The C# bindings will NOT be built.\n"
+        "Install the .NET SDK (https://dotnet.microsoft.com/download) and "
+        "re-run CMake, or configure with -DBUILD_CSHARP_BINDINGS=OFF.")
+    return()
+endif()
+message(STATUS "csharp_bindings: using dotnet at ${DOTNET_EXECUTABLE}")
+
+# ============================================================================
+# Collect the native DLLs the managed assembly P/Invokes
+# ============================================================================
+# MPlcClient.cs declares  [DllImport("client_lib.dll")], so client_lib must sit
+# next to MPlcSDK.dll at runtime. packet_maker / ascii_protocol are loaded
+# transitively by client_lib depending on FATEK_PROTOCOL.
+set(CSHARP_NATIVE_DLLS $<TARGET_FILE:client_lib>)
+if(FATEK_PROTOCOL STREQUAL "BINARY" OR FATEK_PROTOCOL STREQUAL "COMBINED")
+    list(APPEND CSHARP_NATIVE_DLLS $<TARGET_FILE:packet_maker>)
+endif()
+if(FATEK_PROTOCOL STREQUAL "ASCII" OR FATEK_PROTOCOL STREQUAL "COMBINED")
+    list(APPEND CSHARP_NATIVE_DLLS $<TARGET_FILE:ascii_protocol>)
+endif()
+
+# The .csproj copies DLLs from its own lib\ folder. Point it at the CMake build
+# tree instead of relying on a stale, manually-maintained lib\ directory.
+set(CSHARP_NATIVE_DLL_DIR ${CMAKE_CURRENT_BINARY_DIR}/native)
+
+add_custom_command(
+    OUTPUT ${CSHARP_NATIVE_DLL_DIR}/.stamp
+    COMMAND ${CMAKE_COMMAND} -E make_directory ${CSHARP_NATIVE_DLL_DIR}
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different ${CSHARP_NATIVE_DLLS} ${CSHARP_NATIVE_DLL_DIR}
+    COMMAND ${CMAKE_COMMAND} -E touch ${CSHARP_NATIVE_DLL_DIR}/.stamp
+    DEPENDS ${CSHARP_NATIVE_DLLS}
+    COMMENT "Staging native DLLs for the C# bindings"
+    VERBATIM
+)
+
+# ============================================================================
+# dotnet build
+# ============================================================================
+# MPlcSDK P/Invokes client_lib.dll, so the managed assembly's PlatformTarget
+# must match the native build's bitness. The .csproj defaults to x64; override
+# it here from the CMake target architecture (32-bit CMake pointer size => x86).
+if(CMAKE_SIZEOF_VOID_P EQUAL 8)
+    set(CSHARP_PLATFORM_TARGET x64)
+else()
+    set(CSHARP_PLATFORM_TARGET x86)
+endif()
+set(CSHARP_OUTPUT_DIR ${CMAKE_CURRENT_BINARY_DIR}/bin)
+
+add_custom_command(
+    OUTPUT ${CSHARP_OUTPUT_DIR}/MPlcSDK.dll
+    COMMAND ${DOTNET_EXECUTABLE} build ${CMAKE_CURRENT_SOURCE_DIR}/MPlcSDK.csproj
+            --configuration $<IF:$<CONFIG:Debug>,Debug,Release>
+            --output ${CSHARP_OUTPUT_DIR}
+            -p:FATEK_PROTOCOL=${FATEK_PROTOCOL}
+            -p:NativeDllDir=${CSHARP_NATIVE_DLL_DIR}
+            -p:PlatformTarget=${CSHARP_PLATFORM_TARGET}
+    DEPENDS ${CSHARP_NATIVE_DLL_DIR}/.stamp
+            ${CMAKE_CURRENT_SOURCE_DIR}/MPlcSDK.csproj
+            ${CMAKE_CURRENT_SOURCE_DIR}/MPlcClient.cs
+            ${CMAKE_CURRENT_SOURCE_DIR}/Program.cs
+    COMMENT "Building C# bindings (FATEK_PROTOCOL=${FATEK_PROTOCOL}, ${CSHARP_PLATFORM_TARGET})"
+    VERBATIM
+)
+
+add_custom_target(csharp_bindings ALL
+    DEPENDS ${CSHARP_OUTPUT_DIR}/MPlcSDK.dll
+)
+
+# ============================================================================
+# Install
+# ============================================================================
+# The managed assembly is placed under the SDK's bin\ next to the native DLLs,
+# which is exactly what a C# consumer needs at runtime.
+install(FILES
+    ${CSHARP_OUTPUT_DIR}/MPlcSDK.dll
+    ${CSHARP_OUTPUT_DIR}/MPlcSDK.runtimeconfig.json
+    DESTINATION bin
+    OPTIONAL
+)
+
+install(DIRECTORY ${CSHARP_NATIVE_DLL_DIR}/
+    DESTINATION bin
+    OPTIONAL
+    FILES_MATCHING PATTERN "*.dll"
+)
+
+# Ship the C# source so the SDK stays inspectable, mirroring INSTALL_LIBRARY_SOURCES.
+if(INSTALL_LIBRARY_SOURCES)
+    install(FILES
+        ${CMAKE_CURRENT_SOURCE_DIR}/MPlcClient.cs
+        ${CMAKE_CURRENT_SOURCE_DIR}/MPlcSDK.csproj
+        DESTINATION src/csharp_bindings
+    )
+endif()

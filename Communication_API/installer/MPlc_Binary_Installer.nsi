@@ -1,4 +1,4 @@
-;--------------------------------
+﻿;--------------------------------
 ; MPlc_Binary — Installer
 ; FATEK M Series / Binary protocol SDK
 ;--------------------------------
@@ -126,12 +126,12 @@ Section "Core SDK (Required)" SecCore
     File /nonfatal "${BUILD_DIR}\bin\mplc_interactive_test_CLI.exe"
     File "..\tools\MPlcDebugTool\bin\MPlcDebugTool.exe"
 
-    !define QT_PATH "C:\Qt\6.8.3\msvc2022_64\bin"
-    File "${QT_PATH}\Qt6Core.dll"
-    File "${QT_PATH}\Qt6Widgets.dll"
-    File "${QT_PATH}\Qt6Gui.dll"
-    File "${QT_PATH}\Qt6Network.dll"
-    File "${QT_PATH}\Qt6SerialPort.dll"
+    !define QT_PATH "C:\Qt\Qt5.15.17\5.15.17\msvc2019\bin"
+    File "${QT_PATH}\Qt5Core.dll"
+    File "${QT_PATH}\Qt5Widgets.dll"
+    File "${QT_PATH}\Qt5Gui.dll"
+    File "${QT_PATH}\Qt5Network.dll"
+    File "${QT_PATH}\Qt5SerialPort.dll"
 
     SetOutPath "$INSTDIR\MPLC_Debug_tools\platforms"
     File "${QT_PATH}\..\plugins\platforms\qwindows.dll"
@@ -199,17 +199,17 @@ Section "Core SDK (Required)" SecCore
     ; ========================================
     ; Documentation
     ; ========================================
-    SetOutPath "$INSTDIR\docs"
-    File "..\docs\build\html\*.html"
-    File "..\docs\build\html\*.js"
-    File /r "..\docs\build\html\_static"
-    File /r "..\docs\build\html\packet_maker"
-    File /r "..\docs\build\html\client_lib"
-    File /r "..\docs\build\html\cpp_wrapper"
-    File /r "..\docs\build\html\python_binding"
-    File /r "..\docs\build\html\csharp_binding"
-    File /r "..\docs\build\html\user_manual"
-    File /r "..\docs\build\html\ascii_protocol"
+    ; SetOutPath "$INSTDIR\docs"
+    ; File "..\docs\build\html\*.html"
+    ; File "..\docs\build\html\*.js"
+    ; File /r "..\docs\build\html\_static"
+    ; File /r "..\docs\build\html\packet_maker"
+    ; File /r "..\docs\build\html\client_lib"
+    ; File /r "..\docs\build\html\cpp_wrapper"
+    ; File /r "..\docs\build\html\python_binding"
+    ; File /r "..\docs\build\html\csharp_binding"
+    ; File /r "..\docs\build\html\user_manual"
+    ; File /r "..\docs\build\html\ascii_protocol"
 
     ; ========================================
     ; Registry

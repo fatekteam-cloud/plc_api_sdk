@@ -1,0 +1,181 @@
+{
+    "version": "2.0.0",
+    "options": {
+        "cwd": "${workspaceFolder}",
+        "shell": {
+            "executable": "powershell.exe",
+            "args": [
+                "-NoProfile",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-File"
+            ]
+        }
+    },
+    "tasks": [
+        {
+            "label": "CMake: clean + config + build + install (active file dir)",
+            "detail": "Runs the full pipeline on the CMakeLists.txt nearest to the active file. Default: x86 (Win32), Release.",
+            "type": "shell",
+            "command": "${workspaceFolder}/.vscode/scripts/cmake-active-dir.ps1",
+            "args": [
+                "-SourceDir",
+                "${fileDirname}",
+                "-Arch",
+                "${input:cmakeArch}",
+                "-Config",
+                "${input:cmakeConfig}",
+                "-FatekProtocol",
+                "${input:fatekProtocol}",
+                "-PythonBindings",
+                "${input:pythonBindings}"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "clear": true,
+                "focus": true
+            },
+            "problemMatcher": [
+                "$msCompile"
+            ]
+        },
+        {
+            "label": "CMake: config + build (active file dir, no clean)",
+            "detail": "Fast iteration: reuses the existing build directory.",
+            "type": "shell",
+            "command": "${workspaceFolder}/.vscode/scripts/cmake-active-dir.ps1",
+            "args": [
+                "-SourceDir",
+                "${fileDirname}",
+                "-Arch",
+                "${input:cmakeArch}",
+                "-Config",
+                "${input:cmakeConfig}",
+                "-FatekProtocol",
+                "${input:fatekProtocol}",
+                "-NoClean",
+                "-PythonBindings",
+                "${input:pythonBindings}"
+            ],
+            "group": "build",
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "clear": true,
+                "focus": true
+            },
+            "problemMatcher": [
+                "$msCompile"
+            ]
+        },
+        {
+            "label": "CMake: config only (active file dir)",
+            "detail": "Only (re)generates the build system, no compile.",
+            "type": "shell",
+            "command": "${workspaceFolder}/.vscode/scripts/cmake-active-dir.ps1",
+            "args": [
+                "-SourceDir",
+                "${fileDirname}",
+                "-Arch",
+                "${input:cmakeArch}",
+                "-Config",
+                "${input:cmakeConfig}",
+                "-FatekProtocol",
+                "${input:fatekProtocol}",
+                "-NoClean",
+                "-PythonBindings",
+                "${input:pythonBindings}",
+                "-NoBuild",
+                "-NoInstall"
+            ],
+            "group": "build",
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "clear": true
+            },
+            "problemMatcher": [
+                "$msCompile"
+            ]
+        },
+        {
+            "label": "CMake: clean only (active file dir)",
+            "detail": "Deletes <src>/build-<arch> for the active file's project.",
+            "type": "shell",
+            "command": "${workspaceFolder}/.vscode/scripts/cmake-active-dir.ps1",
+            "args": [
+                "-SourceDir",
+                "${fileDirname}",
+                "-Arch",
+                "${input:cmakeArch}",
+                "-Config",
+                "${input:cmakeConfig}",
+                "-FatekProtocol",
+                "${input:fatekProtocol}",
+                "-NoBuild",
+                "-PythonBindings",
+                "${input:pythonBindings}",
+                "-NoInstall"
+            ],
+            "group": "build",
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "clear": true
+            }
+        }
+    ],
+    "inputs": [
+        {
+            "id": "cmakeArch",
+            "type": "pickString",
+            "description": "Target architecture for the Visual Studio generator",
+            "options": [
+                "x86",
+                "x64",
+                "arm64"
+            ],
+            "default": "x86"
+        },
+        {
+            "id": "cmakeConfig",
+            "type": "pickString",
+            "description": "Build configuration",
+            "options": [
+                "Release",
+                "Debug",
+                "RelWithDebInfo",
+                "MinSizeRel"
+            ],
+            "default": "Release"
+        },
+        {
+            "id": "fatekProtocol",
+            "type": "pickString",
+            "description": "FATEK_PROTOCOL: which protocol stack to compile (empty = project default)",
+            "options": [
+                "BINARY",
+                "ASCII",
+                "COMBINED",
+                ""
+            ],
+            "default": "BINARY"
+        },
+        {
+            "id": "pythonBindings",
+            "type": "pickString",
+            "description": "Python bindings (pybind11): Auto disables them when arch and Python bitness differ",
+            "options": [
+                "Auto",
+                "ForceOn",
+                "Off"
+            ],
+            "default": "Auto"
+        }
+    ]
+}

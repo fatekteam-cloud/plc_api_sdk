@@ -41,11 +41,11 @@ set(PRODUCT_VERSION_BUILD 0)
 set(PRODUCT_VERSION_STRING "${PRODUCT_VERSION_MAJOR}.${PRODUCT_VERSION_MINOR}.${PRODUCT_VERSION_PATCH}.${PRODUCT_VERSION_BUILD}")
 
 # ==================== Configure Version Resources ====================
-configure_file(${CMAKE_CURRENT_SOURCE_DIR}/resources/client_lib_version.rc.in ${CMAKE_CURRENT_BINARY_DIR}/client_lib_version.rc @ONLY)
-configure_file(${CMAKE_CURRENT_SOURCE_DIR}/resources/ascii_protocol_version.rc.in ${CMAKE_CURRENT_BINARY_DIR}/ascii_protocol_version.rc @ONLY)
-configure_file(${CMAKE_CURRENT_SOURCE_DIR}/resources/packet_maker_version.rc.in ${CMAKE_CURRENT_BINARY_DIR}/packet_maker_version.rc @ONLY)
+# Library/extension modules generate their own .rc in their own binary dir
+# (client_lib, ascii_protocol, packet_maker, python_bindings), so that each
+# module owns its version resource and can be configured standalone.
+# Only the ones consumed by the root project's tests/tools are generated here.
 configure_file(${CMAKE_CURRENT_SOURCE_DIR}/resources/interactive_test_version.rc.in ${CMAKE_CURRENT_BINARY_DIR}/interactive_test_version.rc @ONLY)
-configure_file(${CMAKE_CURRENT_SOURCE_DIR}/resources/mplc_version.rc.in ${CMAKE_CURRENT_BINARY_DIR}/mplc_version.rc @ONLY)
 configure_file(${CMAKE_CURRENT_SOURCE_DIR}/resources/test_version.rc.in ${CMAKE_CURRENT_BINARY_DIR}/test_version.rc @ONLY)
 
 # ==================== Build Options ====================
@@ -53,11 +53,28 @@ option(BUILD_TESTS            "Build unit tests"             ON)
 option(BUILD_EXAMPLES         "Build example applications"   ON)
 option(BUILD_CPP_WRAPPER      "Build C++ wrapper"            ON)
 option(BUILD_PYTHON_BINDINGS  "Build Python bindings"        ON)
+option(BUILD_CSHARP_BINDINGS  "Build C# bindings (needs .NET SDK)" ON)
+# Declared here (not next to the install rules) so that subdirectories added
+# below can already see it. The install(DIRECTORY ...) block further down reads
+# the same cache entry.
+option(INSTALL_LIBRARY_SOURCES "Install library source code with the SDK" ON)
 
 # ==================== Global Settings ====================
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+
+# Source files are UTF-8 without BOM. On a Traditional Chinese (CP950) Windows,
+# MSVC otherwise decodes them as the ANSI code page and emits
+#   warning C4819: The file contains a character that cannot be represented
+#   in the current code page (950)
+# for every non-ASCII character (em dash, box drawing, check marks in comments
+# and log strings). /utf-8 tells MSVC both the source and execution charset are
+# UTF-8, which matches the files and fixes the warning. Verified: no source file
+# contains CP950-encoded (Big5) text, so this cannot corrupt existing strings.
+if(MSVC)
+    add_compile_options(/utf-8)
+endif()
 
 # Set runtime output directory for ALL executables and DLLs to same folder
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
@@ -100,6 +117,12 @@ if(BUILD_PYTHON_BINDINGS)
     add_subdirectory(python_bindings)
 endif()
 
+if(BUILD_CSHARP_BINDINGS)
+    # Needs the .NET SDK; csharp_bindings/CMakeLists.txt degrades to a warning
+    # (and skips the target) when `dotnet` is not on PATH.
+    add_subdirectory(csharp_bindings)
+endif()
+
 # ==================== Tests / Examples / Bindings ====================
 if(BUILD_TESTS)
     enable_testing()
@@ -126,6 +149,45 @@ if(FATEK_PROTOCOL STREQUAL "BINARY" OR FATEK_PROTOCOL STREQUAL "COMBINED")
 endif()
 if(FATEK_PROTOCOL STREQUAL "ASCII" OR FATEK_PROTOCOL STREQUAL "COMBINED")
     install(DIRECTORY ascii_protocol/include/ DESTINATION include)
+endif()
+
+# ==================== Install Library Source Code ====================
+# Ship the sources of every library that is actually built, so the SDK can be
+# read, debugged and rebuilt by the customer without a separate source drop.
+# Layout mirrors the repository, one folder per module:
+#   <prefix>/src/client_lib/{include,src}
+#   <prefix>/src/packet_maker/{include,src}
+#   <prefix>/src/ascii_protocol/{include,src}
+#   <prefix>/src/cpp_wrapper/{include,src}
+# Only the PUBLIC headers under include/ and the implementation under src/ are
+# copied; build artefacts, CMakeLists and the internal-only version .rc files
+# stay out.
+# NOTE: option(INSTALL_LIBRARY_SOURCES) is declared near the top of this file so
+# subdirectories (e.g. csharp_bindings) can use it during their own configure.
+
+if(INSTALL_LIBRARY_SOURCES)
+    # client_lib is always built (all three protocol modes).
+    install(DIRECTORY client_lib/include/ DESTINATION src/client_lib/include)
+    install(DIRECTORY client_lib/src/     DESTINATION src/client_lib/src
+            FILES_MATCHING PATTERN "*.c" PATTERN "*.h")
+
+    if(FATEK_PROTOCOL STREQUAL "BINARY" OR FATEK_PROTOCOL STREQUAL "COMBINED")
+        install(DIRECTORY packet_maker/include/ DESTINATION src/packet_maker/include)
+        install(DIRECTORY packet_maker/src/     DESTINATION src/packet_maker/src
+                FILES_MATCHING PATTERN "*.c" PATTERN "*.h")
+    endif()
+
+    if(FATEK_PROTOCOL STREQUAL "ASCII" OR FATEK_PROTOCOL STREQUAL "COMBINED")
+        install(DIRECTORY ascii_protocol/include/ DESTINATION src/ascii_protocol/include)
+        install(DIRECTORY ascii_protocol/src/     DESTINATION src/ascii_protocol/src
+                FILES_MATCHING PATTERN "*.c" PATTERN "*.h")
+    endif()
+
+    if(BUILD_CPP_WRAPPER)
+        install(DIRECTORY cpp_wrapper/include/ DESTINATION src/cpp_wrapper/include)
+        install(DIRECTORY cpp_wrapper/src/     DESTINATION src/cpp_wrapper/src
+                FILES_MATCHING PATTERN "*.cpp" PATTERN "*.hpp")
+    endif()
 endif()
 
 

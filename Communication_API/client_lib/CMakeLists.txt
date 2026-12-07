@@ -7,7 +7,60 @@
 #   COMBINED — link against both
 # ============================================================================
 
+cmake_minimum_required(VERSION 3.16)
+
 project(client_lib VERSION 1.2.0 LANGUAGES C)
+
+# ============================================================================
+# Protocol selection
+# ============================================================================
+# Normally set by the root CMakeLists (CACHE STRING, BINARY/ASCII/COMBINED).
+# When this directory is configured standalone, default it to BINARY so the
+# module can be built on its own.
+if(NOT DEFINED FATEK_PROTOCOL OR FATEK_PROTOCOL STREQUAL "")
+    set(FATEK_PROTOCOL "BINARY" CACHE STRING
+        "Which protocol to build: BINARY, ASCII, or COMBINED")
+    set_property(CACHE FATEK_PROTOCOL PROPERTY STRINGS BINARY ASCII COMBINED)
+    if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+        message(STATUS "client_lib standalone build: defaulting FATEK_PROTOCOL to BINARY")
+    endif()
+endif()
+string(TOUPPER "${FATEK_PROTOCOL}" FATEK_PROTOCOL)
+
+# Standalone builds must locate the protocol library themselves.
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+    set(CMAKE_C_STANDARD 11)
+    set(CMAKE_C_STANDARD_REQUIRED ON)
+    set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+    # Keep .dll in bin/ and .lib in lib/, matching the root project's layout.
+    # Without an explicit ARCHIVE_OUTPUT_DIRECTORY the Visual Studio generator
+    # places the import library inconsistently with what consumers look for.
+    set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+    set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE ${CMAKE_BINARY_DIR}/bin)
+    set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+    set(CMAKE_LIBRARY_OUTPUT_DIRECTORY_RELEASE ${CMAKE_BINARY_DIR}/bin)
+    set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
+    set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY_RELEASE ${CMAKE_BINARY_DIR}/lib)
+    # plc_client.h hard-errors unless one of the FATEK_BUILD_* macros is set.
+    # The root project supplies these globally; standalone builds must do it
+    # themselves. The INTERFACE definitions further down only reach consumers,
+    # not client_lib's own compilation.
+    if(FATEK_PROTOCOL STREQUAL "BINARY")
+        add_compile_definitions(FATEK_BUILD_BINARY=1)
+    elseif(FATEK_PROTOCOL STREQUAL "ASCII")
+        add_compile_definitions(FATEK_BUILD_ASCII=1)
+    elseif(FATEK_PROTOCOL STREQUAL "COMBINED")
+        add_compile_definitions(FATEK_BUILD_BINARY=1 FATEK_BUILD_ASCII=1 FATEK_BUILD_COMBINED=1)
+    endif()
+    if(FATEK_PROTOCOL STREQUAL "BINARY" OR FATEK_PROTOCOL STREQUAL "COMBINED")
+        add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../packet_maker
+                         ${CMAKE_CURRENT_BINARY_DIR}/packet_maker)
+    endif()
+    if(FATEK_PROTOCOL STREQUAL "ASCII" OR FATEK_PROTOCOL STREQUAL "COMBINED")
+        add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../ascii_protocol
+                         ${CMAKE_CURRENT_BINARY_DIR}/ascii_protocol)
+    endif()
+endif()
 
 find_package(Threads REQUIRED)
 
@@ -26,9 +79,34 @@ set(CLIENT_HEADERS
     src/serial_transport.h
 )
 
-# Add version resource for Windows
+# ==================== Version Resource (Windows) ====================
+# Generate the .rc here, in this module's own binary dir, so that this
+# library owns its version resource and can be built standalone.
+# (Do NOT reference ${CMAKE_BINARY_DIR} here: that is the TOP-LEVEL build
+#  directory and the file would only exist when built from the root project.)
 if(WIN32)
-    list(APPEND CLIENT_SOURCES ${CMAKE_BINARY_DIR}/client_lib_version.rc)
+    # Fallback: when built standalone, PRODUCT_VERSION_* is not defined by the
+    # top-level project, so derive it from this project's own version.
+    if(NOT DEFINED PRODUCT_VERSION_MAJOR)
+        set(PRODUCT_VERSION_MAJOR ${PROJECT_VERSION_MAJOR})
+        set(PRODUCT_VERSION_MINOR ${PROJECT_VERSION_MINOR})
+        set(PRODUCT_VERSION_PATCH ${PROJECT_VERSION_PATCH})
+    endif()
+    if(NOT DEFINED PRODUCT_VERSION_BUILD)
+        set(PRODUCT_VERSION_BUILD 0)
+    endif()
+    if(NOT DEFINED PRODUCT_VERSION_STRING)
+        set(PRODUCT_VERSION_STRING
+            "${PRODUCT_VERSION_MAJOR}.${PRODUCT_VERSION_MINOR}.${PRODUCT_VERSION_PATCH}.${PRODUCT_VERSION_BUILD}")
+    endif()
+
+    set(CLIENT_LIB_RC ${CMAKE_CURRENT_BINARY_DIR}/client_lib_version.rc)
+    configure_file(
+        ${CMAKE_CURRENT_SOURCE_DIR}/../resources/client_lib_version.rc.in
+        ${CLIENT_LIB_RC}
+        @ONLY
+    )
+    list(APPEND CLIENT_SOURCES ${CLIENT_LIB_RC})
 endif()
 
 # ============================================================================

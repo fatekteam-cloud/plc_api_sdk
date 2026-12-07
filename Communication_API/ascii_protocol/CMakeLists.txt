@@ -20,9 +20,34 @@ set(HEADERS
     include/fatek_ascii_protocol.h
 )
 
-# Add version resource for Windows
+# ==================== Version Resource (Windows) ====================
+# Generate the .rc here, in this module's own binary dir, so that this
+# library owns its version resource and can be built standalone.
+# (Do NOT reference ${CMAKE_BINARY_DIR} here: that is the TOP-LEVEL build
+#  directory and the file would only exist when built from the root project.)
 if(WIN32)
-    list(APPEND SOURCES ${CMAKE_BINARY_DIR}/ascii_protocol_version.rc)
+    # Fallback: when built standalone, PRODUCT_VERSION_* is not defined by the
+    # top-level project, so derive it from this project's own version.
+    if(NOT DEFINED PRODUCT_VERSION_MAJOR)
+        set(PRODUCT_VERSION_MAJOR ${PROJECT_VERSION_MAJOR})
+        set(PRODUCT_VERSION_MINOR ${PROJECT_VERSION_MINOR})
+        set(PRODUCT_VERSION_PATCH ${PROJECT_VERSION_PATCH})
+    endif()
+    if(NOT DEFINED PRODUCT_VERSION_BUILD)
+        set(PRODUCT_VERSION_BUILD 0)
+    endif()
+    if(NOT DEFINED PRODUCT_VERSION_STRING)
+        set(PRODUCT_VERSION_STRING
+            "${PRODUCT_VERSION_MAJOR}.${PRODUCT_VERSION_MINOR}.${PRODUCT_VERSION_PATCH}.${PRODUCT_VERSION_BUILD}")
+    endif()
+
+    set(ASCII_PROTOCOL_RC ${CMAKE_CURRENT_BINARY_DIR}/ascii_protocol_version.rc)
+    configure_file(
+        ${CMAKE_CURRENT_SOURCE_DIR}/../resources/ascii_protocol_version.rc.in
+        ${ASCII_PROTOCOL_RC}
+        @ONLY
+    )
+    list(APPEND SOURCES ${ASCII_PROTOCOL_RC})
 endif()
 
 # Create both static and shared libraries

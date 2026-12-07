@@ -5,7 +5,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>disable</ImplicitUsings>
     <Nullable>disable</Nullable>
-    <PlatformTarget>x64</PlatformTarget>
+    <PlatformTarget Condition="'$(PlatformTarget)' == ''">x64</PlatformTarget>
 
     <!-- Version Information -->
     <Version>1.2.0</Version>
@@ -33,6 +33,10 @@
   </PropertyGroup>
   <PropertyGroup>
   <FATEK_PROTOCOL Condition="'$(FATEK_PROTOCOL)' == ''">BINARY</FATEK_PROTOCOL>
+  <!-- Directory holding the native client_lib/packet_maker/ascii_protocol DLLs.
+       Defaults to the checked-in lib\ folder when building with `dotnet build`
+       directly; CMake passes an explicit path via -p:NativeDllDir=... -->
+  <NativeDllDir Condition="'$(NativeDllDir)' == ''">lib</NativeDllDir>
   </PropertyGroup>
 
 <PropertyGroup Condition="'$(FATEK_PROTOCOL)' == 'BINARY'">
@@ -57,17 +61,17 @@
     <DebugType>none</DebugType>
   </PropertyGroup>
   <Target Name="CopyDlls" AfterTargets="Build">
-    <Copy SourceFiles="lib\client_lib.dll"  
+    <Copy SourceFiles="$(NativeDllDir)\client_lib.dll"
           DestinationFolder="$(OutputPath)"
           ContinueOnError="true" />
 
     <Copy Condition="'$(FATEK_PROTOCOL)' == 'BINARY' OR '$(FATEK_PROTOCOL)' == 'COMBINED'"
-          SourceFiles="lib\packet_maker.dll"
+          SourceFiles="$(NativeDllDir)\packet_maker.dll"
           DestinationFolder="$(OutputPath)"
           ContinueOnError="true" />
 
     <Copy Condition="'$(FATEK_PROTOCOL)' == 'ASCII' OR '$(FATEK_PROTOCOL)' == 'COMBINED'"
-          SourceFiles="lib\ascii_protocol.dll"
+          SourceFiles="$(NativeDllDir)\ascii_protocol.dll"
           DestinationFolder="$(OutputPath)"
           ContinueOnError="true" />
   </Target>
