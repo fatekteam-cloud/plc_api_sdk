@@ -4,7 +4,9 @@
 # Build mode is controlled by FATEK_PROTOCOL (set by the root CMakeLists).
 #   BINARY   — link against packet_maker only
 #   ASCII    — link against ascii_protocol only
-#   COMBINED — link against both
+#
+# Each mode compiles exactly one protocol back end (src/plc_client_binary.c or
+# src/plc_client_ascii.c) next to the protocol-independent src/plc_client.c.
 # ============================================================================
 
 cmake_minimum_required(VERSION 3.16)
@@ -14,16 +16,26 @@ project(client_lib VERSION 1.3.0 LANGUAGES C)
 # ============================================================================
 # Protocol selection
 # ============================================================================
-# Normally set by the root CMakeLists (CACHE STRING, BINARY/ASCII/COMBINED).
-# When this directory is configured standalone, default it to BINARY so the
-# module can be built on its own.
+# Normally set by the root CMakeLists (CACHE STRING, BINARY/ASCII).
+# When this directory is configured standalone we have to guess. The installed
+# SDK ships only ONE protocol module next to this directory (src/packet_maker
+# or src/ascii_protocol), so detect that first: guessing "BINARY" blindly would
+# make an ASCII SDK source drop fail with "packet_maker is not an existing
+# directory".
 if(NOT DEFINED FATEK_PROTOCOL OR FATEK_PROTOCOL STREQUAL "")
-    set(FATEK_PROTOCOL "BINARY" CACHE STRING
-        "Which protocol to build: BINARY, ASCII, or COMBINED")
-    set_property(CACHE FATEK_PROTOCOL PROPERTY STRINGS BINARY ASCII COMBINED)
-    if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
-        message(STATUS "client_lib standalone build: defaulting FATEK_PROTOCOL to BINARY")
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../ascii_protocol/CMakeLists.txt" AND
+       NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../packet_maker/CMakeLists.txt")
+        set(_mplc_default_protocol "ASCII")
+    else()
+        set(_mplc_default_protocol "BINARY")
     endif()
+    set(FATEK_PROTOCOL "${_mplc_default_protocol}" CACHE STRING
+        "Which protocol to build: BINARY or ASCII")
+    set_property(CACHE FATEK_PROTOCOL PROPERTY STRINGS BINARY ASCII)
+    if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+        message(STATUS "client_lib standalone build: defaulting FATEK_PROTOCOL to ${FATEK_PROTOCOL}")
+    endif()
+    unset(_mplc_default_protocol)
 endif()
 string(TOUPPER "${FATEK_PROTOCOL}" FATEK_PROTOCOL)
 
@@ -54,14 +66,44 @@ if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
         add_compile_definitions(FATEK_BUILD_BINARY=1)
     elseif(FATEK_PROTOCOL STREQUAL "ASCII")
         add_compile_definitions(FATEK_BUILD_ASCII=1)
-    elseif(FATEK_PROTOCOL STREQUAL "COMBINED")
-        add_compile_definitions(FATEK_BUILD_BINARY=1 FATEK_BUILD_ASCII=1 FATEK_BUILD_COMBINED=1)
     endif()
-    if(FATEK_PROTOCOL STREQUAL "BINARY" OR FATEK_PROTOCOL STREQUAL "COMBINED")
+    # Human-readable presence of each protocol module, for the error messages
+    # below ("present" / "missing").
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../packet_maker/CMakeLists.txt")
+        set(_mplc_binary_state "present")
+    else()
+        set(_mplc_binary_state "missing")
+    endif()
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../ascii_protocol/CMakeLists.txt")
+        set(_mplc_ascii_state "present")
+    else()
+        set(_mplc_ascii_state "missing")
+    endif()
+
+    # Verify the requested protocol module is actually present before adding it.
+    # In an installed SDK tree only ONE of the two exists, so a mismatched
+    # -DFATEK_PROTOCOL would otherwise surface as the cryptic
+    # "add_subdirectory given source ... which is not an existing directory".
+    if(FATEK_PROTOCOL STREQUAL "BINARY")
+        if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../packet_maker/CMakeLists.txt")
+            message(FATAL_ERROR
+                "FATEK_PROTOCOL=BINARY but packet_maker was not found at "
+                "'${CMAKE_CURRENT_SOURCE_DIR}/../packet_maker'.\n"
+                "This source tree looks like an ASCII SDK "
+                "(../ascii_protocol ${_mplc_ascii_state}).\n"
+                "Configure with -DFATEK_PROTOCOL=ASCII, or use the Binary SDK tree.")
+        endif()
         add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../packet_maker
                          ${CMAKE_CURRENT_BINARY_DIR}/packet_maker)
-    endif()
-    if(FATEK_PROTOCOL STREQUAL "ASCII" OR FATEK_PROTOCOL STREQUAL "COMBINED")
+    elseif(FATEK_PROTOCOL STREQUAL "ASCII")
+        if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../ascii_protocol/CMakeLists.txt")
+            message(FATAL_ERROR
+                "FATEK_PROTOCOL=ASCII but ascii_protocol was not found at "
+                "'${CMAKE_CURRENT_SOURCE_DIR}/../ascii_protocol'.\n"
+                "This source tree looks like a Binary SDK "
+                "(../packet_maker ${_mplc_binary_state}).\n"
+                "Configure with -DFATEK_PROTOCOL=BINARY, or use the ASCII SDK tree.")
+        endif()
         add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../ascii_protocol
                          ${CMAKE_CURRENT_BINARY_DIR}/ascii_protocol)
     endif()
@@ -70,7 +112,11 @@ endif()
 find_package(Threads REQUIRED)
 
 # ============================================================================
-# Source files (same in every build mode)
+# Source files
+#
+# plc_client.c is the protocol-independent layer. The back end is picked by
+# FATEK_PROTOCOL so that a Binary build never compiles a line of ASCII code
+# (and vice versa) — the two implementations share no symbols.
 # ============================================================================
 set(CLIENT_SOURCES
     src/plc_client.c
@@ -78,8 +124,17 @@ set(CLIENT_SOURCES
     src/serial_transport.c
 )
 
+if(FATEK_PROTOCOL STREQUAL "BINARY")
+    list(APPEND CLIENT_SOURCES src/plc_client_binary.c)
+elseif(FATEK_PROTOCOL STREQUAL "ASCII")
+    list(APPEND CLIENT_SOURCES src/plc_client_ascii.c)
+else()
+    message(FATAL_ERROR "client_lib: FATEK_PROTOCOL must be BINARY or ASCII, got '${FATEK_PROTOCOL}'")
+endif()
+
 set(CLIENT_HEADERS
     include/plc_client.h
+    src/plc_client_internal.h
     src/tcp_transport.h
     src/serial_transport.h
 )
@@ -141,7 +196,7 @@ target_include_directories(client_lib        PRIVATE src)
 target_include_directories(client_lib_static PRIVATE src)
 
 # Pull in ASCII protocol headers only when the ASCII code is actually compiled
-if(FATEK_PROTOCOL STREQUAL "ASCII" OR FATEK_PROTOCOL STREQUAL "COMBINED")
+if(FATEK_PROTOCOL STREQUAL "ASCII")
     target_include_directories(client_lib
         PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../ascii_protocol/include)
     target_include_directories(client_lib_static
@@ -157,9 +212,6 @@ if(FATEK_PROTOCOL STREQUAL "BINARY")
 elseif(FATEK_PROTOCOL STREQUAL "ASCII")
     set(PROTOCOL_LIB_SHARED  ascii_protocol)
     set(PROTOCOL_LIB_STATIC  ascii_protocol_static)
-elseif(FATEK_PROTOCOL STREQUAL "COMBINED")
-    set(PROTOCOL_LIB_SHARED  packet_maker ascii_protocol)
-    set(PROTOCOL_LIB_STATIC  packet_maker_static ascii_protocol_static)
 else()
     message(FATAL_ERROR "Unknown FATEK_PROTOCOL: ${FATEK_PROTOCOL}")
 endif()

@@ -266,6 +266,31 @@ Write-Info "cmake          : $($cmakeExe.Source)"
 $srcDir = Resolve-CMakeSourceDir $SourceDir
 Write-Info "source dir     : $srcDir"
 
+# ------------------------------------------------- protocol / tree sanity ---
+# An installed SDK ships exactly ONE protocol module beside client_lib:
+#   src/packet_maker   (BINARY)   or   src/ascii_protocol   (ASCII)
+# Asking for the other protocol against such a tree would fail deep inside
+# CMake with "add_subdirectory ... which is not an existing directory".
+# Catch it here, while we can still name the mistake.
+if (-not [string]::IsNullOrWhiteSpace($FatekProtocol)) {
+    $siblingDir  = Split-Path -Parent $srcDir
+    $hasPacket   = Test-Path -LiteralPath (Join-Path $siblingDir 'packet_maker\CMakeLists.txt')
+    $hasAscii    = Test-Path -LiteralPath (Join-Path $siblingDir 'ascii_protocol\CMakeLists.txt')
+
+    if ($FatekProtocol -eq 'BINARY' -and $hasAscii -and -not $hasPacket) {
+        Write-Err "This source tree is an ASCII SDK (has ascii_protocol, no packet_maker):"
+        Write-Err "  $siblingDir"
+        Write-Err "Re-run with -FatekProtocol ASCII, or point -SourceDir at the Binary SDK tree."
+        exit 1
+    }
+    if ($FatekProtocol -eq 'ASCII' -and $hasPacket -and -not $hasAscii) {
+        Write-Err "This source tree is a BINARY SDK (has packet_maker, no ascii_protocol):"
+        Write-Err "  $siblingDir"
+        Write-Err "Re-run with -FatekProtocol BINARY, or point -SourceDir at the ASCII SDK tree."
+        exit 1
+    }
+}
+
 if ([string]::IsNullOrWhiteSpace($Generator)) {
     $Generator = Resolve-VSGenerator
 }

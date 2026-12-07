@@ -71,14 +71,13 @@ target_include_directories(MPlcDebugTool PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/../../ascii_protocol/include
 )
 
-# The debug tool is protocol-agnostic at compile time — it discovers
-# which protocol DLL is present at runtime. But plc_client.h requires
-# one of FATEK_BUILD_* to be defined, so we define COMBINED here.
+# The debug tool is protocol-agnostic at runtime — it discovers which
+# protocol DLL is present and calls it through function pointers. plc_client.h
+# still requires one FATEK_BUILD_* macro to be defined, so pick BINARY. Either
+# choice yields the same struct layouts (no protocol field), which is what
+# matters for the pointers it passes across the DLL boundary.
 target_compile_definitions(MPlcDebugTool PRIVATE
     FATEK_BUILD_BINARY=1
-    FATEK_BUILD_ASCII=1
-    FATEK_BUILD_COMBINED=1
-    FATEK_HAS_BOTH_PROTOCOLS=1
 )
 # ============================================================
 # Link ONLY Qt. No SDK libs.

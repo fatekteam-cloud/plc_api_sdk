@@ -7,7 +7,7 @@ project(mplc_bindings VERSION 1.3.0 LANGUAGES CXX)
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
     set(CMAKE_POSITION_INDEPENDENT_CODE ON)
     set(FATEK_PROTOCOL "BINARY" CACHE STRING
-        "Which protocol to build: BINARY, ASCII, or COMBINED")
+        "Which protocol to build: BINARY or ASCII")
     string(TOUPPER "${FATEK_PROTOCOL}" FATEK_PROTOCOL)
     # client_lib's header hard-errors without one of the FATEK_BUILD_* macros.
     # The root project sets these globally; here we must do it before adding
@@ -16,14 +16,12 @@ if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
         add_compile_definitions(FATEK_BUILD_BINARY=1)
     elseif(FATEK_PROTOCOL STREQUAL "ASCII")
         add_compile_definitions(FATEK_BUILD_ASCII=1)
-    elseif(FATEK_PROTOCOL STREQUAL "COMBINED")
-        add_compile_definitions(FATEK_BUILD_BINARY=1 FATEK_BUILD_ASCII=1 FATEK_BUILD_COMBINED=1)
     endif()
-    if(FATEK_PROTOCOL STREQUAL "BINARY" OR FATEK_PROTOCOL STREQUAL "COMBINED")
+    if(FATEK_PROTOCOL STREQUAL "BINARY")
         add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../packet_maker
                          ${CMAKE_CURRENT_BINARY_DIR}/packet_maker)
     endif()
-    if(FATEK_PROTOCOL STREQUAL "ASCII" OR FATEK_PROTOCOL STREQUAL "COMBINED")
+    if(FATEK_PROTOCOL STREQUAL "ASCII")
         add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../ascii_protocol
                          ${CMAKE_CURRENT_BINARY_DIR}/ascii_protocol)
     endif()

@@ -31,8 +31,8 @@ if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
 
     if(NOT DEFINED FATEK_PROTOCOL OR FATEK_PROTOCOL STREQUAL "")
         set(FATEK_PROTOCOL "BINARY" CACHE STRING
-            "Which protocol to build: BINARY, ASCII, or COMBINED")
-        set_property(CACHE FATEK_PROTOCOL PROPERTY STRINGS BINARY ASCII COMBINED)
+            "Which protocol to build: BINARY or ASCII")
+        set_property(CACHE FATEK_PROTOCOL PROPERTY STRINGS BINARY ASCII)
         message(STATUS "cpp_wrapper standalone build: defaulting FATEK_PROTOCOL to BINARY")
     endif()
     string(TOUPPER "${FATEK_PROTOCOL}" FATEK_PROTOCOL)
@@ -41,15 +41,13 @@ if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
         add_compile_definitions(FATEK_BUILD_BINARY=1)
     elseif(FATEK_PROTOCOL STREQUAL "ASCII")
         add_compile_definitions(FATEK_BUILD_ASCII=1)
-    elseif(FATEK_PROTOCOL STREQUAL "COMBINED")
-        add_compile_definitions(FATEK_BUILD_BINARY=1 FATEK_BUILD_ASCII=1 FATEK_BUILD_COMBINED=1)
     endif()
 
-    if(FATEK_PROTOCOL STREQUAL "BINARY" OR FATEK_PROTOCOL STREQUAL "COMBINED")
+    if(FATEK_PROTOCOL STREQUAL "BINARY")
         add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../packet_maker
                          ${CMAKE_CURRENT_BINARY_DIR}/packet_maker)
     endif()
-    if(FATEK_PROTOCOL STREQUAL "ASCII" OR FATEK_PROTOCOL STREQUAL "COMBINED")
+    if(FATEK_PROTOCOL STREQUAL "ASCII")
         add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../ascii_protocol
                          ${CMAKE_CURRENT_BINARY_DIR}/ascii_protocol)
     endif()
@@ -83,7 +81,7 @@ if(WIN32)
 endif()
 
 # Only add the ASCII include path if ASCII is being built
-if(FATEK_PROTOCOL STREQUAL "ASCII" OR FATEK_PROTOCOL STREQUAL "COMBINED")
+if(FATEK_PROTOCOL STREQUAL "ASCII")
     target_include_directories(cpp_wrapper
         PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../ascii_protocol/include)
 endif()
@@ -97,12 +95,6 @@ if(FATEK_PROTOCOL STREQUAL "BINARY")
 elseif(FATEK_PROTOCOL STREQUAL "ASCII")
     target_link_libraries(cpp_wrapper
         client_lib
-        ascii_protocol
-        Threads::Threads)
-elseif(FATEK_PROTOCOL STREQUAL "COMBINED")
-    target_link_libraries(cpp_wrapper
-        client_lib
-        packet_maker
         ascii_protocol
         Threads::Threads)
 else()

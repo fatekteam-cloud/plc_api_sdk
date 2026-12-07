@@ -3,8 +3,8 @@ project(Communication_API VERSION 1.3.0 LANGUAGES C CXX)
 
 # ==================== Protocol Selection ====================
 set(FATEK_PROTOCOL "BINARY" CACHE STRING
-    "Which protocol to build: BINARY, ASCII, or COMBINED")
-set_property(CACHE FATEK_PROTOCOL PROPERTY STRINGS BINARY ASCII COMBINED)
+    "Which protocol to build: BINARY or ASCII")
+set_property(CACHE FATEK_PROTOCOL PROPERTY STRINGS BINARY ASCII)
 
 string(TOUPPER "${FATEK_PROTOCOL}" FATEK_PROTOCOL)
 
@@ -16,15 +16,9 @@ elseif(FATEK_PROTOCOL STREQUAL "ASCII")
     add_compile_definitions(FATEK_BUILD_ASCII=1)
     set(FATEK_BUILD_NAME "ASCII (FBs Series)")
     set(FATEK_INSTALL_DIR_NAME "MPlcSDK_ASCII")
-elseif(FATEK_PROTOCOL STREQUAL "COMBINED")
-    add_compile_definitions(FATEK_BUILD_BINARY=1)
-    add_compile_definitions(FATEK_BUILD_ASCII=1)
-    add_compile_definitions(FATEK_BUILD_COMBINED=1)
-    set(FATEK_BUILD_NAME "Binary + ASCII (Combined)")
-    set(FATEK_INSTALL_DIR_NAME "MPlcSDK_Combined")
 else()
     message(FATAL_ERROR
-        "FATEK_PROTOCOL must be one of: BINARY, ASCII, COMBINED. "
+        "FATEK_PROTOCOL must be one of: BINARY, ASCII. "
         "Got: '${FATEK_PROTOCOL}'")
 endif()
 
@@ -139,12 +133,12 @@ include_directories(
 )
 
 # ==================== Protocol Libraries ====================
-if(FATEK_PROTOCOL STREQUAL "BINARY" OR FATEK_PROTOCOL STREQUAL "COMBINED")
+if(FATEK_PROTOCOL STREQUAL "BINARY")
     add_subdirectory(packet_maker)
     message(STATUS "packet_maker (Binary protocol) will be built")
 endif()
 
-if(FATEK_PROTOCOL STREQUAL "ASCII" OR FATEK_PROTOCOL STREQUAL "COMBINED")
+if(FATEK_PROTOCOL STREQUAL "ASCII")
     add_subdirectory(ascii_protocol)
     message(STATUS "ascii_protocol (ASCII protocol) will be built")
 endif()
@@ -187,10 +181,10 @@ install(DIRECTORY client_lib/include/  DESTINATION include)
 if(BUILD_CPP_WRAPPER)
     install(DIRECTORY cpp_wrapper/include/ DESTINATION include)
 endif()
-if(FATEK_PROTOCOL STREQUAL "BINARY" OR FATEK_PROTOCOL STREQUAL "COMBINED")
+if(FATEK_PROTOCOL STREQUAL "BINARY")
     install(DIRECTORY packet_maker/include/ DESTINATION include)
 endif()
-if(FATEK_PROTOCOL STREQUAL "ASCII" OR FATEK_PROTOCOL STREQUAL "COMBINED")
+if(FATEK_PROTOCOL STREQUAL "ASCII")
     install(DIRECTORY ascii_protocol/include/ DESTINATION include)
 endif()
 
@@ -211,20 +205,35 @@ endif()
 # subdirectories (e.g. csharp_bindings) can use it during their own configure.
 
 if(INSTALL_LIBRARY_SOURCES)
-    # client_lib is always built (all three protocol modes).
+    # client_lib is always built. Its sources are listed explicitly rather than
+    # installed as a whole directory, because src/ holds BOTH protocol back ends
+    # and a Binary SDK must not ship the ASCII implementation (or vice versa).
     install(DIRECTORY client_lib/include/ DESTINATION src/client_lib/include)
-    install(DIRECTORY client_lib/src/     DESTINATION src/client_lib/src
-            FILES_MATCHING PATTERN "*.c" PATTERN "*.h")
+    install(FILES
+            client_lib/src/plc_client.c
+            client_lib/src/plc_client_internal.h
+            client_lib/src/tcp_transport.c
+            client_lib/src/tcp_transport.h
+            client_lib/src/serial_transport.c
+            client_lib/src/serial_transport.h
+            DESTINATION src/client_lib/src)
+    if(FATEK_PROTOCOL STREQUAL "BINARY")
+        install(FILES client_lib/src/plc_client_binary.c
+                DESTINATION src/client_lib/src)
+    elseif(FATEK_PROTOCOL STREQUAL "ASCII")
+        install(FILES client_lib/src/plc_client_ascii.c
+                DESTINATION src/client_lib/src)
+    endif()
     install(FILES client_lib/CMakeLists.txt DESTINATION src/client_lib)
 
-    if(FATEK_PROTOCOL STREQUAL "BINARY" OR FATEK_PROTOCOL STREQUAL "COMBINED")
+    if(FATEK_PROTOCOL STREQUAL "BINARY")
         install(DIRECTORY packet_maker/include/ DESTINATION src/packet_maker/include)
         install(DIRECTORY packet_maker/src/     DESTINATION src/packet_maker/src
                 FILES_MATCHING PATTERN "*.c" PATTERN "*.h")
         install(FILES packet_maker/CMakeLists.txt DESTINATION src/packet_maker)
     endif()
 
-    if(FATEK_PROTOCOL STREQUAL "ASCII" OR FATEK_PROTOCOL STREQUAL "COMBINED")
+    if(FATEK_PROTOCOL STREQUAL "ASCII")
         install(DIRECTORY ascii_protocol/include/ DESTINATION src/ascii_protocol/include)
         install(DIRECTORY ascii_protocol/src/     DESTINATION src/ascii_protocol/src
                 FILES_MATCHING PATTERN "*.c" PATTERN "*.h")
@@ -245,10 +254,10 @@ if(INSTALL_LIBRARY_SOURCES)
     # Only the templates the shipped module CMakeLists actually configure.
     # client_lib is always present; the protocol module adds its own.
     set(_mplc_rc_templates client_lib_version.rc.in)
-    if(FATEK_PROTOCOL STREQUAL "BINARY" OR FATEK_PROTOCOL STREQUAL "COMBINED")
+    if(FATEK_PROTOCOL STREQUAL "BINARY")
         list(APPEND _mplc_rc_templates packet_maker_version.rc.in)
     endif()
-    if(FATEK_PROTOCOL STREQUAL "ASCII" OR FATEK_PROTOCOL STREQUAL "COMBINED")
+    if(FATEK_PROTOCOL STREQUAL "ASCII")
         list(APPEND _mplc_rc_templates ascii_protocol_version.rc.in)
     endif()
     foreach(_rc IN LISTS _mplc_rc_templates)
@@ -280,19 +289,6 @@ elseif(FATEK_PROTOCOL STREQUAL "ASCII")
     set_target_properties(client_lib_static      PROPERTIES EXPORT_NAME ClientStatic)
     set_target_properties(ascii_protocol         PROPERTIES EXPORT_NAME ASCII)
     set_target_properties(ascii_protocol_static  PROPERTIES EXPORT_NAME ASCIIStatic)
-elseif(FATEK_PROTOCOL STREQUAL "COMBINED")
-    target_compile_definitions(client_lib INTERFACE FATEK_BUILD_BINARY=1 FATEK_BUILD_ASCII=1 FATEK_BUILD_COMBINED=1)
-    install(TARGETS client_lib client_lib_static
-                    packet_maker packet_maker_static
-                    ascii_protocol ascii_protocol_static
-            EXPORT MPlcSDKTargets
-            RUNTIME DESTINATION bin LIBRARY DESTINATION lib ARCHIVE DESTINATION library)
-    set_target_properties(client_lib            PROPERTIES EXPORT_NAME Client)
-    set_target_properties(client_lib_static     PROPERTIES EXPORT_NAME ClientStatic)
-    set_target_properties(packet_maker          PROPERTIES EXPORT_NAME Binary)
-    set_target_properties(packet_maker_static   PROPERTIES EXPORT_NAME BinaryStatic)
-    set_target_properties(ascii_protocol        PROPERTIES EXPORT_NAME ASCII)
-    set_target_properties(ascii_protocol_static PROPERTIES EXPORT_NAME ASCIIStatic)
 endif()
 
 if(BUILD_CPP_WRAPPER)
@@ -359,7 +355,7 @@ if(INSTALL_EXAMPLES)
     # Binary and ASCII examples live side by side in examples/. Ship only the
     # set that matches this build's protocol.
     set(_mplc_example_files "")
-    if(FATEK_PROTOCOL STREQUAL "BINARY" OR FATEK_PROTOCOL STREQUAL "COMBINED")
+    if(FATEK_PROTOCOL STREQUAL "BINARY")
         list(APPEND _mplc_example_files
             examples/c/basic_read.c
             examples/c/basic_write.c
@@ -378,7 +374,7 @@ if(INSTALL_EXAMPLES)
             examples/cpp/cpp_example.cpp
             examples/cpp/cpp_callbacks_example.cpp)
     endif()
-    if(FATEK_PROTOCOL STREQUAL "ASCII" OR FATEK_PROTOCOL STREQUAL "COMBINED")
+    if(FATEK_PROTOCOL STREQUAL "ASCII")
         list(APPEND _mplc_example_files
             examples/c/ascii_basic_read.c
             examples/c/ascii_basic_write.c
