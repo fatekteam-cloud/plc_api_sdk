@@ -1,0 +1,295 @@
+/* ---------------------------------------------------------------------------
+   FATEK SDK manual - single stylesheet, no external fonts or scripts.
+   Designed to be readable when opened straight from the filesystem.
+   --------------------------------------------------------------------------- */
+
+:root {
+  --bg: #ffffff;
+  --fg: #1f2328;
+  --muted: #59636e;
+  --border: #d8dee4;
+  --accent: #0b5cad;
+  --accent-soft: #eaf2fb;
+  --code-bg: #f6f8fa;
+  --sidebar-bg: #fafbfc;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: "Segoe UI", "Microsoft JhengHei", -apple-system,
+               BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+/* ------------------------------------------------------------------ topbar */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: #14395e;
+  color: #fff;
+  border-bottom: 1px solid #0f2c49;
+}
+
+.topbar-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 12px 24px;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+
+.brand { font-size: 17px; font-weight: 600; letter-spacing: .2px; }
+
+.brand-sub { font-size: 13px; color: #a9c4de; }
+
+/* ------------------------------------------------------------------ layout */
+
+.layout {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 268px minmax(0, 1fr);
+  gap: 32px;
+  padding: 0 24px;
+}
+
+/* ----------------------------------------------------------------- sidebar */
+
+.sidebar {
+  position: sticky;
+  top: 57px;
+  align-self: start;
+  max-height: calc(100vh - 57px);
+  overflow-y: auto;
+  padding: 24px 16px 40px 0;
+  border-right: 1px solid var(--border);
+  font-size: 14px;
+}
+
+.nav-title {
+  margin: 18px 0 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.nav-title:first-child { margin-top: 0; }
+
+.nav-pages, .nav-toc ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.nav-pages li { margin: 2px 0; }
+
+.nav-pages a {
+  display: block;
+  padding: 5px 10px;
+  border-radius: 5px;
+  color: var(--fg);
+  text-decoration: none;
+}
+
+.nav-pages a:hover { background: var(--accent-soft); }
+
+.nav-pages a.current {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.nav-toc ul { padding-left: 0; }
+
+.nav-toc ul ul { padding-left: 14px; }
+
+.nav-toc a {
+  display: block;
+  padding: 3px 10px;
+  color: var(--muted);
+  text-decoration: none;
+  border-left: 1px solid transparent;
+}
+
+.nav-toc a:hover { color: var(--accent); }
+
+/* ----------------------------------------------------------------- content */
+
+.content {
+  padding: 28px 0 80px;
+  min-width: 0;
+}
+
+.content h1 {
+  margin: 0 0 18px;
+  padding-bottom: 10px;
+  font-size: 27px;
+  font-weight: 650;
+  border-bottom: 1px solid var(--border);
+}
+
+.content h2 {
+  margin: 34px 0 12px;
+  font-size: 21px;
+  font-weight: 650;
+}
+
+.content h3 {
+  margin: 24px 0 10px;
+  font-size: 17px;
+  font-weight: 650;
+}
+
+.content h4 {
+  margin: 18px 0 8px;
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--muted);
+}
+
+.content p, .content li { max-width: 76ch; }
+
+.content a { color: var(--accent); }
+
+.content ul, .content ol { padding-left: 22px; }
+
+.content li { margin: 3px 0; }
+
+.content hr {
+  margin: 32px 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
+/* ------------------------------------------------------------------- code */
+
+code {
+  font-family: Consolas, "Cascadia Mono", "SFMono-Regular", Menlo, monospace;
+  font-size: 13px;
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+
+pre {
+  margin: 14px 0;
+  padding: 14px 16px;
+  overflow-x: auto;
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  line-height: 1.5;
+}
+
+pre code {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 12.8px;
+  white-space: pre;
+}
+
+/* ------------------------------------------------------------------ tables */
+
+table {
+  margin: 14px 0;
+  border-collapse: collapse;
+  font-size: 14px;
+  display: block;
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+th, td {
+  padding: 7px 12px;
+  border: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  background: var(--sidebar-bg);
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+tbody tr:nth-child(even) { background: #fcfdfe; }
+
+/* -------------------------------------------------------------- admonition */
+
+.admonition {
+  margin: 16px 0;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 5px;
+  background: #f7fafd;
+}
+
+.admonition-title {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.admonition.warning { border-left-color: #bf8700; background: #fdf8ec; }
+.admonition.warning .admonition-title { color: #9a6700; }
+
+.admonition.danger { border-left-color: #cf222e; background: #fdf0f0; }
+.admonition.danger .admonition-title { color: #a40e26; }
+
+.admonition p:last-child { margin-bottom: 0; }
+
+/* ------------------------------------------------------------------ footer */
+
+.footer {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 18px 24px 32px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+/* ------------------------------------------------------------------ narrow */
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .sidebar {
+    position: static;
+    max-height: none;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+    padding: 16px 0;
+  }
+  .content { padding-top: 20px; }
+}
+
+/* -------------------------------------------------------------------- print */
+
+@media print {
+  .topbar, .sidebar, .footer { display: none; }
+  .layout { display: block; padding: 0; }
+  pre { page-break-inside: avoid; }
+  body { font-size: 11pt; }
+}

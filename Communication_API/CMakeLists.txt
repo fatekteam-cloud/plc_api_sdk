@@ -418,7 +418,28 @@ if(INSTALL_TOOLS)
 endif()
 
 if(INSTALL_DOCS)
-    install(DIRECTORY docs/build/html/ DESTINATION docs
-            OPTIONAL FILES_MATCHING PATTERN "*.html" PATTERN "*.js"
-            PATTERN "*.css" PATTERN "*.png" PATTERN "*.svg" PATTERN "*.woff2")
+    # The user manual is generated from Markdown by docs/manual/build_docs.py.
+    # Each protocol gets its own manual, so an installer only ever carries the
+    # pages that describe the protocol it installs.
+    if(FATEK_PROTOCOL STREQUAL "BINARY")
+        set(_mplc_doc_flavours bin)
+    elseif(FATEK_PROTOCOL STREQUAL "ASCII")
+        set(_mplc_doc_flavours ascii)
+    else()
+        set(_mplc_doc_flavours bin ascii)
+    endif()
+
+    foreach(_flavour IN LISTS _mplc_doc_flavours)
+        if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/docs/build/manual/${_flavour}/index.html")
+            # The flavour folder is self-contained (pages + assets/style.css),
+            # so it is copied verbatim to <install>/docs.
+            install(DIRECTORY "docs/build/manual/${_flavour}/"
+                    DESTINATION docs
+                    FILES_MATCHING PATTERN "*.html" PATTERN "*.css")
+        else()
+            message(WARNING
+                "HTML manual for '${_flavour}' not found. "
+                "Run: python docs/manual/build_docs.py")
+        endif()
+    endforeach()
 endif()

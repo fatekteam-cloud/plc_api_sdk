@@ -160,6 +160,45 @@ if ($Protocol -eq 'Both' -or $Protocol -eq 'Ascii') {
 
 $arches = switch ($Arch) { 'Both' { @('x86', 'x64') } default { @($Arch) } }
 
+# ------------------------------------------------------------------ docs ---
+# The SDK manual is generated from Markdown (docs/manual/*.md) into static HTML
+# under docs/build/manual/<flavour>. CMake installs the matching flavour into
+# <install>/docs, so it has to exist before configure/install runs.
+function Build-Manuals {
+    if ($PackageOnly) { return }
+
+    $builder = Join-Path $srcDir 'docs\manual\build_docs.py'
+    if (-not (Test-Path -LiteralPath $builder)) {
+        Write-Info 'docs/manual/build_docs.py not found - skipping manual build'
+        return
+    }
+
+    Write-Step 'Generating HTML manuals'
+
+    # Prefer an interpreter that already has the 'markdown' package.
+    $candidates = @()
+    if ($env:MPLC_DOCS_PYTHON) { $candidates += $env:MPLC_DOCS_PYTHON }
+    $candidates += 'python'
+
+    $ok = $false
+    foreach ($exe in $candidates) {
+        try {
+            & $exe $builder 2>&1 | ForEach-Object { Write-Info $_ }
+            if ($LASTEXITCODE -eq 0) { $ok = $true; break }
+        }
+        catch {
+            Write-Info "  ($exe failed: $($_.Exception.Message))"
+        }
+    }
+
+    if (-not $ok) {
+        Write-Err 'manual generation failed - needs python with "pip install markdown"'
+        Write-Err 'the SDK will install without documentation'
+    }
+}
+
+Build-Manuals
+
 # --------------------------------------------------------------- builder ---
 $produced = @()
 
