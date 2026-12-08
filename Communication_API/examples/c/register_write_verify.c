@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <windows.h>
-#include "plc_client.h"
+#include "plc_client_binary.h"
 
 // Helper function to test 16-bit register using string addresses
 void test_16bit_register(PlcClient* client, const char* deviceName, uint16_t address, uint16_t testValue) {

@@ -363,10 +363,6 @@ static bool ascii_test_device_types(AsciiTestSuite& ts) {
 }
 
 static bool ascii_test_protocol_enum(AsciiTestSuite& ts) {
-#if defined(FATEK_BUILD_COMBINED)
-    ts.assertEqual("ProtocolType::BINARY", 0, (int)MPlc::ProtocolType::BINARY);
-    ts.assertEqual("ProtocolType::ASCII",  1, (int)MPlc::ProtocolType::ASCII);
-#endif
     ts.assertEqualStr("protocol name", "ASCII (FBs Series)", MPLC_PROTOCOL_NAME);
     return true;
 }
@@ -703,12 +699,7 @@ static bool ascii_test_32bit_emulated_plc(AsciiTestSuite& ts) {
         plc.stop();
     });
 
-#if FATEK_HAS_BOTH_PROTOCOLS
-    int rc = plc_client_connect_ethernet(c, "127.0.0.1", plc.port(), 1, 500,
-                                         PROTOCOL_ASCII);
-#else
     int rc = plc_client_connect_ethernet(c, "127.0.0.1", plc.port(), 1, 500);
-#endif
     ts.assertEqual("connect to emulator", 0, rc);
 
     struct Case { const char* addr; uint32_t value; const char* expectData; };
@@ -778,12 +769,7 @@ static bool ascii_test_alignment_rule(AsciiTestSuite& ts) {
         plc.stop();
     });
 
-#if FATEK_HAS_BOTH_PROTOCOLS
-    int rc = plc_client_connect_ethernet(c, "127.0.0.1", plc.port(), 1, 500,
-                                         PROTOCOL_ASCII);
-#else
     int rc = plc_client_connect_ethernet(c, "127.0.0.1", plc.port(), 1, 500);
-#endif
     ts.assertEqual("connect to emulator", 0, rc);
 
     const size_t before = plc.requests().size();

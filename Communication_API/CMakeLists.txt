@@ -175,8 +175,17 @@ if(BUILD_DEBUG_TOOL)
 endif()
 
 # ==================== Install & CMake Package Config ====================
-# Install shared headers
-install(DIRECTORY client_lib/include/  DESTINATION include)
+# Install shared headers.
+# client_lib/include/ holds three headers: the protocol-neutral plc_client.h
+# plus one header per protocol. Only the neutral header and the header of the
+# protocol actually being built are installed, so a Binary SDK never ships
+# plc_client_ascii.h (and vice versa).
+install(FILES client_lib/include/plc_client.h DESTINATION include)
+if(FATEK_PROTOCOL STREQUAL "BINARY")
+    install(FILES client_lib/include/plc_client_binary.h DESTINATION include)
+elseif(FATEK_PROTOCOL STREQUAL "ASCII")
+    install(FILES client_lib/include/plc_client_ascii.h DESTINATION include)
+endif()
 
 if(BUILD_CPP_WRAPPER)
     install(DIRECTORY cpp_wrapper/include/ DESTINATION include)
@@ -208,7 +217,15 @@ if(INSTALL_LIBRARY_SOURCES)
     # client_lib is always built. Its sources are listed explicitly rather than
     # installed as a whole directory, because src/ holds BOTH protocol back ends
     # and a Binary SDK must not ship the ASCII implementation (or vice versa).
-    install(DIRECTORY client_lib/include/ DESTINATION src/client_lib/include)
+    install(FILES client_lib/include/plc_client.h
+            DESTINATION src/client_lib/include)
+    if(FATEK_PROTOCOL STREQUAL "BINARY")
+        install(FILES client_lib/include/plc_client_binary.h
+                DESTINATION src/client_lib/include)
+    elseif(FATEK_PROTOCOL STREQUAL "ASCII")
+        install(FILES client_lib/include/plc_client_ascii.h
+                DESTINATION src/client_lib/include)
+    endif()
     install(FILES
             client_lib/src/plc_client.c
             client_lib/src/plc_client_internal.h

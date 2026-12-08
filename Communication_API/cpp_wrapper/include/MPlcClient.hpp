@@ -20,21 +20,13 @@ namespace MPlc {
 // ============================================================================
 // Protocol Type
 //
-// Only present in COMBINED builds. In single-protocol builds the protocol is
+// The protocol is fixed at build time.
 // a compile-time constant — see MPLC_PROTOCOL_NAME below.
 // ============================================================================
 
-#if defined(FATEK_BUILD_COMBINED)
-enum class ProtocolType {
-    BINARY = 0,
-    ASCII  = 1
-};
-#endif
-
-// Compile-time protocol name for single-protocol builds.
-#if defined(FATEK_BUILD_COMBINED)
-    #define MPLC_PROTOCOL_NAME "Binary + ASCII (Combined)"
-#elif defined(FATEK_BUILD_ASCII)
+// Compile-time protocol name. The protocol is fixed at build time; there is
+// no runtime selection.
+#if defined(FATEK_BUILD_ASCII)
     #define MPLC_PROTOCOL_NAME "ASCII (FBs Series)"
 #else
     #define MPLC_PROTOCOL_NAME "Binary (M Series)"
@@ -84,8 +76,7 @@ struct SerialParams {
 
 // ==================== Extended Connection Parameters ====================
 //
-// The 'protocol' field is present ONLY in COMBINED builds. Single-protocol
-// builds do not need it — the protocol is fixed at compile time.
+// The protocol is fixed at build time, so no protocol field is needed here.
 //
 struct ExtendedConnectionParams {
     ConnectionType type = ConnectionType::ETHERNET;
@@ -99,10 +90,6 @@ struct ExtendedConnectionParams {
 
     // Serial/USB parameters
     SerialParams serial;
-
-#if defined(FATEK_BUILD_COMBINED)
-    ProtocolType protocol = ProtocolType::BINARY;
-#endif
 };
 
 // ==================== Extended Device Types ====================
@@ -205,10 +192,6 @@ struct ConnectionParams {
     int timeoutMs = 3000;
     int retryCount = 3;
     uint8_t stationId = 1;
-
-#if defined(FATEK_BUILD_COMBINED)
-    ProtocolType protocol = ProtocolType::BINARY;
-#endif
 };
 
 // ==================== System Status ====================
@@ -286,22 +269,6 @@ public:
     void connectEx(const ExtendedConnectionParams& params);
 
     // ==================== Primitive-Only Connect ====================
-#if defined(FATEK_BUILD_COMBINED)
-    void connectSerial(const std::string& portName,
-                       int baudRate = 9600,
-                       int dataBits = 7,
-                       int stopBits = 1,
-                       char parity  = 'E',
-                       uint8_t stationId = 1,
-                       int timeoutMs = 3000,
-                       ProtocolType protocol = ProtocolType::ASCII);
-
-    void connectEthernet(const std::string& ipAddress,
-                         int port = 500,
-                         uint8_t stationId = 1,
-                         int timeoutMs = 3000,
-                         ProtocolType protocol = ProtocolType::BINARY);
-#else
     void connectSerial(const std::string& portName,
                        int baudRate = 9600,
                        int dataBits = 7,
@@ -314,19 +281,12 @@ public:
                          int port = 500,
                          uint8_t stationId = 1,
                          int timeoutMs = 3000);
-#endif
 
     void disconnect();
     bool isConnected() const noexcept;
 
-    // ==================== Protocol Selection (COMBINED only) ====================
-#if defined(FATEK_BUILD_COMBINED)
-    void setProtocol(ProtocolType protocol);
-    ProtocolType getProtocol() const noexcept;
-    std::string protocolName() const;
-#else
+    // ==================== Protocol Identification ====================
     std::string protocolName() const;   /* returns MPLC_PROTOCOL_NAME */
-#endif
 
     // ==================== Word Device Operations ====================
     uint16_t readWordDevice(ExtendedDeviceType type, uint16_t address);

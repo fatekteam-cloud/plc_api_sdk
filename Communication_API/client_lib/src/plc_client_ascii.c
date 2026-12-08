@@ -13,7 +13,7 @@
 
 #if defined(FATEK_BUILD_ASCII)
 
-#include "fatek_ascii_protocol.h"
+#include "plc_client_ascii.h"
 #include "fatek_ascii_address_parser.h"
 #include "fatek_lrc.h"
 

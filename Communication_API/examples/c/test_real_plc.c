@@ -1,4 +1,4 @@
-#include "plc_client.h"
+#include "plc_client_binary.h"
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>

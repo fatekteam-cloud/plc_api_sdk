@@ -50,7 +50,7 @@ extern "C" {
 #include "fatek_protocol.h"
 #include "fatek_crc.h"
 #include "address_parser.h"
-#include "plc_client.h"
+#include "plc_client_binary.h"
 }
 #include "MPlcClient.hpp"
 

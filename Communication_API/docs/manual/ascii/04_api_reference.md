@@ -1,6 +1,6 @@
 # 4. API Reference
 
-Everything in this chapter is declared in `plc_client.h` (C) and
+Everything in this chapter is declared in `plc_client_ascii.h` (C) and
 `MPlcClient.hpp` (C++). Both are always available; pick whichever suits your
 codebase.
 
@@ -15,7 +15,7 @@ codebase.
 ## 4.1 Device types and address ranges
 
 !!! important "No `DEVICE_TYPE_*` macros in the ASCII package"
-    Unlike the Binary package, `plc_client.h` here does **not** define
+    Unlike the Binary package, `plc_client_ascii.h` here does **not** define
     `DEVICE_TYPE_X`, `DEVICE_TYPE_D`, and friends. The ASCII build exposes the
     device type only as a numeric value. In practice you use the
     **string-address API** (`plc_client_read_string`, `read_uint16("D100")`, ...),
@@ -523,8 +523,9 @@ header exposes them as character constants:
 printf("%s\n", fatek_ascii_error_string('A'));   /* "Illegal address" */
 ```
 
-`plc_client.h` also defines numeric `ERR_*` values for the ASCII build, so code
-shared with the Binary package can keep using `ERR_ILLEGAL_ADDRESS` etc.
+`plc_client_ascii.h` also defines numeric `ERR_*` values (and
+`fatek_error_string()`) for the ASCII build, so code shared with the Binary
+package can keep using `ERR_ILLEGAL_ADDRESS` etc.
 
 ## 4.9 Diagnostics
 

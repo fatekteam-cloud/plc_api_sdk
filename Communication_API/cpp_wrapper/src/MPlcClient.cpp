@@ -1,5 +1,10 @@
 #include "MPlcClient.hpp"
-#include "plc_client.h"
+
+#if defined(FATEK_BUILD_ASCII)
+#include "plc_client_ascii.h"
+#else
+#include "plc_client_binary.h"
+#endif
 #include <cstring>
 #include <algorithm>
 
@@ -25,10 +30,6 @@ std::string SystemStatus::toString() const {
 struct Client::Impl {
     PlcClient* client = nullptr;
     ExtendedConnectionParams params;
-
-#if defined(FATEK_BUILD_COMBINED)
-    ProtocolType protocol = ProtocolType::BINARY;
-#endif
 
     struct Subscription {
         SubscriptionHandle handle;
@@ -56,10 +57,6 @@ struct Client::Impl {
         if (!client) {
             throw PlcException("Failed to create PLC client");
         }
-#if defined(FATEK_BUILD_COMBINED)
-        plc_client_set_protocol(client, PROTOCOL_BINARY);
-        protocol = ProtocolType::BINARY;
-#endif
     }
 
     ~Impl() {
@@ -136,37 +133,11 @@ Client::Client(Client&& other) noexcept = default;
 Client& Client::operator=(Client&& other) noexcept = default;
 
 
-// ==================== Protocol Selection ====================
-
-#if defined(FATEK_BUILD_COMBINED)
-
-void Client::setProtocol(ProtocolType protocol) {
-    ::ProtocolType cProto = (protocol == ProtocolType::ASCII)
-                            ? PROTOCOL_ASCII
-                            : PROTOCOL_BINARY;
-    plc_client_set_protocol(m_impl->client, cProto);
-    m_impl->protocol = protocol;
-}
-
-ProtocolType Client::getProtocol() const noexcept {
-    return m_impl->protocol;
-}
-
-std::string Client::protocolName() const {
-    switch (m_impl->protocol) {
-        case ProtocolType::BINARY: return "Binary (M Series)";
-        case ProtocolType::ASCII:  return "ASCII (FBs Series)";
-        default:                   return "Unknown";
-    }
-}
-
-#else  /* single-protocol build */
+// ==================== Protocol Identification ====================
 
 std::string Client::protocolName() const {
     return MPLC_PROTOCOL_NAME;
 }
-
-#endif
 
 // ==================== Connection ====================
 void Client::connect(const ConnectionParams& params) {
@@ -177,21 +148,11 @@ void Client::connect(const ConnectionParams& params) {
     extParams.timeoutMs = params.timeoutMs;
     extParams.retryCount = params.retryCount;
     extParams.stationId = params.stationId;
-#if defined(FATEK_BUILD_COMBINED)
-    extParams.protocol = params.protocol;
-#endif
 
     connectEx(extParams);
 }
 
 void Client::connectEx(const ExtendedConnectionParams& params) {
-#if defined(FATEK_BUILD_COMBINED)
-    m_impl->protocol = params.protocol;
-    ::ProtocolType cProto = (params.protocol == ProtocolType::ASCII)
-                            ? PROTOCOL_ASCII
-                            : PROTOCOL_BINARY;
-    plc_client_set_protocol(m_impl->client, cProto);
-#endif
 
     ::ExtendedConnectionParams cParams;
     std::memset(&cParams, 0, sizeof(cParams));
@@ -199,9 +160,6 @@ void Client::connectEx(const ExtendedConnectionParams& params) {
     cParams.timeoutMs = params.timeoutMs;
     cParams.retryCount = params.retryCount;
     cParams.stationId = params.stationId;
-#if defined(FATEK_BUILD_COMBINED)
-    cParams.protocol = cProto;
-#endif
 
     if (params.type == ConnectionType::ETHERNET) {
         cParams.connection.ethernet.ipAddress =
@@ -236,75 +194,6 @@ void Client::connectEx(const ExtendedConnectionParams& params) {
 }
 
 // ==================== Primitive-Only Connect ====================
-
-#if defined(FATEK_BUILD_COMBINED)
-
-void Client::connectSerial(const std::string& portName,
-                           int baudRate, int dataBits, int stopBits,
-                           char parity, uint8_t stationId, int timeoutMs,
-                           ProtocolType protocol) {
-    m_impl->protocol = protocol;
-    ::ProtocolType cProto = (protocol == ProtocolType::ASCII)
-                            ? PROTOCOL_ASCII
-                            : PROTOCOL_BINARY;
-
-    int result = plc_client_connect_serial(
-                    m_impl->client, portName.c_str(),
-                    baudRate, dataBits, stopBits, parity,
-                    stationId, timeoutMs, cProto);
-
-    if (result != 0) {
-        std::string error = plc_client_get_last_error_string(m_impl->client);
-        if (m_impl->errorCallback) m_impl->errorCallback(result, error);
-        throw PlcException("Serial connection failed: " + error);
-    }
-
-    m_impl->params.type      = ConnectionType::SERIAL;
-    m_impl->params.timeoutMs = timeoutMs;
-    m_impl->params.stationId = stationId;
-    m_impl->params.protocol  = protocol;
-    m_impl->params.serial.portName = portName;
-    m_impl->params.serial.baudRate = baudRate;
-    m_impl->params.serial.dataBits = dataBits;
-    m_impl->params.serial.stopBits = stopBits;
-    m_impl->params.serial.parity   = parity;
-
-    if (m_impl->connectionCallback) {
-        m_impl->connectionCallback(true, "Connected to " + portName);
-    }
-}
-
-void Client::connectEthernet(const std::string& ipAddress, int port,
-                             uint8_t stationId, int timeoutMs,
-                             ProtocolType protocol) {
-    m_impl->protocol = protocol;
-    ::ProtocolType cProto = (protocol == ProtocolType::ASCII)
-                            ? PROTOCOL_ASCII
-                            : PROTOCOL_BINARY;
-
-    int result = plc_client_connect_ethernet(
-                    m_impl->client, ipAddress.c_str(),
-                    port, stationId, timeoutMs, cProto);
-
-    if (result != 0) {
-        std::string error = plc_client_get_last_error_string(m_impl->client);
-        if (m_impl->errorCallback) m_impl->errorCallback(result, error);
-        throw PlcException("Ethernet connection failed: " + error);
-    }
-
-    m_impl->params.type      = ConnectionType::ETHERNET;
-    m_impl->params.timeoutMs = timeoutMs;
-    m_impl->params.stationId = stationId;
-    m_impl->params.protocol  = protocol;
-    m_impl->params.ipAddress = ipAddress;
-    m_impl->params.port      = port;
-
-    if (m_impl->connectionCallback) {
-        m_impl->connectionCallback(true, "Connected to " + ipAddress);
-    }
-}
-
-#else  /* single-protocol build */
 
 void Client::connectSerial(const std::string& portName,
                            int baudRate, int dataBits, int stopBits,
@@ -357,7 +246,7 @@ void Client::connectEthernet(const std::string& ipAddress, int port,
     }
 }
 
-#endif
+
 
 void Client::disconnect() {
     plc_client_disconnect(m_impl->client);

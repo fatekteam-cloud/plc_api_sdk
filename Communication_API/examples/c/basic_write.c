@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <string.h>
-#include "plc_client.h"
+#include "plc_client_binary.h"
 
 int main() {
     printf("=== M-PLC Basic Write Example ===\n");

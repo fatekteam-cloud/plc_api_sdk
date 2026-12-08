@@ -147,12 +147,6 @@ PYBIND11_MODULE(mplc, m) {
      * ======================================================================== */
 
     // ProtocolType is only present in COMBINED builds.
-#if defined(FATEK_BUILD_COMBINED)
-    py::enum_<MPlc::ProtocolType>(m, "ProtocolType")
-        .value("BINARY", MPlc::ProtocolType::BINARY)
-        .value("ASCII",  MPlc::ProtocolType::ASCII)
-        .export_values();
-#endif
 
     py::enum_<MPlc::DeviceType>(m, "DeviceType")
         .value("X", MPlc::DeviceType::X)
@@ -228,9 +222,6 @@ PYBIND11_MODULE(mplc, m) {
         .def_readwrite("timeout_ms",  &MPlc::ConnectionParams::timeoutMs)
         .def_readwrite("retry_count", &MPlc::ConnectionParams::retryCount)
         .def_readwrite("station_id",  &MPlc::ConnectionParams::stationId)
-#if defined(FATEK_BUILD_COMBINED)
-        .def_readwrite("protocol",    &MPlc::ConnectionParams::protocol)
-#endif
         ;
 
     py::class_<MPlc::SerialParams>(m, "SerialParams")
@@ -250,9 +241,6 @@ PYBIND11_MODULE(mplc, m) {
         .def_readwrite("ip_address",  &MPlc::ExtendedConnectionParams::ipAddress)
         .def_readwrite("port",        &MPlc::ExtendedConnectionParams::port)
         .def_readwrite("serial",      &MPlc::ExtendedConnectionParams::serial)
-#if defined(FATEK_BUILD_COMBINED)
-        .def_readwrite("protocol",    &MPlc::ExtendedConnectionParams::protocol)
-#endif
         ;
 
     py::class_<MPlc::SystemStatus>(m, "SystemStatus")
@@ -286,25 +274,6 @@ PYBIND11_MODULE(mplc, m) {
         .def("connect",      &MPlc::Client::connect,   py::arg("params"))
         .def("connect_ex",   &MPlc::Client::connectEx, py::arg("params"))
 
-#if defined(FATEK_BUILD_COMBINED)
-        // Combined build: protocol is a runtime parameter.
-        .def("connect_serial", &MPlc::Client::connectSerial,
-             py::arg("port_name"),
-             py::arg("baud_rate")  = 9600,
-             py::arg("data_bits")  = 7,
-             py::arg("stop_bits")  = 1,
-             py::arg("parity")     = 'E',
-             py::arg("station_id") = 1,
-             py::arg("timeout_ms") = 3000,
-             py::arg("protocol")   = MPlc::ProtocolType::ASCII)
-
-        .def("connect_ethernet", &MPlc::Client::connectEthernet,
-             py::arg("ip_address"),
-             py::arg("port")       = 500,
-             py::arg("station_id") = 1,
-             py::arg("timeout_ms") = 3000,
-             py::arg("protocol")   = MPlc::ProtocolType::BINARY)
-#else
         // Single-protocol build: no protocol parameter.
         .def("connect_serial", &MPlc::Client::connectSerial,
              py::arg("port_name"),
@@ -320,16 +289,11 @@ PYBIND11_MODULE(mplc, m) {
              py::arg("port")       = 500,
              py::arg("station_id") = 1,
              py::arg("timeout_ms") = 3000)
-#endif
 
         .def("disconnect",   &MPlc::Client::disconnect)
         .def("is_connected", &MPlc::Client::isConnected)
 
         // ── Protocol selection (COMBINED only) ───────────────────
-#if defined(FATEK_BUILD_COMBINED)
-        .def("set_protocol",  &MPlc::Client::setProtocol,  py::arg("protocol"))
-        .def("get_protocol",  &MPlc::Client::getProtocol)
-#endif
         .def("protocol_name", &MPlc::Client::protocolName)
 
         // ── Word device ops ───────────────────────────────────────

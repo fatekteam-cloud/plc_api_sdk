@@ -1,6 +1,6 @@
 # 4. API Reference
 
-Everything in this chapter is declared in `plc_client.h` (C) and
+Everything in this chapter is declared in `plc_client_binary.h` (C) and
 `MPlcClient.hpp` (C++). Both are always available; pick whichever suits your
 codebase.
 

@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <windows.h>
-#include "plc_client.h"
+#include "plc_client_binary.h"
 
 int main() {
     printf("=== M-PLC Random Mixed Access Example ===\n");

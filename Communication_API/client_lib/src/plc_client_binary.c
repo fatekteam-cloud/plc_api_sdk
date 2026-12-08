@@ -10,7 +10,7 @@
 
 #if defined(FATEK_BUILD_BINARY)
 
-#include "fatek_protocol.h"
+#include "plc_client_binary.h"
 #include "address_parser.h"
 
 #include <stdlib.h>

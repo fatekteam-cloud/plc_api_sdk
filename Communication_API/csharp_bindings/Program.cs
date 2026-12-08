@@ -102,18 +102,7 @@ namespace MPlc
             string stnStr = Console.ReadLine();
             byte station = string.IsNullOrWhiteSpace(stnStr) ? (byte)1 : byte.Parse(stnStr);
 
-#if FATEK_HAS_BOTH_PROTOCOLS
-            Console.Write("Protocol [B=binary M Series / A=ascii FBs Series, default B]: ");
-            string protoStr = Console.ReadLine();
-            ProtocolType protocol = string.IsNullOrWhiteSpace(protoStr) ||
-                                    protoStr.Trim().ToUpperInvariant() == "B"
-                                    ? ProtocolType.BINARY
-                                    : ProtocolType.ASCII;
-
-            client.ConnectEthernet(ip, port, station, 3000, protocol);
-#else
             client.ConnectEthernet(ip, port, station, 3000);
-#endif
         }
 
         private static void ConnectSerialInteractive(PlcClient client, string label)
@@ -141,18 +130,7 @@ namespace MPlc
             string parStr = Console.ReadLine();
             char parity = string.IsNullOrWhiteSpace(parStr) ? 'E' : parStr.Trim()[0];
 
-#if FATEK_HAS_BOTH_PROTOCOLS
-            Console.Write("Protocol [A=ascii FBs Series / B=binary M Series, default A]: ");
-            string protoStr = Console.ReadLine();
-            ProtocolType protocol = string.IsNullOrWhiteSpace(protoStr) ||
-                                    protoStr.Trim().ToUpperInvariant() == "A"
-                                    ? ProtocolType.ASCII
-                                    : ProtocolType.BINARY;
-
-            client.ConnectSerial(com, baud, dataBits, stopBits, parity, 1, 3000, protocol);
-#else
             client.ConnectSerial(com, baud, dataBits, stopBits, parity, 1, 3000);
-#endif
         }
 
         // =====================================================================
@@ -169,14 +147,7 @@ namespace MPlc
                 int port = args.Length >= 3 ? int.Parse(args[2]) : 500;
                 byte stn = args.Length >= 4 ? byte.Parse(args[3]) : (byte)1;
 
-#if FATEK_HAS_BOTH_PROTOCOLS
-                ProtocolType p = (args.Length >= 5 && args[4].ToLowerInvariant() == "ascii")
-                                 ? ProtocolType.ASCII
-                                 : ProtocolType.BINARY;
-                client.ConnectEthernet(ip, port, stn, 3000, p);
-#else
                 client.ConnectEthernet(ip, port, stn, 3000);
-#endif
             }
             else if ((mode == "serial" || mode == "usb") && args.Length >= 2)
             {
@@ -188,14 +159,7 @@ namespace MPlc
                 char parity   = args.Length >= 6 ? args[5][0]      : 'E';
                 byte stn      = args.Length >= 7 ? byte.Parse(args[6]) : (byte)1;
 
-#if FATEK_HAS_BOTH_PROTOCOLS
-                ProtocolType p = (args.Length >= 8 && args[7].ToLowerInvariant() == "binary")
-                                 ? ProtocolType.BINARY
-                                 : ProtocolType.ASCII;
-                client.ConnectSerial(com, baud, dataBits, stopBits, parity, stn, 3000, p);
-#else
                 client.ConnectSerial(com, baud, dataBits, stopBits, parity, stn, 3000);
-#endif
             }
             else
             {
@@ -208,15 +172,9 @@ namespace MPlc
         {
             Console.Error.WriteLine("Usage:");
             Console.Error.WriteLine("  MPlcSDK.exe                                              (interactive)");
-#if FATEK_HAS_BOTH_PROTOCOLS
-            Console.Error.WriteLine("  MPlcSDK.exe eth <ip> [port] [station] [binary|ascii]");
-            Console.Error.WriteLine("  MPlcSDK.exe serial <COMx> [baud] [db] [sb] [parity] [station] [binary|ascii]");
-            Console.Error.WriteLine("  MPlcSDK.exe usb    <COMx> [baud] [db] [sb] [parity] [station] [binary|ascii]");
-#else
             Console.Error.WriteLine("  MPlcSDK.exe eth <ip> [port] [station]");
             Console.Error.WriteLine("  MPlcSDK.exe serial <COMx> [baud] [db] [sb] [parity] [station]");
             Console.Error.WriteLine("  MPlcSDK.exe usb    <COMx> [baud] [db] [sb] [parity] [station]");
-#endif
         }
 
         // =====================================================================

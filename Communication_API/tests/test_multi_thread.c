@@ -17,7 +17,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <windows.h>
-#include "plc_client.h"
+#include "plc_client_binary.h"
 
 // ==================== Test Configuration ====================
 

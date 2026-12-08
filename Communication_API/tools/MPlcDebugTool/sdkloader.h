@@ -2,7 +2,8 @@
 #define SDKLOADER_H
 
 #include <QString>
-#include "plc_client.h"
+/* Compiled once as Binary; the protocol DLL is chosen at run time. */
+#include "plc_client_binary.h"
 
 // ---------------------------------------------------------------------------
 // Function pointer table — populated by sdkLoad()

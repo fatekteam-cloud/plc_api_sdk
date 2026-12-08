@@ -1,5 +1,5 @@
 #include <stdio.h>
-#include "plc_client.h"
+#include "plc_client_binary.h"
 
 int main() {
     printf("=== Read Enable Status Example (CMD 43H) ===\n\n");

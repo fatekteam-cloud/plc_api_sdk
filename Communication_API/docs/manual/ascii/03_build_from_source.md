@@ -47,7 +47,6 @@ build-client\lib\ascii_protocol_static.lib
 |---|---|---|
 | `ASCII` | client_lib + ascii_protocol | This package |
 | `BINARY` | client_lib + packet_maker | The M-Series package |
-| `COMBINED` | client_lib + both | One library speaking either protocol |
 
 !!! warning "Pass `-DFATEK_PROTOCOL=ASCII` explicitly"
     When the module is configured standalone and the option is not given, it
@@ -107,7 +106,7 @@ target_link_libraries(myapp PRIVATE
     ws2_32)
 ```
 
-For a static build, also define `PLC_STATIC_BUILD` so `plc_client.h` does not
+For a static build, also define `PLC_STATIC_BUILD` so the headers do not
 apply `__declspec(dllimport)`:
 
 ```cmake
@@ -128,7 +127,7 @@ independently buildable, with no dependency on the root build directory.
 | Template | Used by | Selected when |
 |---|---|---|
 | `client_lib_version.rc.in` | client_lib | always |
-| `ascii_protocol_version.rc.in` | ascii_protocol | `FATEK_PROTOCOL` is ASCII or COMBINED |
+| `ascii_protocol_version.rc.in` | ascii_protocol | `FATEK_PROTOCOL` is ASCII |
 
 If you add a module, follow the same pattern rather than referencing the
 top-level build directory.

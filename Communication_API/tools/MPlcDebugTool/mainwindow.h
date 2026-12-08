@@ -22,8 +22,10 @@
 #include <QSerialPortInfo>
 #include <QSerialPort>
 
-#include "plc_client.h"
-#include "fatek_protocol.h"
+/* The tool is compiled once (FATEK_BUILD_BINARY) and loads whichever protocol
+ * DLL is present at run time through function pointers. Binary is used here
+ * only because both headers declare identical struct layouts. */
+#include "plc_client_binary.h"
 
 QT_BEGIN_NAMESPACE
 namespace Ui { class MainWindow; }

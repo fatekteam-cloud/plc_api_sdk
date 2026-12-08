@@ -72,16 +72,18 @@ Library files in `library\`:
 
 | Header | Provides |
 |---|---|
-| `plc_client.h` | The C API. This is the only header a C program needs |
+| `plc_client.h` | The protocol-neutral C API: client lifecycle, connection, register/discrete/random operations, PLC control, callbacks |
+| `plc_client_ascii.h` | The ASCII (FBs series) additions: `FATEK_BUILD_NAME`, ASCII command/error codes and `PlcDetailSystemStatus` |
 | `fatek_ascii_protocol.h` | Frame constants, command strings, error characters, LRC helpers |
 | `fatek_ascii_address_parser.h` | ASCII address parsing and formatting |
 | `fatek_lrc.h` | LRC calculation and verification |
 | `MPlcClient.hpp` | The C++ `MPlc::Client` wrapper |
 
-A C program includes just:
+A C program includes the header of the protocol it builds against; that header
+pulls in `plc_client.h` for you:
 
 ```c
-#include "plc_client.h"
+#include "plc_client_ascii.h"
 ```
 
 A C++ program includes just:
@@ -90,15 +92,20 @@ A C++ program includes just:
 #include "MPlcClient.hpp"
 ```
 
+Including `plc_client.h` on its own is still valid and gives you the
+protocol-neutral API, but you would then have to include `plc_client_ascii.h`
+as well to reach the ASCII-specific declarations.
+
 ## 1.5 Protocol build modes
 
-The SDK is compiled for one protocol at a time. `plc_client.h` refuses to
-compile unless the build mode is defined, and the CMake package config defines
-it for you:
+The SDK is compiled for one protocol at a time and there is no runtime
+selection. The protocol header is the only thing that differs between the two
+packages, and the CMake package config supplies the matching
+`FATEK_BUILD_ASCII=1` definition through the imported target:
 
-| Mode | Macro | Notes |
+| Mode | Macro | Header installed |
 |---|---|---|
-| ASCII (this package) | `FATEK_BUILD_ASCII=1` | Defines `FATEK_HAS_BOTH_PROTOCOLS 0` |
+| ASCII (this package) | `FATEK_BUILD_ASCII=1` | `plc_client.h` + `plc_client_ascii.h` |
 
 Because the macro arrives through the imported target's
 `INTERFACE_COMPILE_DEFINITIONS`, you do **not** need to add `-DFATEK_BUILD_ASCII`

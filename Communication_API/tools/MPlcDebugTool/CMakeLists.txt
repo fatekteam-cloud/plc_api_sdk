@@ -72,10 +72,10 @@ target_include_directories(MPlcDebugTool PRIVATE
 )
 
 # The debug tool is protocol-agnostic at runtime — it discovers which
-# protocol DLL is present and calls it through function pointers. plc_client.h
-# still requires one FATEK_BUILD_* macro to be defined, so pick BINARY. Either
-# choice yields the same struct layouts (no protocol field), which is what
-# matters for the pointers it passes across the DLL boundary.
+# protocol DLL is present and calls it through function pointers. It is built
+# against the Binary headers because both protocols declare identical struct
+# layouts, which is what matters for the pointers passed across the DLL
+# boundary.
 target_compile_definitions(MPlcDebugTool PRIVATE
     FATEK_BUILD_BINARY=1
 )

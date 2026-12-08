@@ -132,12 +132,20 @@ else()
     message(FATAL_ERROR "client_lib: FATEK_PROTOCOL must be BINARY or ASCII, got '${FATEK_PROTOCOL}'")
 endif()
 
+# Only the header of the protocol being built is listed: the installed source
+# tree ships exactly one of them, and the file list must not reference the
+# other (it would not exist there).
 set(CLIENT_HEADERS
     include/plc_client.h
     src/plc_client_internal.h
     src/tcp_transport.h
     src/serial_transport.h
 )
+if(FATEK_PROTOCOL STREQUAL "BINARY")
+    list(APPEND CLIENT_HEADERS include/plc_client_binary.h)
+elseif(FATEK_PROTOCOL STREQUAL "ASCII")
+    list(APPEND CLIENT_HEADERS include/plc_client_ascii.h)
+endif()
 
 # ==================== Version Resource (Windows) ====================
 # Generate the .rc here, in this module's own binary dir, so that this

@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "plc_client.h"
+#include "plc_client_ascii.h"
 
 static void usage(const char* prog) {
     printf("Usage:\n");
@@ -74,16 +74,7 @@ int main(int argc, char** argv) {
         return 1;
     }
     /* ---- Select ASCII protocol (COMBINED builds only) ---- */
-    #if FATEK_HAS_BOTH_PROTOCOLS
-        if (plc_client_set_protocol(client, PROTOCOL_ASCII) != 0) {
-            fprintf(stderr, "Failed to set ASCII protocol\n");
-            plc_client_destroy(client);
-            return 1;
-        }
-        printf("  Protocol: %s\n", plc_client_protocol_name(PROTOCOL_ASCII));
-    #else
         printf("  Protocol: ASCII (FBs Series)\n");
-    #endif
 
         /* ---- Build connection parameters ---- */
         ExtendedConnectionParams params;
@@ -91,9 +82,6 @@ int main(int argc, char** argv) {
         params.timeoutMs  = 2000;
         params.retryCount = 3;
         params.stationId  = (uint8_t)station;
-    #if FATEK_HAS_BOTH_PROTOCOLS
-        params.protocol   = PROTOCOL_ASCII;
-    #endif
 
     if (useSerial) {
         params.type = CONNECTION_SERIAL;

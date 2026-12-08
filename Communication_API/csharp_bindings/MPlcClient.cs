@@ -12,10 +12,7 @@ namespace MPlc
     /// </summary>
     public static class MPlcBuildInfo
     {
-#if FATEK_BUILD_COMBINED
-        public const string ProtocolName = "Binary + ASCII (Combined)";
-        public const int    BuildId      = 3;
-#elif FATEK_BUILD_ASCII
+#if FATEK_BUILD_ASCII
         public const string ProtocolName = "ASCII (FBs Series)";
         public const int    BuildId      = 1;
 #else
@@ -28,14 +25,6 @@ namespace MPlc
     // Enums
     // ============================================================================
 
-#if FATEK_HAS_BOTH_PROTOCOLS
-
-    public enum ProtocolType : int
-    {
-        BINARY = 0,
-        ASCII  = 1
-    }
-#endif
 
     /// <summary>Discrete device types (byte-wide).</summary>
     public enum DeviceType : byte
@@ -281,41 +270,6 @@ namespace MPlc
         // argument at the end. In single-protocol builds they don't.
         // ---------------------------------------------------------------------
 
-#if FATEK_HAS_BOTH_PROTOCOLS
-
-        [DllImport(NativeDll, CallingConvention = CallingConvention.Cdecl,
-                   CharSet = CharSet.Ansi)]
-        private static extern int plc_client_connect_serial(
-            IntPtr client,
-            string portName,
-            int baudRate,
-            int dataBits,
-            int stopBits,
-            char parity,
-            byte stationId,
-            int timeoutMs,
-            ProtocolType protocol);
-
-        [DllImport(NativeDll, CallingConvention = CallingConvention.Cdecl,
-                   CharSet = CharSet.Ansi)]
-        private static extern int plc_client_connect_ethernet(
-            IntPtr client,
-            string ipAddress,
-            int port,
-            byte stationId,
-            int timeoutMs,
-            ProtocolType protocol);
-
-        [DllImport(NativeDll, CallingConvention = CallingConvention.Cdecl)]
-        private static extern int plc_client_set_protocol(IntPtr client, ProtocolType protocol);
-
-        [DllImport(NativeDll, CallingConvention = CallingConvention.Cdecl)]
-        private static extern ProtocolType plc_client_get_protocol(IntPtr client);
-
-        [DllImport(NativeDll, CallingConvention = CallingConvention.Cdecl)]
-        private static extern IntPtr plc_client_protocol_name(ProtocolType protocol);
-
-#else  // single-protocol build
 
         [DllImport(NativeDll, CallingConvention = CallingConvention.Cdecl,
                    CharSet = CharSet.Ansi)]
@@ -338,7 +292,6 @@ namespace MPlc
             byte stationId,
             int timeoutMs);
 
-#endif
 
         // ---------------------------------------------------------------------
         // Native imports — 16-bit registers
@@ -535,89 +488,14 @@ namespace MPlc
         /// </summary>
         public string ProtocolName()
         {
-#if FATEK_HAS_BOTH_PROTOCOLS
-            return ProtocolName(GetProtocol());
-#else
             return MPlcBuildInfo.ProtocolName;
-#endif
         }
 
-#if FATEK_HAS_BOTH_PROTOCOLS
-
-        /// <summary>
-        /// Select FATEK protocol (BINARY for M Series, ASCII for FBs Series).
-        /// Recommended: call BEFORE connecting. Thread-safe.
-        /// </summary>
-        public void SetProtocol(ProtocolType protocol)
-        {
-            EnsureAlive();
-            int rc = plc_client_set_protocol(_handle, protocol);
-            if (rc != 0)
-                throw new PlcException($"SetProtocol failed: {GetLastError()}");
-        }
-
-        public ProtocolType GetProtocol()
-        {
-            EnsureAlive();
-            return plc_client_get_protocol(_handle);
-        }
-
-        public static string ProtocolName(ProtocolType protocol)
-        {
-            IntPtr ptr = plc_client_protocol_name(protocol);
-            return Marshal.PtrToStringAnsi(ptr) ?? "Unknown";
-        }
-
-#endif
 
         // ============================================================================
         // Connection
         // ============================================================================
 
-#if FATEK_HAS_BOTH_PROTOCOLS
-
-        /// <summary>
-        /// Connect over Ethernet.
-        /// </summary>
-        public void ConnectEthernet(string ipAddress,
-                                    int port = 500,
-                                    byte stationId = 1,
-                                    int timeoutMs = 3000,
-                                    ProtocolType protocol = ProtocolType.BINARY)
-        {
-            EnsureAlive();
-            int rc = plc_client_connect_ethernet(
-                        _handle, ipAddress, port, stationId, timeoutMs, protocol);
-            if (rc != 0)
-                throw new PlcException($"Ethernet connection failed: {GetLastError()}");
-        }
-
-        /// <summary>
-        /// Connect over a serial COM port. Handles both physical RS-232 ports
-        /// and USB-to-RS232 adapters — the OS decides which.
-        ///
-        /// Defaults are tuned for FBs-series PLCs:
-        ///   9600 baud, 7 data bits, 1 stop bit, Even parity, station 1,
-        ///   ASCII protocol.
-        /// </summary>
-        public void ConnectSerial(string portName,
-                                  int baudRate = 9600,
-                                  int dataBits = 7,
-                                  int stopBits = 1,
-                                  char parity  = 'E',
-                                  byte stationId = 1,
-                                  int timeoutMs = 3000,
-                                  ProtocolType protocol = ProtocolType.ASCII)
-        {
-            EnsureAlive();
-            int rc = plc_client_connect_serial(
-                        _handle, portName, baudRate, dataBits, stopBits,
-                        parity, stationId, timeoutMs, protocol);
-            if (rc != 0)
-                throw new PlcException($"Serial connection failed: {GetLastError()}");
-        }
-
-#else  // single-protocol build
 
         /// <summary>
         /// Connect over Ethernet. Protocol is fixed at compile time
@@ -658,7 +536,6 @@ namespace MPlc
                 throw new PlcException($"Serial connection failed: {GetLastError()}");
         }
 
-#endif
 
         public void Disconnect()
         {

@@ -3,7 +3,7 @@
 #include <string.h>
 #include <ctype.h>
 #include <windows.h>
-#include "plc_client.h"
+#include "plc_client_binary.h"
 #if defined(FATEK_BUILD_BINARY)
 #include "address_parser.h"
 #endif
@@ -124,14 +124,8 @@ void print_status() {
         else if (g_connection_type == 1) transport = "Serial";
         else                             transport = "USB";
 
-        #if FATEK_HAS_BOTH_PROTOCOLS
-            ProtocolType p = plc_client_get_protocol(g_client);
-            const char* proto = plc_client_protocol_name(p);
-            printf("\n[STATUS] Connected via %s — Protocol: %s\n", transport, proto);
-        #else
             printf("\n[STATUS] Connected via %s — Protocol: %s\n",
                 transport, FATEK_BUILD_NAME);
-        #endif
     } else {
         printf("\n[STATUS] Not connected\n");
     }
@@ -158,55 +152,6 @@ void wait_for_enter() {
  * Users can override either way.
  */
 
-#if FATEK_HAS_BOTH_PROTOCOLS
-static ProtocolType ask_protocol(int connectionType) {
-    printf("\n");
-    printf("|------------------------------------------------------------------|\n");
-    printf("|  Protocol Selection                                              |\n");
-    printf("|------------------------------------------------------------------|\n");
-    printf("|  The PLC's series determines the correct protocol:               |\n");
-    printf("|    M Series (M1, M2, M3, ...) -> Binary                          |\n");
-    printf("|    FBs Series / FBe Series    -> ASCII                           |\n");
-    printf("|------------------------------------------------------------------|\n");
-
-    int defaultChoice;
-    if (connectionType == 0) {
-        /* Ethernet */
-        printf("|  1. Binary (M Series)   [default]                                |\n");
-        printf("|  2. ASCII  (FBs Series)                                          |\n");
-        defaultChoice = 1;
-    } else {
-        /* Serial or USB */
-        printf("|  1. ASCII  (FBs Series)  [default]                               |\n");
-        printf("|  2. Binary (M Series)                                            |\n");
-        defaultChoice = 1;
-    }
-    printf("|------------------------------------------------------------------|\n");
-    printf("Choose (1-2) [%d]: ", defaultChoice);
-
-    char buf[16];
-    if (fgets(buf, sizeof(buf), stdin) == NULL) {
-        return (connectionType == 0) ? PROTOCOL_BINARY : PROTOCOL_ASCII;
-    }
-    /* Strip newline */
-    buf[strcspn(buf, "\r\n")] = '\0';
-
-    if (buf[0] == '\0') {
-        /* User pressed Enter - use default */
-        return (connectionType == 0) ? PROTOCOL_BINARY : PROTOCOL_ASCII;
-    }
-
-    int choice = atoi(buf);
-
-    if (connectionType == 0) {
-        /* Ethernet: 1=Binary, 2=ASCII */
-        return (choice == 2) ? PROTOCOL_ASCII : PROTOCOL_BINARY;
-    } else {
-        /* Serial/USB: 1=ASCII, 2=Binary */
-        return (choice == 2) ? PROTOCOL_BINARY : PROTOCOL_ASCII;
-    }
-}
-#endif
 
 // ==================== Connection Management ====================
 
@@ -306,9 +251,6 @@ int connect_to_plc_serial() {
     params.timeoutMs = 3000;
     params.retryCount = 3;
     params.stationId = 1;
-    #if FATEK_HAS_BOTH_PROTOCOLS
-    params.protocol = plc_client_get_protocol(g_client);
-    #endif
     strcpy(params.connection.serial.portName, portName);
     params.connection.serial.baudRate = baudRate;
     params.connection.serial.dataBits = dataBits;
@@ -478,9 +420,6 @@ int connect_to_plc_usb() {
     params.timeoutMs = 3000;
     params.retryCount = 3;
     params.stationId = 1;
-    #if FATEK_HAS_BOTH_PROTOCOLS
-    params.protocol = plc_client_get_protocol(g_client);
-    #endif
     strcpy(params.connection.serial.portName, portName);
     params.connection.serial.baudRate = baudRate;
     params.connection.serial.dataBits = dataBits;
@@ -545,21 +484,7 @@ int connect_to_plc() {
     /* Pick a sensible default protocol based on the connection type:
      *   0 (Ethernet)     -> default Binary (M Series)
      *   1 (Serial/USB)   -> default ASCII  (FBs Series) */
-    #if FATEK_HAS_BOTH_PROTOCOLS
-        int connTypeForDefault = (choice == 1) ? 0 : 1;
-
-        ProtocolType protocol = ask_protocol(connTypeForDefault);
-
-        if (plc_client_set_protocol(g_client, protocol) != 0) {
-            printf("Failed to set protocol.\n");
-            plc_client_destroy(g_client);
-            g_client = NULL;
-            return 0;
-        }
-        printf("\n  Using protocol: %s\n", plc_client_protocol_name(protocol));
-    #else
         printf("\n  Using protocol: %s\n", FATEK_BUILD_NAME);
-    #endif
     
     int result = 0;
     if (choice == 1) {

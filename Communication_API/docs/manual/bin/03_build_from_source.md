@@ -47,7 +47,6 @@ build-client\lib\packet_maker_static.lib
 |---|---|---|
 | `BINARY` | client_lib + packet_maker | This package |
 | `ASCII` | client_lib + ascii_protocol | The FBs package |
-| `COMBINED` | client_lib + both | One library speaking either protocol |
 
 When the module is configured standalone and `FATEK_PROTOCOL` is not given, it
 defaults to `BINARY` and says so in the configure output. Always pass it
@@ -105,7 +104,7 @@ target_link_libraries(myapp PRIVATE
     ws2_32)
 ```
 
-For a static build, also define `PLC_STATIC_BUILD` so `plc_client.h` does not
+For a static build, also define `PLC_STATIC_BUILD` so the headers do not
 apply `__declspec(dllimport)`:
 
 ```cmake
@@ -126,7 +125,7 @@ independently buildable, with no dependency on the root build directory.
 | Template | Used by | Selected when |
 |---|---|---|
 | `client_lib_version.rc.in` | client_lib | always |
-| `packet_maker_version.rc.in` | packet_maker | `FATEK_PROTOCOL` is BINARY or COMBINED |
+| `packet_maker_version.rc.in` | packet_maker | `FATEK_PROTOCOL` is BINARY |
 
 If you add a module, follow the same pattern rather than referencing the
 top-level build directory.

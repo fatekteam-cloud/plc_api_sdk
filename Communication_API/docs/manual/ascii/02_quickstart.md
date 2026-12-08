@@ -85,7 +85,7 @@ chapter — it already links the client and the protocol library.
 
 ```c
 #include <stdio.h>
-#include "plc_client.h"
+#include "plc_client_ascii.h"
 
 int main(void) {
     PlcClient* client = plc_client_create();
@@ -270,7 +270,7 @@ client.writeMultiple({"D100", "D101"}, {111, 222});
 
 ```c
 #include <stdio.h>
-#include "plc_client.h"
+#include "plc_client_ascii.h"
 
 int main(void) {
     PlcClient* client = plc_client_create();

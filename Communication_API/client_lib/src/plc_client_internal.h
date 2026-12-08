@@ -22,6 +22,17 @@
 #include "tcp_transport.h"
 #include "serial_transport.h"
 
+/* The protocol header supplies the build identity (FATEK_BUILD_NAME/ID), the
+ * protocol's command/error codes and, for ASCII, PlcDetailSystemStatus.
+ * Exactly one of these is compiled into any given build. */
+#if defined(FATEK_BUILD_BINARY)
+    #include "plc_client_binary.h"
+#elif defined(FATEK_BUILD_ASCII)
+    #include "plc_client_ascii.h"
+#else
+    #error "FATEK protocol build mode not set. Define FATEK_BUILD_BINARY or FATEK_BUILD_ASCII."
+#endif
+
 #include <stdint.h>
 #include <stddef.h>
 
