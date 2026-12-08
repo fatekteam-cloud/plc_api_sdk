@@ -118,11 +118,18 @@ if ($Protocol -eq 'Both' -or $Protocol -eq 'Ascii') {
 
 # ------------------------------------------------------------------ copy ---
 if ($Clean) {
-    foreach ($p in $products) {
-        $verDir = Join-Path $releaseDir $sdkVersion[$p.Flavour]
+    # Remove previously published packages but keep the folder skeleton (the
+    # .gitkeep files that track the layout in git). Binary and ASCII may share
+    # a version folder, so de-duplicate.
+    $versionDirs = $products |
+        ForEach-Object { Join-Path $releaseDir $sdkVersion[$_.Flavour] } |
+        Sort-Object -Unique
+    foreach ($verDir in $versionDirs) {
         if (Test-Path -LiteralPath $verDir) {
-            Write-Info "clean: removing $verDir"
-            Remove-Item -LiteralPath $verDir -Recurse -Force
+            Write-Info "clean: removing packages under $verDir"
+            Get-ChildItem -LiteralPath $verDir -Recurse -File |
+                Where-Object { $_.Extension -in @('.exe', '.zip') } |
+                ForEach-Object { Remove-Item -LiteralPath $_.FullName -Force }
         }
     }
 }
