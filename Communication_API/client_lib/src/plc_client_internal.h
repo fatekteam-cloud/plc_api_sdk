@@ -123,6 +123,13 @@ int plc_proto_random_read(PlcClient* client, const RandomReadItem* items,
 int plc_proto_random_write(PlcClient* client, const RandomWriteItem* items,
                            uint16_t count);
 
+/* ASCII-only: command "53" detail system status. Compiled only in ASCII
+ * builds, so the shared layer guards its call site with FATEK_BUILD_ASCII. */
+#if defined(FATEK_BUILD_ASCII)
+int plc_proto_get_detail_system_status(PlcClient* client,
+                                       PlcDetailSystemStatus* status);
+#endif
+
 #ifdef __cplusplus
 }
 #endif

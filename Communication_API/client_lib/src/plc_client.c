@@ -554,7 +554,24 @@ int plc_client_get_system_status(PlcClient* client, PlcSystemStatus* status) {
     return result;
 }
 
+#if defined(FATEK_BUILD_ASCII)
+int plc_client_get_detail_system_status(PlcClient* client,
+                                        PlcDetailSystemStatus* status) {
+    if (!client || !status) return -1;
+
+    EnterCriticalSection(&client->mutex);
+    if (!plc_client_is_connected(client)) {
+        LeaveCriticalSection(&client->mutex);
+        return -1;
+    }
+    int result = plc_proto_get_detail_system_status(client, status);
+    LeaveCriticalSection(&client->mutex);
+    return result;
+}
+#endif /* FATEK_BUILD_ASCII */
+
 int plc_client_set_run_stop(PlcClient* client, uint8_t run) {
+
     if (!client) return -1;
 
     EnterCriticalSection(&client->mutex);

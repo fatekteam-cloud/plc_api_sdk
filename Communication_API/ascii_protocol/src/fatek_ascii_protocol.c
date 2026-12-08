@@ -75,6 +75,16 @@ int fatek_ascii_build_query(uint8_t stationId, const char* command,
     return 0;
 }
 
+int fatek_ascii_build_detail_status_query(uint8_t stationId,
+                                          uint8_t** outFrame, size_t* outLen) {
+    if (!outFrame || !outLen) return -1;
+    /* Command "53" takes no data field, so this is just the generic builder
+     * with a fixed command string. Kept as a named entry point because the
+     * command is ASCII-only and callers should not have to hard-code "53". */
+    return fatek_ascii_build_query(stationId, FATEK_ASCII_CMD_DETAIL_STATUS,
+                                   NULL, outFrame, outLen);
+}
+
 int fatek_ascii_verify_frame(const uint8_t* frame, size_t frameLen) {
     if (!frame || frameLen < FATEK_ASCII_MIN_FRAME_LEN) return -1;
     if (frame[0] != FATEK_ASCII_STX) return 0;

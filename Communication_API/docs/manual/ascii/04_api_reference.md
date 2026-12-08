@@ -418,6 +418,91 @@ int plc_client_control_discrete(PlcClient* c, uint8_t deviceType,
 A point that stays `DISABLE`d keeps its forced value even after the program
 writes to it. Re-enable it when you are done, or the PLC behaves oddly later.
 
+### Detailed system status (command `"53"`)
+
+Command `"53"` returns a **64-byte** status block that describes the PLC model,
+firmware and memory layout — information command `"40"` does not carry. This
+command exists **only in the ASCII protocol**; the Binary (M series) command set
+stops at `0x4E`.
+
+```c
+typedef struct {
+    uint8_t  raw[64];            /* STATUS 1..STATUS 64 as received        */
+
+    uint8_t  isRunning;          /* STATUS 1, B0: 1 = RUN, 0 = STOP         */
+    uint8_t  batteryLow;         /* STATUS 1, B1                            */
+    uint8_t  checksumError;      /* STATUS 1, B2: ladder checksum error     */
+    uint8_t  memoryCardPresent;  /* STATUS 1, B3: memory pack present       */
+    uint8_t  watchdogTimeout;    /* STATUS 1, B4: WDT timeout               */
+    uint8_t  idSet;              /* STATUS 1, B5: ID is set                 */
+    uint8_t  emergencyStop;      /* STATUS 1, B6: emergency stop            */
+
+    uint8_t  plcType;            /* STATUS 2: 0x00 = MA, 0x01 = MC          */
+    uint8_t  ioPointCode;        /* STATUS 3: 0x00 = 10, 0x01 = 14, 0x02 = 20 ... */
+    uint8_t  osVersion;          /* STATUS 4: 0x40 = V4.0x, 0x41 = V4.1x ... */
+
+    uint16_t ladderSize;         /* STATUS 5-6   (Hi byte first)            */
+    uint16_t discreteInput;      /* STATUS 7-8                              */
+    uint16_t discreteOutput;     /* STATUS 9-10                             */
+    uint16_t registerInput;      /* STATUS 11-12                            */
+    uint16_t registerOutput;     /* STATUS 13-14                            */
+    uint16_t mRelay;             /* STATUS 15-16                            */
+    uint16_t sRelay;             /* STATUS 17-18                            */
+    uint16_t lRelay;             /* STATUS 19-20                            */
+    uint16_t rRegister;          /* STATUS 21-22                            */
+    uint16_t dRegister;          /* STATUS 23-24                            */
+    uint16_t timer;              /* STATUS 25-26                            */
+    uint16_t counter;            /* STATUS 27-28                            */
+} PlcDetailSystemStatus;
+
+int plc_client_get_detail_system_status(PlcClient* c,
+                                        PlcDetailSystemStatus* status);
+```
+
+```c
+PlcDetailSystemStatus d;
+if (plc_client_get_detail_system_status(client, &d) == 0) {
+    printf("type=0x%02X io=0x%02X os=0x%02X ladder=%u words\n",
+           d.plcType, d.ioPointCode, d.osVersion, d.ladderSize);
+    printf("DI=%u DO=%u AI=%u AO=%u\n",
+           d.discreteInput, d.discreteOutput,
+           d.registerInput, d.registerOutput);
+    printf("M=%u S=%u L=%u R=%u D=%u T=%u C=%u\n",
+           d.mRelay, d.sRelay, d.lRelay, d.rRegister,
+           d.dRegister, d.timer, d.counter);
+}
+```
+
+The frame layout for station 1 is:
+
+```
+Query : 02 30 31 35 33 43 42 03
+        STX "01" "53"  LRC   ETX
+Reply : STX STN "53" ERR STATUS1 .. STATUS64 LRC ETX
+```
+
+Each `STATUS` is two hex characters, so the reply DATA field is 128 characters
+long. Bytes beyond `STATUS 28` are reserved by FATEK; they are still available
+through `raw[]` in case a future firmware revision uses them.
+
+!!! note "Why a separate struct instead of `PlcSystemStatus`?"
+    `PlcSystemStatus` mirrors command `"40"`, which both protocols implement.
+    `PlcDetailSystemStatus` is declared only in ASCII builds, so a Binary
+    consumer never sees a type it cannot fill.
+
+If you need the raw frame instead of the parsed struct, the frame builder is
+also exported by the protocol library:
+
+```c
+#include "fatek_ascii_protocol.h"
+
+uint8_t* frame = NULL;
+size_t   len   = 0;
+if (fatek_ascii_build_detail_status_query(1, &frame, &len) == 0) {
+    /* send frame[0..len-1], then free(frame) */
+}
+```
+
 ## 4.8 Protocol error codes
 
 The ASCII protocol reports errors as a single **character**, not a number. The
@@ -689,7 +774,13 @@ Commands are **two-character strings**, not bytes:
 | `"48"` | `FATEK_ASCII_CMD_RANDOM_READ` | Random read |
 | `"49"` | `FATEK_ASCII_CMD_RANDOM_WRITE` | Random write |
 | `"4E"` | `FATEK_ASCII_CMD_LOOPBACK` | Loopback test |
-| `"53"` | `FATEK_ASCII_CMD_DETAIL_STATUS` | Detailed status |
+| `"53"` | `FATEK_ASCII_CMD_DETAIL_STATUS` | Detailed system status (ASCII only, 64 status bytes) |
+
+The same codes are also available numerically as `FatekAsciiCommand`
+(`FATEK_ASCII_CMD_NUM_DETAIL_STATUS` = `0x53`) in
+`fatek_ascii_protocol.h`. They are deliberately **not** part of the Binary
+`FatekCommand` enum, because command `"53"` does not exist in the Binary
+protocol.
 
 ## 4.14 Next step
 

@@ -269,6 +269,53 @@ PLC_CLIENT_API int plc_client_set_run_stop(PlcClient* client, uint8_t run);
 PLC_CLIENT_API int plc_client_control_discrete(PlcClient* client, uint8_t deviceType,
                                  uint16_t address, uint8_t action);
 
+/* ==================== Detail System Status (ASCII only) ====================
+ * Command "53" reads a 64-byte detailed status block. It is an ASCII (FBs
+ * series) protocol command only; the Binary (M series) command set ends at
+ * 0x4E, so this API is not declared in Binary builds at all.
+ * ========================================================================== */
+#if defined(FATEK_BUILD_ASCII)
+typedef struct {
+    /* Raw STATUS 1 .. STATUS 64 exactly as received (see FATEK Appendix 1,
+     * section 1.4.2, command 53). Kept so callers can reach reserved bytes
+     * and any future field without a library change. */
+    uint8_t raw[64];
+
+    /* STATUS 1 - status bits */
+    uint8_t isRunning;          /* B0: 1 = RUN, 0 = STOP */
+    uint8_t batteryLow;         /* B1: 1 = battery low */
+    uint8_t checksumError;      /* B2: 1 = ladder checksum error */
+    uint8_t memoryCardPresent;  /* B3: 1 = memory pack present */
+    uint8_t watchdogTimeout;    /* B4: 1 = WDT timeout */
+    uint8_t idSet;              /* B5: 1 = ID set */
+    uint8_t emergencyStop;      /* B6: 1 = emergency stop */
+
+    /* STATUS 2 - CPU type code: 0x00 = MA, 0x01 = MC, other = reserved */
+    uint8_t plcType;
+    /* STATUS 3 - I/O point code: 0x00 = 10, 0x01 = 14, 0x02 = 20, ... */
+    uint8_t ioPointCode;
+    /* STATUS 4 - OS version: 0x40 = V4.0x, 0x41 = V4.1x, ... */
+    uint8_t osVersion;
+
+    /* STATUS 5..28 - 16-bit big-endian values (Hi byte first) */
+    uint16_t ladderSize;        /* STATUS 5-6   ladder size in words */
+    uint16_t discreteInput;     /* STATUS 7-8   DI count */
+    uint16_t discreteOutput;    /* STATUS 9-10  DO count */
+    uint16_t registerInput;     /* STATUS 11-12 AI count */
+    uint16_t registerOutput;    /* STATUS 13-14 AO count */
+    uint16_t mRelay;            /* STATUS 15-16 M relay size */
+    uint16_t sRelay;            /* STATUS 17-18 S relay size */
+    uint16_t lRelay;            /* STATUS 19-20 L relay size */
+    uint16_t rRegister;         /* STATUS 21-22 R register size */
+    uint16_t dRegister;         /* STATUS 23-24 D register size */
+    uint16_t timer;             /* STATUS 25-26 timer count */
+    uint16_t counter;           /* STATUS 27-28 counter count */
+} PlcDetailSystemStatus;
+
+PLC_CLIENT_API int plc_client_get_detail_system_status(PlcClient* client,
+                                        PlcDetailSystemStatus* status);
+#endif /* FATEK_BUILD_ASCII */
+
 /* ==================== Data Types ==================== */
 typedef enum {
     DATA_TYPE_BIT   = 0,

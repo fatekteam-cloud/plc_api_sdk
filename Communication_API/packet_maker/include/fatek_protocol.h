@@ -27,8 +27,10 @@ typedef enum {
     CMD_WRITE_REGISTER  = 0x47,
     CMD_RANDOM_READ     = 0x48,
     CMD_RANDOM_WRITE    = 0x49,
-    CMD_LOOPBACK        = 0x4E,
-    CMD_DETAIL_SYSTEM_STATUS = 0x53   /* NEW */
+    CMD_LOOPBACK        = 0x4E
+    /* 0x53 (detail system status) is ASCII-only. It lives in
+     * ascii_protocol/include/fatek_ascii_protocol.h as
+     * FATEK_ASCII_CMD_DETAIL_STATUS / FATEK_ASCII_CMD_DETAIL_SYSTEM_STATUS. */
 } FatekCommand;
 
 // ==================== Error Codes ====================

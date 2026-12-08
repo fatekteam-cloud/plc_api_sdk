@@ -189,6 +189,93 @@ int main(void) {
                     1, "53", NULL, e, sizeof(e));
     }
 
+    /* The named wrapper must produce the same bytes as the generic builder. */
+    {
+        TEST("fatek_ascii_build_detail_status_query matches CMD 53 vector");
+        static const uint8_t e[] = { 0x02, 0x30, 0x31, 0x35, 0x33, 0x43, 0x42, 0x03 };
+        uint8_t* got = NULL;
+        size_t   gotLen = 0;
+        if (fatek_ascii_build_detail_status_query(1, &got, &gotLen) != 0) {
+            FAIL("build returned non-zero");
+        } else if (gotLen != sizeof(e) || memcmp(got, e, sizeof(e)) != 0) {
+            free(got); FAIL("byte mismatch");
+        } else {
+            free(got); PASS();
+        }
+    }
+
+    /* Command 53 reply parsing: the FATEK Appendix 1 example for an FBs-20MC,
+     * OS V4.0x, 32K words, no memory pack, ID set, running. The DATA field is
+     * 64 status bytes as 128 hex characters; verify the offsets the client
+     * library decodes are the ones the manual documents. */
+    {
+        TEST("CMD 53 response: FBs-20MC example decodes to documented values");
+        static const char* kStatus =
+            "21" "01" "02" "40" "80" "00" "01" "00" "01" "00"
+            "00" "40" "00" "40" "07" "D2" "03" "E8" "00" "00"
+            "1F" "88" "10" "00" "01" "00" "01" "00";
+
+        char data[129];
+        memset(data, '0', 128);
+        data[128] = '\0';
+        memcpy(data, kStatus, strlen(kStatus));
+
+        uint8_t frame[160];
+        size_t  pos = 0;
+        frame[pos++] = FATEK_ASCII_STX;
+        frame[pos++] = '0'; frame[pos++] = '1';
+        frame[pos++] = '5'; frame[pos++] = '3';
+        frame[pos++] = '0';                     /* ERR = '0' */
+        memcpy(frame + pos, data, 128); pos += 128;
+
+        char lrc[3] = {0};
+        if (fatek_lrc_calculate(frame, pos, lrc) != 0) { FAIL("lrc"); return; }
+        frame[pos++] = (uint8_t)lrc[0];
+        frame[pos++] = (uint8_t)lrc[1];
+        frame[pos++] = FATEK_ASCII_ETX;
+
+        char* out = NULL;
+        size_t outLen = 0;
+        uint8_t stn = 0; char cmd[3] = {0}; char err = '?';
+        if (fatek_ascii_parse_response(frame, pos, &stn, cmd, &err,
+                                       &out, &outLen) != 0) {
+            FAIL("parse returned non-zero"); return;
+        }
+        if (err != '0' || outLen != 128) {
+            free(out); FAIL("error char or data length wrong"); return;
+        }
+
+        uint8_t raw[FATEK_ASCII_DETAIL_STATUS_BYTES];
+        for (size_t i = 0; i < FATEK_ASCII_DETAIL_STATUS_BYTES; i++) {
+            char b[3] = { out[i * 2], out[i * 2 + 1], '\0' };
+            raw[i] = (uint8_t)strtoul(b, NULL, 16);
+        }
+        free(out);
+
+#define W(i) ((uint16_t)(((uint16_t)raw[(i)] << 8) | raw[(i) + 1]))
+        int ok = 1;
+        ok &= (raw[0] & FATEK_ASCII_DETAIL_RUN_STOP)    != 0;  /* RUN     */
+        ok &= (raw[0] & FATEK_ASCII_DETAIL_ID_SET)      != 0;  /* ID set  */
+        ok &= (raw[0] & FATEK_ASCII_DETAIL_MEMORY_PACK) == 0;  /* no pack */
+        ok &= raw[1] == 0x01;                                  /* MC      */
+        ok &= raw[2] == 0x02;                                  /* 20 pt   */
+        ok &= raw[3] == 0x40;                                  /* V4.0x   */
+        ok &= W(4)  == 32768;   /* ladder 32K words */
+        ok &= W(6)  == 256;     /* DI  */
+        ok &= W(8)  == 256;     /* DO  */
+        ok &= W(10) == 64;      /* AI  */
+        ok &= W(12) == 64;      /* AO  */
+        ok &= W(14) == 2002;    /* M   */
+        ok &= W(16) == 1000;    /* S   */
+        ok &= W(18) == 0;       /* L   */
+        ok &= W(20) == 8072;    /* R   */
+        ok &= W(22) == 4096;    /* D   */
+        ok &= W(24) == 256;     /* TMR */
+        ok &= W(26) == 256;     /* CTR */
+#undef W
+        if (ok) PASS(); else FAIL("decoded values differ from the manual");
+    }
+
     /* ============ Response frame parsing ============ */
 
     {

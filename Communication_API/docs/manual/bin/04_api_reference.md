@@ -629,7 +629,6 @@ const char* fatek_error_string(uint8_t errorCode);
 | `0x48` | `CMD_RANDOM_READ` | Random read |
 | `0x49` | `CMD_RANDOM_WRITE` | Random write |
 | `0x4E` | `CMD_LOOPBACK` | Loopback test |
-| `0x53` | `CMD_DETAIL_SYSTEM_STATUS` | Detailed status |
 
 ## 4.13 Next step
 

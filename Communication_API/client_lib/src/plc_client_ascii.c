@@ -533,6 +533,91 @@ int plc_proto_get_system_status(PlcClient* client, PlcSystemStatus* status) {
     return 0;
 }
 
+/* ----------------------------------------------------------------------------
+ * Command "53" - detailed system status (ASCII only)
+ *
+ * The reply carries 64 status bytes, each encoded as two hex characters, so
+ * the DATA field is exactly 128 characters. STATUS 1 holds the status bits and
+ * STATUS 5..28 are 16-bit big-endian values (Hi byte first), as described in
+ * FATEK Appendix 1, section 1.4.2.
+ * -------------------------------------------------------------------------- */
+
+/* Decode one two-character hex byte. Returns 0 on success. */
+static int ascii_hex_byte(const char* p, uint8_t* out) {
+    char tmp[3] = { p[0], p[1], '\0' };
+    char* end = NULL;
+    long v = strtol(tmp, &end, 16);
+    if (end != tmp + 2) return -1;
+    *out = (uint8_t)(v & 0xFF);
+    return 0;
+}
+
+/* Big-endian 16-bit value from two consecutive status bytes. */
+static uint16_t ascii_detail_word(const uint8_t* raw, size_t hiIndex) {
+    return (uint16_t)(((uint16_t)raw[hiIndex] << 8) | raw[hiIndex + 1]);
+}
+
+int plc_proto_get_detail_system_status(PlcClient* client,
+                                       PlcDetailSystemStatus* status) {
+    if (!client || !status) return -1;
+
+    char* respData = NULL;
+    size_t respDataLen = 0;
+    if (ascii_send_and_receive_nolock(client, 0x53, NULL,
+                                      &respData, &respDataLen) != 0) {
+        return -1;
+    }
+    if (!respData ||
+        respDataLen < FATEK_ASCII_DETAIL_STATUS_BYTES * 2) {
+        if (respData) free(respData);
+        plc_set_error(client, -1, "ASCII: short detail status response");
+        return -1;
+    }
+
+    uint8_t raw[FATEK_ASCII_DETAIL_STATUS_BYTES];
+    for (size_t i = 0; i < FATEK_ASCII_DETAIL_STATUS_BYTES; i++) {
+        if (ascii_hex_byte(respData + i * 2, &raw[i]) != 0) {
+            free(respData);
+            plc_set_error(client, -1, "ASCII: malformed detail status response");
+            return -1;
+        }
+    }
+    free(respData);
+
+    memset(status, 0, sizeof(*status));
+    memcpy(status->raw, raw, sizeof(raw));
+
+    /* STATUS 1 (index 0) - status bits */
+    status->isRunning         = (raw[0] & FATEK_ASCII_DETAIL_RUN_STOP)         ? 1 : 0;
+    status->batteryLow        = (raw[0] & FATEK_ASCII_DETAIL_BATTERY_LOW)      ? 1 : 0;
+    status->checksumError     = (raw[0] & FATEK_ASCII_DETAIL_CHECKSUM_ERROR)   ? 1 : 0;
+    status->memoryCardPresent = (raw[0] & FATEK_ASCII_DETAIL_MEMORY_PACK)      ? 1 : 0;
+    status->watchdogTimeout   = (raw[0] & FATEK_ASCII_DETAIL_WDT_TIMEOUT)      ? 1 : 0;
+    status->idSet             = (raw[0] & FATEK_ASCII_DETAIL_ID_SET)           ? 1 : 0;
+    status->emergencyStop     = (raw[0] & FATEK_ASCII_DETAIL_EMERGENCY_STOP)   ? 1 : 0;
+
+    /* STATUS 2..4 (index 1..3) - single-byte codes */
+    status->plcType     = raw[1];
+    status->ioPointCode = raw[2];
+    status->osVersion   = raw[3];
+
+    /* STATUS 5..28 (index 4..27) - 16-bit big-endian values */
+    status->ladderSize      = ascii_detail_word(raw, 4);   /* STATUS 5-6   */
+    status->discreteInput   = ascii_detail_word(raw, 6);   /* STATUS 7-8   */
+    status->discreteOutput  = ascii_detail_word(raw, 8);   /* STATUS 9-10  */
+    status->registerInput   = ascii_detail_word(raw, 10);  /* STATUS 11-12 */
+    status->registerOutput  = ascii_detail_word(raw, 12);  /* STATUS 13-14 */
+    status->mRelay          = ascii_detail_word(raw, 14);  /* STATUS 15-16 */
+    status->sRelay          = ascii_detail_word(raw, 16);  /* STATUS 17-18 */
+    status->lRelay          = ascii_detail_word(raw, 18);  /* STATUS 19-20 */
+    status->rRegister       = ascii_detail_word(raw, 20);  /* STATUS 21-22 */
+    status->dRegister       = ascii_detail_word(raw, 22);  /* STATUS 23-24 */
+    status->timer           = ascii_detail_word(raw, 24);  /* STATUS 25-26 */
+    status->counter         = ascii_detail_word(raw, 26);  /* STATUS 27-28 */
+
+    return 0;
+}
+
 int plc_proto_set_run_stop(PlcClient* client, uint8_t run) {
     const char* data = run ? "1" : "0";
     char* respData = NULL;
