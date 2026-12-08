@@ -47,14 +47,10 @@
   <DefineConstants>$(DefineConstants);FATEK_BUILD_ASCII</DefineConstants>
 </PropertyGroup>
 
-<PropertyGroup Condition="'$(FATEK_PROTOCOL)' == 'COMBINED'">
-  <DefineConstants>$(DefineConstants);FATEK_BUILD_BINARY;FATEK_BUILD_ASCII;FATEK_BUILD_COMBINED;FATEK_HAS_BOTH_PROTOCOLS</DefineConstants>
-</PropertyGroup>
-
   <!-- Sanity check: reject unknown protocol values -->
   <Target Name="ValidateFatekProtocol" BeforeTargets="CoreCompile">
-  <Error Condition="'$(FATEK_PROTOCOL)' != 'BINARY' AND '$(FATEK_PROTOCOL)' != 'ASCII' AND '$(FATEK_PROTOCOL)' != 'COMBINED'"
-         Text="FATEK_PROTOCOL must be BINARY, ASCII, or COMBINED (uppercase). Got: '$(FATEK_PROTOCOL)'" />
+  <Error Condition="'$(FATEK_PROTOCOL)' != 'BINARY' AND '$(FATEK_PROTOCOL)' != 'ASCII'"
+         Text="FATEK_PROTOCOL must be BINARY or ASCII (uppercase). Got: '$(FATEK_PROTOCOL)'" />
   </Target>
 
   <PropertyGroup Condition="'$(Configuration)'=='Release'">
@@ -65,12 +61,12 @@
           DestinationFolder="$(OutputPath)"
           ContinueOnError="true" />
 
-    <Copy Condition="'$(FATEK_PROTOCOL)' == 'BINARY' OR '$(FATEK_PROTOCOL)' == 'COMBINED'"
+    <Copy Condition="'$(FATEK_PROTOCOL)' == 'BINARY'"
           SourceFiles="$(NativeDllDir)\packet_maker.dll"
           DestinationFolder="$(OutputPath)"
           ContinueOnError="true" />
 
-    <Copy Condition="'$(FATEK_PROTOCOL)' == 'ASCII' OR '$(FATEK_PROTOCOL)' == 'COMBINED'"
+    <Copy Condition="'$(FATEK_PROTOCOL)' == 'ASCII'"
           SourceFiles="$(NativeDllDir)\ascii_protocol.dll"
           DestinationFolder="$(OutputPath)"
           ContinueOnError="true" />

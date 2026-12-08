@@ -5,7 +5,7 @@ namespace MPlc
 {
 
 #if !FATEK_BUILD_BINARY && !FATEK_BUILD_ASCII
-#error "FATEK protocol build mode not set. Define FATEK_BUILD_BINARY, FATEK_BUILD_ASCII, or FATEK_BUILD_COMBINED."
+#error "FATEK protocol build mode not set. Define FATEK_BUILD_BINARY or FATEK_BUILD_ASCII."
 #endif
     /// <summary>
     /// Compile-time protocol name string for the current build.
@@ -133,6 +133,100 @@ namespace MPlc
                    $"  Emergency Stop: {(EmergencyStop     ? "ACTIVE"  : "Normal")}";
         }
     }
+
+#if FATEK_BUILD_ASCII
+    // ============================================================================
+    // Detailed system status — matches C struct PlcDetailSystemStatus.
+    //
+    // Command "53" reads a 64-byte status block (model, firmware, memory
+    // layout). It is an FBs-series (ASCII) command only, so this struct and
+    // GetDetailSystemStatus() exist only in ASCII builds.
+    //
+    // Layout: raw[64] first, then the decoded fields, matching the C struct
+    // field order exactly.
+    // ============================================================================
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct DetailSystemStatus
+    {
+        [MarshalAs(UnmanagedType.ByValArray, SizeConst = 64)]
+        public byte[] raw;
+
+        public byte isRunning;
+        public byte batteryLow;
+        public byte checksumError;
+        public byte memoryCardPresent;
+        public byte watchdogTimeout;
+        public byte idSet;
+        public byte emergencyStop;
+
+        public byte plcType;
+        public byte ioPointCode;
+        public byte osVersion;
+
+        public ushort ladderSize;
+        public ushort discreteInput;
+        public ushort discreteOutput;
+        public ushort registerInput;
+        public ushort registerOutput;
+        public ushort mRelay;
+        public ushort sRelay;
+        public ushort lRelay;
+        public ushort rRegister;
+        public ushort dRegister;
+        public ushort timer;
+        public ushort counter;
+
+        public bool IsRunning         => isRunning         != 0;
+        public bool BatteryLow        => batteryLow        != 0;
+        public bool ChecksumError     => checksumError     != 0;
+        public bool MemoryCardPresent => memoryCardPresent != 0;
+        public bool WatchdogTimeout   => watchdogTimeout   != 0;
+        public bool IdSet             => idSet             != 0;
+        public bool EmergencyStop     => emergencyStop     != 0;
+
+        /// <summary>CPU type: "MA", "MC" or "reserved".</summary>
+        public string CpuType => plcType == 0x00 ? "MA"
+                               : plcType == 0x01 ? "MC"
+                               : "reserved";
+
+        /// <summary>I/O point count: "10", "14", "20" or "reserved".</summary>
+        public string IoPoints => ioPointCode == 0x00 ? "10"
+                                : ioPointCode == 0x01 ? "14"
+                                : ioPointCode == 0x02 ? "20"
+                                : "reserved";
+
+        /// <summary>OS version as "V4.0x" style text.</summary>
+        public string OsVersionText => $"V{osVersion >> 4}.{osVersion & 0x0F}x";
+
+        public override string ToString()
+        {
+            return $"PLC Detailed Status:\n" +
+                   $"  RUN:            {(IsRunning         ? "RUNNING" : "STOPPED")}\n" +
+                   $"  Battery Low:    {(BatteryLow        ? "WARNING" : "OK")}\n" +
+                   $"  Checksum Err:   {(ChecksumError     ? "ERROR"   : "OK")}\n" +
+                   $"  SD Card:        {(MemoryCardPresent ? "Present" : "None")}\n" +
+                   $"  WDT Timeout:    {(WatchdogTimeout   ? "TIMEOUT" : "OK")}\n" +
+                   $"  ID Set:         {(IdSet             ? "Set"     : "Not Set")}\n" +
+                   $"  Emergency Stop: {(EmergencyStop     ? "ACTIVE"  : "Normal")}\n" +
+                   $"  CPU type:       {CpuType}\n" +
+                   $"  I/O points:     {IoPoints}\n" +
+                   $"  OS version:     {OsVersionText}\n" +
+                   $"  Ladder size:    {ladderSize} words\n" +
+                   $"  Discrete in:    {discreteInput}\n" +
+                   $"  Discrete out:   {discreteOutput}\n" +
+                   $"  Register in:    {registerInput}\n" +
+                   $"  Register out:   {registerOutput}\n" +
+                   $"  M relay:        {mRelay}\n" +
+                   $"  S relay:        {sRelay}\n" +
+                   $"  L relay:        {lRelay}\n" +
+                   $"  R register:     {rRegister}\n" +
+                   $"  D register:     {dRegister}\n" +
+                   $"  Timer:          {timer}\n" +
+                   $"  Counter:        {counter}";
+        }
+    }
+#endif
 
     // ============================================================================
     // Random access structs — match C structs byte-for-byte.
@@ -266,8 +360,7 @@ namespace MPlc
         // ---------------------------------------------------------------------
         // Native imports — primitive-only connect
         //
-        // In COMBINED builds the native functions take an extra ProtocolType
-        // argument at the end. In single-protocol builds they don't.
+        // The protocol is fixed at build time, so these take no ProtocolType.
         // ---------------------------------------------------------------------
 
 
@@ -366,6 +459,12 @@ namespace MPlc
         [DllImport(NativeDll, CallingConvention = CallingConvention.Cdecl)]
         private static extern int plc_client_get_system_status(
             IntPtr client, out SystemStatus status);
+
+#if FATEK_BUILD_ASCII
+        [DllImport(NativeDll, CallingConvention = CallingConvention.Cdecl)]
+        private static extern int plc_client_get_detail_system_status(
+            IntPtr client, out DetailSystemStatus status);
+#endif
 
         [DllImport(NativeDll, CallingConvention = CallingConvention.Cdecl)]
         private static extern int plc_client_set_run_stop(IntPtr client, byte run);
@@ -482,9 +581,8 @@ namespace MPlc
         // ============================================================================
 
         /// <summary>
-        /// Returns the protocol name for the current build.
-        /// In COMBINED builds this reflects the currently-selected protocol;
-        /// in single-protocol builds it returns the compile-time constant.
+        /// Returns the protocol name for the current build. The protocol is
+        /// fixed at build time, so this is a compile-time constant.
         /// </summary>
         public string ProtocolName()
         {
@@ -833,6 +931,21 @@ namespace MPlc
                 throw new PlcException($"GetSystemStatus failed: {GetLastError()}");
             return s;
         }
+
+#if FATEK_BUILD_ASCII
+        /// <summary>
+        /// Read the detailed system status block (command "53"): model, OS
+        /// version, memory layout. ASCII (FBs series) builds only.
+        /// </summary>
+        public DetailSystemStatus GetDetailSystemStatus()
+        {
+            EnsureAlive();
+            int rc = plc_client_get_detail_system_status(_handle, out DetailSystemStatus s);
+            if (rc != 0)
+                throw new PlcException($"GetDetailSystemStatus failed: {GetLastError()}");
+            return s;
+        }
+#endif
 
         public void SetRunStop(bool run)
         {

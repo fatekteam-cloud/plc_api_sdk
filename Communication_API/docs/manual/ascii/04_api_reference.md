@@ -669,6 +669,24 @@ client.controlDiscrete(uint8_t(MPlc::ExtendedDeviceType::Y), 0,
                        uint8_t(MPlc::DiscreteAction::Set));
 ```
 
+### Detailed system status (command `"53"`, ASCII only)
+
+`MPlc::DetailSystemStatus` and `Client::getDetailSystemStatus()` exist only in
+ASCII builds. The struct mirrors `PlcDetailSystemStatus` and adds a `toString()`
+that renders every decoded field:
+
+```cpp
+MPlc::DetailSystemStatus d = client.getDetailSystemStatus();
+
+std::cout << d.toString();                 // full human-readable dump
+std::cout << d.ladderSize << " words
+";   // individual fields
+std::cout << unsigned(d.plcType) << "
+";  // 0x00 = MA, 0x01 = MC
+std::cout << d.raw[28] << "
+";            // raw STATUS 29 if you need it
+```
+
 ### Subscriptions
 
 ```cpp

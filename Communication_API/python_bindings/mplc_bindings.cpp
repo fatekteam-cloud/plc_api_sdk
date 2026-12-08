@@ -253,6 +253,35 @@ PYBIND11_MODULE(mplc, m) {
         .def_readonly("emergency_stop",      &MPlc::SystemStatus::emergencyStop)
         .def("__str__",                      &MPlc::SystemStatus::toString);
 
+#if defined(FATEK_BUILD_ASCII)
+    /* Command "53" detailed status - ASCII (FBs series) only. */
+    py::class_<MPlc::DetailSystemStatus>(m, "DetailSystemStatus")
+        .def_readonly("is_running",          &MPlc::DetailSystemStatus::isRunning)
+        .def_readonly("battery_low",         &MPlc::DetailSystemStatus::batteryLow)
+        .def_readonly("checksum_error",      &MPlc::DetailSystemStatus::checksumError)
+        .def_readonly("memory_card_present", &MPlc::DetailSystemStatus::memoryCardPresent)
+        .def_readonly("watchdog_timeout",    &MPlc::DetailSystemStatus::watchdogTimeout)
+        .def_readonly("id_set",              &MPlc::DetailSystemStatus::idSet)
+        .def_readonly("emergency_stop",      &MPlc::DetailSystemStatus::emergencyStop)
+        .def_readonly("plc_type",            &MPlc::DetailSystemStatus::plcType)
+        .def_readonly("io_point_code",       &MPlc::DetailSystemStatus::ioPointCode)
+        .def_readonly("os_version",          &MPlc::DetailSystemStatus::osVersion)
+        .def_readonly("ladder_size",         &MPlc::DetailSystemStatus::ladderSize)
+        .def_readonly("discrete_input",      &MPlc::DetailSystemStatus::discreteInput)
+        .def_readonly("discrete_output",     &MPlc::DetailSystemStatus::discreteOutput)
+        .def_readonly("register_input",      &MPlc::DetailSystemStatus::registerInput)
+        .def_readonly("register_output",     &MPlc::DetailSystemStatus::registerOutput)
+        .def_readonly("m_relay",             &MPlc::DetailSystemStatus::mRelay)
+        .def_readonly("s_relay",             &MPlc::DetailSystemStatus::sRelay)
+        .def_readonly("l_relay",             &MPlc::DetailSystemStatus::lRelay)
+        .def_readonly("r_register",          &MPlc::DetailSystemStatus::rRegister)
+        .def_readonly("d_register",          &MPlc::DetailSystemStatus::dRegister)
+        .def_readonly("timer",               &MPlc::DetailSystemStatus::timer)
+        .def_readonly("counter",             &MPlc::DetailSystemStatus::counter)
+        .def_readonly("raw",                 &MPlc::DetailSystemStatus::raw)
+        .def("__str__",                      &MPlc::DetailSystemStatus::toString);
+#endif
+
     py::register_exception<MPlc::PlcException>(m, "PlcException");
 
     /* ========================================================================
@@ -310,6 +339,9 @@ PYBIND11_MODULE(mplc, m) {
 
         // ── PLC control ───────────────────────────────────────────
         .def("get_system_status",  &MPlc::Client::getSystemStatus)
+#if defined(FATEK_BUILD_ASCII)
+        .def("get_detail_system_status", &MPlc::Client::getDetailSystemStatus)
+#endif
         .def("set_run_stop",       &MPlc::Client::setRunStop,       py::arg("run"))
         .def("control_discrete",   &MPlc::Client::controlDiscrete,
              py::arg("device_type"), py::arg("address"), py::arg("action"))

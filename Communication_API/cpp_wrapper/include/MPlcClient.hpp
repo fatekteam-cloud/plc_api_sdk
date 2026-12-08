@@ -208,6 +208,51 @@ struct SystemStatus {
     std::string toString() const;
 };
 
+#if defined(FATEK_BUILD_ASCII)
+// ==================== Detailed System Status (ASCII only) ====================
+//
+// Command "53" reads a 64-byte status block describing the PLC model, the
+// firmware version and the memory layout. It is an FBs-series (ASCII) command
+// only, so this type and getDetailSystemStatus() exist only in ASCII builds.
+
+struct DetailSystemStatus {
+    // STATUS 1 - status bits
+    bool isRunning;
+    bool batteryLow;
+    bool checksumError;
+    bool memoryCardPresent;
+    bool watchdogTimeout;
+    bool idSet;
+    bool emergencyStop;
+
+    // STATUS 2 - CPU type code: 0x00 = MA, 0x01 = MC
+    uint8_t plcType;
+    // STATUS 3 - I/O point code: 0x00 = 10, 0x01 = 14, 0x02 = 20
+    uint8_t ioPointCode;
+    // STATUS 4 - OS version: 0x40 = V4.0x, 0x41 = V4.1x
+    uint8_t osVersion;
+
+    // STATUS 5..28 - 16-bit big-endian values
+    uint16_t ladderSize;        // ladder size in words
+    uint16_t discreteInput;     // DI count
+    uint16_t discreteOutput;    // DO count
+    uint16_t registerInput;     // AI count
+    uint16_t registerOutput;    // AO count
+    uint16_t mRelay;
+    uint16_t sRelay;
+    uint16_t lRelay;
+    uint16_t rRegister;
+    uint16_t dRegister;
+    uint16_t timer;
+    uint16_t counter;
+
+    // STATUS 1..64 exactly as received, for reserved and future fields.
+    uint8_t raw[64];
+
+    std::string toString() const;
+};
+#endif /* FATEK_BUILD_ASCII */
+
 // ==================== Callback Types ====================
 
 using DataChangeCallback = std::function<void(const std::string& address, uint32_t value)>;
@@ -307,6 +352,9 @@ public:
 
     // ==================== PLC Control ====================
     SystemStatus getSystemStatus();
+#if defined(FATEK_BUILD_ASCII)
+    DetailSystemStatus getDetailSystemStatus();   // command "53", ASCII only
+#endif
     void setRunStop(bool run);
     void controlDiscrete(uint8_t deviceType, uint16_t address, uint8_t action);
     std::vector<bool> readEnableStatus(uint8_t deviceType, uint16_t startAddress, uint16_t count);

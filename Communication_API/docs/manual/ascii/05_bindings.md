@@ -140,6 +140,22 @@ client.SetRunStop(true);
 client.ControlDiscrete(DeviceType.Y, 0, DiscreteAction.Set);
 ```
 
+### Detailed system status (command `"53"`, ASCII only)
+
+`DetailSystemStatus` and `PlcClient.GetDetailSystemStatus()` exist only in the
+ASCII build:
+
+```csharp
+DetailSystemStatus d = client.GetDetailSystemStatus();
+
+Console.WriteLine(d);                  // ToString() prints every field
+Console.WriteLine(d.LadderSize + " words");
+Console.WriteLine(d.CpuType);          // "MA" / "MC" / "reserved"
+Console.WriteLine(d.IoPoints);         // "10" / "14" / "20"
+Console.WriteLine(d.OsVersionText);    // "V4.0x"
+Console.WriteLine(d.raw[28]);          // raw STATUS 29 if you need it
+```
+
 ### Random access
 
 ```csharp
@@ -303,6 +319,21 @@ print(st)                     # __str__ prints every flag
 
 client.set_run_stop(True)
 client.control_discrete(mplc.DEVICE_Y, 0, mplc.ACTION_SET)
+```
+
+### Detailed system status (command `"53"`, ASCII only)
+
+`mplc.DetailSystemStatus` and `Client.get_detail_system_status()` exist only in
+the ASCII build:
+
+```python
+d = client.get_detail_system_status()
+
+print(d)                      # __str__ prints every decoded field
+print(d.ladder_size, "words")
+print(d.plc_type)             # 0 = MA, 1 = MC
+print(d.discrete_input, d.discrete_output)
+print(bytes(d.raw)[28])       # raw STATUS 29 if you need it
 ```
 
 ### Loopback

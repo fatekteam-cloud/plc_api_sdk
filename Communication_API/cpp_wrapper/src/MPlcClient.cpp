@@ -6,6 +6,7 @@
 #include "plc_client_binary.h"
 #endif
 #include <cstring>
+#include <cstdio>
 #include <algorithm>
 
 namespace MPlc {
@@ -24,6 +25,51 @@ std::string SystemStatus::toString() const {
     result += "  Emergency Stop:" + std::string(emergencyStop ? "ACTIVE" : "Normal") + "\n";
     return result;
 }
+
+#if defined(FATEK_BUILD_ASCII)
+
+std::string DetailSystemStatus::toString() const {
+    // Status 2: 0x00 = MA, 0x01 = MC. Status 3: 0x00 = 10, 0x01 = 14, 0x02 = 20.
+    const char* cpuType = (plcType == 0x00) ? "MA"
+                        : (plcType == 0x01) ? "MC"
+                        : "reserved";
+    const char* ioPoints = (ioPointCode == 0x00) ? "10"
+                         : (ioPointCode == 0x01) ? "14"
+                         : (ioPointCode == 0x02) ? "20"
+                         : "reserved";
+
+    char osVersionText[16];
+    std::snprintf(osVersionText, sizeof(osVersionText), "V%u.%ux",
+                  (unsigned)(osVersion >> 4), (unsigned)(osVersion & 0x0F));
+
+    std::string result;
+    result += "PLC Detailed Status:\n";
+    result += "  RUN:            " + std::string(isRunning ? "RUNNING" : "STOPPED") + "\n";
+    result += "  Battery Low:    " + std::string(batteryLow ? "WARNING" : "OK") + "\n";
+    result += "  Checksum Err:   " + std::string(checksumError ? "ERROR" : "OK") + "\n";
+    result += "  SD Card:        " + std::string(memoryCardPresent ? "Present" : "None") + "\n";
+    result += "  WDT Timeout:    " + std::string(watchdogTimeout ? "TIMEOUT" : "OK") + "\n";
+    result += "  ID Set:         " + std::string(idSet ? "Set" : "Not Set") + "\n";
+    result += "  Emergency Stop: " + std::string(emergencyStop ? "ACTIVE" : "Normal") + "\n";
+    result += "  CPU type:       " + std::string(cpuType) + "\n";
+    result += "  I/O points:     " + std::string(ioPoints) + "\n";
+    result += "  OS version:     " + std::string(osVersionText) + "\n";
+    result += "  Ladder size:    " + std::to_string(ladderSize) + " words\n";
+    result += "  Discrete in:    " + std::to_string(discreteInput) + "\n";
+    result += "  Discrete out:   " + std::to_string(discreteOutput) + "\n";
+    result += "  Register in:    " + std::to_string(registerInput) + "\n";
+    result += "  Register out:   " + std::to_string(registerOutput) + "\n";
+    result += "  M relay:        " + std::to_string(mRelay) + "\n";
+    result += "  S relay:        " + std::to_string(sRelay) + "\n";
+    result += "  L relay:        " + std::to_string(lRelay) + "\n";
+    result += "  R register:     " + std::to_string(rRegister) + "\n";
+    result += "  D register:     " + std::to_string(dRegister) + "\n";
+    result += "  Timer:          " + std::to_string(timer) + "\n";
+    result += "  Counter:        " + std::to_string(counter) + "\n";
+    return result;
+}
+
+#endif /* FATEK_BUILD_ASCII */
 
 // ==================== Client Implementation ====================
 
@@ -367,6 +413,45 @@ void Client::setRunStop(bool run) {
     int result = plc_client_set_run_stop(m_impl->client, run ? 1 : 0);
     m_impl->checkResult(result, "Set RUN/STOP");
 }
+
+#if defined(FATEK_BUILD_ASCII)
+DetailSystemStatus Client::getDetailSystemStatus() {
+    m_impl->checkConnected();
+
+    PlcDetailSystemStatus cStatus;
+    int result = plc_client_get_detail_system_status(m_impl->client, &cStatus);
+    m_impl->checkResult(result, "Get detailed system status");
+
+    DetailSystemStatus status;
+    status.isRunning         = cStatus.isRunning         != 0;
+    status.batteryLow        = cStatus.batteryLow        != 0;
+    status.checksumError     = cStatus.checksumError     != 0;
+    status.memoryCardPresent = cStatus.memoryCardPresent != 0;
+    status.watchdogTimeout   = cStatus.watchdogTimeout   != 0;
+    status.idSet             = cStatus.idSet             != 0;
+    status.emergencyStop     = cStatus.emergencyStop     != 0;
+
+    status.plcType      = cStatus.plcType;
+    status.ioPointCode  = cStatus.ioPointCode;
+    status.osVersion    = cStatus.osVersion;
+
+    status.ladderSize     = cStatus.ladderSize;
+    status.discreteInput  = cStatus.discreteInput;
+    status.discreteOutput = cStatus.discreteOutput;
+    status.registerInput  = cStatus.registerInput;
+    status.registerOutput = cStatus.registerOutput;
+    status.mRelay         = cStatus.mRelay;
+    status.sRelay         = cStatus.sRelay;
+    status.lRelay         = cStatus.lRelay;
+    status.rRegister      = cStatus.rRegister;
+    status.dRegister      = cStatus.dRegister;
+    status.timer          = cStatus.timer;
+    status.counter        = cStatus.counter;
+
+    std::memcpy(status.raw, cStatus.raw, sizeof(status.raw));
+    return status;
+}
+#endif /* FATEK_BUILD_ASCII */
 
 void Client::controlDiscrete(uint8_t deviceType, uint16_t address, uint8_t action) {
     m_impl->checkConnected();
