@@ -1,521 +1,350 @@
-# Fatek Communication SDK
+# FATEK PLC Communication SDK
 
-[![Tests](https://img.shields.io/badge/tests-8%2F8-brightgreen)]()
-[![Version](https://img.shields.io/badge/version-1.2.0-blue)]()
-[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-lightgrey)]()
-[![C++](https://img.shields.io/badge/C%2B%2B-17-blue)]()
-[![Qt](https://img.shields.io/badge/Qt-6.8.3-brightgreen)]()
+FATEK's own open-source communication SDK for FATEK programmable logic
+controllers. It is written in C with a C++17 wrapper on top and optional Python
+and C# bindings, and it is derived from the open protocol specifications FATEK
+publishes for its controllers. It covers the two FATEK protocol families and is
+shipped as two independent products:
 
-Professional communication SDK for Fatek PLCs with multi-language support. Supports both **Binary (M-Series)** and **ASCII (FBs-Series)** protocols with a unified API.
+| Product | Target PLCs | Protocol on the wire |
+|---|---|---|
+| **FATEK Binary SDK** | M Series | Binary frames, `0x51` query / `0x52` response, CRC16 |
+| **FATEK ASCII SDK** | FBs Series | ASCII frames, `STX … ETX` with an LRC checksum |
 
-> **ℹ️ Note:** This project is actively developed and tested with actual Fatek PLC hardware.
+Both packages expose the same API surface, so application code stays the same
+apart from the device-type constants of the protocol it talks to. A build
+produces exactly one protocol — there is no combined mode.
 
----
+Current release: **1.3.0** (per product, see [`sdk_version.ini`](Communication_API/sdk_version.ini)).
 
-## 📚 Documentation
-
-- **[User Manual](../Communication_API/docs/source/user_manual/User_Manual.md)** - Complete user guide for installation and usage
-- **[API Reference](../Communication_API/docs/source/API_DESIGN.md)** - Full API documentation
-- **[Developer Guide](#-building-from-source-for-developers)** - Build instructions for developers
-
----
-
-## ✨ Features
-
-### Core Features
-- ✅ **Dual Protocol Support** - Binary (M-Series) and ASCII (FBs-Series)
-- ✅ **All 11 Fatek Protocol Commands** (40H-4EH)
-- ✅ **Pure C/C++ Implementation** (no Qt dependencies in SDK core)
-- ✅ **Cross-platform** - Windows 10/11, Linux (Ubuntu 20.04+)
-- ✅ **Thread-safe** - Safe for multi-threaded SCADA/HMI applications
-- ✅ **Modern C++17 Wrapper** - RAII, smart pointers, lambda callbacks
-- ✅ **Zero External Dependencies** - Standard libraries only
-
-### Multi-Language Support
-| Language | Binding Technology | Entry Point |
-|----------|-------------------|-------------|
-| **C** | Native API | `#include "plc_client.h"` |
-| **C++** | RAII Wrapper | `#include "MPlcClient.hpp"` |
-| **Python** | pybind11 | `import mplc` |
-| **C#/.NET** | P/Invoke | `using MPlc;` |
-
-### Debug Tool (Qt GUI)
-- ✅ **7 Fully Functional Tabs** - Connection, Registers, Discrete, Random Access, Control, Diagnostics, Log
-- ✅ **Real-time LED Indicators** for Y0-Y7 status
-- ✅ **Dynamic Random Mixed Access** - Add/remove items dynamically
-- ✅ **Interactive Testing** - No coding required
-- ✅ **Built-in Logging** with save capability
+**Other languages:** [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md)
 
 ---
 
-## 🚀 Quick Start
+## 1. What the SDK provides
 
-### C API
-```c
-#include "plc_client.h"
+### Communication
 
-PlcClient* client = plc_client_create();
-ConnectionParams params = {"192.168.2.4", 501, 3000, 3, 1};
-plc_client_connect(client, &params);
+- **Transports** — Ethernet (TCP) and serial. `CONNECTION_USB` is handled by the
+  serial path, which is what FATEK USB adapters present.
+- **Connection management** — connect / disconnect, configurable timeout and
+  retry count, station ID, optional connection-status and error callbacks.
+- **Thread safety** — the client serialises each request internally, so a single
+  client instance can be shared by several threads in a SCADA or HMI host.
 
-uint32_t value;
-plc_client_read_string(client, "D100", &value);
-printf("D100 = %d\n", value);
+### Protocol coverage
 
-plc_client_destroy(client);
-```
+| Code | Operation | Binary | ASCII |
+|---|---|:--:|:--:|
+| `40` | System status | ✔ | ✔ |
+| `41` | RUN / STOP | ✔ | ✔ |
+| `42` | Single discrete control | ✔ | ✔ |
+| `43` | Read enable / disable status | ✔ | ✔ |
+| `44` | Read discrete (batch) | ✔ | ✔ |
+| `45` | Write discrete (batch) | ✔ | ✔ |
+| `46` | Read register | ✔ | ✔ |
+| `47` | Write register | ✔ | ✔ |
+| `48` | Random read (mixed devices) | ✔ | ✔ |
+| `49` | Random write (mixed devices) | ✔ | ✔ |
+| `4E` | Loopback test | ✔ | ✔ |
+| `53` | Detail system status | – | ✔ |
 
-### C++ API
-```cpp
-#include "MPlcClient.hpp"
+### API layers
 
-MPlc::Client client;
-MPlc::ConnectionParams params;
-params.ipAddress = "192.168.2.4";
-client.connect(params);
+| Layer | Header | Notes |
+|---|---|---|
+| C | `plc_client.h` + `plc_client_binary.h` / `plc_client_ascii.h` | The ABI. Pure C, no exceptions |
+| C++17 | `MPlcClient.hpp` | `MPlc::Client`, RAII, `std::vector`, typed reads, callbacks and polling subscriptions |
+| Python | `mplc.pyd` | pybind11 module, `import mplc` |
+| C# / .NET | `MPlcSDK.dll` | `MPlc.PlcClient`, `IDisposable`, P/Invoke over the C ABI |
 
-uint16_t value = client.readUInt16("D100");
-std::cout << "D100 = " << value << std::endl;
-```
+`plc_client.h` is protocol-neutral; the per-protocol header defines the device
+constants and build name. Only the header matching the installed package ships.
 
-### C# API
-```csharp
-using MPlc;
+### Convenience features
 
-using var client = new PlcClient();
-var params = new ConnectionParams { ipAddress = "192.168.2.4" };
-client.Connect(params);
-ushort value = client.ReadUInt16("D100");
-Console.WriteLine($"D100 = {value}");
-```
+- **String addresses** — `readUInt16("D100")`, `readFloat("DR100")`,
+  `readBit("M10")`, with a parser for every supported device prefix.
+- **Extended device types** — 16-bit (`D`, `R`, `F`, `WX`…`WC`, `RT`, `RC`) and
+  32-bit (`DD`, `DR`, `DF`, `DWX`…`DWC`, `DRT`, `DRC`) in one enum.
+- **Typed access** — `uint16`, `int16`, `uint32`, `int32`, `float`, `bool`, on
+  both string addresses and `(type, address)` pairs.
+- **Polling subscriptions** — `subscribeRegister` / `subscribeDiscrete` with a
+  callback and an interval, plus `unsubscribe` / `unsubscribeAll`.
 
-### Python API
-```python
-import mplc
+### Tools and samples
 
-client = mplc.Client()
-params = mplc.ConnectionParams()
-params.ip_address = "192.168.2.4"
-client.connect(params)
-value = client.read_uint16_str("D100")
-print(f"D100 = {value}")
-```
-
----
-
-## 📦 Installation
-
-### Option 1: Installer (Recommended)
-
-1. Download `MPlc_Binary_Setup_V1.2.0.exe` or `FBsSDK_ASCII_Setup_V1.2.0.exe`
-2. Run as Administrator
-3. Follow the installation wizard (you can optionally check "Add to System Environment Variables")
-4. SDK installs to:
-   - Binary: `C:\Program Files\FATEK\PLC_SDK\Binary`
-   - ASCII: `C:\Program Files\FATEK\PLC_SDK\ASCII`
-
-Installer includes:
-
-- Core SDK DLLs and headers
-- C++ wrapper libraries (`cpp_wrapper.lib`)
-- Python bindings (.pyd)
-- C# bindings (.dll)
-- Debug Tool (Qt GUI)
-- Complete examples
-- Documentation
-- CMake Package Config (`MPlcSDKConfig.cmake`)
-
-### Option 2: Manual Build (Developers Only)
-
-```bash
-git clone <repository-url>
-cd Communication_API
-mkdir build-binary && cd build-binary
-cmake .. -DFATEK_PROTOCOL=BINARY -DCMAKE_BUILD_TYPE=Release
-cmake --build . --config Release
-```
-
-### Environment Setup
-
-During installation, you can optionally check "Add to System Environment Variables". If checked, it adds the SDK `bin` folder to your system PATH and sets the SDK root environment variables.
-
-**CMake Integration (Recommended):**
-The SDK installs a CMake Package Config file (`MPlcSDKConfig.cmake`). You don't need environment variables to compile. Just pass the prefix path:
-
-```cmake
-cmake .. -DCMAKE_PREFIX_PATH="C:/Program Files/FATEK/PLC_SDK/Binary"
-```
-
-Then in your `CMakeLists.txt`:
-
-```cmake
-find_package(MPlcSDK REQUIRED)
-target_link_libraries(your_target MPlcSDK::Client MPlcSDK::Binary)
-```
+- **Examples** — C, C++, Python and C# sample programs covering reads, writes,
+  batch and discrete operations, random access, control, loopback and
+  enable-status. Installed as `MPLC_examples\` (Binary) or
+  `FBs_ASCII_examples\` (ASCII).
+- **Tools** — the interactive CLI test utility, plus the Qt GUI debug tool when
+  it was built and packaged. Installed as `MPLC_Debug_tools\` or
+  `FBs_ASCII_Debug_tools\`.
+- **HTML user manual** (`docs\index.html`), generated from Markdown.
 
 ---
 
-## 🛠️ SDK Components
+## 2. Environment requirements
 
-### [`Installed Directory Structure`](./Communication_API/docs/source/installed_folder_structure.md)
-(See `docs/source/installed_folder_structure.md` for complete layout)
+### Supported platform
+
+| Item | Requirement |
+|---|---|
+| Operating system | Windows 10 / Windows 11 (the platform this SDK is built, tested and packaged for) |
+| Architecture | x64 **or** x86 — separate packages, and the bitness of your application must match |
+| C compiler | MSVC, C11 or newer |
+| C++ compiler | MSVC, C++17 or newer (C++ wrapper only) |
+| Build system | CMake 3.16 or newer, if you use the shipped package config |
+| Runtime | Visual C++ Redistributable 2015-2026 matching your architecture |
+
+The transport sources contain POSIX branches (Linux serial `termios`, BSD
+sockets), but only the Windows packages are produced and supported. Treat Linux
+as untested: no installer, no CI and no validation run covers it.
+
+### Toolset used for the prebuilt binaries
+
+| Property | Value |
+|---|---|
+| Compiler | MSVC 19.52 (`cl` 14.52.37025), toolset `v145` |
+| `_MSC_VER` | `1952` |
+| CRT linkage | dynamic (`/MD`), Release configuration |
+| Source charset | UTF-8 (`/utf-8`) |
+
+Because the DLLs link the dynamic CRT, the target machine needs a Visual C++
+Redistributable at least as new as the toolset above.
+
+### Toolset compatibility of the libraries you link
+
+| You link | Must your build use the same toolset? |
+|---|---|
+| C API (`client_lib.lib` / `.dll`) | **No** — the exported symbols are a plain C ABI; an older MSVC can link and call them |
+| C++ wrapper (`cpp_wrapper.lib`) | **Yes, `v145` or newer** — the wrapper is header + template heavy, so an older toolset fails at link time on CRT symbols it does not provide |
+
+If you must stay on an older toolset, rebuild the C++ wrapper from the sources
+shipped in `<install>\src\cpp_wrapper` with your own compiler; the C layer does
+not need that treatment.
+
+### Optional components
+
+| Component | Requirement |
+|---|---|
+| Python bindings | Python 3.8+ whose bitness matches the package (64-bit package → 64-bit interpreter) |
+| C# bindings | .NET 10 SDK — the binding and its example target `net10.0` |
+| GUI debug tool | Qt 5 (Binary package) or Qt 6 (ASCII package); the SDK core has **no** Qt dependency |
+
+### Runtime files
+
+`client_lib.dll` and the protocol DLL (`packet_maker.dll` or
+`ascii_protocol.dll`) must be resolvable when your `.exe` starts — either next to
+it, or on `PATH` via the optional environment variables the installer can set:
 
 ```text
-C:\Program Files\FATEK\PLC_SDK\Binary\
-│
-├── bin\                                        # Runtime Binaries (DLLs)
-│   ├── client_lib.dll                          # Core C client library
-│   └── packet_maker.dll                        # Binary protocol handling library
-│
-├── library\                                    # Static Libraries (.lib)
-│   ├── client_lib.lib
-│   ├── cpp_wrapper.lib                         # C++ wrapper (Static)
-│   └── packet_maker.lib
-│
-├── include\                                    # Header Files (.h, .hpp)
-│   ├── plc_client.h                            # Main C API
-│   ├── fatek_protocol.h                        # Binary Protocol constants
-│   ├── address_parser.h                        # Binary Address parser
-│   └── MPlcClient.hpp                          # C++ wrapper
-│
-├── lib\cmake\MPlcSDK\                          # CMake find_package configs
-│
-├── MPLC_Debug_tools\                           # GUI Debug Tools & CLI
-├── library_bindings\                           # Python & C# bindings
-├── MPLC_examples\                              # Example Source Code (C, C++, Python, C#)
-├── docs\                                       # Documentation (HTML)
-└── Uninstall.exe                               # Uninstaller
+FATEK_BINARY_SDK_x64_ROOT / _BIN / _LIB / _INCLUDE / _BINDINGS
+FATEK_ASCII_SDK_x64_ROOT  / _BIN / _LIB / _INCLUDE / _BINDINGS
 ```
-
-The ASCII SDK (`PLC_SDK\ASCII`) has the same layout with `ascii_protocol.dll` / `ascii_protocol.lib`, `FBs_ASCII_Debug_tools\` and `FBs_ASCII_examples\`.
 
 ---
 
-## 🖥️ Debug Tool
+## 3. Installation
 
-The Debug Tool is a complete Qt-based GUI application for testing all SDK functionality without writing code.
+Two installers exist per protocol, one per architecture:
 
-### Launching the Debug Tool
+```text
+Fatek_Binary_x64_Setup_V1.3.0.exe
+Fatek_Binary_x86_Setup_V1.3.0.exe
+Fatek_ASCII_x64_Setup_V1.3.0.exe
+Fatek_ASCII_x86_Setup_V1.3.0.exe
+```
 
-**Method 1:** Start Menu → Fatek SDK → Debug Tool
+Default destination: `C:\Program Files\FATEK\PLC_SDK\{Binary|ASCII}\{x64|x86}`.
 
-**Method 2:** Desktop shortcut "Fatek SDK Debug Tool"
+### Installed layout
 
-**Method 3:** Command line: `C:\Program Files\FATEK\PLC_SDK\Binary\MPLC_Debug_tools\MPlcDebugTool.exe`
+`<install>` below is the CMake install tree. The installer copies it verbatim
+and only renames two folders for the end user — `examples\` becomes
+`MPLC_examples\` (Binary) / `FBs_ASCII_examples\` (ASCII), and `tools\` becomes
+`MPLC_Debug_tools\` / `FBs_ASCII_Debug_tools\`.
 
-### Debug Tool Tabs
+```text
+<install>\
+├── bin\                 client_lib.dll + protocol DLL
+├── library\             client_lib.lib, client_lib_static.lib, protocol libs,
+│                        cpp_wrapper.lib, cpp_wrapper_static.lib, mplc.lib
+├── include\             plc_client.h, protocol header, MPlcClient.hpp, parsers
+├── lib\cmake\MPlcSDK\   MPlcSDKConfig.cmake and exported targets
+├── src\                 full sources of every module, each with its own
+│                        CMakeLists.txt, plus sdk_version.ini and cmake\Version.cmake
+├── examples\{c,cpp,python,csharp}\
+├── tools\               interactive CLI test utility (+ GUI debug tool if built)
+├── docs\                HTML manual for this protocol only
+└── library_bindings\    python\ and csharp\ (+ their native DLLs), when installed
+```
 
-| Tab | Features |
-|-----|----------|
-| Connection | Set IP, Port, Timeout, Connect/Disconnect |
-| Registers | Read/Write single/batch registers (16-bit, 32-bit, Float) |
-| Discrete | Read/Write single/batch discrete points with LED indicators |
-| Random Access | Mixed read/write with dynamic item management |
-| Control | PLC RUN/STOP, System Status |
-| Diagnostics | Loopback test, Enable status read |
-| Log | Real-time logging with save to file |
+`src\` is deliberately complete: every module can be configured standalone with
+`cmake -S <install>\src\client_lib -B build`, which is also how you rebuild the
+C++ wrapper with a different toolset.
 
 ---
 
-## 💻 Usage Examples
+## 4. Using the SDK from CMake
 
-### C - Read Register (String Address)
+```cmake
+find_package(MPlcSDK REQUIRED)          # or -DCMAKE_PREFIX_PATH=<install>
 
-```c
-#include "plc_client.h"
-
-int main() {
-    PlcClient* client = plc_client_create();
-    
-    ConnectionParams params;
-    params.ipAddress = "192.168.2.4";
-    params.port = 501;
-    
-    if (plc_client_connect(client, &params) == 0) {
-        uint32_t value;
-        plc_client_read_string(client, "D100", &value);
-        printf("D100 = %u\n", value);
-        plc_client_disconnect(client);
-    }
-    
-    plc_client_destroy(client);
-    return 0;
-}
+add_executable(app main.cpp)
+target_link_libraries(app PRIVATE MPlcSDK::CppWrapper)
 ```
 
-### C++ - Subscribe with Lambda
+| Imported target | Kind | Use it for |
+|---|---|---|
+| `MPlcSDK::CppWrapper` | static lib | C++ code, DLL deployment |
+| `MPlcSDK::CppWrapperStatic` | static lib | C++ code, single self-contained `.exe` |
+| `MPlcSDK::Client` | shared | C code, or C++ calling the C API |
+| `MPlcSDK::ClientStatic` | static lib | C code, single self-contained `.exe` |
+| `MPlcSDK::Binary` / `MPlcSDK::ASCII` | shared | Only when calling frame-level functions directly |
+| `MPlcSDK::BinaryStatic` / `MPlcSDK::ASCIIStatic` | static lib | Same, self-contained |
+
+The `*Static` targets carry `PLC_STATIC_BUILD` and the protocol define as
+interface requirements, so no extra compile definitions are needed. Do not mix
+the static libraries into a `/MT` build — they are compiled with `/MD`.
+
+---
+
+## 5. Minimal example
 
 ```cpp
+#include <iostream>
 #include "MPlcClient.hpp"
 
 int main() {
     MPlc::Client client;
+
     MPlc::ConnectionParams params;
-    params.ipAddress = "192.168.2.4";
+    params.ipAddress  = "192.168.2.4";   // your PLC
+    params.port       = 501;
+    params.stationId  = 1;
+    params.timeoutMs  = 3000;
+    params.retryCount = 3;
+
     client.connect(params);
-    
-    // Subscribe to D100 with callback
-    auto handle = client.subscribeRegisterEx(0x44, 100, 
-        [](const std::string& addr, uint32_t value) {
-            std::cout << addr << " changed to: " << value << std::endl;
-        }, 500);
-    
-    std::this_thread::sleep_for(std::chrono::seconds(10));
-    client.unsubscribe(handle);
+    std::cout << "connected: " << client.protocolName() << "\n";
+
+    client.writeUInt16("D100", 1234);
+    std::cout << "D100 = " << client.readUInt16("D100") << "\n";
+
     client.disconnect();
     return 0;
 }
 ```
 
-### Python - Batch Read
-
-```python
-import mplc
-
-client = mplc.Client()
-params = mplc.ConnectionParams()
-params.ip_address = "192.168.2.4"
-client.connect(params)
-
-# Read 10 registers in one request
-values = client.read_registers_ex(mplc.ExtendedDeviceType.D, 100, 10)
-for i, v in enumerate(values):
-    print(f"D{100+i} = {v}")
-
-client.disconnect()
-```
-
-### C# - Read Float
-
-```csharp
-using MPlc;
-
-using var client = new PlcClient();
-var params = new ConnectionParams { ipAddress = "192.168.2.4" };
-client.Connect(params);
-
-float pressure = client.ReadFloat("DR100");
-Console.WriteLine($"Pressure = {pressure:F2} kPa");
-
-client.Disconnect();
-```
+The C equivalent uses `plc_client_create()` / `plc_client_connect()` /
+`plc_client_read_string()`. The bindings expose the same operations with their
+language's conventions — Python mirrors the wrapper (`client.connect(params)`,
+`client.read_uint16("D100")`), while C# offers explicit
+`ConnectEthernet(...)` / `ConnectSerial(...)` overloads and
+`ReadUInt16("D100")`. See the installed manual for the full API reference.
 
 ---
 
-## 🧪 Testing
+## 6. Building from source
 
-### Run All Tests (Developer)
-
-```bash
-cd build-binary
-ctest -C Release --output-on-failure
-```
-
-### Run Individual Tests (Developer)
-
-```bash
-cd build-binary/bin
-
-.\test_crc.exe                 # CRC16-Modbus validation
-.\test_protocol.exe            # Frame builder/parser
-.\test_discrete.exe            # Discrete operations (CMD 44H/45H)
-.\test_random.exe              # Random mixed access (CMD 48H/49H)
-.\test_control.exe             # PLC control (CMD 40H/41H/42H)
-.\test_enable_loopback.exe     # Enable status & loopback (CMD 43H/4EH)
-.\test_address_parser.exe      # Address parsing
-.\test_data_types.exe          # Data type conversion
-.\test_multi_thread.exe        # thread-safe and multi threading
-```
-
-### Test Results
-
-```
-100% tests passed, 0 tests failed out of 9
-
-Test #1: test_crc ..................... Passed
-Test #2: test_protocol ................ Passed
-Test #3: test_discrete ................ Passed
-Test #4: test_random .................. Passed
-Test #5: test_control ................. Passed
-Test #6: test_enable_loopback ......... Passed
-Test #7: test_address_parser .......... Passed
-Test #8: test_data_types .............. Passed
-Test #9: test_multi_thread ............ Passed
-```
-
-### Full Coverage Test (Hardware Required)
-```bash
-cd Communication_API/tests_full_coverage/
-mkdir build && cd build
-
-# M-Series (binary)
-cmake .. -DCMAKE_BUILD_TYPE=Release -DFATEK_PROTOCOL=BINARY
-cmake --build . --config Release --target full_coverage_test
-
-# FBs-Series (ASCII)
-cmake .. -DCMAKE_BUILD_TYPE=Release -DFATEK_PROTOCOL=ASCII
-cmake --build . --config Release --target ascii_full_coverage_test
-
-# Run the test
-cd bin/Release
-.\full_coverage_test.exe
-.\ascii_full_coverage_test.exe
-```
-
-### Test Results Output (M-Series, last run)
-```text
-================================================================================
-FULL RANGE TEST SUMMARY REPORT
-================================================================================
-  Total Tests:     178067
-  Passed:          167827
-  Failed:          13
-  Skipped:         10227
-  Reserved:        0
-  Pass Rate:       99.99%
-  Actual Success:  94.25%
-  Duration:        169m 52s
-```
-
-Skipped = addresses the PLC rejects (not allocated); Failed = write accepted but read back as 0. See `tests_full_coverage/TEST_DESCRIPTION.md` for the full analysis. The FBs-Series run (43,086 addresses) finished with 0 failed.
-
-**Note:** Full test reports are now automatically saved to the `tests_full_coverage/reports/` folder.
-
----
-
-## 🔧 Building from Source [FOR DEVELOPERS]
-
-### Prerequisites
-
-- CMake 3.16+
-- C/C++ Compiler (MSVC 2019+ or GCC 9+)
-- (Optional) Qt 6.8.3+ for Debug Tool
-- (Optional) Python 3.8+ for Python bindings
-- (Optional) .NET 8.0+ for C# bindings
-
-### Build SDK Core
-
-```bash
-# Navigate to project root
-cd Communication_API
-
-# Build Binary Protocol
-cmake -S . -B build-binary -DFATEK_PROTOCOL=BINARY
-cmake --build build-binary --config Release
-
-# Build ASCII Protocol
-cmake -S . -B build-ascii -DFATEK_PROTOCOL=ASCII
-cmake --build build-ascii --config Release
-```
-
-### Run Tests (Optional)
-
-```bash
+```bat
+cmake -S Communication_API -B build-binary -G "Visual Studio 18 2026" -A x64 ^
+      -DFATEK_PROTOCOL=BINARY
+cmake --build build-binary --config Release --parallel
 ctest --test-dir build-binary -C Release
-ctest --test-dir build-ascii -C Release
 ```
 
-### Build Debug Tool (Qt GUI)
+Replace `-DFATEK_PROTOCOL=BINARY` with `ASCII` (and the build directory name)
+for the other product. `-A Win32` builds the x86 variant. Useful options:
 
-```bash
-# Navigate to tools directory
-cd Communication_API/tools/MPlcDebugTool
+| Option | Default | Effect |
+|---|---|---|
+| `FATEK_PROTOCOL` | `BINARY` | Selects the protocol; exactly one at a time |
+| `BUILD_TESTS` | `ON` | Unit tests: 9 defined for Binary (one, `test_multi_thread`, registered but disabled) and 4 for ASCII |
+| `BUILD_EXAMPLES` | `ON` | Sample programs |
+| `BUILD_CPP_WRAPPER` | `ON` | `MPlc::Client` wrapper |
+| `BUILD_PYTHON_BINDINGS` | `ON` | `mplc.pyd`, needs a matching-bitness Python |
+| `BUILD_CSHARP_BINDINGS` | `ON` | `MPlcSDK.dll`, needs the .NET SDK |
+| `BUILD_DEBUG_TOOL` | `OFF` | Qt GUI debug tool |
+| `INSTALL_LIBRARY_SOURCES` | `ON` | Ship `src\` with the SDK |
+| `INSTALL_BINDINGS` | `ON` | Install Python/C# into the separate binding prefix |
+| `INSTALL_EXAMPLES` / `INSTALL_TOOLS` / `INSTALL_DOCS` | `ON` | Install the corresponding folder |
 
-# Create build directory
-mkdir build && cd build
+The release version is not edited in any `CMakeLists.txt` — it is read from
+`sdk_version.ini` and flows into the version resources, the package config, the
+installer file name and the HTML manual. See
+[`Communication_API/docs/manual/README.md`](Communication_API/docs/manual/README.md).
 
-# Configure with CMake (enable debug tool)
-cmake .. -DBUILD_DEBUG_TOOL=ON -DCMAKE_BUILD_TYPE=Release
-
-# Build the debug tool
-cmake --build . --config Release
-```
-
-### Build Python Bindings
-
-```bash
-# Python bindings are built with the core SDK
-# Ensure Python is installed and pybind11 is available
-cd build-binary
-cmake .. -DBUILD_PYTHON_BINDINGS=ON -DCMAKE_BUILD_TYPE=Release
-cmake --build . --config Release
-```
-
-### Build C# Bindings
-
-```bash
-# C# bindings are built separately using dotnet
-cd Communication_API/csharp_bindings
-dotnet build -c Release
-dotnet run --no-build -c Release
-```
+Installer packaging is driven by
+[`Communication_API/installer/build-installers.ps1`](Communication_API/installer/build-installers.ps1),
+which builds and installs each protocol/architecture combination and then calls
+NSIS.
 
 ---
 
-## 📊 Supported Protocol Commands
+## 7. Testing
 
-| CMD | Name | Description | Status |
-|-----|------|-------------|--------|
-| 40H | System Status | Read PLC status | ✅ |
-| 41H | RUN/STOP | Control PLC execution | ✅ |
-| 42H | Single Discrete | Control single point | ✅ |
-| 43H | Enable Status | Read enable/disable | ✅ |
-| 44H | Read Discrete | Read multiple bits | ✅ |
-| 45H | Write Discrete | Write multiple bits | ✅ |
-| 46H | Read Register | Read register values | ✅ |
-| 47H | Write Register | Write register values | ✅ |
-| 48H | Random Read | Mixed random read | ✅ |
-| 49H | Random Write | Mixed random write | ✅ |
-| 4EH | Loopback | Communication test | ✅ |
+Two levels of testing exist in the repository.
 
----
+**Unit tests** (`ctest`) — protocol codec, CRC / LRC, address parsers, data-type
+conversion, discrete and random-access frame building, control commands, loopback
+and enable status. They need no PLC:
 
-## 🐛 Troubleshooting
-
-### Debug Tool Won't Open
-
-| Issue | Solution |
-|-------|----------|
-| DLL not found | Restart PC (if you checked PATH during install) or copy `client_lib.dll` to the Debug Tool folder |
-| Platform plugin error | Ensure `platforms\qwindows.dll` exists |
-
-### Python Import Error
-
-```bash
-# Add python folder to PYTHONPATH
-set PYTHONPATH=%PYTHONPATH%;C:\Program Files\FATEK\PLC_SDK\Binary\library_bindings\python
-
-# Or copy .pyd to your project folder
-copy "C:\Program Files\FATEK\PLC_SDK\Binary\library_bindings\python\mplc.pyd" .
+```bat
+ctest --test-dir build-binary -C Release --output-on-failure
 ```
 
-### C# Build Error
+Binary defines 9 tests (`test_multi_thread` is registered but disabled by
+default); ASCII defines 4 (`test_ascii_lrc`, `test_ascii_address_parser`,
+`test_ascii_protocol`, `test_ascii_known_vectors`).
 
-```bash
-# Copy DLLs to project folder
-copy "C:\Program Files\FATEK\PLC_SDK\Binary\bin\*.dll" .
-dotnet build
-```
-
-### Connection Failed
-
-| Issue | Check |
-|-------|-------|
-| Wrong IP | Verify PLC IP in UperLogic/WinProladder |
-| Wrong port | Port 501 (Fatek default) |
-| Cable | Ethernet connection |
-| Firewall | Allow port in Windows Firewall |
+**Full-coverage suite** (`tests_full_coverage/`) — walks every device type and
+address range against **real hardware**, in both protocols, and writes an HTML
+report into `tests_full_coverage/reports/`. Build and run instructions, the
+coverage matrix and the interpretation of skipped/failed addresses are in
+[`tests_full_coverage/TEST_DESCRIPTION.md`](Communication_API/tests_full_coverage/TEST_DESCRIPTION.md).
 
 ---
 
-## 📞 Support
+## 8. Documentation
 
-- Website: https://fatek.com
-- Documentation: [`MPLC SDK`](../Communication_API/docs/source/mainpage.md)
-- User Manual: [User Manual](../Communication_API/docs/source/user_manual/User_Manual.md)
+| Document | Content |
+|---|---|
+| `docs\index.html` (installed) | The manual for that protocol: environment, quick start, build from source, API reference, bindings |
+| [`Communication_API/docs/manual/`](Communication_API/docs/manual/) | Markdown source of the manual + the HTML generator |
+| [`Communication_API/docs/manual/README.md`](Communication_API/docs/manual/README.md) | How the manual is built and how the version reaches it |
+
+The manual is generated per protocol, so a Binary installer never documents ASCII
+device types and vice versa.
 
 ---
 
-**Version:** 1.2.0  
-**Last Updated:** 2026-11-30
-**Status:** Ready
+## 9. Protocol reference
+
+This SDK is **FATEK's own API**, released as open source. It is not a third-party
+reimplementation: it is developed and maintained by **FATEK AUTOMATION CORP.**
+from the protocol specifications the company publishes for its controllers.
+
+Command codes, frame layouts, device ranges and error codes therefore follow the
+open FATEK protocol documents for the M Series and FBs Series, available from the
+technical / download section of <https://www.fatek.com/>. Those documents are the
+authoritative reference for the wire format; this repository is the reference for
+the API built on top of it.
+
+Where the SDK intentionally narrows or annotates the specification — for example
+which device prefixes the address parser accepts, or that `53` detail system
+status exists only on the ASCII side — the installed manual states it explicitly.
+
+---
+
+## 10. Status
+
+- Binary (M Series): all commands listed in section 1 implemented; unit tests
+  pass, and the implementation has been exercised against real M-Series hardware.
+- ASCII (FBs Series): all commands listed in section 1 implemented, including
+  `53` detail system status; unit tests pass.
+
+Release **1.3.0**. Licensed under the terms in
+[`installer/license.txt`](Communication_API/installer/license.txt).
