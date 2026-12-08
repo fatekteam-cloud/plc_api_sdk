@@ -139,11 +139,12 @@ add_custom_command(
             -p:FATEK_PROTOCOL=${FATEK_PROTOCOL}
             -p:NativeDllDir=${CSHARP_NATIVE_DLL_DIR}
             -p:PlatformTarget=${CSHARP_PLATFORM_TARGET}
+            -p:MPlcSdkVersion=${PROJECT_VERSION}
     DEPENDS ${CSHARP_NATIVE_DLL_DIR}/.stamp
             ${CMAKE_CURRENT_SOURCE_DIR}/MPlcSDK.csproj
             ${CMAKE_CURRENT_SOURCE_DIR}/MPlcClient.cs
             ${CMAKE_CURRENT_SOURCE_DIR}/Program.cs
-    COMMENT "Building C# bindings (FATEK_PROTOCOL=${FATEK_PROTOCOL}, ${CSHARP_PLATFORM_TARGET})"
+    COMMENT "Building C# bindings (FATEK_PROTOCOL=${FATEK_PROTOCOL}, ${CSHARP_PLATFORM_TARGET}, v${PROJECT_VERSION})"
     VERBATIM
 )
 

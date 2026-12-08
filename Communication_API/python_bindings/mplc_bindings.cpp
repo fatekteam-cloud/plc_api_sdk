@@ -77,7 +77,12 @@ static constexpr auto writeInt32_typed =
 
 PYBIND11_MODULE(mplc, m) {
     m.doc() = "M-PLC Communication SDK - Python Bindings";
-    m.attr("__version__") = "1.5.0";
+    // Version comes from sdk_version.ini via CMake (see CMakeLists.txt); the
+    // fallback keeps a hand-rolled compile working.
+#ifndef MPLC_VERSION_STRING
+#define MPLC_VERSION_STRING "0.0.0"
+#endif
+    m.attr("__version__") = MPLC_VERSION_STRING;
 
     /* ========================================================================
      * Protocol identification (compile-time constant)

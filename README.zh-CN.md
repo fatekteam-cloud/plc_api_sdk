@@ -270,7 +270,9 @@ ctest --test-dir build-binary -C Release
 | `INSTALL_EXAMPLES` / `INSTALL_TOOLS` / `INSTALL_DOCS` | `ON` | 安装对应目录 |
 
 发布版本不在任何 `CMakeLists.txt` 中修改——它从 `sdk_version.ini` 读取，并传递到版本
-资源、package config、安装包文件名与 HTML 手册。详见
+资源、package config、安装包文件名与 HTML 手册。两个语言绑定读的是同一个文件，因此
+`MPlcSDK.dll` 与 `mplc.pyd` 报告的版本始终与它们包装的原生库一致（`mplc.__version__`、
+程序集版本与文件版本）。详见
 [`Communication_API/docs/manual/README.md`](Communication_API/docs/manual/README.md)。
 
 安装包打包由

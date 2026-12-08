@@ -97,6 +97,14 @@ ascii_build  = 0
 The two protocols are versioned separately because they ship as separate
 products. `bin/` uses the `binary_*` keys, `ascii/` the `ascii_*` keys.
 
+The same keys also drive the two language bindings, so their reported version
+can never drift from the native libraries they wrap:
+
+| Binding | Where the version shows up |
+|---|---|
+| C# | `MPlcSDK.dll` assembly / file / product version (CMake passes `-p:MPlcSdkVersion=…` to `dotnet`; a bare `dotnet build` reads `sdk_version.ini` itself) |
+| Python | the `mplc.pyd` version resource, and `mplc.__version__` at run time |
+
 To bump a release, edit that one file and re-run:
 
 ```bat

@@ -284,7 +284,9 @@ for the other product. `-A Win32` builds the x86 variant. Useful options:
 
 The release version is not edited in any `CMakeLists.txt` — it is read from
 `sdk_version.ini` and flows into the version resources, the package config, the
-installer file name and the HTML manual. See
+installer file name and the HTML manual. The two bindings read the same file, so
+`MPlcSDK.dll` and `mplc.pyd` report the version of the native libraries they
+wrap (`mplc.__version__`, the assembly and file version). See
 [`Communication_API/docs/manual/README.md`](Communication_API/docs/manual/README.md).
 
 Installer packaging is driven by

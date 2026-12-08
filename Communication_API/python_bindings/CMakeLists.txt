@@ -174,6 +174,11 @@ endif()
 pybind11_add_module(mplc ${SOURCES})
 target_link_libraries(mplc PRIVATE cpp_wrapper)
 
+# Version reported by `mplc.__version__` at run time: the same number as the
+# .pyd's version resource, both derived from sdk_version.ini.
+target_compile_definitions(mplc PRIVATE
+    MPLC_VERSION_STRING="${PROJECT_VERSION}")
+
 # Set output directory
 set_target_properties(mplc PROPERTIES
     LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin

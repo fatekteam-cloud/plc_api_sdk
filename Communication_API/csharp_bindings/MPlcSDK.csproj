@@ -7,11 +7,51 @@
     <Nullable>disable</Nullable>
     <PlatformTarget Condition="'$(PlatformTarget)' == ''">x64</PlatformTarget>
 
-    <!-- Version Information -->
-    <Version>1.2.0</Version>
-    <AssemblyVersion>1.2.0.0</AssemblyVersion>
-    <FileVersion>1.2.0.0</FileVersion>
-    <InformationalVersion>1.2.0.0</InformationalVersion>
+    <!-- Version Information.
+         The version is NOT written here. It comes from sdk_version.ini, the
+         same single source of truth the CMake build, the NSIS installers and
+         the HTML manuals read:
+           * CMake passes -p:MPlcSdkVersion=<x.y.z> when it drives the build.
+           * A plain `dotnet build` reads sdk_version.ini from this folder or
+             from one of the parent folders (the SDK source tree and the
+             installed binding source tree both ship it next to the module).
+         The version below is only a last-resort fallback. -->
+    <_MPlcIniPath Condition="'$(MPlcSdkVersion)' == '' AND Exists('$(MSBuildThisFileDirectory)sdk_version.ini')">$(MSBuildThisFileDirectory)sdk_version.ini</_MPlcIniPath>
+    <_MPlcIniPath Condition="'$(MPlcSdkVersion)' == '' AND '$(_MPlcIniPath)' == '' AND Exists('$(MSBuildThisFileDirectory)..\sdk_version.ini')">$(MSBuildThisFileDirectory)..\sdk_version.ini</_MPlcIniPath>
+    <_MPlcIniPath Condition="'$(MPlcSdkVersion)' == '' AND '$(_MPlcIniPath)' == '' AND Exists('$(MSBuildThisFileDirectory)..\..\sdk_version.ini')">$(MSBuildThisFileDirectory)..\..\sdk_version.ini</_MPlcIniPath>
+    <!-- Installed trees keep it in src\: <prefix>\examples\csharp and
+         <binding_prefix>\src\csharp_bindings both reach <...>\src\sdk_version.ini
+         this way. -->
+    <_MPlcIniPath Condition="'$(MPlcSdkVersion)' == '' AND '$(_MPlcIniPath)' == '' AND Exists('$(MSBuildThisFileDirectory)..\..\src\sdk_version.ini')">$(MSBuildThisFileDirectory)..\..\src\sdk_version.ini</_MPlcIniPath>
+
+    <_MPlcIniText Condition="'$(MPlcSdkVersion)' == '' AND '$(_MPlcIniPath)' != ''">$([System.IO.File]::ReadAllText('$(_MPlcIniPath)'))</_MPlcIniText>
+
+    <!-- One regex per component. The pattern is built in its own property
+         because an inline ' + ' concatenation inside a property function
+         argument is not evaluated by MSBuild. -->
+    <_MPlcKeyPrefix>$(FATEK_PROTOCOL.ToLowerInvariant())_</_MPlcKeyPrefix>
+    <_MPlcReMajor>(?m)^\s*$(_MPlcKeyPrefix)major\s*=\s*(\d+)</_MPlcReMajor>
+    <_MPlcReMinor>(?m)^\s*$(_MPlcKeyPrefix)minor\s*=\s*(\d+)</_MPlcReMinor>
+    <_MPlcRePatch>(?m)^\s*$(_MPlcKeyPrefix)patch\s*=\s*(\d+)</_MPlcRePatch>
+    <_MPlcReBuild>(?m)^\s*$(_MPlcKeyPrefix)build\s*=\s*(\d+)</_MPlcReBuild>
+
+    <_MPlcMajor Condition="'$(MPlcSdkVersion)' == ''">$([System.Text.RegularExpressions.Regex]::Match($(_MPlcIniText), '$(_MPlcReMajor)').Groups[1].Value)</_MPlcMajor>
+    <_MPlcMinor Condition="'$(MPlcSdkVersion)' == ''">$([System.Text.RegularExpressions.Regex]::Match($(_MPlcIniText), '$(_MPlcReMinor)').Groups[1].Value)</_MPlcMinor>
+    <_MPlcPatch Condition="'$(MPlcSdkVersion)' == ''">$([System.Text.RegularExpressions.Regex]::Match($(_MPlcIniText), '$(_MPlcRePatch)').Groups[1].Value)</_MPlcPatch>
+    <_MPlcBuild Condition="'$(MPlcSdkVersion)' == ''">$([System.Text.RegularExpressions.Regex]::Match($(_MPlcIniText), '$(_MPlcReBuild)').Groups[1].Value)</_MPlcBuild>
+    <MPlcSdkVersion Condition="'$(MPlcSdkVersion)' == '' AND '$(_MPlcMajor)' != ''">$(_MPlcMajor).$(_MPlcMinor).$(_MPlcPatch)</MPlcSdkVersion>
+
+    <!-- Nothing found anywhere: keep the build working rather than emitting an
+         invalid (empty) version, and warn about it in ValidateFatekProtocol. -->
+    <_MPlcVersionIsFallback Condition="'$(MPlcSdkVersion)' == ''">true</_MPlcVersionIsFallback>
+    <_MPlcResolvedVersion>$(MPlcSdkVersion)</_MPlcResolvedVersion>
+    <_MPlcResolvedVersion Condition="'$(_MPlcResolvedVersion)' == ''">0.0.0</_MPlcResolvedVersion>
+    <_MPlcBuild Condition="'$(_MPlcBuild)' == ''">0</_MPlcBuild>
+
+    <Version>$(_MPlcResolvedVersion)</Version>
+    <AssemblyVersion>$(_MPlcResolvedVersion).0</AssemblyVersion>
+    <FileVersion>$(_MPlcResolvedVersion).$(_MPlcBuild)</FileVersion>
+    <InformationalVersion>$(_MPlcResolvedVersion)</InformationalVersion>
 
     <!-- Disable SourceLink and Git hash -->
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
@@ -51,6 +91,10 @@
   <Target Name="ValidateFatekProtocol" BeforeTargets="CoreCompile">
   <Error Condition="'$(FATEK_PROTOCOL)' != 'BINARY' AND '$(FATEK_PROTOCOL)' != 'ASCII'"
          Text="FATEK_PROTOCOL must be BINARY or ASCII (uppercase). Got: '$(FATEK_PROTOCOL)'" />
+  <Warning Condition="'$(_MPlcVersionIsFallback)' == 'true'"
+           Text="No SDK version found near $(MSBuildProjectDirectory): sdk_version.ini is missing and no -p:MPlcSdkVersion was given. The assembly will report 0.0.0. Build through CMake, or pass -p:MPlcSdkVersion=x.y.z." />
+  <Message Importance="High"
+           Text="C# bindings version $(Version) (file version $(FileVersion)), protocol $(FATEK_PROTOCOL)" />
   </Target>
 
   <PropertyGroup Condition="'$(Configuration)'=='Release'">
