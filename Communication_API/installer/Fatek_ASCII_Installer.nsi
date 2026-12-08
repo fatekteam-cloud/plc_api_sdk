@@ -104,7 +104,10 @@ VIAddVersionKey "LegalCopyright"  "Copyright (c) 2026 Fatek Automation"
 ; Interface Settings
 ;--------------------------------
 !define MUI_ABORTWARNING
-!insertmacro MUI_PAGE_LICENSE "license.txt"
+; No license page: this package ships without a bundled license file.
+; If a license file is added back, restore
+;   !insertmacro MUI_PAGE_LICENSE "license.txt"
+; right here.
 !insertmacro MUI_PAGE_COMPONENTS
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES

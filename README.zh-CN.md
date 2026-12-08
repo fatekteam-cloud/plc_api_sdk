@@ -12,7 +12,7 @@ Python 与 C# 绑定；内容依据 FATEK 对外公开的通信协议文件整�
 两个产品包的 API 面完全一致，因此应用代码只在设备类型常量上有所差别。一次构建只会产生
 一种协议——不存在混合（combined）模式。
 
-当前版本：**1.3.0**（各产品独立版本，见 [`sdk_version.ini`](Communication_API/sdk_version.ini)）。
+当前版本：**1.3.1**（各产品独立版本，见 [`sdk_version.ini`](Communication_API/sdk_version.ini)）。
 
 **其他语言版本：** [English](README.md) · [繁體中文](README.zh-TW.md)
 
@@ -143,10 +143,19 @@ FATEK_ASCII_SDK_x64_ROOT  / _BIN / _LIB / _INCLUDE / _BINDINGS
 每种协议各有两份安装包，对应两种架构：
 
 ```text
-Fatek_Binary_x64_Setup_V1.3.0.exe
-Fatek_Binary_x86_Setup_V1.3.0.exe
-Fatek_ASCII_x64_Setup_V1.3.0.exe
-Fatek_ASCII_x86_Setup_V1.3.0.exe
+Fatek_Binary_x64_Setup_V1.3.1.exe
+Fatek_Binary_x86_Setup_V1.3.1.exe
+Fatek_ASCII_x64_Setup_V1.3.1.exe
+Fatek_ASCII_x86_Setup_V1.3.1.exe
+```
+
+正式发布的安装包集中放在 [`release/`](release/) 目录，按版本与协议分文件夹：
+
+```text
+release\1.3.1\Binary\x64\Fatek_Binary_x64_Setup_V1.3.1.exe
+release\1.3.1\Binary\x86\Fatek_Binary_x86_Setup_V1.3.1.exe
+release\1.3.1\ASCII\x64\Fatek_ASCII_x64_Setup_V1.3.1.exe
+release\1.3.1\ASCII\x86\Fatek_ASCII_x86_Setup_V1.3.1.exe
 ```
 
 默认安装位置：`C:\Program Files\FATEK\PLC_SDK\{Binary|ASCII}\{x64|x86}`。
@@ -266,7 +275,10 @@ ctest --test-dir build-binary -C Release
 
 安装包打包由
 [`Communication_API/installer/build-installers.ps1`](Communication_API/installer/build-installers.ps1)
-驱动：它对每种协议/架构组合执行构建与安装，然后调用 NSIS。
+驱动：它对每种协议/架构组合执行构建与安装，然后调用 NSIS。随后
+[`Communication_API/installer/publish-release.ps1`](Communication_API/installer/publish-release.ps1)
+把生成的安装包复制到 [`release/`](release/) 下按版本命名的目录中，版本号取自
+`sdk_version.ini`。
 
 ---
 
@@ -324,5 +336,5 @@ Binary 定义 9 个测试（`test_multi_thread` 已注册但默认禁用）；AS
   验证。
 - ASCII（FBs 系列）：第 1 节列出的命令已全部实现，包含 `53` 详细系统状态；单元测试通过。
 
-版本 **1.3.0**。授权条款见
-[`installer/license.txt`](Communication_API/installer/license.txt)。
+版本 **1.3.1**。正式发布的安装包集中放在
+[`release/`](release/) 目录，目录结构见 [`release/README.md`](release/README.md)。

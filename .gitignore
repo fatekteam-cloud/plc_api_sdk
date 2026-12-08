@@ -18,3 +18,9 @@ Communication_API/csharp_bindings/obj/
 # The .nsi/.nsh scripts and the redistributable runtimes they bundle ARE
 # tracked; only the generated Fatek_*_Setup_V*.exe output is ignored.
 Communication_API/installer/Fatek_*_Setup_V*.exe
+
+# Published release packages. The folder layout (version/protocol/arch) is
+# tracked; the installers copied into it are build artefacts.
+/release/**/*.exe
+/release/**/*.zip
+
