@@ -308,12 +308,12 @@ int main() {
         printSeparator("Extended 32-bit Device Operations");
         
         // Read DWX100 (Double Word Input)
-        uint32_t dwx100 = readU32(client, MPlc::ExtendedDeviceType::DWX, 100);
-        printValue("DWX100", dwx100);
+        uint32_t dwx100 = readU32(client, MPlc::ExtendedDeviceType::DWX, 32);
+        printValue("DWX32", dwx100);
         
         // Write to DWM200 (Double Word Internal)
-        writeU32(client, MPlc::ExtendedDeviceType::DWM, 200, 0xABCD1234);
-        std::cout << "  DWM200 = 0xABCD1234 written" << std::endl;
+        writeU32(client, MPlc::ExtendedDeviceType::DWM, 64, 0xABCD1234);
+        std::cout << "  DWM64 = 0xABCD1234 written" << std::endl;
         
         // Read DRT100 as float (Double Retentive Timer as float)
         float drtFloat = readFloat(client, MPlc::ExtendedDeviceType::DRT, 100);

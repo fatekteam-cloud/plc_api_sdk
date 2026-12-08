@@ -14,7 +14,18 @@
 cmake_minimum_required(VERSION 3.16)
 
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
-    project(csharp_bindings VERSION 1.3.0 LANGUAGES C)
+    # Version: read from sdk_version.ini at the repository root (also shipped as
+# <prefix>/src/sdk_version.ini), so a module built standalone from an installed
+# SDK tree reports exactly the same version as the root project.
+set(_MPLC_VER 1.3.0)
+get_filename_component(_mplc_ver_root "${CMAKE_CURRENT_SOURCE_DIR}/.." ABSOLUTE)
+if(EXISTS "${_mplc_ver_root}/sdk_version.ini" AND
+   EXISTS "${_mplc_ver_root}/cmake/Version.cmake")
+    include("${_mplc_ver_root}/cmake/Version.cmake")
+    mplc_read_version("${_mplc_ver_root}" "${FATEK_PROTOCOL}" _MPLC_VER)
+endif()
+
+project(csharp_bindings VERSION ${_MPLC_VER} LANGUAGES C)
     # The root project declares this option; standalone builds need their own.
     option(INSTALL_LIBRARY_SOURCES "Install library source code with the SDK" ON)
     set(CMAKE_C_STANDARD 11)

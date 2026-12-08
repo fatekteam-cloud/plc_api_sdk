@@ -778,28 +778,30 @@ STX  STN(2)  CMD(2)  DATA(n)  LRC(2)  ETX
 
 ### Command codes
 
-Commands are **two-character strings**, not bytes:
+Commands are **two-character strings**, not bytes. Each command has two
+constants in `fatek_ascii_protocol.h`: a string constant (`FATEK_ASCII_CMD_*`)
+that goes into the frame, and the numeric value of the same code in the
+`FatekAsciiCommand` enum (`FATEK_ASCII_CMD_NUM_*`), for callers that dispatch on
+a byte instead of a string. Both forms always agree.
 
-| Code | Constant | Operation |
-|---|---|---|
-| `"40"` | `FATEK_ASCII_CMD_SYSTEM_STATUS` | Read system status |
-| `"41"` | `FATEK_ASCII_CMD_RUN_STOP` | Run / stop |
-| `"42"` | `FATEK_ASCII_CMD_SINGLE_DISCRETE` | Force single discrete |
-| `"43"` | `FATEK_ASCII_CMD_READ_ENABLE` | Read enable status |
-| `"44"` | `FATEK_ASCII_CMD_READ_DISCRETE` | Read discrete batch |
-| `"45"` | `FATEK_ASCII_CMD_WRITE_DISCRETE` | Write discrete batch |
-| `"46"` | `FATEK_ASCII_CMD_READ_REGISTER` | Read registers |
-| `"47"` | `FATEK_ASCII_CMD_WRITE_REGISTER` | Write registers |
-| `"48"` | `FATEK_ASCII_CMD_RANDOM_READ` | Random read |
-| `"49"` | `FATEK_ASCII_CMD_RANDOM_WRITE` | Random write |
-| `"4E"` | `FATEK_ASCII_CMD_LOOPBACK` | Loopback test |
-| `"53"` | `FATEK_ASCII_CMD_DETAIL_STATUS` | Detailed system status (ASCII only, 64 status bytes) |
+| Code | String constant | Numeric constant | Operation |
+|---|---|---|---|
+| `"40"` | `FATEK_ASCII_CMD_SYSTEM_STATUS` | `FATEK_ASCII_CMD_NUM_SYSTEM_STATUS` (`0x40`) | Read system status |
+| `"41"` | `FATEK_ASCII_CMD_RUN_STOP` | `FATEK_ASCII_CMD_NUM_RUN_STOP` (`0x41`) | Run / stop |
+| `"42"` | `FATEK_ASCII_CMD_SINGLE_DISCRETE` | `FATEK_ASCII_CMD_NUM_SINGLE_DISCRETE` (`0x42`) | Force single discrete |
+| `"43"` | `FATEK_ASCII_CMD_READ_ENABLE` | `FATEK_ASCII_CMD_NUM_READ_ENABLE` (`0x43`) | Read enable status |
+| `"44"` | `FATEK_ASCII_CMD_READ_DISCRETE` | `FATEK_ASCII_CMD_NUM_READ_DISCRETE` (`0x44`) | Read discrete batch |
+| `"45"` | `FATEK_ASCII_CMD_WRITE_DISCRETE` | `FATEK_ASCII_CMD_NUM_WRITE_DISCRETE` (`0x45`) | Write discrete batch |
+| `"46"` | `FATEK_ASCII_CMD_READ_REGISTER` | `FATEK_ASCII_CMD_NUM_READ_REGISTER` (`0x46`) | Read registers |
+| `"47"` | `FATEK_ASCII_CMD_WRITE_REGISTER` | `FATEK_ASCII_CMD_NUM_WRITE_REGISTER` (`0x47`) | Write registers |
+| `"48"` | `FATEK_ASCII_CMD_RANDOM_READ` | `FATEK_ASCII_CMD_NUM_RANDOM_READ` (`0x48`) | Random read |
+| `"49"` | `FATEK_ASCII_CMD_RANDOM_WRITE` | `FATEK_ASCII_CMD_NUM_RANDOM_WRITE` (`0x49`) | Random write |
+| `"4E"` | `FATEK_ASCII_CMD_LOOPBACK` | `FATEK_ASCII_CMD_NUM_LOOPBACK` (`0x4E`) | Loopback test |
+| `"53"` | `FATEK_ASCII_CMD_DETAIL_STATUS` | `FATEK_ASCII_CMD_NUM_DETAIL_STATUS` (`0x53`) | Detailed system status (64 status bytes) |
 
-The same codes are also available numerically as `FatekAsciiCommand`
-(`FATEK_ASCII_CMD_NUM_DETAIL_STATUS` = `0x53`) in
-`fatek_ascii_protocol.h`. They are deliberately **not** part of the Binary
-`FatekCommand` enum, because command `"53"` does not exist in the Binary
-protocol.
+`"53"` is an ASCII-protocol-only command: the Binary (M-series) command set ends
+at `0x4E`, so `0x53` has no Binary counterpart and a Binary-only dispatcher never
+sees it.
 
 ## 4.14 Next step
 

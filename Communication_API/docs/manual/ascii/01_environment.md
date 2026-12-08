@@ -14,7 +14,7 @@ with a thin C++ wrapper on top; the C# and Python bindings are described in
 |---|---|---|
 | Core client (transport + API) | `client_lib.dll` / `client_lib.lib` | C |
 | ASCII protocol codec | `ascii_protocol.dll` / `ascii_protocol.lib` | C |
-| C++ wrapper | `cpp_wrapper.lib` | C++17 |
+| C++ wrapper | `cpp_wrapper.lib` / `cpp_wrapper_static.lib` | C++17 |
 
 You normally link only against the C++ wrapper or the C client — both pull in
 the protocol library automatically.
@@ -25,16 +25,98 @@ the protocol library automatically.
 |---|---|
 | Operating system | Windows 10 / Windows 11 (x64 and x86 builds are separate) |
 | Architecture | x64 **or** x86. The bitness of your application must match the SDK build |
-| Compiler | MSVC (Visual Studio 2019 16.8 or newer; VS 2022 recommended) |
+| Compiler | MSVC (Visual Studio 2019 16.8 or newer; VS 2022 or newer recommended) |
 | C standard | C11 or newer |
 | C++ standard | C++17 or newer (C++ wrapper only) |
 | Build system | CMake 3.16 or newer (only if you use the provided package config) |
-| Runtime | Visual C++ Redistributable matching your toolchain (2015-2022 x64/x86) |
+| Runtime | Visual C++ Redistributable matching your toolchain (2015-2026 x64/x86) |
 
 !!! warning "Bitness must match"
     A 64-bit application cannot load `client_lib.dll` from the x86 package and
     vice versa. If you install both, keep them in separate folders and make
     sure the DLLs next to your `.exe` are the ones matching its architecture.
+
+### Compiler used for the prebuilt `dll` / `lib`
+
+The binaries shipped in `bin\` and `library\` are **not** built with an old
+toolset — know which one before you link them into your own build:
+
+| Property | Value |
+|---|---|
+| Compiler | MSVC 19.52 (`cl` 14.52.37025), toolset `v145` |
+| Visual Studio | Visual Studio 2026 (generator `Visual Studio 18 2026`) |
+| `_MSC_VER` | `1952` (`_MSC_FULL_VER` = `195237025`) |
+| Linker | 14.52 |
+| Platform toolset (`PlatformToolset`) | `v145` |
+| C / C++ runtime | dynamic (`/MD`, `/MDd`), i.e. `VCRUNTIME140.dll` / `MSVCP140.dll` |
+| Configuration | `Release` only |
+| Source / execution charset | UTF-8 (`/utf-8`) |
+
+Consequences:
+
+* **You need the matching Visual C++ Redistributable (2015-2026, x64 or x86).**
+  The SDK DLLs link against the dynamic CRT; they do not statically link it.
+  A machine with only an old 2015-2019 redistributable may still work, but a
+  redistributable at least as new as the toolset above is what the SDK was
+  tested with.
+* **Mixing runtimes is not supported.** Do not link `client_lib_static.lib`
+  into a `/MT` build unless you also rebuild the SDK with `/MT`; the static
+  library was compiled with `/MD`.
+
+### Does your build need the same toolset?
+
+It depends on which layer you link. The two layers have different rules:
+
+| What you link | Same toolset required? | Works with an older MSVC? |
+|---|---|---|
+| C API — `MPlcSDK::Client` / `MPlcSDK::ClientStatic` | **No** | Yes. VS 2019 16.8+ or VS 2022 both work |
+| C++ wrapper — `MPlcSDK::CppWrapper` / `MPlcSDK::CppWrapperStatic` | **Yes, at least `v145`** | No. VS 2022 (`v143`) and older fail to link |
+
+**Why the C API is toolset-independent.** It is a pure C ABI: the exported
+symbols are undecorated `plc_client_*` functions taking pointers, `int` and
+plain structs. No C++ type crosses the boundary, so the object files are
+interchangeable between toolset versions. Verified: a `v142` (MSVC 14.29)
+program links and runs against both the DLL and the static library built with
+`v145`.
+
+**Why the C++ wrapper is not.** The wrapper is a static library, so its
+`MPlcClient.obj` is copied into your link. It inlines STL templates such as
+`std::this_thread::sleep_for`, which resolve to CRT internals
+(`_Thrd_sleep_for` in this release). Those symbols exist in the MSVC 14.52 CRT
+but not in 14.29, so linking a `v142` program against the shipped
+`cpp_wrapper.lib` fails with:
+
+```text
+cpp_wrapper_static.lib(MPlcClient.obj) : error LNK2019:
+  unresolved external symbol _Thrd_sleep_for referenced in function
+  "void std::this_thread::sleep_for<__int64, std::ratio<1,1000>>(...)"
+```
+
+This is a property of any C++ static library, not something specific to this
+SDK. **The reverse direction is fine** — a newer toolset can always consume
+objects built by an older one — so building with `v145` or later never causes a
+problem.
+
+**If you must use an older toolset with `MPlc::Client`,** rebuild the wrapper
+from the shipped sources with your own compiler instead of linking the prebuilt
+`.lib`. The sources are in `<install>\src\cpp_wrapper`, and building them
+against `client_lib_static` produces a wrapper whose STL references match your
+toolset:
+
+```bat
+cmake -S "<install>\src\cpp_wrapper" -B build-cpp -A x64 ^
+      -DFATEK_PROTOCOL=ASCII
+cmake --build build-cpp --config Release
+```
+
+### Checking a binary yourself
+
+```bat
+dumpbin /HEADERS client_lib.dll | findstr "linker version"
+```
+
+The value printed (`14.52` for this release) is the linker major.minor of the
+toolset that produced the SDK.
 
 The library itself has **no Qt dependency**. Qt is used only by the optional
 `MPlcDebugTool.exe` in the `tools` folder; if you do not run the debug tool
@@ -63,10 +145,17 @@ Library files in `library\`:
 | File | Use it when |
 |---|---|
 | `client_lib.lib` | You want the DLL (`client_lib.dll` must ship with your app) |
-| `client_lib_static.lib` | You want a single self-contained `.exe` (define `PLC_STATIC_BUILD`) |
+| `client_lib_static.lib` | You want a single self-contained `.exe` |
 | `ascii_protocol.lib` | Normally not needed — `client_lib` links it for you |
 | `ascii_protocol_static.lib` | Same, for the static build |
-| `cpp_wrapper.lib` | You use the C++ `MPlc::Client` class |
+| `cpp_wrapper.lib` | You use the C++ `MPlc::Client` class, DLL flavour |
+| `cpp_wrapper_static.lib` | You use `MPlc::Client` and want a self-contained `.exe` |
+
+!!! tip "Static linking needs no extra macro"
+    The `*Static` targets carry `PLC_STATIC_BUILD` (and the protocol macro) as
+    `INTERFACE` definitions, so linking them through `find_package` is enough.
+    If you link the `.lib` files by hand you must add both yourself — see
+    [3.6](03_build_from_source.html#36-static-linking).
 
 ## 1.4 Headers
 

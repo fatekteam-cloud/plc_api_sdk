@@ -75,6 +75,39 @@ at the top of the wrong page, which is worse than an obvious 404.
 
 `docs/build/` is gitignored — the Markdown is the source of truth.
 
+## The release version comes from `sdk_version.ini`
+
+The version shown in the manual header (and in the footer of every page) is not
+written in the Markdown. It is read from **`sdk_version.ini`** at the repository
+root — the same file the CMake build and the NSIS installers read, so the manual,
+the DLL version resources and the installer file name can never disagree:
+
+```ini
+binary_major = 1
+binary_minor = 3
+binary_patch = 0
+binary_build = 0
+
+ascii_major  = 1
+ascii_minor  = 3
+ascii_patch  = 0
+ascii_build  = 0
+```
+
+The two protocols are versioned separately because they ship as separate
+products. `bin/` uses the `binary_*` keys, `ascii/` the `ascii_*` keys.
+
+To bump a release, edit that one file and re-run:
+
+```bat
+python docs/manual/build_docs.py      :: regenerate the HTML with the new badge
+```
+
+`build_docs.py` prints the version it picked up (`bin 5 page(s) v1.3.0 -> ...`).
+When the file is missing — for example when the manual is regenerated from an
+installed SDK that does not ship it — the badge is simply omitted instead of
+failing the build.
+
 ## How it reaches the installer
 
 1. `installer/build-installers.ps1` runs `build_docs.py` before configuring.

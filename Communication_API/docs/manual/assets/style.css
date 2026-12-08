@@ -52,6 +52,19 @@ body {
 
 .brand-sub { font-size: 13px; color: #a9c4de; }
 
+/* Release version badge (from sdk_version.ini), pushed to the right edge. */
+.brand-version {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .3px;
+  color: #dce9f5;
+  background: rgba(255, 255, 255, .12);
+  border: 1px solid rgba(255, 255, 255, .22);
+  border-radius: 10px;
+  padding: 2px 9px;
+}
+
 /* ------------------------------------------------------------------ layout */
 
 .layout {

@@ -11,7 +11,18 @@
 
 cmake_minimum_required(VERSION 3.16)
 
-project(client_lib VERSION 1.3.0 LANGUAGES C)
+# Version: read from sdk_version.ini at the repository root (also shipped as
+# <prefix>/src/sdk_version.ini), so a module built standalone from an installed
+# SDK tree reports exactly the same version as the root project.
+set(_MPLC_VER 1.3.0)
+get_filename_component(_mplc_ver_root "${CMAKE_CURRENT_SOURCE_DIR}/.." ABSOLUTE)
+if(EXISTS "${_mplc_ver_root}/sdk_version.ini" AND
+   EXISTS "${_mplc_ver_root}/cmake/Version.cmake")
+    include("${_mplc_ver_root}/cmake/Version.cmake")
+    mplc_read_version("${_mplc_ver_root}" "${FATEK_PROTOCOL}" _MPLC_VER)
+endif()
+
+project(client_lib VERSION ${_MPLC_VER} LANGUAGES C)
 
 # ============================================================================
 # Protocol selection
@@ -188,6 +199,12 @@ add_library(client_lib        SHARED ${CLIENT_SOURCES} ${CLIENT_HEADERS})
 # ============================================================================
 target_compile_definitions(client_lib PRIVATE PLC_CLIENT_BUILDING)
 target_compile_definitions(client_lib_static PRIVATE PLC_STATIC_BUILD)
+
+# Consumers of the static library need the same macro. Without it plc_client.h
+# expands PLC_CLIENT_API to __declspec(dllimport) and every call fails at link
+# time with "unresolved external symbol __imp_plc_client_*". Exposing it as an
+# INTERFACE definition means linking the static target is enough on its own.
+target_compile_definitions(client_lib_static INTERFACE PLC_STATIC_BUILD)
 
 # ============================================================================
 # Include directories

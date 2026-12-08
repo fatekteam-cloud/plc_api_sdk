@@ -117,6 +117,48 @@ $installerDir = $scriptDir
 
 function Get-VsPlatform([string]$a) { if ($a -eq 'x86') { 'Win32' } else { 'x64' } }
 
+# ---------------------------------------------------------------- version ---
+# sdk_version.ini at the repository root is the single source of truth for the
+# released version (the CMake build and the HTML manuals read the same file).
+# Parsing it here keeps the installer file name and its version resource in
+# step with the binaries without a second place to edit.
+function Read-SdkVersion {
+    $ini = Join-Path $srcDir 'sdk_version.ini'
+    if (-not (Test-Path -LiteralPath $ini)) {
+        Write-Err "sdk_version.ini not found: $ini"
+        exit 1
+    }
+
+    $values = @{}
+    foreach ($line in Get-Content -LiteralPath $ini) {
+        $t = $line.Trim()
+        if ($t -eq '' -or $t.StartsWith(';') -or $t.StartsWith('#') -or $t -match '^\[.*\]$') { continue }
+        if ($t -match '^([A-Za-z0-9_]+)\s*=\s*(.*)$') {
+            $values[$Matches[1]] = $Matches[2].Trim()
+        }
+    }
+
+    $result = @{}
+    foreach ($flavour in @('binary', 'ascii')) {
+        $parts = @()
+        foreach ($part in @('major', 'minor', 'patch', 'build')) {
+            $key = "${flavour}_${part}"
+            if (-not $values.ContainsKey($key)) {
+                Write-Err "sdk_version.ini is missing '$key'"
+                exit 1
+            }
+            $parts += $values[$key]
+        }
+        $result[$flavour] = [pscustomobject]@{
+            Short = "$($parts[0]).$($parts[1]).$($parts[2])"
+            Full  = "$($parts[0]).$($parts[1]).$($parts[2]).$($parts[3])"
+        }
+    }
+    return $result
+}
+
+$sdkVersion = Read-SdkVersion
+
 function Find-NSIS {
     $candidates = @(
         "${env:ProgramFiles(x86)}\NSIS\makensis.exe",
@@ -322,6 +364,10 @@ foreach ($a in $arches) {
         Push-Location $installerDir
         try {
             $nsisArgs = @("/DARCH=$a")
+            # Version from sdk_version.ini, so the .nsi never hard-codes it.
+            $ver = $sdkVersion[$t.Flavour]
+            $nsisArgs += "/DPRODUCT_VERSION=$($ver.Short)"
+            $nsisArgs += "/DPRODUCT_VERSION_NUM=$($ver.Full)"
             if ($t.QtPath -and (Test-Path -LiteralPath (Join-Path $t.QtPath '..\plugins\platforms'))) {
                 $nsisArgs += "/DQT_PATH=$($t.QtPath)"
             }

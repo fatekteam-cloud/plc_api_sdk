@@ -13,3 +13,8 @@ Communication_API/docs/build/
 # .NET build output (csharp_bindings is built by `dotnet build` / CMake)
 Communication_API/csharp_bindings/bin/
 Communication_API/csharp_bindings/obj/
+
+# Installers produced by installer/build-installers.ps1 (built artefacts).
+# The .nsi/.nsh scripts and the redistributable runtimes they bundle ARE
+# tracked; only the generated Fatek_*_Setup_V*.exe output is ignored.
+Communication_API/installer/Fatek_*_Setup_V*.exe

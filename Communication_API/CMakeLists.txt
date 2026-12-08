@@ -1,7 +1,8 @@
 cmake_minimum_required(VERSION 3.16)
-project(Communication_API VERSION 1.3.0 LANGUAGES C CXX)
 
 # ==================== Protocol Selection ====================
+# Declared before project() so the version below can be resolved for the
+# protocol that is actually being built.
 set(FATEK_PROTOCOL "BINARY" CACHE STRING
     "Which protocol to build: BINARY or ASCII")
 set_property(CACHE FATEK_PROTOCOL PROPERTY STRINGS BINARY ASCII)
@@ -9,11 +10,9 @@ set_property(CACHE FATEK_PROTOCOL PROPERTY STRINGS BINARY ASCII)
 string(TOUPPER "${FATEK_PROTOCOL}" FATEK_PROTOCOL)
 
 if(FATEK_PROTOCOL STREQUAL "BINARY")
-    add_compile_definitions(FATEK_BUILD_BINARY=1)
     set(FATEK_BUILD_NAME "Binary (M Series)")
     set(FATEK_INSTALL_DIR_NAME "MPlcSDK_Binary")
 elseif(FATEK_PROTOCOL STREQUAL "ASCII")
-    add_compile_definitions(FATEK_BUILD_ASCII=1)
     set(FATEK_BUILD_NAME "ASCII (FBs Series)")
     set(FATEK_INSTALL_DIR_NAME "MPlcSDK_ASCII")
 else()
@@ -22,17 +21,28 @@ else()
         "Got: '${FATEK_PROTOCOL}'")
 endif()
 
+# ==================== Version Information ====================
+# sdk_version.ini at the repository root is the single source of truth for the
+# released version - Binary and ASCII are versioned independently because they
+# ship as separate products. cmake/Version.cmake turns the ini into
+# PRODUCT_VERSION_* (consumed by the .rc templates and the package config), so
+# the CMake build, the NSIS installers and the HTML manuals all report the same
+# numbers without a second place to edit.
+include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/Version.cmake)
+mplc_set_product_version("${CMAKE_CURRENT_SOURCE_DIR}" "${FATEK_PROTOCOL}")
+
+project(Communication_API VERSION ${MPLC_VERSION} LANGUAGES C CXX)
+
+if(FATEK_PROTOCOL STREQUAL "BINARY")
+    add_compile_definitions(FATEK_BUILD_BINARY=1)
+else()
+    add_compile_definitions(FATEK_BUILD_ASCII=1)
+endif()
+
 message(STATUS "=========================================================")
 message(STATUS " FATEK Protocol Build: ${FATEK_BUILD_NAME}")
 message(STATUS " Install directory:    ${FATEK_INSTALL_DIR_NAME}_V${PROJECT_VERSION}")
 message(STATUS "=========================================================")
-
-# ==================== Version Information ====================
-set(PRODUCT_VERSION_MAJOR 1)
-set(PRODUCT_VERSION_MINOR 3)
-set(PRODUCT_VERSION_PATCH 0)
-set(PRODUCT_VERSION_BUILD 0)
-set(PRODUCT_VERSION_STRING "${PRODUCT_VERSION_MAJOR}.${PRODUCT_VERSION_MINOR}.${PRODUCT_VERSION_PATCH}.${PRODUCT_VERSION_BUILD}")
 
 # ==================== Configure Version Resources ====================
 # Library/extension modules generate their own .rc in their own binary dir
@@ -206,6 +216,7 @@ endif()
 #   <prefix>/src/ascii_protocol/{include,src,CMakeLists.txt}
 #   <prefix>/src/cpp_wrapper/{include,src,CMakeLists.txt}
 #   <prefix>/src/resources/*.rc.in
+#   <prefix>/src/sdk_version.ini + <prefix>/src/cmake/Version.cmake
 # Each module ships its own CMakeLists.txt (plus the shared resources/ .rc.in
 # templates it configures), so the installed tree is directly buildable:
 #   cmake -S <prefix>/src/client_lib -B build
@@ -264,6 +275,11 @@ if(INSTALL_LIBRARY_SOURCES)
         install(FILES cpp_wrapper/CMakeLists.txt DESTINATION src/cpp_wrapper)
     endif()
 
+    # Version source + reader, so the shipped module CMakeLists can resolve the
+    # same version they were built with (see the block at the top of each one).
+    install(FILES sdk_version.ini DESTINATION src)
+    install(FILES cmake/Version.cmake DESTINATION src/cmake)
+
     # Shared version-resource templates, referenced by the module CMakeLists as
     # ${CMAKE_CURRENT_SOURCE_DIR}/../resources/<name>_version.rc.in
     # Only the templates this protocol's sources actually configure are shipped,
@@ -289,7 +305,10 @@ endif()
 # Both the shared (bin/) and static (library/) flavours are installed, so the
 # SDK tree is self-contained and the installer packages can copy it verbatim.
 if(FATEK_PROTOCOL STREQUAL "BINARY")
-    target_compile_definitions(client_lib INTERFACE FATEK_BUILD_BINARY=1)
+    # Both flavours must hand the protocol macro to consumers; the static one
+    # additionally carries PLC_STATIC_BUILD from client_lib/CMakeLists.txt.
+    target_compile_definitions(client_lib        INTERFACE FATEK_BUILD_BINARY=1)
+    target_compile_definitions(client_lib_static INTERFACE FATEK_BUILD_BINARY=1)
     install(TARGETS client_lib client_lib_static packet_maker packet_maker_static
             EXPORT MPlcSDKTargets
             RUNTIME DESTINATION bin LIBRARY DESTINATION lib ARCHIVE DESTINATION library)
@@ -298,7 +317,8 @@ if(FATEK_PROTOCOL STREQUAL "BINARY")
     set_target_properties(packet_maker         PROPERTIES EXPORT_NAME Binary)
     set_target_properties(packet_maker_static  PROPERTIES EXPORT_NAME BinaryStatic)
 elseif(FATEK_PROTOCOL STREQUAL "ASCII")
-    target_compile_definitions(client_lib INTERFACE FATEK_BUILD_ASCII=1)
+    target_compile_definitions(client_lib        INTERFACE FATEK_BUILD_ASCII=1)
+    target_compile_definitions(client_lib_static INTERFACE FATEK_BUILD_ASCII=1)
     install(TARGETS client_lib client_lib_static ascii_protocol ascii_protocol_static
             EXPORT MPlcSDKTargets
             RUNTIME DESTINATION bin LIBRARY DESTINATION lib ARCHIVE DESTINATION library)
@@ -309,9 +329,15 @@ elseif(FATEK_PROTOCOL STREQUAL "ASCII")
 endif()
 
 if(BUILD_CPP_WRAPPER)
-    install(TARGETS cpp_wrapper EXPORT MPlcSDKTargets
+    # Two flavours, mirroring client_lib:
+    #   cpp_wrapper        -> built against the shared client_lib (default)
+    #   cpp_wrapper_static -> built against client_lib_static, for self-contained
+    #                         .exe builds. Both are static archives; the difference
+    #                         is which client library their objects call into.
+    install(TARGETS cpp_wrapper cpp_wrapper_static EXPORT MPlcSDKTargets
             RUNTIME DESTINATION bin LIBRARY DESTINATION lib ARCHIVE DESTINATION library)
-    set_target_properties(cpp_wrapper PROPERTIES EXPORT_NAME CppWrapper)
+    set_target_properties(cpp_wrapper        PROPERTIES EXPORT_NAME CppWrapper)
+    set_target_properties(cpp_wrapper_static PROPERTIES EXPORT_NAME CppWrapperStatic)
 endif()
 
 # Python extension import library (mplc.lib). Deliberately NOT part of

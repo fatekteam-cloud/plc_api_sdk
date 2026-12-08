@@ -73,13 +73,19 @@ build\Release\fbs_demo.exe
 
 | Target | Kind | Link it when |
 |---|---|---|
-| `MPlcSDK::CppWrapper` | static | C++ code using `MPlc::Client`. Pulls in Client + ASCII + Threads + ws2_32 |
+| `MPlcSDK::CppWrapper` | static | C++ code using `MPlc::Client`, DLL flavour. Pulls in Client + ASCII + Threads + ws2_32 |
+| `MPlcSDK::CppWrapperStatic` | static | C++ code using `MPlc::Client`, self-contained `.exe`. Pulls in ClientStatic + ASCIIStatic |
 | `MPlcSDK::Client` | shared | C code, or C++ code calling the C API. Pulls in ASCII + ws2_32 |
-| `MPlcSDK::ClientStatic` | static | Single-`.exe` C build (also add `PLC_STATIC_BUILD`) |
+| `MPlcSDK::ClientStatic` | static | Single-`.exe` C build |
 | `MPlcSDK::ASCII` | shared | Only if you call `fatek_ascii_*` frame functions directly |
+| `MPlcSDK::ASCIIStatic` | static | Same, for a self-contained `.exe` |
 
 Linking `MPlcSDK::CppWrapper` alone is enough for the C++ examples in this
-chapter — it already links the client and the protocol library.
+chapter — it already links the client and the protocol library. For a
+self-contained `.exe` use `MPlcSDK::CppWrapperStatic` instead; the `*Static`
+targets supply `PLC_STATIC_BUILD` and the protocol macro themselves, so no
+extra compile definition is needed. See
+[3.6 Static linking](03_build_from_source.html#36-static-linking).
 
 ## 2.2 The same program in C
 

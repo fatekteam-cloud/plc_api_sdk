@@ -41,11 +41,20 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT_ROOT = os.path.join(os.path.dirname(HERE), "build", "manual")
 ASSETS = os.path.join(HERE, "assets")
 
+# sdk_version.ini at the repository root is the single source of truth for the
+# released version - the same file the CMake build and the NSIS installers read.
+# It is optional here: when the manual is regenerated from a tree that does not
+# contain it (e.g. an installed SDK), the version is simply left out.
+VERSION_INI = os.path.join(os.path.dirname(os.path.dirname(HERE)), "sdk_version.ini")
+
 # flavour directory -> (manual title, subtitle)
 FLAVOURS = {
     "bin": ("FATEK Binary SDK", "M Series / Binary protocol"),
     "ascii": ("FATEK ASCII SDK", "FBs Series / ASCII protocol"),
 }
+
+# flavour directory -> key prefix in sdk_version.ini
+VERSION_KEYS = {"bin": "binary", "ascii": "ascii"}
 
 # Display order and titles of the pages. Any .md file not listed here is still
 # built, it just lands at the end of the navigation.
@@ -92,6 +101,40 @@ def convert(text, markdown):
 
 
 # ---------------------------------------------------------------------------
+# Release version (sdk_version.ini)
+# ---------------------------------------------------------------------------
+
+def read_versions(path=None):
+    """Return {flavour: "1.3.0"} from sdk_version.ini.
+
+    Missing file or missing keys are not fatal: the manual then simply carries
+    no version badge, which is the right behaviour when someone rebuilds the
+    docs from an installed SDK that does not ship the ini.
+    """
+    path = path or VERSION_INI
+    values = {}
+    try:
+        with open(path, encoding="utf-8-sig") as fh:
+            for line in fh:
+                line = line.strip()
+                if not line or line[0] in ";#" or re.match(r"^\[.*\]$", line):
+                    continue
+                m = re.match(r"^([A-Za-z0-9_]+)\s*=\s*(.*)$", line)
+                if m:
+                    values[m.group(1)] = m.group(2).strip()
+    except OSError:
+        return {}
+
+    versions = {}
+    for flavour, prefix in VERSION_KEYS.items():
+        parts = [values.get("%s_%s" % (prefix, p)) for p in
+                 ("major", "minor", "patch", "build")]
+        if all(parts):
+            versions[flavour] = ".".join(parts[:3])
+    return versions
+
+
+# ---------------------------------------------------------------------------
 # Page template
 # ---------------------------------------------------------------------------
 
@@ -108,6 +151,7 @@ PAGE = """<!DOCTYPE html>
   <div class="topbar-inner">
     <span class="brand">{manual}</span>
     <span class="brand-sub">{subtitle}</span>
+{version_block}
   </div>
 </header>
 <div class="layout">
@@ -123,14 +167,14 @@ PAGE = """<!DOCTYPE html>
   </main>
 </div>
 <footer class="footer">
-  FATEK Automation &middot; {manual} &middot; generated from docs/manual/{flavour}
+  FATEK Automation &middot; {manual}{version_text} &middot; generated from docs/manual/{flavour}
 </footer>
 </body>
 </html>
 """
 
 
-def build_flavour(flavour, markdown, write=True):
+def build_flavour(flavour, markdown, write=True, version=None):
     src_dir = os.path.join(HERE, flavour)
     out_dir = os.path.join(OUT_ROOT, flavour)
 
@@ -160,6 +204,17 @@ def build_flavour(flavour, markdown, write=True):
                          os.path.join(out_dir, "assets", asset))
 
     manual, subtitle = FLAVOURS[flavour]
+
+    # Release version, read from sdk_version.ini. Shown in the header of every
+    # page and in the footer, so a printed page can be traced back to a build.
+    if version:
+        version_block = ('    <span class="brand-version">v%s</span>'
+                         % html.escape(version))
+        version_text = " v" + html.escape(version)
+    else:
+        version_block = ""
+        version_text = ""
+
     rendered = []
     for stem, label in ordered:
         with open(os.path.join(src_dir, stem + ".md"), encoding="utf-8") as fh:
@@ -190,6 +245,8 @@ def build_flavour(flavour, markdown, write=True):
             toc_block=toc_block,
             body=body,
             flavour=flavour,
+            version_block=version_block,
+            version_text=version_text,
         )
 
         if write:
@@ -278,14 +335,21 @@ def main():
 
     markdown = _markdown_module()
     flavours = [args.flavour] if args.flavour else sorted(FLAVOURS)
+    versions = read_versions()
+    if not versions:
+        sys.stderr.write("note: sdk_version.ini not found (%s) - "
+                         "manuals will not show a version\n" % VERSION_INI)
 
     for flavour in flavours:
-        written = build_flavour(flavour, markdown, write=not args.check)
+        version = versions.get(flavour)
+        written = build_flavour(flavour, markdown, write=not args.check,
+                                version=version)
+        tag = (" v" + version) if version else ""
         if args.check:
-            print("%-6s %d page(s) declared" % (flavour, len(written)))
+            print("%-6s %d page(s) declared%s" % (flavour, len(written), tag))
         else:
-            print("%-6s %d page(s) -> %s"
-                  % (flavour, len(written),
+            print("%-6s %d page(s)%s -> %s"
+                  % (flavour, len(written), tag,
                      os.path.join(OUT_ROOT, flavour)))
 
     problems = check_links([os.path.join(OUT_ROOT, f) for f in flavours])

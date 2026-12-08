@@ -10,7 +10,18 @@
 # ============================================================================
 cmake_minimum_required(VERSION 3.16)
 
-project(cpp_wrapper VERSION 1.3.0 LANGUAGES CXX)
+# Version: read from sdk_version.ini at the repository root (also shipped as
+# <prefix>/src/sdk_version.ini), so a module built standalone from an installed
+# SDK tree reports exactly the same version as the root project.
+set(_MPLC_VER 1.3.0)
+get_filename_component(_mplc_ver_root "${CMAKE_CURRENT_SOURCE_DIR}/.." ABSOLUTE)
+if(EXISTS "${_mplc_ver_root}/sdk_version.ini" AND
+   EXISTS "${_mplc_ver_root}/cmake/Version.cmake")
+    include("${_mplc_ver_root}/cmake/Version.cmake")
+    mplc_read_version("${_mplc_ver_root}" "${FATEK_PROTOCOL}" _MPLC_VER)
+endif()
+
+project(cpp_wrapper VERSION ${_MPLC_VER} LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -68,7 +79,7 @@ set(HEADERS
 
 add_library(cpp_wrapper STATIC ${SOURCES} ${HEADERS})
 
-target_include_directories(cpp_wrapper PUBLIC 
+target_include_directories(cpp_wrapper PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
     $<INSTALL_INTERFACE:include>
 )
@@ -103,4 +114,52 @@ endif()
 
 if(WIN32)
     target_link_libraries(cpp_wrapper ws2_32)
+endif()
+
+# ============================================================================
+# Static flavour
+#
+# cpp_wrapper is already a STATIC library, but it is compiled against the
+# SHARED client_lib, so its objects reference plc_client_* through
+# __declspec(dllimport) (i.e. __imp_plc_client_*). Linking such a .lib into an
+# application that uses client_lib_static fails with 32 unresolved externals.
+#
+# cpp_wrapper_static is the same code compiled with PLC_STATIC_BUILD and linked
+# against the static client/protocol libraries. Use it (target
+# MPlcSDK::CppWrapperStatic) when you want a self-contained .exe.
+# ============================================================================
+add_library(cpp_wrapper_static STATIC ${SOURCES} ${HEADERS})
+
+target_include_directories(cpp_wrapper_static PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+    $<INSTALL_INTERFACE:include>
+)
+target_include_directories(cpp_wrapper_static PRIVATE src)
+
+# Same macro the consumer would need: makes plc_client.h emit plain (non
+# dllimport) declarations, so the wrapper's calls resolve against the static
+# client library.
+target_compile_definitions(cpp_wrapper_static
+    PRIVATE  CPP_WRAPPER_BUILDING
+    PUBLIC   PLC_STATIC_BUILD)
+
+if(FATEK_PROTOCOL STREQUAL "ASCII")
+    target_include_directories(cpp_wrapper_static
+        PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../ascii_protocol/include)
+endif()
+
+if(FATEK_PROTOCOL STREQUAL "BINARY")
+    target_link_libraries(cpp_wrapper_static
+        client_lib_static
+        packet_maker_static
+        Threads::Threads)
+elseif(FATEK_PROTOCOL STREQUAL "ASCII")
+    target_link_libraries(cpp_wrapper_static
+        client_lib_static
+        ascii_protocol_static
+        Threads::Threads)
+endif()
+
+if(WIN32)
+    target_link_libraries(cpp_wrapper_static ws2_32)
 endif()

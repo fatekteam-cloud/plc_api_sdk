@@ -37,8 +37,15 @@ Unicode true
 !define PRODUCT_NAME        "FATEK ASCII SDK (FBs Series)"
 !define PRODUCT_SHORTNAME   "Fatek_ASCII_${ARCH_TAG}"
 !define PROTOCOL_NAME       "ASCII (FBs Series)"
-!define PRODUCT_VERSION     "1.3.0"
-!define PRODUCT_VERSION_NUM "1.3.0.0"
+; Version comes from sdk_version.ini (see installer/build-installers.ps1,
+; which reads it and passes /DPRODUCT_VERSION=... /DPRODUCT_VERSION_NUM=...).
+; The values below are only a fallback for running makensis by hand.
+!ifndef PRODUCT_VERSION
+  !define PRODUCT_VERSION     "1.3.0"
+!endif
+!ifndef PRODUCT_VERSION_NUM
+  !define PRODUCT_VERSION_NUM "1.3.0.0"
+!endif
 
 ;--------------------------------
 ; Source trees (produced by CMake, see installer/build-installers.ps1)
