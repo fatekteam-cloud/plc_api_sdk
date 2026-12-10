@@ -154,6 +154,12 @@ foreach ($p in $products) {
         if (-not (Test-Path -LiteralPath $destDir)) {
             New-Item -ItemType Directory -Path $destDir -Force | Out-Null
         }
+        # Keep the layout visible to git: the .exe files are ignored, so without
+        # a .gitkeep a freshly published version folder would leave no trace.
+        $gitkeep = Join-Path $destDir '.gitkeep'
+        if (-not (Test-Path -LiteralPath $gitkeep)) {
+            New-Item -ItemType File -Path $gitkeep -Force | Out-Null
+        }
 
         if ($Move) {
             Move-Item -LiteralPath $source -Destination $dest -Force

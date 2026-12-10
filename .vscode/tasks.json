@@ -197,9 +197,41 @@
         },
         {
             "label": "Package: rebuild ALL then package installers",
-            "detail": "End to end: clean build of all four combos, then package all four installers. Slower but never uses stale install trees.",
+            "detail": "End to end: clean build of all four combos, package all four installers, then publish them into release\\<version>\\<Protocol>\\<arch>\\. Slower but never uses stale install trees.",
+            "dependsOrder": "sequence",
+            "dependsOn": [
+                "Package: rebuild ALL + package (no publish)",
+                "Package: publish installers to release"
+            ],
+            "group": "build",
+            "problemMatcher": []
+        },
+        {
+            "label": "Package: rebuild ALL + package (no publish)",
+            "detail": "Clean build of all four combos, then package all four installers into Communication_API\\installer\\. Leaves release\\ untouched - use this when you only want the .exe files for a manual check.",
             "type": "shell",
             "command": "${workspaceFolder}/Communication_API/installer/build-installers.ps1",
+            "args": [
+                "-Arch",
+                "Both",
+                "-Protocol",
+                "Both",
+                "-Clean"
+            ],
+            "group": "build",
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "clear": true,
+                "focus": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Package: publish installers to release",
+            "detail": "Copies the four installers from Communication_API\\installer\\ into release\\<version>\\<Protocol>\\<arch>\\, taking <version> from sdk_version.ini. Does not build; safe to re-run.",
+            "type": "shell",
+            "command": "${workspaceFolder}/Communication_API/installer/publish-release.ps1",
             "args": [
                 "-Arch",
                 "Both",

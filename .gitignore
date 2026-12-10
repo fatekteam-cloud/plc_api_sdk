@@ -1,5 +1,8 @@
 # JiuwenSwarm runtime file operation logs
 .agent_history/
+
+# WorkBuddy AI local workspace data (session notes, memory)
+.workbuddy-ai/
 build-binary
 build
 build-*/

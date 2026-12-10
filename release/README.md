@@ -33,6 +33,9 @@ The version is not typed anywhere — it comes from
 `Communication_API/sdk_version.ini`, so the folder name and the installer file
 names always agree with the binaries inside them.
 
+The VS Code task **Package: rebuild ALL then package installers** runs both
+steps below in one go (build + package + publish). The manual commands are:
+
 1. Build and package all four installers:
 
    ```bat
