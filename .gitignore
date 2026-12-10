@@ -24,6 +24,6 @@ Communication_API/installer/Fatek_*_Setup_V*.exe
 
 # Published release packages. The folder layout (version/protocol/arch) is
 # tracked; the installers copied into it are build artefacts.
-/release/**/*.exe
+# /release/**/*.exe
 /release/**/*.zip
 

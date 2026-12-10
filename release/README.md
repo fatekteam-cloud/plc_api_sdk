@@ -21,10 +21,10 @@ release\
 For the current release that is:
 
 ```text
-release\1.3.1\Binary\x64\Fatek_Binary_x64_Setup_V1.3.1.exe
-release\1.3.1\Binary\x86\Fatek_Binary_x86_Setup_V1.3.1.exe
-release\1.3.1\ASCII\x64\Fatek_ASCII_x64_Setup_V1.3.1.exe
-release\1.3.1\ASCII\x86\Fatek_ASCII_x86_Setup_V1.3.1.exe
+release\1.3.2\Binary\x64\Fatek_Binary_x64_Setup_V1.3.2.exe
+release\1.3.2\Binary\x86\Fatek_Binary_x86_Setup_V1.3.2.exe
+release\1.3.2\ASCII\x64\Fatek_ASCII_x64_Setup_V1.3.2.exe
+release\1.3.2\ASCII\x86\Fatek_ASCII_x86_Setup_V1.3.2.exe
 ```
 
 ## Producing a release
@@ -49,10 +49,14 @@ steps below in one go (build + package + publish). The manual commands are:
    powershell -ExecutionPolicy Bypass -File Communication_API\installer\publish-release.ps1
    ```
 
+   It also runs `sync-readme-version.ps1`, which restamps the version in this
+   file and in the three root READMEs, so the documentation follows
+   `sdk_version.ini` without anyone editing it by hand.
+
    or copy by hand:
 
    ```bat
-   set VER=1.3.1
+   set VER=1.3.2
    for %%P in (Binary ASCII) do for %%A in (x64 x86) do (
        mkdir release\%VER%\%%P\%%A
        copy Communication_API\installer\Fatek_%%P_%%A_Setup_V%VER%.exe release\%VER%\%%P\%%A\

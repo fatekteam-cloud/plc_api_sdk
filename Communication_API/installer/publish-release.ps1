@@ -17,6 +17,11 @@
     Binary and ASCII are versioned independently. When their versions differ,
     each protocol gets its own <version> folder.
 
+    After copying, the script calls sync-readme-version.ps1, which stamps the
+    same version into README.md, README.zh-CN.md, README.zh-TW.md and
+    release\README.md. Publishing a release therefore also updates the
+    documentation that describes it.
+
 .PARAMETER Arch
     x64 (default), x86, or Both - which architectures to publish.
 
@@ -182,3 +187,21 @@ if ($copied.Count -eq 0) {
     Write-Err 'nothing copied'
     exit 1
 }
+
+# ------------------------------------------------------------------ readmes ---
+# Publishing a release is also the moment the documentation starts describing
+# it, so stamp the version into README.md / README.zh-CN.md / README.zh-TW.md
+# and release\README.md. Both scripts read sdk_version.ini, so the folders, the
+# installer names and the text can never drift apart.
+$syncScript = Join-Path $scriptDir 'sync-readme-version.ps1'
+if (-not (Test-Path -LiteralPath $syncScript)) {
+    Write-Err "sync-readme-version.ps1 not found: $syncScript"
+    exit 1
+}
+$LASTEXITCODE = 0
+& $syncScript
+if ($LASTEXITCODE -ne 0) {
+    Write-Err "sync-readme-version.ps1 failed (exit $LASTEXITCODE)"
+    exit $LASTEXITCODE
+}
+
