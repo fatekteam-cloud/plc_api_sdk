@@ -338,6 +338,9 @@ namespace MPlc
     {
         private const string NativeDll = "client_lib.dll";
 
+        /// <summary>Native limit for a single random-access batch (see plc_client_random_read).</summary>
+        public const int MaxRandomAccessItems = 64;
+
         private IntPtr _handle;
         private bool   _disposed;
 
@@ -482,10 +485,12 @@ namespace MPlc
         // Native imports — diagnostics
         // ---------------------------------------------------------------------
 
+        // Same In/Out caveat as plc_client_random_read: response is filled by the
+        // native layer and must be marked [Out] or it comes back all zeros.
         [DllImport(NativeDll, CallingConvention = CallingConvention.Cdecl)]
         private static extern int plc_client_loopback_test(
             IntPtr client, byte[] testData, UIntPtr dataLen,
-            byte[] response, ref UIntPtr responseLen);
+            [Out] byte[] response, ref UIntPtr responseLen);
 
         // ---------------------------------------------------------------------
         // Native imports — string address & typed
@@ -515,10 +520,14 @@ namespace MPlc
         // Native imports — random access
         // ---------------------------------------------------------------------
 
+        // [Out] on results is mandatory: without it the CLR marshals the array
+        // as In-only (the default for array parameters since .NET 7), hands a
+        // copy to the native side and never copies the filled buffer back, so
+        // the call succeeds but every RandomReadResult stays zeroed.
         [DllImport(NativeDll, CallingConvention = CallingConvention.Cdecl)]
         private static extern int plc_client_random_read(
             IntPtr client, RandomReadItem[] items, ushort count,
-            RandomReadResult[] results);
+            [Out] RandomReadResult[] results);
 
         [DllImport(NativeDll, CallingConvention = CallingConvention.Cdecl)]
         private static extern int plc_client_random_write(
@@ -970,6 +979,12 @@ namespace MPlc
         public RandomReadResult[] RandomRead(RandomReadItem[] items)
         {
             EnsureAlive();
+            if (items == null || items.Length == 0)
+                throw new ArgumentException("items must be non-empty", nameof(items));
+            if (items.Length > MaxRandomAccessItems)
+                throw new ArgumentException(
+                    $"items must contain at most {MaxRandomAccessItems} entries", nameof(items));
+
             var results = new RandomReadResult[items.Length];
             int rc = plc_client_random_read(_handle, items, (ushort)items.Length, results);
             if (rc != 0)
@@ -980,6 +995,12 @@ namespace MPlc
         public void RandomWrite(RandomWriteItem[] items)
         {
             EnsureAlive();
+            if (items == null || items.Length == 0)
+                throw new ArgumentException("items must be non-empty", nameof(items));
+            if (items.Length > MaxRandomAccessItems)
+                throw new ArgumentException(
+                    $"items must contain at most {MaxRandomAccessItems} entries", nameof(items));
+
             int rc = plc_client_random_write(_handle, items, (ushort)items.Length);
             if (rc != 0)
                 throw new PlcException($"RandomWrite failed: {GetLastError()}");
