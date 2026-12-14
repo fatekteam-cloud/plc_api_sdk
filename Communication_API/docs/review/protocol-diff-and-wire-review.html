@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FATEK ASCII vs Binary 協議差異分析 &amp; 收送封包 Review</title>
+<style>
+:root{
+  --bg:#ffffff; --fg:#1f2328; --muted:#59636e; --border:#d8dee4;
+  --accent:#0b5cad; --accent-soft:#eaf2fb; --code-bg:#f6f8fa;
+  --sidebar-bg:#fafbfc; --ok:#1a7f37; --warn:#9a6700; --bad:#cf222e;
+  --ok-soft:#e6f4ea; --warn-soft:#fff8e1; --bad-soft:#ffebe9;
+  --ascii:#7b3fbf; --binary:#0b6b5c;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--fg);
+  font-family:"Segoe UI","Microsoft JhengHei",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+  font-size:15px;line-height:1.7;
+}
+/* ---------- topbar ---------- */
+.topbar{position:sticky;top:0;z-index:20;background:#14395e;color:#fff;border-bottom:1px solid #0f2c49}
+.topbar-inner{max-width:1500px;margin:0 auto;padding:12px 24px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.brand{font-size:17px;font-weight:600;letter-spacing:.2px}
+.brand-sub{font-size:13px;color:#a9c4de}
+.brand-tag{margin-left:auto;font-size:12px;font-weight:600;letter-spacing:.3px;background:#0b5cad;padding:3px 10px;border-radius:10px}
+/* ---------- layout ---------- */
+.layout{max-width:1500px;margin:0 auto;display:grid;grid-template-columns:270px minmax(0,1fr);gap:0;align-items:start}
+nav.toc{position:sticky;top:52px;align-self:start;max-height:calc(100vh - 52px);overflow:auto;background:var(--sidebar-bg);border-right:1px solid var(--border);padding:20px 14px 40px}
+nav.toc h4{margin:0 0 10px 6px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+nav.toc a{display:block;padding:6px 10px;border-radius:6px;color:#24292f;text-decoration:none;font-size:13.5px;border-left:3px solid transparent}
+nav.toc a:hover{background:var(--accent-soft);color:var(--accent)}
+nav.toc a.sub{padding-left:22px;font-size:12.5px;color:var(--muted)}
+main{padding:32px 44px 90px;min-width:0;max-width:1080px}
+/* ---------- typography ---------- */
+h1{font-size:30px;line-height:1.3;margin:0 0 6px;letter-spacing:-.2px}
+h2{font-size:22px;margin:52px 0 14px;padding-bottom:8px;border-bottom:2px solid var(--border);scroll-margin-top:64px}
+h3{font-size:17px;margin:30px 0 10px;scroll-margin-top:64px}
+h4{font-size:14.5px;margin:22px 0 8px;color:#24292f}
+p{margin:10px 0}
+.lead{font-size:16.5px;color:var(--muted);margin:0 0 26px}
+code{font-family:"Cascadia Mono",Consolas,"Courier New",monospace;font-size:12.8px;background:var(--code-bg);padding:1.5px 5px;border-radius:4px;border:1px solid #e6eaef}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:14px 16px;overflow:auto;font-size:12.6px;line-height:1.6;margin:12px 0}
+pre code{background:none;border:none;padding:0;font-size:12.6px}
+a{color:var(--accent)}
+ul,ol{margin:10px 0;padding-left:26px}
+li{margin:5px 0}
+hr{border:none;border-top:1px solid var(--border);margin:34px 0}
+/* ---------- tables ---------- */
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:13.4px}
+th,td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#f3f6f9;font-weight:600;font-size:12.8px;letter-spacing:.02em}
+tbody tr:nth-child(even){background:#fcfdfe}
+td code{font-size:12px}
+.tbl-wrap{overflow-x:auto}
+/* ---------- callouts ---------- */
+.callout{border-radius:8px;padding:13px 16px;margin:16px 0;border-left:4px solid;font-size:14px}
+.callout .ttl{font-weight:700;font-size:13px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:5px}
+.c-info{background:var(--accent-soft);border-color:var(--accent)}
+.c-ok{background:var(--ok-soft);border-color:var(--ok)}
+.c-warn{background:var(--warn-soft);border-color:var(--warn)}
+.c-bad{background:var(--bad-soft);border-color:var(--bad)}
+/* ---------- badges ---------- */
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;letter-spacing:.04em;vertical-align:middle}
+.b-p0{background:var(--bad);color:#fff}
+.b-p1{background:#bf8700;color:#fff}
+.b-p2{background:#57606a;color:#fff}
+.b-ok{background:var(--ok);color:#fff}
+.b-fixed{background:var(--ok);color:#fff}
+.b-a{background:var(--ascii);color:#fff}
+.b-b{background:var(--binary);color:#fff}
+/* ---------- byte strip ---------- */
+.strip{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 4px}
+.bx{font-family:Consolas,monospace;font-size:12px;padding:6px 8px;border-radius:5px;border:1px solid var(--border);background:#fff;text-align:center;min-width:44px}
+.bx .v{display:block;font-weight:700;font-size:12.5px}
+.bx .n{display:block;font-size:9.5px;color:var(--muted);margin-top:2px;letter-spacing:.02em}
+.bx.hdr{background:#e7f0fa;border-color:#b6d3ee}
+.bx.stn{background:#f3e8ff;border-color:#d9c2f0}
+.bx.cmd{background:#e6f4ea;border-color:#b7e0c4}
+.bx.dat{background:#fff8e1;border-color:#f0e0b0}
+.bx.chk{background:#ffebe9;border-color:#f5c2c0}
+.bx.end{background:#eceff2;border-color:#c9d1d9}
+/* ---------- grid cards ---------- */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin:16px 0}
+.card{border:1px solid var(--border);border-radius:9px;padding:14px 16px;background:#fff}
+.card h4{margin:0 0 6px;font-size:14px}
+.card .proto{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.card ul{padding-left:18px;margin:6px 0 0;font-size:13.3px}
+/* ---------- finding ---------- */
+.finding{border:1px solid var(--border);border-left-width:5px;border-radius:8px;padding:14px 18px;margin:18px 0;background:#fff}
+.finding.p0{border-left-color:var(--bad)}
+.finding.p1{border-left-color:#bf8700}
+.finding.p2{border-left-color:#57606a}
+.finding .fh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.finding .fh .id{font-family:Consolas,monospace;font-size:12.5px;font-weight:700;color:var(--muted)}
+.finding .fh .ti{font-weight:700;font-size:15px}
+.finding .loc{font-family:Consolas,monospace;font-size:12px;color:var(--accent);background:var(--accent-soft);padding:2px 7px;border-radius:4px;display:inline-block;margin:6px 0}
+.finding p{margin:7px 0;font-size:13.8px}
+.finding pre{margin:9px 0;font-size:12.2px}
+/* ---------- misc ---------- */
+.kv{display:grid;grid-template-columns:170px 1fr;gap:6px 14px;font-size:13.6px;margin:12px 0}
+.kv dt{font-weight:600;color:var(--muted)}
+.kv dd{margin:0}
+.mono{font-family:Consolas,monospace}
+.small{font-size:12.6px;color:var(--muted)}
+.tick{color:var(--ok);font-weight:700}
+.cross{color:var(--bad);font-weight:700}
+.center{text-align:center}
+footer{margin-top:60px;padding-top:18px;border-top:1px solid var(--border);font-size:12.5px;color:var(--muted)}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  nav.toc{display:none}
+  main{padding:24px 18px 70px}
+  .kv{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <span class="brand">FATEK Communication SDK</span>
+    <span class="brand-sub">ASCII (FBs) vs Binary (M Series) — 協議差異與收送封包 Review</span>
+    <span class="brand-tag">1.3.0</span>
+  </div>
+</div>
+
+<div class="layout">
+<nav class="toc">
+  <h4>目錄</h4>
+  <a href="#s0">摘要</a>
+  <a href="#s1">1. 兩份參考文件</a>
+  <a href="#s2">2. Frame 結構</a>
+  <a href="#s2-1" class="sub">2.1 ASCII 幀</a>
+  <a href="#s2-2" class="sub">2.2 Binary 幀</a>
+  <a href="#s2-3" class="sub">2.3 欄位對照表</a>
+  <a href="#s3">3. 校驗機制</a>
+  <a href="#s3-1" class="sub">3.1 LRC（ASCII）</a>
+  <a href="#s3-2" class="sub">3.2 CRC16-Modbus（Binary）</a>
+  <a href="#s3-3" class="sub">3.3 手冊範例驗算</a>
+  <a href="#s4">4. 定址與型別</a>
+  <a href="#s5">5. 命令集對照</a>
+  <a href="#s6">6. 同一操作的雙協議幀</a>
+  <a href="#s7">7. 資料表示與位元組序</a>
+  <a href="#s8">8. 原始碼對照</a>
+  <a href="#s9">9. 收送封包 Review</a>
+  <a href="#s9-p0" class="sub">P0 確定錯誤</a>
+  <a href="#s9-p1" class="sub">P1 健壯性風險</a>
+  <a href="#s9-p2" class="sub">P2 一致性問題</a>
+  <a href="#s10">10. 修正優先順序</a>
+  <a href="#s11">附錄：參考實作</a>
+</nav>
+
+<main>
+
+<h1>ASCII 與 Binary 協議差異分析<br><span style="font-size:19px;color:var(--muted);font-weight:500">＋ 底層收送封包實作 Review</span></h1>
+<p class="lead">
+依據 <code>reference/ASCII_Protocol.pdf</code>（Appendix 1，18 頁）與 <code>reference/Binary_Protocol.pdf</code>（永宏 Binary 通訊手冊 V1.0，76 頁），
+對照 <code>ascii_protocol/</code>、<code>packet_maker/</code>、<code>client_lib/</code> 的實作結果。
+所有範例幀皆由實際程式邏輯／手冊範例重算產生，非手抄。
+</p>
+
+<!-- ============================================================ 摘要 -->
+<h2 id="s0">摘要</h2>
+
+<div class="cards">
+  <div class="card">
+    <div class="proto" style="color:var(--ascii)">ASCII Protocol</div>
+    <h4>FBs 系列</h4>
+    <ul>
+      <li>文字框架：<code>STX … ETX</code></li>
+      <li>LRC 校驗（8-bit 累加）</li>
+      <li>無長度欄、無封包編號</li>
+      <li>錯誤碼藏在資料欄首字元</li>
+      <li>位址是「文字」，長度即型別</li>
+      <li>命令集到 <code>53</code>（含詳細狀態）</li>
+    </ul>
+  </div>
+  <div class="card">
+    <div class="proto" style="color:var(--binary)">Binary Protocol</div>
+    <h4>M 系列</h4>
+    <ul>
+      <li>二進位框架：<code>0x51/0x52 … 0x55 0xAA</code></li>
+      <li>CRC16-Modbus 校驗</li>
+      <li>有長度欄、固定封包編號 <code>0x10</code></li>
+      <li>錯誤碼是獨立 1 byte 欄位</li>
+      <li>位址是「型別碼 + 2 bytes」</li>
+      <li>命令集到 <code>4E</code>（無 53）</li>
+    </ul>
+  </div>
+</div>
+
+<div class="callout c-info">
+  <div class="ttl">一句話總結</div>
+  兩者是<strong>同一套「命令碼 40～4E」語意的兩種線路編碼</strong>。命令的<strong>語意幾乎完全相同</strong>，
+  差別在 <strong>框架（framing）、校驗演算法、定址表示法、錯誤碼位置</strong>。
+  這也是為什麼 SDK 能用一份 <code>plc_client.h</code> 中性 API、兩份 back end 就覆蓋兩個協議。
+</div>
+
+<div class="callout c-warn">
+  <div class="ttl">Review 結論（先看這個）</div>
+  封包組裝（frame build）與校驗（LRC / CRC）的<strong>核心演算法是正確的</strong>，
+  包含 CRC 的低位元組先送、LRC 含 STX 起算，都與手冊範例一致（並經 M PLC 實機驗證）。
+  原本有 <strong>3 個 P0 級錯誤，全部已修</strong>：
+  <ul style="margin:8px 0 0">
+    <li><a href="#f-p0-2">P0-2</a> Binary 32-bit word 順序為 low-first，與 PLC 及 ASCII 相反 —— <span class="badge b-fixed">已修</span>（實機複驗）</li>
+    <li><a href="#f-p0-3">P0-3</a> Binary 32-bit 的 NUM 誤用 word 數，<strong>每次寫入都會污染後面 2 個暫存器</strong> —— <span class="badge b-fixed">已修</span>（實機複驗）</li>
+    <li><a href="#f-p0-1">P0-1</a> ASCII 命令 42 控制碼多一個字元 —— <span class="badge b-fixed">已修</span>（TCP 假 PLC 位元組複驗）</li>
+  </ul>
+  另有兩個橫向的健壯性問題也已修正：
+  <ul style="margin:8px 0 0">
+    <li><a href="#f-p1-1">P1-1</a> 收包只讀一次、無「收滿一幀」迴圈，且殘留位元組從未清除 —— <span class="badge b-fixed">已修</span>（切幀測試 + 實機長回應 30/30）</li>
+    <li><a href="#f-p1-0">P1-0</a> <code>lastError</code> 掛留，且參數驗證失敗時靜默回 <code>-1</code> —— <span class="badge b-fixed">已修</span></li>
+  </ul>
+  詳見 <a href="#s9">第 9 節</a>。
+</div>
+
+<div class="callout c-ok">
+  <div class="ttl">本次實機驗證摘要（M PLC，COM3，Binary 協議）</div>
+  <table style="margin:6px 0 0">
+  <thead><tr><th>驗證項目</th><th>結果</th></tr></thead>
+  <tbody>
+  <tr><td>32-bit 寫入的記憶體佈局</td><td>DR0=0xAABBCCDD → <code>R0=CCDD</code>（low）、<code>R1=AABB</code>（high）✓</td></tr>
+  <tr><td>32-bit 讀回的 round-trip</td><td><code>0xAABBCCDD → 0xAABBCCDD</code> ✓</td></tr>
+  <tr><td>寫入是否越界</td><td>目標之後的 <code>R2/R3</code> 保持 <code>0000</code> ✓</td></tr>
+  <tr><td>批次 32-bit 讀寫（3 元素）</td><td>佈局與 round-trip 皆正確 ✓</td></tr>
+  <tr><td>cmd 48 / 49 的 32-bit 分支</td><td>佈局與 round-trip 皆正確 ✓</td></tr>
+  <tr><td>CRC 向量（cmd 40/41/42/46）</td><td><code>test_crc</code> 4/4 PASS ✓</td></tr>
+  </tbody>
+  </table>
+</div>
+
+<!-- ============================================================ 1 -->
+<h2 id="s1">1. 兩份參考文件的定位</h2>
+
+<div class="tbl-wrap">
+<table>
+<thead><tr><th style="width:150px"></th><th>ASCII_Protocol.pdf</th><th>Binary_Protocol.pdf</th></tr></thead>
+<tbody>
+<tr><td><strong>文件標題</strong></td><td>Appendix 1 FATEK Communication Protocol</td><td>永宏 Binary 通訊手冊 V1.0（2024/12/23）</td></tr>
+<tr><td><strong>目標機型</strong></td><td><strong>FBs 系列</strong>（範例多為 FBE / FBs-20MC）</td><td><strong>M 系列</strong>（手冊明確寫「M 系列 PLC」）</td></tr>
+<tr><td><strong>支援埠</strong></td><td>一般通訊埠（標準模式）</td><td>Type C、COM1、COM2、TCP/IP</td></tr>
+<tr><td><strong>命令集</strong></td><td>40 41 42 43 44 45 46 47 48 49 4E <strong>53</strong></td><td>40 41 42 43 44 45 46 47 48 49 4E（<strong>無 53</strong>）</td></tr>
+<tr><td><strong>語言／風格</strong></td><td>英文、附錄形式，排版較舊</td><td>中文、較新，每個命令都有「訊息內容／範例／欄位表／錯誤碼」四段</td></tr>
+<tr><td><strong>內容詳盡度</strong></td><td>18 頁，範例少但每個命令都有完整 byte 級範例</td><td>76 頁，欄位表極詳細，但<strong>有數處自相矛盾</strong>（見第 5 節）</td></tr>
+<tr><td><strong>本 SDK 對應</strong></td><td><code>ascii_protocol/</code> + <code>plc_client_ascii.c</code></td><td><code>packet_maker/</code> + <code>plc_client_binary.c</code></td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout c-info">
+  <div class="ttl">注意：兩份文件不是「舊版／新版」關係</div>
+  它們描述的是<strong>兩個不同產品線</strong>（FBs vs M 系列）。M 系列的命令集是 FBs 的子集（少了 53），
+  但線路編碼完全不同，<strong>不能互通</strong>。同一支 SDK 必須用 build 旗標二選一，這也是目前
+  <code>FATEK_BUILD_ASCII</code> / <code>FATEK_BUILD_BINARY</code> 互斥設計的原因。
+</div>
+
+<!-- ============================================================ 2 -->
+<h2 id="s2">2. Frame 結構</h2>
+
+<h3 id="s2-1">2.1 ASCII 幀（FBs）</h3>
+
+<p>命令與回應<strong>使用相同的起始碼</strong> <code>0x02</code>（STX），靠 ETX 判定結尾，<strong>沒有長度欄</strong>。</p>
+
+<div class="strip">
+  <div class="bx hdr"><span class="v">02</span><span class="n">STX</span></div>
+  <div class="bx stn"><span class="v">30 31</span><span class="n">站號 "01"</span></div>
+  <div class="bx cmd"><span class="v">34 36</span><span class="n">命令 "46"</span></div>
+  <div class="bx dat"><span class="v">30 33 …</span><span class="n">資料 0~500 字元</span></div>
+  <div class="bx chk"><span class="v">37 35</span><span class="n">LRC "75"</span></div>
+  <div class="bx end"><span class="v">03</span><span class="n">ETX</span></div>
+</div>
+<p class="small">上例為「讀 R12 起 3 個 16-bit 暫存器」的命令幀，共 16 bytes。</p>
+
+<dl class="kv">
+  <dt>起始碼</dt><dd><code>0x02</code> STX — 命令與回應皆同</dd>
+  <dt>站號</dt><dd>2 個 ASCII 十六進位字元，<code>"01"</code>～<code>"FE"</code>；<code>"00"</code> 為廣播</dd>
+  <dt>命令碼</dt><dd>2 個 ASCII 十六進位字元，例如 <code>"46"</code></dd>
+  <dt>資料</dt><dd>0～500 個 ASCII 字元。<strong>回應時第一個字元是錯誤碼</strong>（<code>'0'</code> = 正常）</dd>
+  <dt>校驗</dt><dd>LRC，2 個 ASCII 字元，範圍為 STX 起至資料欄末</dd>
+  <dt>結束碼</dt><dd><code>0x03</code> ETX</dd>
+  <dt>資料效率</dt><dd>每 1 byte 有效資料需 2 個字元 → <strong>有效負載率約 50%</strong></dd>
+</dl>
+
+<h3 id="s2-2">2.2 Binary 幀（M 系列）</h3>
+
+<p>命令與回應<strong>使用不同起始碼</strong>（<code>0x51</code> / <code>0x52</code>），有 2 bytes 長度欄與固定封包編號。</p>
+
+<div class="strip">
+  <div class="bx hdr"><span class="v">51</span><span class="n">命令標頭</span></div>
+  <div class="bx hdr"><span class="v">10</span><span class="n">封包編號</span></div>
+  <div class="bx hdr"><span class="v">00 06</span><span class="n">長度 Hi Lo</span></div>
+  <div class="bx stn"><span class="v">01</span><span class="n">站號</span></div>
+  <div class="bx cmd"><span class="v">46</span><span class="n">命令</span></div>
+  <div class="bx dat"><span class="v">03 52 00 0C</span><span class="n">資料</span></div>
+  <div class="bx chk"><span class="v">0F 85</span><span class="n">CRC Lo Hi</span></div>
+  <div class="bx end"><span class="v">55 AA</span><span class="n">結尾</span></div>
+</div>
+<p class="small">同一操作（讀 R12 起 3 個 16-bit），Binary 只需 14 bytes。</p>
+
+<dl class="kv">
+  <dt>起始碼</dt><dd>命令 <code>0x51</code>、回應 <code>0x52</code> — <strong>兩者不同</strong></dd>
+  <dt>封包編號</dt><dd>固定 <code>0x10</code></dd>
+  <dt>長度</dt><dd>2 bytes，<strong>Hi 在前</strong>，只計算「訊息內容」（站號+命令+資料）的 byte 數</dd>
+  <dt>錯誤碼</dt><dd>回應訊息內容的第 3 個 byte，<strong>獨立欄位</strong></dd>
+  <dt>校驗</dt><dd>CRC16-Modbus，2 bytes，<strong>低位元組先送</strong>，範圍為「長度欄 + 訊息內容」</dd>
+  <dt>結束碼</dt><dd><code>0x55 0xAA</code></dd>
+  <dt>資料效率</dt><dd>原始二進位，<strong>有效負載率高</strong>；固定開銷 9 bytes</dd>
+</dl>
+
+<h3 id="s2-3">2.3 欄位對照表</h3>
+
+<div class="tbl-wrap">
+<table>
+<thead><tr><th style="width:170px">項目</th><th style="width:34%">ASCII</th><th style="width:34%">Binary</th><th>影響</th></tr></thead>
+<tbody>
+<tr><td>命令起始</td><td><code>0x02</code></td><td><code>0x51</code></td><td>—</td></tr>
+<tr><td>回應起始</td><td><code>0x02</code>（<span class="tick">同</span>）</td><td><code>0x52</code>（<span class="cross">不同</span>）</td><td>Binary 可據此判斷方向</td></tr>
+<tr><td>封包編號</td><td>無</td><td><code>0x10</code> 固定</td><td>—</td></tr>
+<tr><td>長度欄</td><td><span class="cross">無</span></td><td>2 bytes（Hi+Lo）</td><td>ASCII 必須靠 ETX 掃描</td></tr>
+<tr><td>校驗演算法</td><td>LRC（8-bit 和，忽略進位）</td><td>CRC16-Modbus</td><td>偵錯能力差很多</td></tr>
+<tr><td>校驗範圍</td><td>STX 起 ~ 資料欄末</td><td>長度欄 + 訊息內容</td><td>—</td></tr>
+<tr><td>校驗送出順序</td><td>2 個 ASCII 字元（自然順序）</td><td><strong>Lo byte 先、Hi byte 後</strong></td><td>最容易寫錯的地方</td></tr>
+<tr><td>結束</td><td><code>0x03</code></td><td><code>0x55 0xAA</code></td><td>—</td></tr>
+<tr><td>資料編碼</td><td>ASCII hex（1 byte → 2 字元）</td><td>原始二進位</td><td>頻寬差一倍</td></tr>
+<tr><td>錯誤碼位置</td><td>資料欄<strong>第 1 個字元</strong></td><td>訊息內容<strong>第 3 個 byte</strong></td><td>解析邏輯完全不同</td></tr>
+<tr><td>廣播站號</td><td><code>"00"</code></td><td><code>0x00</code></td><td>皆無回應</td></tr>
+<tr><td>有效站號範圍</td><td><code>"01"</code>～<code>"FE"</code>（254）</td><td><code>0x01</code>～<code>0xEF</code>（239）</td><td><span class="cross">範圍不一致</span></td></tr>
+<tr><td>單框資料上限</td><td>500 字元 ≈ 250 bytes 有效資料</td><td>受長度欄 2 bytes 限制（實務上命令上限更嚴）</td><td>—</td></tr>
+</tbody>
+</table>
+</div>
+
+<!-- ============================================================ 3 -->
+<h2 id="s3">3. 校驗機制</h2>
+
+<h3 id="s3-1">3.1 LRC（ASCII）</h3>
+
+<p>把 STX 起、到資料欄最後一個字元為止，<strong>所有 ASCII 字元的 8-bit 值相加，忽略進位</strong>，
+得到 1 byte，再以 2 個大寫十六進位字元表示。</p>
+
+<pre><code>uint8_t lrc = 0;
+for (size_t i = 0; i &lt; len; i++)      /* len 從 STX 開始算 */
+    lrc = (uint8_t)(lrc + data[i]);   /* 自然溢位即「忽略進位」 */</code></pre>
+
+<div class="callout c-warn">
+  <div class="ttl">關鍵細節：STX 要算進去</div>
+  手冊原文是「checksum the hexadecimal value of ASCII code in the previous ①～④ columns」，
+  ① 就是 STX。實測手冊命令 46 範例：含 STX 得 <code>0x75</code>（符合手冊的 <code>"75"</code>），
+  不含 STX 得 <code>0x73</code>（不符）。<strong>SDK 的 <code>fatek_lrc_calculate</code> 從 <code>frame[0]</code> 起算，正確。</strong>
+  網路上不少實作漏掉 STX，這點很容易踩。
+</div>
+
+<h3 id="s3-2">3.2 CRC16-Modbus（Binary）</h3>
+
+<p>初值 <code>0xFFFF</code>、多項式 <code>0xA001</code>（LSB-first）、<strong>無最終 XOR</strong>，
+範圍是「長度欄 + 訊息內容」，最後<strong>低位元組先送出</strong>。</p>
+
+<pre><code>uint16_t crc = 0xFFFF;
+for (each byte b) {
+    crc ^= b;
+    for (int i = 0; i &lt; 8; i++)
+        crc = (crc &amp; 1) ? ((crc &gt;&gt; 1) ^ 0xA001) : (crc &gt;&gt; 1);
+}
+/* 送出的順序： crc &amp; 0xFF 先， (crc &gt;&gt; 8) 後 */</code></pre>
+
+<h3 id="s3-3">3.3 手冊範例驗算</h3>
+
+<p>我用上述演算法重算了手冊中 6 個命令範例的 CRC，結論如下：</p>
+
+<div class="tbl-wrap">
+<table>
+<thead><tr><th>手冊位置</th><th>參與 CRC 的位元組</th><th>算出的 CRC</th><th>手冊印的</th><th>判定</th></tr></thead>
+<tbody>
+<tr><td>cmd 40（p14）</td><td class="mono">00 02 01 40</td><td class="mono">0x84A1</td><td class="mono">A1 84</td><td><span class="tick">Lo-first ✓</span></td></tr>
+<tr><td>cmd 41（p19）</td><td class="mono">00 03 01 41 00</td><td class="mono">0xD445</td><td class="mono">45 D4</td><td><span class="tick">Lo-first ✓</span></td></tr>
+<tr><td>cmd 42（p23）</td><td class="mono">00 06 01 42 03 59 00 64</td><td class="mono">0x698E</td><td class="mono">8E 69</td><td><span class="tick">Lo-first ✓</span></td></tr>
+<tr><td>cmd 46（p46）</td><td class="mono">00 06 01 46 02 52 00 00</td><td class="mono">0x7C0E</td><td class="mono">0E 7C</td><td><span class="tick">Lo-first ✓</span></td></tr>
+<tr><td>cmd 45（p41）</td><td class="mono">00 09 01 45 04 59 00 00 01 00 00 01</td><td class="mono">0x021D</td><td class="mono">21 0D</td><td><span class="cross">不符</span></td></tr>
+<tr><td>cmd 47（p52）</td><td class="mono">00 0C 01 47 03 52 00 00 FF 55 FF 4B FF 41</td><td class="mono">0x16C4</td><td class="mono">C4 16</td><td><span class="tick">Lo-first ✓</span></td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout c-bad">
+  <div class="ttl">結論：手冊有筆誤，但「低位元組先送」的規則是確定的</div>
+  cmd 40 / 41 / 42 / 46 / 47 五個範例<strong>完全符合「低位元組先送」</strong>，規則確定。<br>
+  <strong>而且 cmd 40 的 <code>A1 84</code> 已在實機上驗證為正確</strong>：送
+  <code>51 10 00 02 01 40 A1 84 55 AA</code> 有回應，送 <code>… 84 A1 …</code> 完全不回應。<br>
+  真正算不出來的是下面兩個：
+  <ul style="margin:8px 0 0">
+    <li><strong>cmd 45</strong>：手冊 p41 把長度寫成 <code>0x09</code>，但實際訊息內容有 10 bytes，
+    長度算錯連帶 CRC 全錯（以 0x09 計算得 <code>1D 02</code>，以 0x0A 計算得 <code>12 46</code>，都對不上手冊的 <code>21 0D</code>）。</li>
+    <li><strong>cmd 47</strong>：p52 範例的資料與長度欄自相矛盾，照 <code>0x0C</code> 與實際 14 bytes 內容算出 <code>16 C4</code>，
+    與手冊印的 <code>C4 16</code> 剛好是反序 —— 這一筆屬於手冊排版錯位，不影響規則判定。</li>
+  </ul>
+  <strong>SDK 實作的低位元組先送是正確的</strong>。
+</div>
+
+<div class="callout c-ok">
+  <div class="ttl"><code>tests/test_crc.c</code> 已重寫並全數通過</div>
+  舊版斷言 <code>Expected in frame: A1 84</code> 卻用 <code>0xA1/0x84</code> 去比對算出的
+  <code>0x84A1</code>（hi=A1, lo=84），把正確結果判成「⚠️ bytes swapped」。
+  新版改為多向量表驅動，涵蓋 cmd 40 / 41 / 42 / 46 四個手冊範例，
+  明確斷言「送出順序 = low byte 先」，目前 <strong>4/4 PASS</strong>。<span class="badge b-fixed">已修</span>
+</div>
+
+<!-- ============================================================ 4 -->
+<h2 id="s4">4. 定址與型別</h2>
+
+<h3>ASCII：位址就是文字，長度即型別</h3>
+
+<div class="tbl-wrap">
+<table>
+<thead><tr><th>類別</th><th>長度</th><th>範例</th><th>說明</th></tr></thead>
+<tbody>
+<tr><td>單點（bit）</td><td>5 字元</td><td class="mono">X0000  M0123  Y0016</td><td>前綴 + 4 位十進位</td></tr>
+<tr><td>16-bit 暫存器</td><td>6 字元</td><td class="mono">R00012  WY00008  RT0010</td><td>前綴 + 5 位十進位</td></tr>
+<tr><td>32-bit 暫存器</td><td>7 字元</td><td class="mono">DR00002  DWM0000  DD00001</td><td>前綴 + 5 位十進位</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>型別完全由<strong>前綴字母</strong>與<strong>字串長度</strong>決定：<code>W</code> + 單點 = 16-bit 打包、<code>D</code> + xx = 32-bit。
+所以 ASCII 端必須有一個文字剖析器（<code>fatek_ascii_address_parser.c</code>）。</p>
+
+<h3>Binary：型別碼 + 2 bytes 位址</h3>
+
+<div class="tbl-wrap">
+<table>
+<thead><tr><th>類別</th><th>型別碼</th><th>型別長度</th><th>資料長度</th></tr></thead>
+<tbody>
+<tr><td>X / Y / M / S / T / C</td><td class="mono">58 / 59 / 4D / 53 / 54 / 43</td><td>1 byte</td><td>1 byte</td></tr>
+<tr><td>WX / WY / WM / WS / WT / WC</td><td class="mono">57 + 上述</td><td>2 bytes</td><td>2 bytes</td></tr>
+<tr><td>RT / RC</td><td class="mono">52 54 / 52 43</td><td>2 bytes</td><td>2 bytes</td></tr>
+<tr><td>R / D / F</td><td class="mono">52 / 44 / 46</td><td>1 byte</td><td>2 bytes</td></tr>
+<tr><td>DWX / DWY / DWM / DWS / DWT / DWC</td><td class="mono">44 + 57 + 上述</td><td>3 bytes</td><td>4 bytes</td></tr>
+<tr><td>DR / DD / DF</td><td class="mono">44 52 / 44 44 / 44 46</td><td>2 bytes</td><td>4 bytes</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>位址為 <strong>2 bytes big-endian</strong>。例：<code>X16</code> → <code>58 00 10</code>；<code>Y100</code> → <code>59 00 64</code>。</p>
+
+<div class="callout c-info">
+  <div class="ttl">設計含意</div>
+  Binary 的「型別」是<strong>顯式欄位</strong>（1～3 bytes），ASCII 的型別<strong>隱含在字串裡</strong>。
+  所以 SDK 裡 <code>deviceType</code> 這個 32-bit 整數被設計成「型別碼串接」的形式
+  （例如 <code>0x445758</code> = <code>'D''W''X'</code>），一份數值同時服務兩種協議：
+  Binary 直接拆成 bytes 送上線，ASCII 靠對照表轉回字串。這個設計是乾淨的。
+</div>
+
+<!-- ============================================================ 5 -->
+<h2 id="s5">5. 命令集對照</h2>
+
+<div class="tbl-wrap">
+<table>
+<thead><tr><th style="width:52px">命令</th><th>功能</th><th style="width:110px">ASCII 上限</th><th style="width:110px">Binary 上限</th><th>差異 / 備註</th></tr></thead>
+<tbody>
+<tr><td class="mono">40</td><td>系統狀態讀取</td><td>—</td><td>—</td><td>回應 3 bytes 語意相同（B0 RUN、B1 電池、B2 checksum、B3 SD 卡、B4 WDT、B5 ID、B6 急停）</td></tr>
+<tr><td class="mono">41</td><td>RUN / STOP</td><td>—</td><td>—</td><td>控制碼相同：0=STOP、1=RUN</td></tr>
+<tr><td class="mono">42</td><td>單點控制</td><td>1 點</td><td>1 點</td><td>控制碼相同：1 抑能 / 2 致能 / 3 設定 / 4 清除。<span class="badge b-fixed">P0-1 已修</span></td></tr>
+<tr><td class="mono">43</td><td>抑能／致能狀態讀取</td><td>1～256</td><td>1～256</td><td>狀態碼 <code>0</code>=致能、<code>1</code>=抑能（兩邊相同）</td></tr>
+<tr><td class="mono">44</td><td>連續單點讀取</td><td>1～256</td><td>1～256</td><td><code>N=00H</code> 表示 256；狀態碼 <code>0</code>=Reset、<code>1</code>=Set</td></tr>
+<tr><td class="mono">45</td><td>連續單點寫入</td><td>1～256</td><td>1～256</td><td>—</td></tr>
+<tr><td class="mono">46</td><td>連續暫存器讀取</td><td>1～64（32-bit 時 1～32）</td><td>1～64</td><td>NUM 為<strong>元素數</strong>（實測確認，見 <a href="#f-p0-3">P0-3</a>）</td></tr>
+<tr><td class="mono">47</td><td>連續暫存器寫入</td><td>1～64（32-bit 時 1～32）</td><td>1～64</td><td>同上</td></tr>
+<tr><td class="mono">48</td><td>任意混合讀取</td><td>1～64（合計 ≤64W）</td><td>1～64</td><td>ASCII 用「總 word 數」計，Binary 手冊只寫「個數」</td></tr>
+<tr><td class="mono">49</td><td>任意混合寫入</td><td>1～32（合計 ≤32W）</td><td>1～32</td><td>Binary 手冊 p68 誤寫成 1～64，以 32 為準</td></tr>
+<tr><td class="mono">4E</td><td>回傳測試</td><td>0～256 字元</td><td>0～256 bytes</td><td>回應<strong>沒有錯誤碼欄位</strong>，是唯一例外</td></tr>
+<tr><td class="mono">53</td><td><strong>詳細系統狀態</strong></td><td>64 bytes 狀態</td><td><span class="cross">不存在</span></td><td>ASCII 專屬（FBs 系列才有）</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout c-warn">
+  <div class="ttl">Binary 手冊有三處自相矛盾，實作時要以「與 ASCII 對照 + 範例」為準</div>
+  <ol style="margin:8px 0 0">
+    <li><strong>cmd 42 控制碼</strong>：p21 表寫「01 抑能 / 02 致能 / 03 設定 / 04 清除」（與範例 <code>42 01 58 00 10</code> 一致），
+        但 p23 的「控制碼」表卻寫「00 抑能 / 01 致能 / 02 設定 / 03 清除」→ <strong>p23 是錯的</strong>。</li>
+    <li><strong>cmd 49 數量</strong>：命令總覽與 p64 寫「1～32」，但 p68 的「數量」表寫「0x01～0x40，1～64」→ <strong>以 32 為準</strong>。</li>
+    <li><strong>cmd 4E 範例</strong>（ASCII 手冊 p16）：PLC 回應圖把命令碼畫成 <code>4 6</code>，實際 bytes 是 <code>34 45</code> = "4E"，圖是筆誤。</li>
+  </ol>
+</div>
+
+<!-- ============================================================ 6 -->
+<h2 id="s6">6. 同一操作的雙協議幀</h2>
+
+<p>以下 hex 全部由實際程式邏輯（CRC/LRC 演算法）計算產生，可直接用於單元測試向量。</p>
+
+<h3>① 讀系統狀態（cmd 40）</h3>
+<div class="cards">
+  <div class="card">
+    <div class="proto" style="color:var(--ascii)">ASCII — 8 bytes</div>
+    <pre style="margin:6px 0 0"><code>02 30 31 34 30 43 37 03
+STX "01" "40" LRC  ETX</code></pre>
+  </div>
+  <div class="card">
+    <div class="proto" style="color:var(--binary)">Binary — 10 bytes</div>
+    <pre style="margin:6px 0 0"><code>51 10 00 02 01 40 A1 84 55 AA
+51 10 len   stn cmd crc   end</code></pre>
+  </div>
+</div>
+
+<h3>② 讀 R12 起 3 個 16-bit 暫存器（cmd 46）</h3>
+<div class="cards">
+  <div class="card">
+    <div class="proto" style="color:var(--ascii)">ASCII — 16 bytes</div>
+    <pre style="margin:6px 0 0"><code>02 30 31 34 36 30 33 52 30 30 30 31 32 37 35 03
+STX "01" "46" N=03 "R00012"  LRC  ETX</code></pre>
+  </div>
+  <div class="card">
+    <div class="proto" style="color:var(--binary)">Binary — 14 bytes</div>
+    <pre style="margin:6px 0 0"><code>51 10 00 06 01 46 03 52 00 0C 0F 85 55 AA
+│  │  len   stn cmd N  type addr crc   end</code></pre>
+  </div>
+</div>
+
+<h3>③ 寫 R0 = 0x1234（cmd 47）</h3>
+<div class="cards">
+  <div class="card">
+    <div class="proto" style="color:var(--ascii)">ASCII — 20 bytes</div>
+    <pre style="margin:6px 0 0"><code>02 30 31 34 37 30 31 52 30 30 30 30 30 30 30 31 32 33 34 39 42 03
+STX "01" "47" N=01 "R00000" "1234"   LRC  ETX</code></pre>
+  </div>
+  <div class="card">
+    <div class="proto" style="color:var(--binary)">Binary — 16 bytes</div>
+    <pre style="margin:6px 0 0"><code>51 10 00 08 01 47 01 52 00 00 12 34 54 65 55 AA</code></pre>
+  </div>
+</div>
+
+<h3>④ 設定單點 Y100（cmd 42）— P0-1 修正前後</h3>
+<div class="cards">
+  <div class="card">
+    <div class="proto" style="color:var(--ascii)">ASCII — 手冊格式（正確）</div>
+    <pre style="margin:6px 0 0"><code>02 30 31 34 32 33 59 30 31 30 30 31 36 03
+STX "01" "42" "3" "Y0100"  LRC ETX
+              └ 控制碼 1 個字元</code></pre>
+  </div>
+  <div class="card">
+    <div class="proto" style="color:var(--binary)">Binary（正確）</div>
+    <pre style="margin:6px 0 0"><code>51 10 00 06 01 42 03 59 00 64 8E 69 55 AA</code></pre>
+  </div>
+</div>
+<div class="callout c-ok" style="margin-top:12px">
+  <div class="ttl">SDK 修正後實際送出的 ASCII 幀（與手冊一致）</div>
+  <pre style="margin:6px 0 0"><code>02 30 31 34 32 33 59 30 31 30 30 31 36 03
+STX "01" "42" "3" "Y0100"  LRC ETX
+              └ 控制碼 1 個字元，LRC = 0x16</code></pre>
+  修正前是 <code>... 30 33 59 30 31 30 30 34 36 03</code>（<code>"03"</code>，7 字元、LRC=0x46）。
+  詳見 <a href="#f-p0-1">P0-1</a>。
+</div>
+
+<h3>⑤ 封包大小比較（同一批操作）</h3>
+<div class="tbl-wrap">
+<table>
+<thead><tr><th>操作</th><th class="center">ASCII</th><th class="center">Binary</th><th class="center">Binary 節省</th></tr></thead>
+<tbody>
+<tr><td>cmd 40 讀狀態（命令）</td><td class="center">8 B</td><td class="center">10 B</td><td class="center"><span class="cross">Binary 更大</span></td></tr>
+<tr><td>cmd 46 讀 R12×3</td><td class="center">16 B</td><td class="center">14 B</td><td class="center">12%</td></tr>
+<tr><td>cmd 46 讀 R0×64（回應）</td><td class="center">約 272 B</td><td class="center">約 139 B</td><td class="center"><strong>49%</strong></td></tr>
+<tr><td>cmd 47 寫 R0 = 1234</td><td class="center">20 B</td><td class="center">16 B</td><td class="center">20%</td></tr>
+<tr><td>cmd 44 讀 X50×6（回應）</td><td class="center">14 B</td><td class="center">13 B</td><td class="center">7%</td></tr>
+</tbody>
+</table>
+</div>
+<p class="small">短命令時 Binary 的固定開銷（9 bytes 標頭尾）反而更大；<strong>資料量越大，Binary 的優勢才顯現</strong>，
+因為 ASCII 每 byte 都要 2 個字元。</p>
+
+<!-- ============================================================ 7 -->
+<h2 id="s7">7. 資料表示與位元組序</h2>
+
+<h3>16-bit 暫存器</h3>
+<p>兩邊一致：<strong>Hi byte 先、Lo byte 後</strong>。ASCII 用 4 個 hex 字元表示（<code>10A5</code>），Binary 用 2 bytes（<code>10 A5</code>）。</p>
+
+<h3>32-bit 暫存器</h3>
+<p>PLC 內部把 32-bit 值存成兩個連續的 16-bit word。<strong>已在實機（M PLC，COM3）定案</strong>：</p>
+
+<div class="tbl-wrap">
+<table>
+<thead><tr><th>協議</th><th>SDK 實作（修正後）</th><th>線上順序</th><th>記憶體佈局</th></tr></thead>
+<tbody>
+<tr>
+  <td><span class="badge b-a">ASCII</span></td>
+  <td><code>plc_client_ascii.c:310</code><br><code>snprintf("01%s%04X%04X", addr, highWord, lowWord)</code></td>
+  <td><strong>High word 先</strong>（<code>1122 3344</code>）</td>
+  <td>R(n)=low、R(n+1)=high</td>
+</tr>
+<tr>
+  <td><span class="badge b-b">Binary</span></td>
+  <td><code>plc_client_binary.c</code> 32-bit 寫入<br>先送 <code>highWord_hi, highWord_lo</code>，再送 <code>lowWord_hi, lowWord_lo</code></td>
+  <td><strong>High word 先</strong>（<code>11 22 33 44</code>）</td>
+  <td>R(n)=low、R(n+1)=high</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout c-ok">
+  <div class="ttl">實測結論：PLC 的規則是「高位址的 word 先上線」，兩個協議現在一致</div>
+  用 DR0 寫 <code>0xAABBCCDD</code>，線上送 <code>AA BB CC DD</code>（high word 先），
+  實測記憶體變成 <code>R0=CCDD</code>、<code>R1=AABB</code>；反向送 <code>CC DD AA BB</code> 則得到
+  <code>R0=AABB</code>、<code>R1=CCDD</code>。讀回時 PLC 同樣是<strong>高位址的 word 先回</strong>。<br>
+  也就是 <code>DR<name> = { R(n) = low word, R(n+1) = high word }</code>，
+  與 ASCII 的 8 位 hex（<code>00000000H~FFFFFFFFH</code>，高位在前）完全一致。
+  <strong>ASCII 原本就是對的，Binary 的 low-first 才是錯的</strong>——這與本節早先的推測相反。
+  <span class="badge b-fixed">已修</span>
+</div>
+
+<div class="callout c-warn">
+  <div class="ttl">為什麼舊版 Binary 看起來「測起來是對的」</div>
+  舊版寫入送 low-first、讀取也把 <code>data[0..1]</code> 當 low word，兩端<strong>成對反轉</strong>，
+  所以 <code>write 0xAABBCCDD → read</code> 一定回 <code>0xAABBCCDD</code>，round-trip 自洽。
+  但實際寫進 PLC 的佈局是 <code>R0=AABB / R1=CCDD</code>，
+  用 WinProladder 或 ASCII 客戶端讀同一個 DR0 會得到 <code>0xCCDDAABB</code>。<strong>混用工具就會出錯。</strong>
+</div>
+
+<div class="callout c-bad">
+  <div class="ttl">順帶發現：舊版每次 32-bit 寫入都會破壞後面 2 個暫存器</div>
+  因為 <code>NUM</code> 被當成 word 數而送了 <code>0x02</code>，PLC 依「2 個元素 = 8 bytes」去取資料，
+  把 frame 尾端的 CRC 與 <code>55 AA</code> 當成資料寫進 R(n+2)、R(n+3)。實測殘值即 <code>R2=55AA</code>。
+  已隨 <a href="#f-p0-3">P0-3</a> 一併修正。
+</div>
+
+<h3>位元（discrete）狀態</h3>
+<ul>
+  <li><strong>cmd 44 讀取</strong>：ASCII 回 <code>'0'</code>/<code>'1'</code> 字元，Binary 回 <code>0x00</code>/<code>0x01</code> byte。</li>
+  <li><strong>cmd 43 抑能／致能</strong>：兩邊都是 <code>0</code>=致能、<code>1</code>=抑能 — 注意<strong>與 cmd 44 的語意相反</strong>。</li>
+  <li><strong>cmd 45 寫入</strong>：ASCII 用 <code>'0'</code>/<code>'1'</code> 字元串接，Binary 用 byte 陣列。</li>
+</ul>
+
+<div class="callout c-warn">
+  <div class="ttl">cmd 43 與 cmd 44 的狀態碼語意相反，是最容易寫錯的地方</div>
+  <code>43</code>：<code>0</code> = 致能（enabled）、<code>1</code> = 抑能（disabled）<br>
+  <code>44</code>：<code>0</code> = Reset（OFF）、<code>1</code> = Set（ON）<br>
+  SDK 兩端都處理對了，但 API 上只用同一個 <code>uint8_t*</code> 陣列，建議在文件與命名上明確區分。
+</div>
+
+<!-- ============================================================ 8 -->
+<h2 id="s8">8. 原始碼對照</h2>
+
+<div class="tbl-wrap">
+<table>
+<thead><tr><th style="width:130px">層</th><th>ASCII 實作</th><th>Binary 實作</th></tr></thead>
+<tbody>
+<tr><td><strong>框架組裝</strong></td><td><code>ascii_protocol/src/fatek_ascii_protocol.c</code></td><td><code>packet_maker/src/fatek_protocol.c</code></td></tr>
+<tr><td><strong>校驗</strong></td><td><code>ascii_protocol/src/fatek_lrc.c</code></td><td><code>packet_maker/src/fatek_crc.c</code></td></tr>
+<tr><td><strong>定址</strong></td><td><code>ascii_protocol/src/fatek_ascii_address_parser.c</code><br><span class="small">文字 ⇄ 型別碼對照表</span></td><td><code>packet_maker/src/address_parser.c</code><br><span class="small">字串 → 型別碼（僅供參考，見 P1-4）</span></td></tr>
+<tr><td><strong>命令列舉</strong></td><td><code>FATEK_ASCII_CMD_*</code>（字串）+ <code>FATEK_ASCII_CMD_NUM_*</code></td><td><code>CMD_*</code> enum（<code>0x40</code>～<code>0x4E</code>，無 <code>0x53</code>）</td></tr>
+<tr><td><strong>協議 back end</strong></td><td><code>client_lib/src/plc_client_ascii.c</code>（838 行）</td><td><code>client_lib/src/plc_client_binary.c</code>（637 行）</td></tr>
+<tr><td><strong>對外標頭</strong></td><td><code>plc_client_ascii.h</code>（<code>FATEK_BUILD_ID 1</code>）</td><td><code>plc_client_binary.h</code>（<code>FATEK_BUILD_ID 0</code>）</td></tr>
+<tr><td><strong>中性 API</strong></td><td colspan="2"><code>client_lib/src/plc_client.c</code>（986 行）— 連線、鎖、參數驗證</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout c-ok">
+  <div class="ttl">架構評價：分層是乾淨的</div>
+  <code>plc_client.c</code> 擁有 mutex 與參數驗證，然後呼叫<strong>恰好一個</strong> <code>plc_proto_*</code> 原語；
+  back end 實作以「已持鎖（nolock）」為前提，不自行加鎖。每個 build 只編譯一份 back end，
+  所以每個原語只有一個定義，不會有名稱衝突。<code>0x53</code> 正確地被限制在 ASCII 標頭裡，
+  <code>fatek_protocol.h</code> 也留了註解說明為何不在 Binary 的 enum 中。<strong>這部分不需要改。</strong>
+</div>
+
+<!-- ============================================================ 9 -->
+<h2 id="s9">9. 收送封包 Review</h2>
+
+<p class="lead">以下逐項比對實作與手冊。分 P0（確定錯誤）、P1（健壯性／正確性風險）、P2（一致性／可維護性）。</p>
+
+<h3 id="s9-p0">P0 — 確定錯誤</h3>
+
+<div class="finding p0" id="f-p0-1">
+  <div class="fh"><span class="id">P0-1</span><span class="badge b-fixed">已修</span><span class="ti">ASCII cmd 42 控制碼多送一個字元</span></div>
+  <div class="loc">client_lib/src/plc_client_ascii.c:647（已改）；client_lib/src/plc_client.c:588（已加範圍檢查）</div>
+  <pre><code>/* 修正前 */
+snprintf(dataStr, sizeof(dataStr), "%02X%s%04d", action, prefix, address);
+
+/* 修正後 */
+snprintf(dataStr, sizeof(dataStr), "%u%s%04u",
+         (unsigned)action, prefix, (unsigned)address);</code></pre>
+  <p><strong>問題</strong>：<code>action</code> 是 <code>uint8_t</code>，<code>%02X</code> 會把它印成<strong>兩個</strong>字元。
+  但 ASCII 手冊 cmd 42 的 Running code 是<strong>單一字元</strong>：<code>1</code>=Disable、<code>2</code>=Enable、<code>3</code>=Set、<code>4</code>=Reset。
+  手冊 p8 的範例資料欄是 <code>1X0016</code>（6 字元），SDK 送出的是 <code>01X0016</code>（7 字元）。</p>
+  <p><strong>後果</strong>：整幀長度 +1、LRC 也跟著變。PLC 會回 <code>4</code>（非法格式）。</p>
+  <p><strong>連帶強化</strong>：在 <code>plc_client_control_discrete</code> 入口加了 <code>action ∈ [1,4]</code> 驗證。
+  這同時保證 ASCII 的 <code>%u</code> 永遠只輸出一個字元（≥10 會變成兩字元），
+  且 Binary 端也不必再依賴 PLC 回錯。範圍檢查在<strong>中性 API 層</strong>，兩個 back end 都受保護。</p>
+  <p><strong>驗證方式</strong>：機台沒有 ASCII PLC，改用本機 TCP 假 PLC 攔下 SDK 實際送出的位元組
+  （<code>review/test_ascii_cmd42_wire.py</code>）。結果與手冊範例逐 byte 相符：</p>
+  <pre><code>action=1  wire = 02 30 31 34 32 31 58 30 30 31 36 31 39 03   data='1X0016'  PASS
+action=2  wire = 02 30 31 34 32 32 58 30 30 31 36 31 41 03   data='2X0016'  PASS
+action=3  wire = 02 30 31 34 32 33 58 30 30 31 36 31 42 03   data='3X0016'  PASS
+action=4  wire = 02 30 31 34 32 34 58 30 30 31 36 31 43 03   data='4X0016'  PASS
+
+action=0/5/9/255 → rc=-1 "Invalid discrete control action (expected 1..4)"，線上一個 byte 都沒送</code></pre>
+  <p class="small"><code>ctest --test-dir build-ascii-x64 -C Release</code>：4/4 passed。
+  註：<code>test_ascii_known_vectors</code> 的 cmd 42 向量只驗 <code>fatek_ascii_build_query</code>
+  （字串原樣包框），<strong>覆蓋不到</strong> back end 的編碼邏輯，所以真正的把關是上面那個 wire 測試。</p>
+</div>
+
+<div class="finding p0" id="f-p0-2">
+  <div class="fh"><span class="id">P0-2</span><span class="badge b-fixed">已修</span><span class="ti">32-bit 暫存器的 word 順序：Binary 原本是 low-first，與 PLC 相反</span></div>
+  <div class="loc">plc_client_binary.c 32-bit 讀寫與 cmd 48/49 的 32-bit 分支</div>
+  <pre><code>/* 修正前（Binary 寫）：low word 先 —— 錯 */
+payload[...] = lowWord 的 hi, lo;  payload[...] = highWord 的 hi, lo;
+
+/* 修正後：high word 先 —— 與 PLC 及 ASCII 一致 */
+payload[...] = highWord 的 hi, lo;  payload[...] = lowWord 的 hi, lo;</code></pre>
+  <p><strong>實機驗證</strong>（M PLC，COM3，DR0 寫 <code>0xAABBCCDD</code>）：</p>
+  <pre><code>送 AA BB CC DD  →  R0=CCDD  R1=AABB      (high word 先：正確)
+送 CC DD AA BB  →  R0=AABB  R1=CCDD      (low  word 先：word 互換)
+
+讀回 DR0，PLC 回 AA BB CC DD             (高位址的 word 先回)</code></pre>
+  <p>因此 PLC 的規則是<strong>雙向都「高位址的 word 先上線」</strong>，
+  <code>DR&lt;n&gt; = { R(n)=low, R(n+1)=high }</code>。ASCII 原本的 high-first 就是正確的，
+  <strong>錯的是 Binary</strong> —— 與本報告早先的推測相反。</p>
+  <p><strong>修正範圍</strong>（全部改為 high word 先）：單筆 32-bit 讀／寫、批次讀／寫，
+  以及 cmd 48 混合讀取、cmd 49 混合寫入的 32-bit 分支。</p>
+  <p><strong>驗證結果</strong>：單筆與批次 round-trip、記憶體佈局、cmd 48/49 全部 PASS（見第 10 節）。</p>
+</div>
+
+<div class="finding p0" id="f-p0-3">
+  <div class="fh"><span class="id">P0-3</span><span class="badge b-fixed">已修</span><span class="ti">Binary cmd 46/47 對 32-bit 送 NUM=2（word 數），實際應為元素數 1</span></div>
+  <div class="loc">plc_client_binary.c 32-bit 讀寫四處</div>
+  <pre><code>/* 修正前：把 NUM 當 word 數 */
+payload[0] = 0x02;                  /* 單筆 */
+payload[0] = (uint8_t)(count * 2);  /* 批次 */
+
+/* 修正後：NUM = 元素數 */
+payload[0] = 0x01;
+payload[0] = (uint8_t)count;</code></pre>
+  <p><strong>實測</strong>（cmd 46，DR 型別）：<code>NUM=01 → 4 bytes</code>、<code>NUM=02 → 8 bytes</code>、
+  <code>NUM=03 → 12 bytes</code>，一個 DR 元素固定 4 bytes ⇒ <strong>NUM 數的是元素</strong>。</p>
+  <p><strong>原本的實際危害</strong>：舊版送 <code>NUM=0x02</code> 卻只給 4 bytes 資料，
+  PLC 依「2 元素 = 8 bytes」去取，<strong>把 frame 尾端的 CRC 與 <code>55 AA</code> 當成資料寫入</strong>：</p>
+  <pre><code>清零後：R0=0000 R1=0000 R2=0000 R3=0000
+write_register_32(DR0, 0xAABBCCDD) → rc=0
+之後：  R0=AABB R1=CCDD R2=55AA R3=AF1D    ← 後兩個 word 被污染</code></pre>
+  <p>批次寫 <code>count*2</code> 會多污染 <code>count*2</code> 個 word。這是<strong>靜默的資料破壞</strong>，
+  比讀取多拿資料嚴重得多。</p>
+  <p><strong>修正後</strong>：<code>NUM</code> 改送元素數，寫入不再越界，<code>R2/R3</code> 保持 <code>0000</code>。</p>
+  <div class="callout c-warn" style="margin:10px 0 0">
+    <div class="ttl"><code>review/wire_log.txt</code> 的 T3 推論是循環論證，不能當證據</div>
+    T3 用「R0~R1、NUM=02」論證 NUM 是 word 數，但 <code>R</code> 是 <strong>16-bit</strong> 裝置，
+    1 元素 = 1 word，<strong>兩種解讀完全重合</strong>。要區分只能用 32-bit 裝置（DR/DD/DF）實測。
+  </div>
+</div>
+
+<h3 id="s9-p1">P1 — 健壯性／正確性風險</h3>
+
+<div class="finding p1" id="f-p1-0">
+  <div class="fh"><span class="id">P1-0</span><span class="badge b-fixed">已修</span><span class="ti"><code>lastError</code> 掛留：成功的呼叫仍看得到舊錯誤</span></div>
+  <div class="loc">plc_client.c — <code>plc_clear_error</code> / <code>plc_require_connected</code> / 32 處參數驗證</div>
+  <pre><code>/* 修正前 */
+int plc_client_read_register_ex(...) {
+    if (!client || !value) return -1;          /* 回 -1，卻不寫 lastError */
+    ...
+    if (!plc_client_is_connected(client)) {    /* 未連線也靜默回 -1 */
+        LeaveCriticalSection(&amp;client->mutex);
+        return -1;
+    }
+}</code></pre>
+  <p><strong>問題（三層，不只「掛留」）</strong>：</p>
+  <ol>
+    <li><strong>掛留</strong>：<code>lastError</code> 只在 connect 成功時歸零。之後任何一次失敗留下的錯誤碼與訊息
+        <strong>永久有效</strong>，呼叫端無法分辨「這次失敗」與「很久以前失敗過」。
+        對批次操作尤其致命 —— <code>plc_proto_random_read</code> 逐項讀取並記錄 <code>results[i].errorCode = client->lastError</code>，
+        某項成功後仍會把前一項的錯誤碼帶進去。</li>
+    <li><strong>靜默失敗</strong>：32 處參數驗證（<code>count &gt; 64</code>、<code>!values</code>、<code>count == 0</code> …）
+        直接 <code>return -1</code>，<strong>不寫任何錯誤訊息</strong>。呼叫端拿到 -1，查 <code>get_last_error_string()</code> 卻是空字串。</li>
+    <li><strong>未連線靜默</strong>：22 處 <code>if (!plc_client_is_connected(client))</code> 早退同樣不寫訊息。</li>
+  </ol>
+  <p><strong>修正</strong>：</p>
+  <ul>
+    <li><code>plc_clear_error()</code>：清 <code>lastError</code> 與 <code>errorString</code>。加在
+        <strong>31 個公開 API 進入點的第一行</strong>（在任何 early return 之前），語意變成
+        「<code>get_last_error()</code> 永遠反映<em>最近一次呼叫</em>的結果」。</li>
+    <li><code>plc_require_connected()</code>：取代 22 處重複的連線檢查，未連線時寫入
+        <code>"Not connected to PLC"</code>。</li>
+    <li>32 處參數驗證全部改為設定具體訊息（<code>"Invalid count (1..64)"</code>、
+        <code>"Invalid argument: NULL buffer or count out of range"</code> 等）。</li>
+    <li><code>plc_set_error()</code> 加上 <code>if (!client) return;</code> 的 NULL 保護。</li>
+  </ul>
+  <p><strong>驗證</strong>（<code>review/test_lasterror.py</code>，兩邊各 9 項）：</p>
+  <pre><code>[PASS] not connected -> rc!=0            rc=-1 err=-1 'Not connected to PLC'
+[PASS] not connected -> lastError set    rc=-1 err=-1 'Not connected to PLC'
+[PASS] after connect lastError==0
+[PASS] first read succeeds               rc=0 val=0x1234 err=0
+[PASS] success -> lastError==0           rc=0 val=0x1234 err=0
+[PASS] timeout read fails                rc=-1 err=-1 'Binary: no response from PLC (timeout or link down)'
+[PASS] failure -> lastError set
+[PASS] recovery read succeeds            rc=0 val=0x1234 err=0 ''
+[PASS] success clears earlier failure    rc=0 val=0x1234 err=0 ''</code></pre>
+</div>
+
+<div class="finding p1" id="f-p1-1">
+  <div class="fh"><span class="id">P1-1</span><span class="badge b-fixed">已修</span><span class="ti">收包只讀一次，沒有「收滿一幀」的迴圈</span></div>
+  <div class="loc">plc_client.c（新增 <code>plc_read_exact</code>）&nbsp;|&nbsp; plc_client_binary.c（<code>receive_frame</code>）&nbsp;|&nbsp; plc_client_ascii.c（<code>ascii_receive_frame</code>）&nbsp;|&nbsp; tcp_transport.c（<code>tcp_receive</code> / <code>tcp_flush</code>）</div>
+  <pre><code>/* 修正前：一次讀取、一次信任 */
+plc_transport_receive(client, response, sizeof(response), &amp;received);
+fatek_ascii_parse_response(response, received, ...);   /* 長度必須剛好 */
+
+/* 修正後：Binary 先取 4 bytes 表頭算出總長再收滿；ASCII 收到 ETX 為止 */
+receive_frame(client, capacity, &amp;frame, &amp;len);        /* 內部用 plc_read_exact */
+ascii_receive_frame(client, buf, cap, &amp;len);</code></pre>
+  <p><strong>問題</strong>：<code>serial_receive</code> 是單次 <code>ReadFile</code>，<code>tcp_receive</code> 是單次 <code>recv</code>。
+  兩者都<strong>可能只回傳部分資料</strong>，而 parser 要求長度完全精確，於是「切幀」就變成「PLC 亂回」的假象。</p>
+  <ul>
+    <li><strong>TCP</strong>：一幀可能被切成多個 segment，單次 <code>recv</code> 只拿到第一段。</li>
+    <li><strong>USB CDC 序列埠</strong>：驅動常按 64-byte USB 封包交付。舊程式能通其實是靠
+        <code>ReadIntervalTimeout=100</code> ms 的「位元組間隙」巧合，一旦 PLC 卡頓超過 100 ms 就切幀。</li>
+    <li><strong>殘留位元組</strong>：<code>serial_flush()</code> 早已實作但<strong>從未被呼叫</strong>，TCP 也沒有 drain。
+        前一條命令逾時後，它的遲到回應會被當成下一條命令的答案。</li>
+  </ul>
+  <p><strong>修正內容</strong>：</p>
+  <ul>
+    <li><code>plc_read_exact()</code>：迴圈累積到剛好 <code>need</code> bytes，單一總逾時上限。用單調時鐘
+        <code>plc_now_ms()</code>（Windows <code>GetTickCount64</code>、POSIX <code>CLOCK_MONOTONIC</code>），
+        避免系統時間被 NTP／DST 調整而讓迴圈卡死。</li>
+    <li><strong>Binary</strong>：先讀 4 bytes 表頭 → 若不在 <code>52 10</code> 就丟一個 byte 重掃（容忍殘留垃圾）→
+        由長度欄算出 <code>4 + len + 4</code> → 收滿。cmd 4E loopback 也改走同一條路徑。</li>
+    <li><strong>ASCII</strong>：讀到 <code>ETX</code> 為止；先丟掉 <code>STX</code> 之前的前導垃圾（可 resync），
+        再以第一個 <code>ETX</code> 為結尾（資料欄是可列印 ASCII、LRC 是兩位 hex，不會內含 ETX）。</li>
+    <li><strong>送出前 flush</strong>：<code>plc_transport_flush()</code> 在每次送 query 前清空 RX；
+        serial 走 <code>serial_flush</code>，TCP 走新增的 <code>tcp_flush</code>（10 ms 輪詢 drain）。</li>
+    <li><strong>TCP 錯誤區分</strong>：<code>tcp_receive</code> 現在回 <code>TCP_RECV_TIMEOUT</code>（可重試）/
+        <code>TCP_RECV_CLOSED</code>（對端關閉，順手關 socket 讓 <code>is_connected</code> 轉 false）/
+        <code>-1</code>（硬錯誤），不再把三者混成一個 -1。</li>
+  </ul>
+  <p><strong>驗證</strong>（假 PLC 故意切幀，<code>review/test_split_reassembly.py</code>）：</p>
+  <pre><code>Binary                             ASCII
+split    rc=0 0x1234     PASS      split    rc=0 0x1234     PASS
+dribble  rc=0 0x1234     PASS      dribble  rc=0 0x1234     PASS   逐 byte 送，間隔 20ms
+garbage  rc=0 0x1234     PASS      garbage  rc=0 0x1234     PASS   前導 00 FF AA CC
+closed   rc=-1 conn=0    PASS      closed   rc=-1 conn=0    PASS   對端關閉</code></pre>
+  <p><strong>對照實驗</strong>：同樣把回應切成兩段，舊寫法的一次 <code>recv</code> 只拿到 5 bytes
+  （<code>52 10 00 06 01</code>），parser 要求 13 bytes → 直接失敗。這就是修正前的行為。</p>
+  <p><strong>實機複驗</strong>（M PLC，Ethernet <code>192.168.0.9:501</code>）：
+  64 個 register 連續讀 30 次 <strong>30/30 成功</strong>；單筆讀 30 次 <strong>30/30 成功</strong>。</p>
+</div>
+
+<div class="finding p1">
+  <div class="fh"><span class="id">P1-2</span><span class="badge b-p1">防禦性</span><span class="ti"><code>fatek_parse_response</code> 未檢查 payloadLen 下限</span></div>
+  <div class="loc">packet_maker/src/fatek_protocol.c:92-102</div>
+  <pre><code>const uint8_t* payload = frame + 4;
+if (outStationId) *outStationId = payload[0];
+if (outCommand)   *outCommand   = payload[1];
+if (outError)     *outError     = payload[2];   /* payloadLen 可能是 0/1/2 */</code></pre>
+  <p><strong>問題</strong>：只檢查了 <code>frameLen &gt;= 9</code>，但合法回應的 <code>payloadLen</code> 至少要是 3（站號+命令+錯誤碼）。
+  若 PLC 回一個畸形框（例如 <code>payloadLen=1</code>，此時 <code>frameLen = 1+1+2+1+2+2 = 9</code>，剛好過關），
+  就會把 CRC 的低位元組當成錯誤碼讀出來。雖然不會真的越界（<code>payload[2]</code> 還在 frame 內），
+  但會回傳<strong>無意義的錯誤碼</strong>，讓上層誤判。</p>
+  <p><strong>修正</strong>：在 <code>frameLen</code> 檢查後加一行 <code>if (payloadLen &lt; 3) return -1;</code></p>
+</div>
+
+<div class="finding p1">
+  <div class="fh"><span class="id">P1-3</span><span class="badge b-p1">定義錯誤</span><span class="ti"><code>FATEK_ASCII_MIN_FRAME_LEN</code> 數值與註解不符</span></div>
+  <div class="loc">ascii_protocol/include/fatek_ascii_protocol.h:19</div>
+  <pre><code>#define FATEK_ASCII_MIN_FRAME_LEN   7   /* STX+STN(2)+CMD(2)+ERR(1)+LRC(2)+ETX */</code></pre>
+  <p><strong>問題</strong>：註解列的欄位加起來是 <code>1+2+2+1+2+1 = 9</code>，不是 7。
+  實際最小合法回應（錯誤回應，無資料）就是 9 bytes。設成 7 會讓 7～8 bytes 的畸形框進入解析。</p>
+  <p><strong>後果</strong>：不會越界（<code>dataEnd = frameLen-3</code>、<code>dataStart = 6</code>，長度算出 0），
+  但語意鬆散，且會把殘缺幀誤判為「合法但無資料」。<strong>建議改成 9</strong>。</p>
+</div>
+
+<div class="finding p1">
+  <div class="fh"><span class="id">P1-4</span><span class="badge b-p1">正確性</span><span class="ti">兩份位址剖析器，有檢查的那份沒被使用</span></div>
+  <div class="loc">plc_client.c:642-702 &nbsp;vs&nbsp; packet_maker/src/address_parser.c</div>
+  <pre><code>/* plc_client.c 內部的版本： */
+case 'D': *deviceType = 0x44; *isBit = 0; break;
+...
+*addr = (uint16_t)atoi(address + 1);   /* 無範圍檢查、無錯誤回報 */</code></pre>
+  <p><strong>問題</strong>：公開 API 走的是 <code>plc_client.c</code> 裡的 <code>parse_plc_address_string</code>，
+  它<strong>沒有範圍檢查、沒有格式檢查、<code>atoi</code> 失敗靜默回 0</strong>。
+  而 <code>packet_maker/address_parser.c</code> 有完整的裝置表與範圍檢查，卻是 <strong>dead code</strong>（沒有任何呼叫點）。</p>
+  <p><strong>後果</strong>：<code>"Rabc"</code> 會被當成 <code>R0</code> 讀取；<code>"R99999"</code> 會照樣送上線路。
+  另外 <code>parse_plc_address_string</code> 也不認得 <code>WS/WT/WC/DRT/DRC</code> 等前綴（會 fall through 到 <code>'W'</code>/<code>'D'</code> 分支誤判）。</p>
+  <p><strong>建議</strong>：讓 <code>plc_client.c</code> 改用 <code>parse_plc_address()</code>，並把裝置表的上限改成手冊值
+  （目前 <code>R</code> 寫 4095，手冊是 65535；<code>M</code> 寫 4095，手冊是 9999）。</p>
+</div>
+
+<div class="finding p1">
+  <div class="fh"><span class="id">P1-5</span><span class="badge b-p1">正確性</span><span class="ti">Binary loopback 未驗 CRC</span></div>
+  <div class="loc">plc_client_binary.c:486-515</div>
+  <p><strong>問題</strong>：只檢查了標頭 <code>0x52 0x10</code>、長度與結尾，<strong>沒有呼叫 <code>fatek_verify_crc</code></strong>。
+  對照 ASCII 版有呼叫 <code>fatek_ascii_verify_frame</code>（含 LRC 驗證），兩邊不一致。
+  Loopback 的用途正是「測試通訊品質」，不驗 CRC 就失去意義。</p>
+  <p><strong>修正</strong>：在解析前呼叫 <code>fatek_verify_crc(recvBuffer, received)</code>。</p>
+  <p class="small">附帶確認：<code>dataOffset = 6</code> 是<strong>正確</strong>的 —— cmd 4E 的回應是
+  <code>STN + CMD + DATA</code>，<strong>沒有錯誤碼欄位</strong>，所以資料從 <code>frame[6]</code> 開始。
+  這是唯一不套用「訊息內容第 3 byte 是錯誤碼」規則的命令，程式有正確特判。</p>
+</div>
+
+<div class="finding p1">
+  <div class="fh"><span class="id">P1-6</span><span class="badge b-p1">靜默錯誤</span><span class="ti">Binary 批次讀取資料不足時保留未初始化值</span></div>
+  <div class="loc">plc_client_binary.c:271, 324</div>
+  <pre><code>for (uint16_t i = 0; i &lt; count &amp;&amp; (i * 2 + 1) &lt; (int)dataLen; i++)
+    values[i] = ...;   /* 若 dataLen 不足，剩下的 values[i] 保持原值 */
+return 0;              /* 仍然回報成功 */</code></pre>
+  <p><strong>問題</strong>：PLC 回應的資料量少於請求量時（例如 PLC 的位址邊界截斷），
+  <code>values[]</code> 後半段是呼叫端傳入的舊值，但函式<strong>回傳成功</strong>。呼叫端無法察覺。
+  對照 ASCII 版有 <code>respDataLen &lt; count*4</code> 的檢查，會正確回報失敗。</p>
+  <p><strong>修正</strong>：改成 <code>if (dataLen &lt; count*2) { free; set_error; return -1; }</code>。</p>
+</div>
+
+<div class="finding p1">
+  <div class="fh"><span class="id">P1-7</span><span class="badge b-fixed">已修</span><span class="ti"><code>test_crc.c</code> 的期望值與判定邏輯互相矛盾</span></div>
+  <div class="loc">tests/test_crc.c</div>
+  <p>舊版宣告 <code>Expected in frame: A1 84</code>，卻用 <code>crcHigh==0xA1 && crcLow==0x84</code> 去比對
+  算出的 <code>0x84A1</code>（hi=<code>A1</code>、lo=<code>84</code>），兩個分支都不成立，
+  把<strong>正確</strong>的結果判成「⚠️ bytes swapped」。<br>
+  已重寫為表驅動的多向量測試，涵蓋 cmd 40 / 41 / 42 / 46 四個手冊範例，
+  明確斷言「<strong>送出的第一個 byte 是 CRC 的 low byte</strong>」，目前 <strong>4/4 PASS</strong>。</p>
+</div>
+
+<h3 id="s9-p2">P2 — 一致性／可維護性</h3>
+
+<div class="tbl-wrap">
+<table>
+<thead><tr><th style="width:56px">編號</th><th style="width:220px">位置</th><th>問題</th><th style="width:30%">建議</th></tr></thead>
+<tbody>
+<tr><td class="mono">P2-1</td><td><code>fatek_ascii_protocol.c:10,31</code></td><td>ASCII 拒絕站號 <code>0</code>（廣播），Binary 允許。手冊兩邊都支援廣播</td><td>放行 <code>0</code>，並在 client 端對廣播跳過「等待回應」</td></tr>
+<tr><td class="mono">P2-2</td><td><code>fatek_protocol.c:15</code></td><td>Binary 允許站號到 254，手冊有效範圍是 <code>0x01</code>～<code>0xEF</code>（239）</td><td>上限改 <code>0xEF</code></td></tr>
+<tr><td class="mono">P2-3</td><td><code>fatek_protocol.c:60-62</code></td><td>註解寫 <code>// Send HIGH byte first</code>，但程式實際<strong>先送 low</strong>（正確）。註解與程式碼相反</td><td>改註解為 <code>// FATEK: low byte first</code>，避免後人「修正」錯</td></tr>
+<tr><td class="mono">P2-4</td><td><code>plc_client_ascii.c:32-44</code></td><td><code>ascii_error_to_binary</code> 把未知錯誤碼一律映射成 <code>ERR_ILLEGAL_FORMAT</code>；<code>fatek_ascii_error_string</code> 是死碼（從未被呼叫）</td><td>未知碼回一個專用值（如 <code>0xFF</code>）並保留原始字元</td></tr>
+<tr><td class="mono">P2-5</td><td><code>plc_client_ascii.c:338, 385</code></td><td><code>count == 256</code> 的 <code>0x00</code> 分支是死碼 — <code>plc_client_read_registers_ex</code> 已限制 <code>count &lt;= 64</code></td><td>移除死碼，或放寬上層限制（ASCII cmd 46 支援 64 個）</td></tr>
+<tr><td class="mono">P2-6</td><td><code>plc_client.c:35</code></td><td><code>strdup(params-&gt;ipAddress)</code> 未檢查 NULL，若 <code>ipAddress</code> 為 NULL 是 UB</td><td>先判空</td></tr>
+<tr><td class="mono">P2-7</td><td><code>tcp_transport.c:111</code></td><td><code>tcp_is_connected</code> 只看 socket 是否有效，對端關閉後仍回 1</td><td><code>recv</code> 回 0 時同步把 socket 標為 invalid</td></tr>
+<tr><td class="mono">P2-8</td><td><code>plc_client.c:375, 392</code></td><td><code>read/write_registers_ex</code> 不拒絕 32-bit <code>deviceType</code>，會產生「讀 N 個 16-bit」的幀去讀 32-bit 裝置</td><td>比照 <code>read_register_ex</code> 加上 <code>data_size == 4</code> 的拒絕</td></tr>
+<tr><td class="mono">P2-9</td><td><code>plc_client_ascii.c:694-697</code></td><td>loopback 用 <code>memcpy + strlen 語意</code> 處理 testData，含 <code>0x00</code> 會被截斷</td><td>改用長度傳遞，或在 API 文件明示「僅限可列印 ASCII」</td></tr>
+<tr><td class="mono">P2-10</td><td><code>plc_client_ascii.c:568</code></td><td>cmd 53 的請求走通用 builder，<code>data = NULL</code>，正確；但 <code>fatek_ascii_build_detail_status_query</code> 從未被 client 使用（另一處死碼）</td><td>要嘛讓 client 用它，要嘛移除</td></tr>
+<tr><td class="mono">P2-11</td><td><code>address_parser.c:26-30</code></td><td>裝置上限與手冊不符：<code>R/D/F</code> 寫 4095（手冊 65535）、<code>M</code> 寫 4095（手冊 9999）、<code>X/Y</code> 寫 255（手冊 9999）</td><td>改成手冊值，或在文件註明「以實際機型為準」</td></tr>
+</tbody>
+</table>
+</div>
+
+<!-- ============================================================ 10 -->
+<h2 id="s10">10. 修正優先順序</h2>
+
+<div class="tbl-wrap">
+<table>
+<thead><tr><th style="width:70px">順序</th><th>項目</th><th style="width:130px">工作量</th><th>理由</th></tr></thead>
+<tbody>
+<tr><td class="center"><strong>1</strong></td><td><a href="#f-p0-1">P0-1</a> ASCII cmd 42 控制碼格式（含 action 範圍檢查）</td><td><span class="badge b-fixed">已完成</span></td><td><code>%02X</code> → <code>%u</code>；中性 API 層加 <code>action ∈ [1,4]</code>。TCP 假 PLC 位元組複驗 4/4 PASS</td></tr>
+<tr><td class="center"><strong>2</strong></td><td><a href="#f-p1-1">P1-1</a> 收包迴圈（收滿一幀）＋殘留 flush</td><td><span class="badge b-fixed">已完成</span></td><td>唯一會讓「實機長回應」隨機失敗的問題。切幀假 PLC 4/4 PASS；Ethernet 實機 64 筆連讀 30/30</td></tr>
+<tr><td class="center"><strong>2b</strong></td><td><a href="#f-p1-0">P1-0</a> <code>lastError</code> 掛留與靜默失敗</td><td><span class="badge b-fixed">已完成</span></td><td>所有公開 API 進入點先清 <code>lastError</code>；32 處參數驗證補上錯誤訊息；未連線路徑明確報錯</td></tr>
+<tr><td class="center"><strong>3</strong></td><td><a href="#f-p0-2">P0-2</a> + <a href="#f-p0-3">P0-3</a> 32-bit 順序與 NUM 單位</td><td><span class="badge b-fixed">已完成</span></td><td>已用 M PLC（COM3）實測定案並修正 Binary 端，round-trip 與記憶體佈局驗證通過</td></tr>
+<tr><td class="center"><strong>4</strong></td><td><a href="#s9-p1">P1-4</a> 位址剖析器統一</td><td>中</td><td>影響所有字串位址 API 的正確性</td></tr>
+<tr><td class="center"><strong>5</strong></td><td><a href="#s9-p1">P1-2 / P1-3 / P1-5 / P1-6</a> 防禦性檢查</td><td>小</td><td>都是幾行的檢查，一次補齊</td></tr>
+<tr><td class="center"><strong>6</strong></td><td><a href="#s9-p1">P1-7</a> 修正 test_crc.c 期望值</td><td><span class="badge b-fixed">已完成</span></td><td>已重寫為多向量表驅動，4/4 PASS</td></tr>
+<tr><td class="center"><strong>7</strong></td><td><a href="#s9-p2">P2-*</a> 一致性與死碼清理</td><td>小～中</td><td>可在下一個版本一起做</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout c-ok">
+  <div class="ttl">實機驗證已完成（M PLC，COM3）</div>
+  <p style="margin:0 0 8px">用 <code>review/</code> 下的腳本直接對 PLC 送原始 frame，不經 SDK，避免自我印證：</p>
+  <table style="margin:0">
+  <thead><tr><th>問題</th><th>方法</th><th>結果</th></tr></thead>
+  <tbody>
+  <tr><td>word 順序</td><td>cmd 47 寫 DR0，分別送 <code>AA BB CC DD</code> 與 <code>CC DD AA BB</code></td>
+      <td>前者 → <code>R0=CCDD R1=AABB</code>；後者 → <code>R0=AABB R1=CCDD</code>。<strong>high word 先</strong></td></tr>
+  <tr><td>讀回順序</td><td>R0=1111、R1=2222 時讀 DR0</td>
+      <td>回 <code>22 22 11 11</code>，<strong>高位址 word 先回</strong></td></tr>
+  <tr><td>NUM 單位</td><td>cmd 46 讀 DR0，NUM = 01 / 02 / 03</td>
+      <td>4 / 8 / 12 bytes ⇒ <strong>NUM = 元素數</strong></td></tr>
+  <tr><td>位址對應</td><td>分別寫 DR0 / DR1 / DR2 / DR3</td>
+      <td>DR&lt;n&gt; 佔 R(n)、R(n+1)，<strong>element 定址</strong></td></tr>
+  </tbody>
+  </table>
+  <p style="margin:8px 0 0">修正後再以 SDK 端到端複驗（單筆、批次、cmd 48/49）全部 PASS。</p>
+</div>
+
+<!-- ============================================================ 11 -->
+<h2 id="s11">附錄：參考實作</h2>
+
+<h3>LRC（ASCII）</h3>
+<pre><code>uint8_t fatek_lrc(const uint8_t* frame, size_t len_from_stx) {
+    uint8_t sum = 0;
+    for (size_t i = 0; i &lt; len_from_stx; i++)
+        sum = (uint8_t)(sum + frame[i]);
+    return sum;
+}
+/* 驗證：sum(frame[0..lrcPos-1]) == hex(frame[lrcPos..lrcPos+1]) */</code></pre>
+
+<h3>CRC16-Modbus（Binary）</h3>
+<pre><code>uint16_t fatek_crc16(const uint8_t* data, size_t len) {
+    uint16_t crc = 0xFFFF;
+    for (size_t i = 0; i &lt; len; i++) {
+        crc ^= data[i];
+        for (int b = 0; b &lt; 8; b++)
+            crc = (crc &amp; 1) ? ((crc &gt;&gt; 1) ^ 0xA001) : (crc &gt;&gt; 1);
+    }
+    return crc;
+}
+/* 送： lo = crc &amp; 0xFF 先， hi = crc &gt;&gt; 8 後
+ * 收： lo = frame[n-4], hi = frame[n-3]
+ * 範圍：從長度欄第一個 byte 起算 */</code></pre>
+
+<h3>驗算用的測試向量</h3>
+<pre><code>/* ASCII —— 手冊 Appendix 1 範例 */
+cmd40 query : 02 30 31 34 30 43 37 03
+cmd42 Y16   : 02 30 31 34 32 31 58 30 30 31 36 31 39 03
+cmd46 R12×3 : 02 30 31 34 36 30 33 52 30 30 30 31 32 37 35 03
+
+/* Binary —— 由 CRC16-Modbus(low-first) 計算 */
+cmd40 query : 51 10 00 02 01 40 A1 84 55 AA
+cmd42 Y100  : 51 10 00 06 01 42 03 59 00 64 8E 69 55 AA
+cmd46 R12×3 : 51 10 00 06 01 46 03 52 00 0C 0F 85 55 AA
+cmd47 R0    : 51 10 00 08 01 47 01 52 00 00 12 34 54 65 55 AA</code></pre>
+
+<footer>
+  依 <code>reference/ASCII_Protocol.pdf</code>（Appendix 1）與 <code>reference/Binary_Protocol.pdf</code>（V1.0, 2024-12-23）分析。<br>
+  所有 CRC / LRC 數值由實際演算法重算；程式碼引用行號對應 <code>Communication_API/</code> 目前工作區狀態。<br>
+  文件位置：<code>Communication_API/docs/review/protocol-diff-and-wire-review.html</code>
+</footer>
+
+</main>
+</div>
+
+</body>
+</html>

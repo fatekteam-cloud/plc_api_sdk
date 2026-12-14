@@ -1,6 +1,7 @@
 #include "tcp_transport.h"
 #include <stdlib.h>
 #include <string.h>
+#include <errno.h>
 
 #ifdef _WIN32
     #pragma comment(lib, "ws2_32.lib")
@@ -127,8 +128,10 @@ int tcp_send(TcpConnection* conn, const uint8_t* data, size_t len) {
 
 int tcp_receive(TcpConnection* conn, uint8_t* buffer, size_t bufferSize, size_t* received) {
     if (!conn || !buffer || conn->sock == INVALID_SOCKET_VAL) return -1;
-    
-    // Set timeout for receive
+
+    if (received) *received = 0;
+
+    /* Set timeout for receive */
 #ifdef _WIN32
     int timeout = conn->timeoutMs;
     setsockopt(conn->sock, SOL_SOCKET, SO_RCVTIMEO, (const char*)&timeout, sizeof(timeout));
@@ -138,12 +141,74 @@ int tcp_receive(TcpConnection* conn, uint8_t* buffer, size_t bufferSize, size_t*
     tv.tv_usec = (conn->timeoutMs % 1000) * 1000;
     setsockopt(conn->sock, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
 #endif
-    
+
     int result = recv(conn->sock, (char*)buffer, (int)bufferSize, 0);
-    if (result <= 0) return -1;
-    
-    if (received) *received = result;
+
+    if (result == 0) {
+        /* Orderly shutdown by the peer. There will never be more data, so mark
+         * the connection dead - otherwise tcp_is_connected keeps reporting a
+         * live socket and every later call fails with a confusing timeout. */
+        tcp_close(conn);
+        return TCP_RECV_CLOSED;
+    }
+
+    if (result < 0) {
+#ifdef _WIN32
+        int err = WSAGetLastError();
+        if (err == WSAETIMEDOUT || err == WSAEWOULDBLOCK) {
+            return TCP_RECV_TIMEOUT;
+        }
+#else
+        if (errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR) {
+            return TCP_RECV_TIMEOUT;
+        }
+#endif
+        return -1;
+    }
+
+    if (received) *received = (size_t)result;
     return 0;
+}
+
+void tcp_flush(TcpConnection* conn) {
+    if (!conn || conn->sock == INVALID_SOCKET_VAL) return;
+
+    /* Drain whatever is already sitting in the receive buffer so a late reply
+     * to a previous (timed-out) command cannot be mistaken for the answer to
+     * the next one. Uses a short poll timeout and stops at the first gap. */
+    uint8_t scratch[256];
+    int savedTimeout = conn->timeoutMs;
+
+#ifdef _WIN32
+    int pollTimeout = 10;
+    setsockopt(conn->sock, SOL_SOCKET, SO_RCVTIMEO,
+               (const char*)&pollTimeout, sizeof(pollTimeout));
+#else
+    struct timeval tv;
+    tv.tv_sec = 0;
+    tv.tv_usec = 10 * 1000;
+    setsockopt(conn->sock, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
+#endif
+
+    for (;;) {
+        int r = recv(conn->sock, (char*)scratch, (int)sizeof(scratch), 0);
+        if (r > 0) continue;
+        if (r == 0) {
+            tcp_close(conn);
+        }
+        break;
+    }
+
+#ifdef _WIN32
+    int restore = savedTimeout;
+    setsockopt(conn->sock, SOL_SOCKET, SO_RCVTIMEO,
+               (const char*)&restore, sizeof(restore));
+#else
+    struct timeval tvr;
+    tvr.tv_sec = savedTimeout / 1000;
+    tvr.tv_usec = (savedTimeout % 1000) * 1000;
+    setsockopt(conn->sock, SOL_SOCKET, SO_RCVTIMEO, &tvr, sizeof(tvr));
+#endif
 }
 
 void tcp_close(TcpConnection* conn) {

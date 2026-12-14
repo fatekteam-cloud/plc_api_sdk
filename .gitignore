@@ -27,3 +27,8 @@ Communication_API/installer/Fatek_*_Setup_V*.exe
 # /release/**/*.exe
 /release/**/*.zip
 
+
+# Local review scratch area: verification scripts, probe builds and captured
+# wire logs. Kept out of version control on purpose - it holds 70MB+ of build
+# output and is regenerated per investigation.
+/review/

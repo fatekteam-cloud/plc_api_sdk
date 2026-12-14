@@ -87,6 +87,73 @@ static void ascii_trace(const char* tag, const uint8_t* buf, size_t len) {
 #define ascii_trace(tag, buf, len) ((void)0)
 #endif
 
+/* Read exactly one response frame, delimited by STX ... ETX.
+ *
+ * ASCII frames carry no length field, so the boundary has to be discovered from
+ * the delimiters. That is an advantage: the stream can be resynchronised after
+ * garbage. A single transport read is not enough - TCP may segment the frame and
+ * a USB CDC driver may deliver it in chunks - so keep reading until ETX arrives
+ * or the deadline passes.
+ *
+ * Returns 0 and sets *outLen to the frame length (STX included, ETX included). */
+static int ascii_receive_frame(PlcClient* client, uint8_t* buf, size_t cap,
+                               size_t* outLen) {
+    int timeoutMs = client->params.timeoutMs;
+    if (timeoutMs <= 0) timeoutMs = 3000;
+    uint64_t deadline = plc_now_ms() + (uint64_t)timeoutMs;
+
+    size_t have = 0;
+
+    for (;;) {
+        size_t n = 0;
+        int rc = plc_transport_receive(client, buf + have, cap - have, &n);
+
+        if (rc == 0 && n > 0) {
+            have += n;
+
+            /* Discard anything before the first STX (late reply to an earlier
+             * command, line noise after a reconnect, ...). */
+            size_t stx = 0;
+            while (stx < have && buf[stx] != FATEK_ASCII_STX) stx++;
+            if (stx > 0) {
+                memmove(buf, buf + stx, have - stx);
+                have -= stx;
+            }
+
+            /* A complete frame is STX ... ETX. ETX cannot appear inside the
+             * body: the data field is printable ASCII and LRC is two hex
+             * digits, so the first ETX after the STX is the terminator. */
+            for (size_t i = 1; i < have; i++) {
+                if (buf[i] == FATEK_ASCII_ETX) {
+                    *outLen = i + 1;
+                    return 0;
+                }
+            }
+
+            if (have == cap) {
+                plc_set_error(client, -1,
+                              "ASCII: response too long (no ETX within buffer)");
+                return -1;
+            }
+            continue;
+        }
+
+        if (rc != 0 && rc != TCP_RECV_TIMEOUT) {
+            plc_set_error(client, -1, "ASCII: receive failed");
+            return -1;
+        }
+
+        if (plc_now_ms() >= deadline) {
+            plc_set_error(client, -1,
+                          "ASCII: no response from PLC "
+                          "(check RUN mode, station ID, baud rate, cable)");
+            return -1;
+        }
+        /* Either a driver-level read timeout (rc == 0, n == 0) or a socket
+         * timeout: both mean "nothing yet", so keep waiting. */
+    }
+}
+
 /* Build a query, send it, read the reply and validate the error character.
  * On success *outData is a heap buffer the caller must free. */
 static int ascii_send_and_receive_nolock(PlcClient* client,
@@ -108,6 +175,10 @@ static int ascii_send_and_receive_nolock(PlcClient* client,
         return -1;
     }
     ascii_trace("TX", frame, frameLen);
+
+    /* Drop leftovers from an earlier command before sending this one. */
+    plc_transport_flush(client);
+
     if (plc_transport_send(client, frame, frameLen) != (int)frameLen) {
         free(frame);
         plc_set_error(client, -1, "ASCII: send failed");
@@ -117,18 +188,11 @@ static int ascii_send_and_receive_nolock(PlcClient* client,
 
     uint8_t response[2048];
     size_t received = 0;
-    if (plc_transport_receive(client, response, sizeof(response),
-                              &received) != 0) {
-        plc_set_error(client, -1, "ASCII: receive failed");
+    if (ascii_receive_frame(client, response, sizeof(response),
+                            &received) != 0) {
         return -1;
     }
     ascii_trace("RX", response, received);
-    if (received == 0) {
-        plc_set_error(client, -1,
-                      "ASCII: no response from PLC "
-                      "(check RUN mode, station ID, baud rate, cable)");
-        return -1;
-    }
 
     uint8_t respStation = 0;
     char    respCmd[3] = {0};
@@ -643,8 +707,14 @@ int plc_proto_control_discrete(PlcClient* client, uint8_t deviceType,
             return -1;
     }
 
+    /* The running code is a DECIMAL digit written as a single ASCII character,
+     * not a two-digit hex value: the manual's cmd 42 example for "DISABLE X16"
+     * is 0 1 4 2 1 X 0 0 1 6, i.e. the byte 0x31 ('1') - not 0x30 0x31 ("01").
+     * Encoding it with %02X produced a 7-character data field and the PLC
+     * rejected the frame as an illegal format. */
     char dataStr[24];
-    snprintf(dataStr, sizeof(dataStr), "%02X%s%04d", action, prefix, address);
+    snprintf(dataStr, sizeof(dataStr), "%u%s%04u",
+             (unsigned)action, prefix, (unsigned)address);
 
     char* respData = NULL;
     size_t respDataLen = 0;
@@ -706,6 +776,8 @@ int plc_proto_loopback(PlcClient* client, const uint8_t* testData,
     }
     free(dataStr);
 
+    plc_transport_flush(client);
+
     if (plc_transport_send(client, frame, frameLen) != (int)frameLen) {
         free(frame);
         plc_set_error(client, -1, "ASCII: loopback send failed");
@@ -715,15 +787,8 @@ int plc_proto_loopback(PlcClient* client, const uint8_t* testData,
 
     uint8_t recvBuffer[1024];
     size_t received = 0;
-    if (plc_transport_receive(client, recvBuffer, sizeof(recvBuffer),
-                              &received) != 0) {
-        plc_set_error(client, -1, "ASCII: loopback receive failed");
-        return -1;
-    }
-    if (received == 0) {
-        plc_set_error(client, -1,
-                      "ASCII: no response from PLC "
-                      "(check RUN mode, station ID, baud rate, cable)");
+    if (ascii_receive_frame(client, recvBuffer, sizeof(recvBuffer),
+                            &received) != 0) {
         return -1;
     }
     if (fatek_ascii_verify_frame(recvBuffer, received) != 1) {

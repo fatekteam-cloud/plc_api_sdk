@@ -61,6 +61,73 @@ static int require_device_type_bytes(PlcClient* client, uint32_t deviceType,
  * Query / response plumbing
  * ========================================================================== */
 
+/* Read exactly one response frame.
+ *
+ * The frame layout is
+ *     52 10 <lenHi> <lenLo> <payload: len bytes> <crcLo> <crcHi> 55 AA
+ * so the total size is known after four bytes. Reading those four bytes first
+ * and then exactly the remainder is the only way to be correct on a byte-stream
+ * transport: a single read() may return half a frame (TCP segmentation) or
+ * several frames' worth of bytes.
+ *
+ * Any garbage before the 52 10 header - typically a late reply to a previous
+ * command that timed out - is skipped one byte at a time so the stream
+ * resynchronises instead of failing. */
+static int receive_frame(PlcClient* client, size_t capacity,
+                         uint8_t** outFrame, size_t* outLen) {
+    uint8_t header[4];
+    if (plc_read_exact(client, header, sizeof(header), NULL) != 0) {
+        plc_set_error(client, -1,
+                      "Binary: no response from PLC (timeout or link down)");
+        return -1;
+    }
+
+    /* Resync onto 52 10. Bounded by the frame size so a permanently corrupt
+     * stream cannot spin forever. */
+    size_t skipped = 0;
+    while (!(header[0] == FATEK_RESPONSE_HEADER &&
+             header[1] == FATEK_PROTOCOL_ID)) {
+        if (++skipped > capacity) {
+            plc_set_error(client, -1,
+                          "Binary: response header not found (garbage on link)");
+            return -1;
+        }
+        memmove(header, header + 1, 3);
+        if (plc_read_exact(client, header + 3, 1, NULL) != 0) {
+            plc_set_error(client, -1, "Binary: truncated response header");
+            return -1;
+        }
+    }
+
+    uint16_t payloadLen = (uint16_t)((header[2] << 8) | header[3]);
+    /* 4 header bytes + payload + 2 CRC + 2 terminator */
+    size_t total = 4u + (size_t)payloadLen + 4u;
+
+    if (total > capacity) {
+        plc_set_error(client, -1, "Binary: response exceeds expected size");
+        return -1;
+    }
+
+    uint8_t* frame = (uint8_t*)malloc(total);
+    if (!frame) {
+        plc_set_error(client, -1, "Binary: out of memory");
+        return -1;
+    }
+    memcpy(frame, header, sizeof(header));
+
+    size_t got = 0;
+    if (plc_read_exact(client, frame + 4, total - 4, &got) != 0) {
+        free(frame);
+        plc_set_error(client, -1,
+                      "Binary: incomplete response (timed out mid-frame)");
+        return -1;
+    }
+
+    *outFrame = frame;
+    *outLen   = total;
+    return 0;
+}
+
 /* Build a query frame, send it and read the reply. On success *outData owns a
  * heap buffer the caller must free; *outDataLen is its length. A non-zero PLC
  * error code is turned into a client error and reported as failure. */
@@ -72,22 +139,24 @@ static int exchange(PlcClient* client, uint8_t command,
     int frameLen = fatek_build_query(client->params.stationId, command,
                                      payload, payloadLen, &frame);
     if (frameLen < 0) {
+        plc_set_error(client, -1, "Binary: failed to build query");
         return -1;
     }
+
+    /* Drop anything left over from an earlier command before asking for more,
+     * so its late reply cannot be parsed as this command's answer. */
+    plc_transport_flush(client);
+
     if (plc_transport_send(client, frame, (size_t)frameLen) != frameLen) {
         free(frame);
+        plc_set_error(client, -1, "Binary: send failed");
         return -1;
     }
     free(frame);
 
-    uint8_t* response = (uint8_t*)malloc(responseCapacity);
-    if (!response) {
-        return -1;
-    }
-    size_t received = 0;
-    if (plc_transport_receive(client, response, responseCapacity,
-                              &received) != 0) {
-        free(response);
+    uint8_t* response = NULL;
+    size_t   received = 0;
+    if (receive_frame(client, responseCapacity, &response, &received) != 0) {
         return -1;
     }
 
@@ -98,6 +167,8 @@ static int exchange(PlcClient* client, uint8_t command,
                                   &error, &data, &dataLen);
     free(response);
     if (rc != 0) {
+        plc_set_error(client, -1,
+                      "Binary: malformed response (CRC or framing error)");
         return -1;
     }
     if (error != ERR_NO_ERROR) {
@@ -191,8 +262,19 @@ int plc_proto_write_register(PlcClient* client, uint32_t deviceType,
 /* ============================================================================
  * 32-bit register access
  *
- * The PLC stores a 32-bit value as two consecutive 16-bit words, low word
- * first on the wire.
+ * A 32-bit element (DR/DD/DF, DWM/DWX/DWY ...) occupies two consecutive 16-bit
+ * words. Verified on a real M PLC against Binary_Protocol.pdf cmd 46/47:
+ *
+ *   - NUM counts ELEMENTS of the named type, not 16-bit words. One DR element
+ *     is already 32 bits, so a single-element access must send NUM = 0x01.
+ *     Sending NUM = 0x02 makes the PLC consume 8 data bytes and swallow the
+ *     trailing CRC / 0x55 0xAA into the following registers.
+ *   - The PLC always puts the HIGHER-ADDRESS word on the wire first, in both
+ *     directions: the first data word of a write lands in R(n+1), and the
+ *     first data word of a read reply comes from R(n+1).
+ *     Hence DR<name> = { R(n) = low word, R(n+1) = high word } and the wire
+ *     order is [high, low] - the same big-endian order the ASCII protocol
+ *     uses for its 8 hex digits.
  * ========================================================================== */
 
 int plc_proto_read_register_32(PlcClient* client, uint32_t deviceType,
@@ -202,7 +284,7 @@ int plc_proto_read_register_32(PlcClient* client, uint32_t deviceType,
     if (typeLen < 0) return -1;
 
     uint8_t payload[8];
-    payload[0] = 0x02;                       /* two words */
+    payload[0] = 0x01;                       /* one 32-bit element */
     memcpy(payload + 1, typeBytes, (size_t)typeLen);
     payload[1 + typeLen]     = (address >> 8) & 0xFF;
     payload[1 + typeLen + 1] = address & 0xFF;
@@ -214,8 +296,9 @@ int plc_proto_read_register_32(PlcClient* client, uint32_t deviceType,
         return -1;
     }
     if (dataLen >= 4) {
-        uint16_t lowWord  = (uint16_t)((data[0] << 8) | data[1]);
-        uint16_t highWord = (uint16_t)((data[2] << 8) | data[3]);
+        /* Reply is high word first: data[0..1] = high, data[2..3] = low. */
+        uint16_t highWord = (uint16_t)((data[0] << 8) | data[1]);
+        uint16_t lowWord  = (uint16_t)((data[2] << 8) | data[3]);
         *value = ((uint32_t)highWord << 16) | lowWord;
     }
     if (data) free(data);
@@ -232,14 +315,15 @@ int plc_proto_write_register_32(PlcClient* client, uint32_t deviceType,
     uint16_t highWord = (uint16_t)((value >> 16) & 0xFFFF);
 
     uint8_t payload[14];
-    payload[0] = 0x02;
+    payload[0] = 0x01;                       /* one 32-bit element */
     memcpy(payload + 1, typeBytes, (size_t)typeLen);
     payload[1 + typeLen]     = (address >> 8) & 0xFF;
     payload[1 + typeLen + 1] = address & 0xFF;
-    payload[1 + typeLen + 2] = (lowWord >> 8) & 0xFF;
-    payload[1 + typeLen + 3] = lowWord & 0xFF;
-    payload[1 + typeLen + 4] = (highWord >> 8) & 0xFF;
-    payload[1 + typeLen + 5] = highWord & 0xFF;
+    /* HIGH word goes on the wire first. */
+    payload[1 + typeLen + 2] = (highWord >> 8) & 0xFF;
+    payload[1 + typeLen + 3] = highWord & 0xFF;
+    payload[1 + typeLen + 4] = (lowWord >> 8) & 0xFF;
+    payload[1 + typeLen + 5] = lowWord & 0xFF;
 
     return exchange_discard(client, CMD_WRITE_REGISTER, payload,
                             (size_t)(1 + typeLen + 2 + 4));
@@ -300,8 +384,8 @@ int plc_proto_write_registers(PlcClient* client, uint32_t deviceType,
     return rc;
 }
 
-/* A batch of 32-bit values is requested as count*2 words in one frame; the
- * PLC returns the words interleaved low-then-high per element. */
+/* A batch of 32-bit values is requested as `count` ELEMENTS in one frame; the
+ * PLC replies with 4 bytes per element, high word first within each element. */
 int plc_proto_read_registers_32(PlcClient* client, uint32_t deviceType,
                                 uint16_t startAddress, uint16_t count,
                                 uint32_t* values) {
@@ -310,7 +394,7 @@ int plc_proto_read_registers_32(PlcClient* client, uint32_t deviceType,
     if (typeLen < 0) return -1;
 
     uint8_t payload[8];
-    payload[0] = (uint8_t)(count * 2);
+    payload[0] = (uint8_t)count;              /* element count, not words */
     memcpy(payload + 1, typeBytes, (size_t)typeLen);
     payload[1 + typeLen]     = (startAddress >> 8) & 0xFF;
     payload[1 + typeLen + 1] = startAddress & 0xFF;
@@ -322,8 +406,8 @@ int plc_proto_read_registers_32(PlcClient* client, uint32_t deviceType,
         return -1;
     }
     for (uint16_t i = 0; i < count && (i * 4 + 3) < (int)dataLen; i++) {
-        uint16_t lowReg  = (uint16_t)((data[i * 4]     << 8) | data[i * 4 + 1]);
-        uint16_t highReg = (uint16_t)((data[i * 4 + 2] << 8) | data[i * 4 + 3]);
+        uint16_t highReg = (uint16_t)((data[i * 4]     << 8) | data[i * 4 + 1]);
+        uint16_t lowReg  = (uint16_t)((data[i * 4 + 2] << 8) | data[i * 4 + 3]);
         values[i] = ((uint32_t)highReg << 16) | lowReg;
     }
     if (data) free(data);
@@ -341,17 +425,18 @@ int plc_proto_write_registers_32(PlcClient* client, uint32_t deviceType,
     uint8_t* payload = (uint8_t*)malloc(payloadLen);
     if (!payload) return -1;
 
-    payload[0] = (uint8_t)(count * 2);
+    payload[0] = (uint8_t)count;              /* element count, not words */
     memcpy(payload + 1, typeBytes, (size_t)typeLen);
     payload[1 + typeLen]     = (startAddress >> 8) & 0xFF;
     payload[1 + typeLen + 1] = startAddress & 0xFF;
     for (uint16_t i = 0; i < count; i++) {
         uint16_t lowReg  = (uint16_t)(values[i] & 0xFFFF);
         uint16_t highReg = (uint16_t)((values[i] >> 16) & 0xFFFF);
-        payload[1 + typeLen + 2 + i * 4]     = (lowReg >> 8) & 0xFF;
-        payload[1 + typeLen + 2 + i * 4 + 1] = lowReg & 0xFF;
-        payload[1 + typeLen + 2 + i * 4 + 2] = (highReg >> 8) & 0xFF;
-        payload[1 + typeLen + 2 + i * 4 + 3] = highReg & 0xFF;
+        /* HIGH word first, matching the single-element write. */
+        payload[1 + typeLen + 2 + i * 4]     = (highReg >> 8) & 0xFF;
+        payload[1 + typeLen + 2 + i * 4 + 1] = highReg & 0xFF;
+        payload[1 + typeLen + 2 + i * 4 + 2] = (lowReg >> 8) & 0xFF;
+        payload[1 + typeLen + 2 + i * 4 + 3] = lowReg & 0xFF;
     }
 
     int rc = exchange_discard(client, CMD_WRITE_REGISTER, payload, payloadLen);
@@ -476,42 +561,48 @@ int plc_proto_loopback(PlcClient* client, const uint8_t* testData,
     uint8_t* frame = NULL;
     int frameLen = fatek_build_query(client->params.stationId, CMD_LOOPBACK,
                                      testData, dataLen, &frame);
-    if (frameLen < 0) return -1;
+    if (frameLen < 0) {
+        plc_set_error(client, -1, "Binary: failed to build loopback query");
+        return -1;
+    }
+    plc_transport_flush(client);
     if (plc_transport_send(client, frame, (size_t)frameLen) != frameLen) {
         free(frame);
+        plc_set_error(client, -1, "Binary: send failed");
         return -1;
     }
     free(frame);
 
-    uint8_t recvBuffer[512];
+    uint8_t* recvBuffer = NULL;
     size_t received = 0;
-    if (plc_transport_receive(client, recvBuffer, sizeof(recvBuffer),
-                              &received) != 0) {
+    if (receive_frame(client, 1024, &recvBuffer, &received) != 0) {
         return -1;
     }
-    if (received < 6) {
-        return -1;
-    }
-    if (recvBuffer[0] != FATEK_RESPONSE_HEADER ||
-        recvBuffer[1] != FATEK_PROTOCOL_ID) {
-        return -1;
-    }
+
+    /* 4E is the only command whose payload has no error byte:
+     *   payload = station(1) + command(1) + echoed data
+     * so the echoed data starts at offset 4 + 2 and its length is len - 2. */
     uint16_t respPayloadLen = (uint16_t)((recvBuffer[2] << 8) | recvBuffer[3]);
-    size_t dataOffset = 6;
-    if (received <= dataOffset || respPayloadLen < 2) {
+    if (respPayloadLen < 2) {
+        free(recvBuffer);
+        plc_set_error(client, -1, "Binary: malformed loopback response");
         return -1;
     }
-    size_t expectedDataLen = respPayloadLen - 2;
-    size_t copyLen = (expectedDataLen < dataLen) ? expectedDataLen : dataLen;
-    if (dataOffset + copyLen > received) {
-        return -1;
-    }
-    memcpy(response, recvBuffer + dataOffset, copyLen);
+
+    size_t echoedLen = (size_t)(respPayloadLen - 2);
+    size_t copyLen = (echoedLen < dataLen) ? echoedLen : dataLen;
+    memcpy(response, recvBuffer + 6, copyLen);
     *responseLen = copyLen;
-    if (copyLen == dataLen && memcmp(testData, response, copyLen) == 0) {
-        return 0;
+
+    int match = (copyLen == dataLen &&
+                 memcmp(testData, response, copyLen) == 0);
+    free(recvBuffer);
+
+    if (!match) {
+        plc_set_error(client, -1, "Binary: loopback data mismatch");
+        return -1;
     }
-    return -1;
+    return 0;
 }
 
 /* ============================================================================
@@ -567,9 +658,10 @@ int plc_proto_random_read(PlcClient* client, const RandomReadItem* items,
                 results[i].value = (uint32_t)((data[dataPos] << 8) |
                                               data[dataPos + 1]);
             } else if (dataSize == 4) {
-                uint16_t lowWord  = (uint16_t)((data[dataPos]     << 8) |
+                /* 32-bit element: high word first on the wire. */
+                uint16_t highWord = (uint16_t)((data[dataPos]     << 8) |
                                                data[dataPos + 1]);
-                uint16_t highWord = (uint16_t)((data[dataPos + 2] << 8) |
+                uint16_t lowWord  = (uint16_t)((data[dataPos + 2] << 8) |
                                                data[dataPos + 3]);
                 results[i].value = ((uint32_t)highWord << 16) | lowWord;
             }
@@ -622,10 +714,11 @@ int plc_proto_random_write(PlcClient* client, const RandomWriteItem* items,
         } else if (dataSize == 4) {
             uint16_t lowWord  = (uint16_t)(items[i].value & 0xFFFF);
             uint16_t highWord = (uint16_t)((items[i].value >> 16) & 0xFFFF);
-            payload[pos++] = (lowWord >> 8) & 0xFF;
-            payload[pos++] = lowWord & 0xFF;
+            /* HIGH word first, matching cmd 46/47. */
             payload[pos++] = (highWord >> 8) & 0xFF;
             payload[pos++] = highWord & 0xFF;
+            payload[pos++] = (lowWord >> 8) & 0xFF;
+            payload[pos++] = lowWord & 0xFF;
         }
     }
 

@@ -71,10 +71,47 @@ int plc_device_data_size(uint32_t deviceType, uint8_t isBit);
  * storage that outlives the call; it is copied into client->errorString. */
 void plc_set_error(PlcClient* client, int code, const char* message);
 
+/* Clear lastError/errorString so a stale message from an earlier failed call
+ * cannot be observed after a later successful one. Called at the top of every
+ * public API entry point, before any early return. */
+void plc_clear_error(PlcClient* client);
+
+/* True when the link is usable. Implemented in plc_client.c because it has to
+ * consult both transports. Must be called with client->mutex held. */
+int plc_client_is_connected(PlcClient* client);
+
+/* Standard preamble for a public API that talks to the PLC: assumes the lock is
+ * held, verifies the connection and records a clear error if it is down.
+ * Returns 0 when the caller may proceed, -1 when it must leave the lock and
+ * fail. Exists so the 22 not-connected early exits share one error message
+ * instead of silently returning -1 with a stale lastError. */
+int plc_require_connected(PlcClient* client);
+
 /* Raw transport write/read on whichever link is currently open. */
 int plc_transport_send(PlcClient* client, const uint8_t* data, size_t len);
 int plc_transport_receive(PlcClient* client, uint8_t* buffer, size_t bufferSize,
                           size_t* received);
+
+/* Discard anything already waiting in the receive buffer. Called immediately
+ * before sending a new query so a late reply to a previous (timed-out) command
+ * is not mistaken for the answer to this one. */
+void plc_transport_flush(PlcClient* client);
+
+/* Monotonic millisecond counter for receive deadlines. Never goes backwards,
+ * which wall-clock time can do (DST, NTP step) and would otherwise stall a
+ * receive loop forever. */
+uint64_t plc_now_ms(void);
+
+/* Accumulate exactly `need` bytes, looping over however many partial reads the
+ * transport hands back. Returns 0 when the buffer is full, -1 on timeout or a
+ * hard error. *got (optional) receives the byte count actually collected so the
+ * caller can include a partial frame in its error message.
+ *
+ * A transport read is NOT guaranteed to deliver a whole frame: TCP is a byte
+ * stream, and a USB CDC serial driver hands data over in whatever chunks the
+ * device sends. Treating one read as one frame is what made long replies fail
+ * intermittently. */
+int plc_read_exact(PlcClient* client, uint8_t* buf, size_t need, size_t* got);
 
 /* ============================================================================
  * Protocol primitives

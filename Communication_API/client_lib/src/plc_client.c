@@ -25,6 +25,8 @@
 
 #ifdef _WIN32
 #include <windows.h>
+#else
+#include <time.h>
 #endif
 
 /* ============================================================================
@@ -52,6 +54,7 @@ int plc_device_data_size(uint32_t deviceType, uint8_t isBit) {
 }
 
 void plc_set_error(PlcClient* client, int code, const char* message) {
+    if (!client) return;          /* a NULL client has nowhere to store it */
     client->lastError = code;
     /* strncpy, not snprintf: the destination is a fixed 256-byte field, so
      * truncation is the only failure mode and must still leave a terminated
@@ -60,11 +63,91 @@ void plc_set_error(PlcClient* client, int code, const char* message) {
     client->errorString[sizeof(client->errorString) - 1] = '\0';
 }
 
+void plc_clear_error(PlcClient* client) {
+    if (!client) return;
+    client->lastError = 0;
+    client->errorString[0] = '\0';
+}
+
+int plc_require_connected(PlcClient* client) {
+    /* Called with client->mutex held. Deliberately inlines the connection test
+     * instead of calling plc_client_is_connected(), which locks again. */
+    int up;
+    if (client->isSerial) {
+        up = client->isConnected && serial_is_open(&client->serial);
+    } else {
+        up = client->isConnected && tcp_is_connected(&client->conn);
+    }
+    if (up) return 0;
+
+    plc_set_error(client, -1, "Not connected to PLC");
+    return -1;
+}
+
 int plc_transport_send(PlcClient* client, const uint8_t* data, size_t len) {
     if (client->isSerial) {
         return serial_send(&client->serial, data, len);
     }
     return tcp_send(&client->conn, data, len);
+}
+
+void plc_transport_flush(PlcClient* client) {
+    if (client->isSerial) {
+        serial_flush(&client->serial);
+    } else {
+        tcp_flush(&client->conn);
+    }
+}
+
+uint64_t plc_now_ms(void) {
+#ifdef _WIN32
+    return (uint64_t)GetTickCount64();
+#else
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (uint64_t)ts.tv_sec * 1000u + (uint64_t)(ts.tv_nsec / 1000000);
+#endif
+}
+
+int plc_read_exact(PlcClient* client, uint8_t* buf, size_t need, size_t* got) {
+    if (got) *got = 0;
+    if (need == 0) return 0;
+
+    int timeoutMs = client->params.timeoutMs;
+    if (timeoutMs <= 0) timeoutMs = 3000;      /* same default the connect APIs use */
+
+    uint64_t deadline = plc_now_ms() + (uint64_t)timeoutMs;
+    size_t have = 0;
+
+    while (have < need) {
+        size_t n = 0;
+        int rc = plc_transport_receive(client, buf + have, need - have, &n);
+
+        if (rc == 0) {
+            if (n > 0) {
+                have += n;
+                continue;
+            }
+            /* A zero-byte success means the driver's own read timeout expired
+             * before anything arrived (Windows ReadFile reports timeouts this
+             * way). Keep waiting until our deadline; the underlying read blocks
+             * for at most its configured timeout, so this cannot busy-spin. */
+            if (plc_now_ms() >= deadline) break;
+            continue;
+        }
+
+        /* TCP_RECV_TIMEOUT means "not yet" - keep waiting until the deadline,
+         * because a slow PLC may deliver the rest of the frame shortly. Any
+         * other code is fatal (peer closed, socket error). */
+        if (rc != TCP_RECV_TIMEOUT) {
+            if (got) *got = have;
+            return -1;
+        }
+        if (plc_now_ms() >= deadline) break;
+    }
+
+    if (got) *got = have;
+    return (have == need) ? 0 : -1;
 }
 
 int plc_transport_receive(PlcClient* client, uint8_t* buffer, size_t bufferSize,
@@ -128,7 +211,11 @@ void plc_client_destroy(PlcClient* client) {
  * ========================================================================== */
 
 int plc_client_connect(PlcClient* client, const ConnectionParams* params) {
-    if (!client || !params) return -1;
+    plc_clear_error(client);
+    if (!client || !params) {
+        plc_set_error(client, -1, "Invalid argument: params is NULL");
+        return -1;
+    }
 
     EnterCriticalSection(&client->mutex);
 
@@ -165,7 +252,11 @@ int plc_client_connect(PlcClient* client, const ConnectionParams* params) {
 }
 
 int plc_client_connect_ex(PlcClient* client, const ExtendedConnectionParams* params) {
-    if (!client || !params) return -1;
+    plc_clear_error(client);
+    if (!client || !params) {
+        plc_set_error(client, -1, "Invalid argument: params is NULL");
+        return -1;
+    }
 
     EnterCriticalSection(&client->mutex);
 
@@ -223,7 +314,11 @@ int plc_client_connect_serial(PlcClient* client,
                               const char* portName,
                               int baudRate, int dataBits, int stopBits,
                               char parity, uint8_t stationId, int timeoutMs) {
-    if (!client || !portName) return -1;
+    plc_clear_error(client);
+    if (!client || !portName) {
+        plc_set_error(client, -1, "Invalid argument: client or portName is NULL");
+        return -1;
+    }
 
     ExtendedConnectionParams params;
     memset(&params, 0, sizeof(params));
@@ -243,7 +338,11 @@ int plc_client_connect_serial(PlcClient* client,
 int plc_client_connect_ethernet(PlcClient* client,
                                 const char* ipAddress, int port,
                                 uint8_t stationId, int timeoutMs) {
-    if (!client || !ipAddress) return -1;
+    plc_clear_error(client);
+    if (!client || !ipAddress) {
+        plc_set_error(client, -1, "Invalid argument: client or ipAddress is NULL");
+        return -1;
+    }
 
     ExtendedConnectionParams params;
     memset(&params, 0, sizeof(params));
@@ -301,16 +400,23 @@ int plc_client_is_connected(PlcClient* client) {
 
 int plc_client_read_register_ex(PlcClient* client, uint32_t deviceType,
                                 uint16_t address, uint16_t* value) {
-    if (!client || !value) return -1;
+    plc_clear_error(client);
+    if (!client || !value) {
+        plc_set_error(client, -1, "Invalid argument: client or value is NULL");
+        return -1;
+    }
     if (plc_device_data_size(deviceType, 0) == 4) {
         plc_set_error(client, -1,
                       "32-bit device type requires read_register_32");
         return -1;
     }
-    if (validate_alignment(client, deviceType, address) != 0) return -1;
+    if (validate_alignment(client, deviceType, address) != 0) {
+        plc_set_error(client, -1, "Invalid argument: address is NULL");
+        return -1;
+    }
 
     EnterCriticalSection(&client->mutex);
-    if (!plc_client_is_connected(client)) {
+    if (plc_require_connected(client) != 0) {
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
@@ -321,16 +427,23 @@ int plc_client_read_register_ex(PlcClient* client, uint32_t deviceType,
 
 int plc_client_write_register_ex(PlcClient* client, uint32_t deviceType,
                                  uint16_t address, uint16_t value) {
-    if (!client) return -1;
+    plc_clear_error(client);
+    if (!client) {
+        plc_set_error(NULL, -1, "Invalid argument: client is NULL");
+        return -1;
+    }
     if (plc_device_data_size(deviceType, 0) == 4) {
         plc_set_error(client, -1,
                       "32-bit device type requires write_register_32");
         return -1;
     }
-    if (validate_alignment(client, deviceType, address) != 0) return -1;
+    if (validate_alignment(client, deviceType, address) != 0) {
+        plc_set_error(client, -1, "Invalid argument: address is NULL");
+        return -1;
+    }
 
     EnterCriticalSection(&client->mutex);
-    if (!plc_client_is_connected(client)) {
+    if (plc_require_connected(client) != 0) {
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
@@ -341,11 +454,18 @@ int plc_client_write_register_ex(PlcClient* client, uint32_t deviceType,
 
 int plc_client_read_register_32(PlcClient* client, uint32_t deviceType,
                                 uint16_t address, uint32_t* value) {
-    if (!client || !value) return -1;
-    if (validate_alignment(client, deviceType, address) != 0) return -1;
+    plc_clear_error(client);
+    if (!client || !value) {
+        plc_set_error(client, -1, "Invalid argument: client or value is NULL");
+        return -1;
+    }
+    if (validate_alignment(client, deviceType, address) != 0) {
+        plc_set_error(client, -1, "Invalid argument: address is NULL");
+        return -1;
+    }
 
     EnterCriticalSection(&client->mutex);
-    if (!plc_client_is_connected(client)) {
+    if (plc_require_connected(client) != 0) {
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
@@ -356,11 +476,18 @@ int plc_client_read_register_32(PlcClient* client, uint32_t deviceType,
 
 int plc_client_write_register_32(PlcClient* client, uint32_t deviceType,
                                  uint16_t address, uint32_t value) {
-    if (!client) return -1;
-    if (validate_alignment(client, deviceType, address) != 0) return -1;
+    plc_clear_error(client);
+    if (!client) {
+        plc_set_error(NULL, -1, "Invalid argument: client is NULL");
+        return -1;
+    }
+    if (validate_alignment(client, deviceType, address) != 0) {
+        plc_set_error(client, -1, "Invalid argument: address is NULL");
+        return -1;
+    }
 
     EnterCriticalSection(&client->mutex);
-    if (!plc_client_is_connected(client)) {
+    if (plc_require_connected(client) != 0) {
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
@@ -372,11 +499,18 @@ int plc_client_write_register_32(PlcClient* client, uint32_t deviceType,
 int plc_client_read_registers_ex(PlcClient* client, uint32_t deviceType,
                                  uint16_t startAddress, uint16_t count,
                                  uint16_t* values) {
-    if (!client || !values || count == 0 || count > 64) return -1;
-    if (validate_alignment(client, deviceType, startAddress) != 0) return -1;
+    plc_clear_error(client);
+    if (!client || !values || count == 0 || count > 64) {
+        plc_set_error(client, -1, "Invalid count (1..64)");
+        return -1;
+    }
+    if (validate_alignment(client, deviceType, startAddress) != 0) {
+        plc_set_error(client, -1, "Invalid argument");
+        return -1;
+    }
 
     EnterCriticalSection(&client->mutex);
-    if (!plc_client_is_connected(client)) {
+    if (plc_require_connected(client) != 0) {
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
@@ -389,11 +523,18 @@ int plc_client_read_registers_ex(PlcClient* client, uint32_t deviceType,
 int plc_client_write_registers_ex(PlcClient* client, uint32_t deviceType,
                                   uint16_t startAddress, uint16_t count,
                                   const uint16_t* values) {
-    if (!client || !values || count == 0 || count > 64) return -1;
-    if (validate_alignment(client, deviceType, startAddress) != 0) return -1;
+    plc_clear_error(client);
+    if (!client || !values || count == 0 || count > 64) {
+        plc_set_error(client, -1, "Invalid count (1..64)");
+        return -1;
+    }
+    if (validate_alignment(client, deviceType, startAddress) != 0) {
+        plc_set_error(client, -1, "Invalid argument");
+        return -1;
+    }
 
     EnterCriticalSection(&client->mutex);
-    if (!plc_client_is_connected(client)) {
+    if (plc_require_connected(client) != 0) {
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
@@ -406,11 +547,18 @@ int plc_client_write_registers_ex(PlcClient* client, uint32_t deviceType,
 int plc_client_read_registers_32(PlcClient* client, uint32_t deviceType,
                                  uint16_t startAddress, uint16_t count,
                                  uint32_t* values) {
-    if (!client || !values || count == 0 || count > 32) return -1;
-    if (validate_alignment(client, deviceType, startAddress) != 0) return -1;
+    plc_clear_error(client);
+    if (!client || !values || count == 0 || count > 32) {
+        plc_set_error(client, -1, "Invalid count (1..32)");
+        return -1;
+    }
+    if (validate_alignment(client, deviceType, startAddress) != 0) {
+        plc_set_error(client, -1, "Invalid argument");
+        return -1;
+    }
 
     EnterCriticalSection(&client->mutex);
-    if (!plc_client_is_connected(client)) {
+    if (plc_require_connected(client) != 0) {
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
@@ -423,11 +571,18 @@ int plc_client_read_registers_32(PlcClient* client, uint32_t deviceType,
 int plc_client_write_registers_32(PlcClient* client, uint32_t deviceType,
                                   uint16_t startAddress, uint16_t count,
                                   const uint32_t* values) {
-    if (!client || !values || count == 0 || count > 32) return -1;
-    if (validate_alignment(client, deviceType, startAddress) != 0) return -1;
+    plc_clear_error(client);
+    if (!client || !values || count == 0 || count > 32) {
+        plc_set_error(client, -1, "Invalid count (1..32)");
+        return -1;
+    }
+    if (validate_alignment(client, deviceType, startAddress) != 0) {
+        plc_set_error(client, -1, "Invalid argument");
+        return -1;
+    }
 
     EnterCriticalSection(&client->mutex);
-    if (!plc_client_is_connected(client)) {
+    if (plc_require_connected(client) != 0) {
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
@@ -466,10 +621,14 @@ int plc_client_write_registers(PlcClient* client, uint16_t startAddress,
 int plc_client_read_discrete_batch(PlcClient* client, uint8_t deviceType,
                                    uint16_t startAddress, uint16_t count,
                                    uint8_t* values) {
-    if (!client || !values || count == 0 || count > 256) return -1;
+    plc_clear_error(client);
+    if (!client || !values || count == 0 || count > 256) {
+        plc_set_error(client, -1, "Invalid count (1..256)");
+        return -1;
+    }
 
     EnterCriticalSection(&client->mutex);
-    if (!plc_client_is_connected(client)) {
+    if (plc_require_connected(client) != 0) {
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
@@ -482,10 +641,14 @@ int plc_client_read_discrete_batch(PlcClient* client, uint8_t deviceType,
 int plc_client_write_discrete_batch(PlcClient* client, uint8_t deviceType,
                                     uint16_t startAddress, uint16_t count,
                                     const uint8_t* values) {
-    if (!client || !values || count == 0 || count > 256) return -1;
+    plc_clear_error(client);
+    if (!client || !values || count == 0 || count > 256) {
+        plc_set_error(client, -1, "Invalid count (1..256)");
+        return -1;
+    }
 
     EnterCriticalSection(&client->mutex);
-    if (!plc_client_is_connected(client)) {
+    if (plc_require_connected(client) != 0) {
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
@@ -497,11 +660,13 @@ int plc_client_write_discrete_batch(PlcClient* client, uint8_t deviceType,
 
 int plc_client_read_discrete_single(PlcClient* client, uint8_t deviceType,
                                     uint16_t address, uint8_t* value) {
+    plc_clear_error(client);
     return plc_client_read_discrete_batch(client, deviceType, address, 1, value);
 }
 
 int plc_client_write_discrete_single(PlcClient* client, uint8_t deviceType,
                                      uint16_t address, uint8_t value) {
+    plc_clear_error(client);
     return plc_client_write_discrete_batch(client, deviceType, address, 1, &value);
 }
 
@@ -511,10 +676,14 @@ int plc_client_write_discrete_single(PlcClient* client, uint8_t deviceType,
 
 int plc_client_random_read(PlcClient* client, const RandomReadItem* items,
                            uint16_t count, RandomReadResult* results) {
-    if (!client || !items || !results || count == 0 || count > 64) return -1;
+    plc_clear_error(client);
+    if (!client || !items || !results || count == 0 || count > 64) {
+        plc_set_error(client, -1, "Invalid count (1..64)");
+        return -1;
+    }
 
     EnterCriticalSection(&client->mutex);
-    if (!plc_client_is_connected(client)) {
+    if (plc_require_connected(client) != 0) {
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
@@ -525,10 +694,14 @@ int plc_client_random_read(PlcClient* client, const RandomReadItem* items,
 
 int plc_client_random_write(PlcClient* client, const RandomWriteItem* items,
                             uint16_t count) {
-    if (!client || !items || count == 0 || count > 32) return -1;
+    plc_clear_error(client);
+    if (!client || !items || count == 0 || count > 32) {
+        plc_set_error(client, -1, "Invalid count (1..32)");
+        return -1;
+    }
 
     EnterCriticalSection(&client->mutex);
-    if (!plc_client_is_connected(client)) {
+    if (plc_require_connected(client) != 0) {
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
@@ -542,10 +715,14 @@ int plc_client_random_write(PlcClient* client, const RandomWriteItem* items,
  * ========================================================================== */
 
 int plc_client_get_system_status(PlcClient* client, PlcSystemStatus* status) {
-    if (!client || !status) return -1;
+    plc_clear_error(client);
+    if (!client || !status) {
+        plc_set_error(client, -1, "Invalid argument: status is NULL");
+        return -1;
+    }
 
     EnterCriticalSection(&client->mutex);
-    if (!plc_client_is_connected(client)) {
+    if (plc_require_connected(client) != 0) {
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
@@ -557,10 +734,14 @@ int plc_client_get_system_status(PlcClient* client, PlcSystemStatus* status) {
 #if defined(FATEK_BUILD_ASCII)
 int plc_client_get_detail_system_status(PlcClient* client,
                                         PlcDetailSystemStatus* status) {
-    if (!client || !status) return -1;
+    plc_clear_error(client);
+    if (!client || !status) {
+        plc_set_error(client, -1, "Invalid argument: status is NULL");
+        return -1;
+    }
 
     EnterCriticalSection(&client->mutex);
-    if (!plc_client_is_connected(client)) {
+    if (plc_require_connected(client) != 0) {
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
@@ -571,11 +752,15 @@ int plc_client_get_detail_system_status(PlcClient* client,
 #endif /* FATEK_BUILD_ASCII */
 
 int plc_client_set_run_stop(PlcClient* client, uint8_t run) {
+    plc_clear_error(client);
 
-    if (!client) return -1;
+    if (!client) {
+        plc_set_error(client, -1, "Invalid argument");
+        return -1;
+    }
 
     EnterCriticalSection(&client->mutex);
-    if (!plc_client_is_connected(client)) {
+    if (plc_require_connected(client) != 0) {
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
@@ -586,10 +771,23 @@ int plc_client_set_run_stop(PlcClient* client, uint8_t run) {
 
 int plc_client_control_discrete(PlcClient* client, uint8_t deviceType,
                                 uint16_t address, uint8_t action) {
-    if (!client) return -1;
+    plc_clear_error(client);
+    if (!client) {
+        plc_set_error(client, -1, "Invalid argument");
+        return -1;
+    }
+
+    /* The control code is 1..4 in both protocols. Reject anything else here so
+     * neither back end can emit an out-of-range code (ASCII would also widen
+     * to two characters for values >= 10 and corrupt the frame). */
+    if (action < (uint8_t)DISCRETE_DISABLE || action > (uint8_t)DISCRETE_RESET) {
+        plc_set_error(client, -1,
+                      "Invalid discrete control action (expected 1..4)");
+        return -1;
+    }
 
     EnterCriticalSection(&client->mutex);
-    if (!plc_client_is_connected(client)) {
+    if (plc_require_connected(client) != 0) {
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
@@ -601,10 +799,14 @@ int plc_client_control_discrete(PlcClient* client, uint8_t deviceType,
 int plc_client_read_enable_status(PlcClient* client, uint8_t deviceType,
                                   uint16_t startAddress, uint16_t count,
                                   uint8_t* enabled) {
-    if (!client || !enabled || count == 0 || count > 256) return -1;
+    plc_clear_error(client);
+    if (!client || !enabled || count == 0 || count > 256) {
+        plc_set_error(client, -1, "Invalid count (1..256)");
+        return -1;
+    }
 
     EnterCriticalSection(&client->mutex);
-    if (!plc_client_is_connected(client)) {
+    if (plc_require_connected(client) != 0) {
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
@@ -617,11 +819,12 @@ int plc_client_read_enable_status(PlcClient* client, uint8_t deviceType,
 int plc_client_loopback_test(PlcClient* client, const uint8_t* testData,
                              size_t dataLen, uint8_t* response,
                              size_t* responseLen) {
+    plc_clear_error(client);
     if (!client || !testData || !response || !responseLen ||
         dataLen == 0 || dataLen > 256) return -1;
 
     EnterCriticalSection(&client->mutex);
-    if (!plc_client_is_connected(client)) {
+    if (plc_require_connected(client) != 0) {
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
@@ -641,6 +844,8 @@ int plc_client_loopback_test(PlcClient* client, const uint8_t* testData,
 
 static int parse_plc_address_string(const char* address, uint32_t* deviceType,
                                     uint16_t* addr, int* isBit) {
+    /* Pure parser: no client, so it reports failure only through its return
+     * value. The caller owns the error message. */
     if (!address) return -1;
     size_t len = strlen(address);
     if (len < 2) return -1;
@@ -703,9 +908,13 @@ static int parse_plc_address_string(const char* address, uint32_t* deviceType,
 
 int plc_client_read_typed(PlcClient* client, const char* address,
                           DataType type, void* outValue) {
-    if (!client || !address || !outValue) return -1;
+    plc_clear_error(client);
+    if (!client || !address || !outValue) {
+        plc_set_error(client, -1, "Invalid argument: address or outValue is NULL");
+        return -1;
+    }
     EnterCriticalSection(&client->mutex);
-    if (!plc_client_is_connected(client)) {
+    if (plc_require_connected(client) != 0) {
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
@@ -714,6 +923,7 @@ int plc_client_read_typed(PlcClient* client, const char* address,
     uint16_t addr;
     int isBit;
     if (parse_plc_address_string(address, &deviceType, &addr, &isBit) != 0) {
+        plc_set_error(client, -1, "Invalid address format");
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
@@ -763,9 +973,13 @@ int plc_client_read_typed(PlcClient* client, const char* address,
 
 int plc_client_write_typed(PlcClient* client, const char* address,
                            DataType type, const void* value) {
-    if (!client || !address || !value) return -1;
+    plc_clear_error(client);
+    if (!client || !address || !value) {
+        plc_set_error(client, -1, "Invalid argument: address or value is NULL");
+        return -1;
+    }
     EnterCriticalSection(&client->mutex);
-    if (!plc_client_is_connected(client)) {
+    if (plc_require_connected(client) != 0) {
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
@@ -774,6 +988,7 @@ int plc_client_write_typed(PlcClient* client, const char* address,
     uint16_t addr;
     int isBit;
     if (parse_plc_address_string(address, &deviceType, &addr, &isBit) != 0) {
+        plc_set_error(client, -1, "Invalid address format");
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
@@ -813,9 +1028,13 @@ int plc_client_write_typed(PlcClient* client, const char* address,
 }
 
 int plc_client_read_string(PlcClient* client, const char* address, uint32_t* value) {
-    if (!client || !address || !value) return -1;
+    plc_clear_error(client);
+    if (!client || !address || !value) {
+        plc_set_error(client, -1, "Invalid argument: address or value is NULL");
+        return -1;
+    }
     EnterCriticalSection(&client->mutex);
-    if (!plc_client_is_connected(client)) {
+    if (plc_require_connected(client) != 0) {
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
@@ -824,6 +1043,7 @@ int plc_client_read_string(PlcClient* client, const char* address, uint32_t* val
     uint16_t addr;
     int isBit;
     if (parse_plc_address_string(address, &deviceType, &addr, &isBit) != 0) {
+        plc_set_error(client, -1, "Invalid address format");
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
@@ -853,9 +1073,13 @@ int plc_client_read_string(PlcClient* client, const char* address, uint32_t* val
 }
 
 int plc_client_write_string(PlcClient* client, const char* address, uint32_t value) {
-    if (!client || !address) return -1;
+    plc_clear_error(client);
+    if (!client || !address) {
+        plc_set_error(client, -1, "Invalid argument: address is NULL");
+        return -1;
+    }
     EnterCriticalSection(&client->mutex);
-    if (!plc_client_is_connected(client)) {
+    if (plc_require_connected(client) != 0) {
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
@@ -904,7 +1128,11 @@ int plc_client_write_string(PlcClient* client, const char* address, uint32_t val
  * functions, which take and release the lock per element. */
 int plc_client_read_multiple_string(PlcClient* client, const char** addresses,
                                     int count, uint32_t* values) {
-    if (!client || !addresses || !values || count <= 0 || count > 64) return -1;
+    plc_clear_error(client);
+    if (!client || !addresses || !values || count <= 0 || count > 64) {
+        plc_set_error(client, -1, "Invalid count (1..64)");
+        return -1;
+    }
     for (int i = 0; i < count; i++) {
         if (plc_client_read_string(client, addresses[i], &values[i]) != 0) {
             return -1;
@@ -915,7 +1143,11 @@ int plc_client_read_multiple_string(PlcClient* client, const char** addresses,
 
 int plc_client_write_multiple_string(PlcClient* client, const char** addresses,
                                      const uint32_t* values, int count) {
-    if (!client || !addresses || !values || count <= 0 || count > 64) return -1;
+    plc_clear_error(client);
+    if (!client || !addresses || !values || count <= 0 || count > 64) {
+        plc_set_error(client, -1, "Invalid count (1..64)");
+        return -1;
+    }
     for (int i = 0; i < count; i++) {
         if (plc_client_write_string(client, addresses[i], values[i]) != 0) {
             return -1;
@@ -951,7 +1183,10 @@ void plc_client_set_error_callback(PlcClient* client,
 }
 
 int plc_client_get_last_error(PlcClient* client) {
-    if (!client) return -1;
+    if (!client) {
+        plc_set_error(client, -1, "Invalid argument");
+        return -1;
+    }
     EnterCriticalSection(&client->mutex);
     int error = client->lastError;
     LeaveCriticalSection(&client->mutex);
