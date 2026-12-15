@@ -563,16 +563,19 @@ keep it across other calls.
 
 ```c
 typedef void (*ConnectionCallback)(int connected, const char* message, void* userData);
-typedef void (*ErrorCallback)(int errorCode, const char* message, void* userData);
 
 void plc_client_set_connection_callback(PlcClient* c, ConnectionCallback cb, void* userData);
-void plc_client_set_error_callback     (PlcClient* c, ErrorCallback cb, void* userData);
 void plc_client_set_timeout            (PlcClient* c, int timeoutMs);
 void plc_client_set_retry_count        (PlcClient* c, int retryCount);
 ```
 
-Callbacks are invoked from the thread performing the operation; keep them
-short and do not call back into the same client from inside them.
+The connection callback is invoked from the thread performing the operation;
+keep it short and do not call back into the same client from inside it.
+
+There is no error callback. Every operation returns a status code, and the
+details of the most recent failure are available from
+`plc_client_get_last_error()` and `plc_client_get_last_error_string()`. Check
+the return value of each call — that is the authoritative error path.
 
 ## 4.11 Typed access
 

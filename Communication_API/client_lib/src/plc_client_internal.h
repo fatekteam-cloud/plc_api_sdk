@@ -55,7 +55,6 @@ struct PlcClient {
     CRITICAL_SECTION mutex;
 
     ConnectionCallback connectionCallback;
-    ErrorCallback errorCallback;
     void* callbackUserData;
 };
 

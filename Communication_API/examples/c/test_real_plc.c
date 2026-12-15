@@ -24,13 +24,6 @@ void on_connection_change(int connected, const char* message, void* userData) {
     printf("|===============================================================|\n");
 }
 
-void on_error(int errorCode, const char* message, void* userData) {
-    printf("\n|===============================================================|\n");
-    printf("| [ERROR] Code %d: %s\n", errorCode, message);
-    printf("|===============================================================|\n");
-    failedOperations++;
-}
-
 void test_result(const char* testName, int success) {
     if (success) {
         printf("  %s - PASSED\n", testName);
@@ -188,10 +181,9 @@ int main() {
         return 1;
     }
     
-    // Set callbacks
+    // Set callback
     plc_client_set_connection_callback(client, on_connection_change, NULL);
-    plc_client_set_error_callback(client, on_error, NULL);
-    
+
     // ========== Connection Selection ==========
     printf("\n|---------------------------------------------------------------|\n");
     printf("|                      Connection Setup                         |\n");

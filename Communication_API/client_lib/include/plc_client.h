@@ -238,14 +238,10 @@ PLC_CLIENT_API int plc_client_write_multiple_string(PlcClient* client, const cha
 
 /* ==================== Callbacks ==================== */
 typedef void (*ConnectionCallback)(int connected, const char* message, void* userData);
-typedef void (*ErrorCallback)(int errorCode, const char* message, void* userData);
 
 PLC_CLIENT_API void plc_client_set_connection_callback(PlcClient* client,
                                          ConnectionCallback callback,
                                          void* userData);
-PLC_CLIENT_API void plc_client_set_error_callback(PlcClient* client,
-                                   ErrorCallback callback,
-                                   void* userData);
 
 PLC_CLIENT_API void plc_client_set_timeout(PlcClient* client, int timeoutMs);
 PLC_CLIENT_API void plc_client_set_retry_count(PlcClient* client, int retryCount);

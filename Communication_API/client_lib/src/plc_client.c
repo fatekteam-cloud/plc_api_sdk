@@ -1171,17 +1171,6 @@ void plc_client_set_connection_callback(PlcClient* client,
     }
 }
 
-void plc_client_set_error_callback(PlcClient* client,
-                                   ErrorCallback callback,
-                                   void* userData) {
-    if (client) {
-        EnterCriticalSection(&client->mutex);
-        client->errorCallback = callback;
-        client->callbackUserData = userData;
-        LeaveCriticalSection(&client->mutex);
-    }
-}
-
 int plc_client_get_last_error(PlcClient* client) {
     if (!client) {
         plc_set_error(client, -1, "Invalid argument");
