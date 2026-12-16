@@ -197,11 +197,12 @@
         },
         {
             "label": "Package: rebuild ALL then package installers",
-            "detail": "End to end: clean build of all four combos, package all four installers, then publish them into release\\<version>\\<Protocol>\\<arch>\\. Slower but never uses stale install trees.",
+            "detail": "End to end: clean build of all four combos, package all four installers, publish them into release\\<version>\\<Protocol>\\<arch>\\, then put an annotated git tag (v<version>, from sdk_version.ini) on the resulting commit. Slower but never uses stale install trees.",
             "dependsOrder": "sequence",
             "dependsOn": [
                 "Package: rebuild ALL + package (no publish)",
-                "Package: publish installers to release"
+                "Package: publish installers to release",
+                "Package: tag release"
             ],
             "group": "build",
             "problemMatcher": []
@@ -238,6 +239,45 @@
                 "-Protocol",
                 "Both",
                 "-Clean"
+            ],
+            "group": "build",
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "clear": true,
+                "focus": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Package: tag release",
+            "detail": "Puts an annotated git tag on HEAD, named from sdk_version.ini (v<version>, plus v<version>-ascii when the two protocols differ). Verifies the published installers exist under release\\<version>\\ first, and commits the READMEs that publish-release.ps1 rewrote (-Commit) so the tag reproduces the released source. Refuses on an unrelated dirty tree. Does not push.",
+            "type": "shell",
+            "command": "${workspaceFolder}/Communication_API/installer/tag-release.ps1",
+            "args": [
+                "-Protocol",
+                "Both",
+                "-Commit"
+            ],
+            "group": "build",
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "clear": true,
+                "focus": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Package: tag release and push",
+            "detail": "Same as 'Package: tag release', then pushes the created tag to origin. Use only after the release has been verified.",
+            "type": "shell",
+            "command": "${workspaceFolder}/Communication_API/installer/tag-release.ps1",
+            "args": [
+                "-Protocol",
+                "Both",
+                "-Commit",
+                "-Push"
             ],
             "group": "build",
             "presentation": {
