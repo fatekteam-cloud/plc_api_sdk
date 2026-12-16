@@ -101,7 +101,18 @@ int tcp_connect(TcpConnection* conn, const char* host, int port, int timeoutMs) 
 #else
     fcntl(conn->sock, F_SETFL, flags);
 #endif
-    
+
+    /* The protocol is strictly request/response with small frames (a read of a
+     * few registers is ~10 bytes). Nagle's algorithm would hold a small frame
+     * back until the previous one is acknowledged, and the peer's delayed ACK
+     * adds tens of milliseconds per exchange. Every command is one exchange,
+     * so that latency is paid on every single register access. Disable it. */
+    {
+        int one = 1;
+        setsockopt(conn->sock, IPPROTO_TCP, TCP_NODELAY,
+                   (const char*)&one, sizeof(one));
+    }
+
     return 0;
 }
 
@@ -175,40 +186,38 @@ void tcp_flush(TcpConnection* conn) {
 
     /* Drain whatever is already sitting in the receive buffer so a late reply
      * to a previous (timed-out) command cannot be mistaken for the answer to
-     * the next one. Uses a short poll timeout and stops at the first gap. */
+     * the next one.
+     *
+     * This used to just call recv() with a 10 ms timeout and loop until it
+     * returned <= 0. On an idle socket recv() has nothing to return, so the
+     * loop waited the full 10 ms on every single command. With four round trips
+     * per register access that added 40 ms to every read, which made a full
+     * address sweep take hours. select() with a zero timeout answers "is there
+     * anything to drain?" immediately, so the common case costs nothing and the
+     * drain still happens when data really is pending. */
     uint8_t scratch[256];
-    int savedTimeout = conn->timeoutMs;
-
-#ifdef _WIN32
-    int pollTimeout = 10;
-    setsockopt(conn->sock, SOL_SOCKET, SO_RCVTIMEO,
-               (const char*)&pollTimeout, sizeof(pollTimeout));
-#else
-    struct timeval tv;
-    tv.tv_sec = 0;
-    tv.tv_usec = 10 * 1000;
-    setsockopt(conn->sock, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
-#endif
 
     for (;;) {
-        int r = recv(conn->sock, (char*)scratch, (int)sizeof(scratch), 0);
-        if (r > 0) continue;
-        if (r == 0) {
-            tcp_close(conn);
-        }
-        break;
-    }
+        fd_set readable;
+        FD_ZERO(&readable);
+        FD_SET(conn->sock, &readable);
 
-#ifdef _WIN32
-    int restore = savedTimeout;
-    setsockopt(conn->sock, SOL_SOCKET, SO_RCVTIMEO,
-               (const char*)&restore, sizeof(restore));
-#else
-    struct timeval tvr;
-    tvr.tv_sec = savedTimeout / 1000;
-    tvr.tv_usec = (savedTimeout % 1000) * 1000;
-    setsockopt(conn->sock, SOL_SOCKET, SO_RCVTIMEO, &tvr, sizeof(tvr));
-#endif
+        struct timeval zero;
+        zero.tv_sec = 0;
+        zero.tv_usec = 0;
+
+        int ready = select((int)conn->sock + 1, &readable, NULL, NULL, &zero);
+        if (ready <= 0) {
+            /* Nothing buffered (or the socket is gone). Either way there is
+             * nothing to drain, and we must not block waiting for some. */
+            return;
+        }
+
+        int r = recv(conn->sock, (char*)scratch, (int)sizeof(scratch), 0);
+        if (r > 0) continue;          /* more may be queued; check again */
+        if (r == 0) tcp_close(conn);  /* orderly shutdown by the peer */
+        return;
+    }
 }
 
 void tcp_close(TcpConnection* conn) {
