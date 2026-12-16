@@ -2,8 +2,10 @@
 
 #if defined(FATEK_BUILD_ASCII)
 #include "plc_client_ascii.h"
+#include "fatek_ascii_address_parser.h"
 #else
 #include "plc_client_binary.h"
+#include "address_parser.h"
 #endif
 #include <cstring>
 #include <cstdio>
@@ -727,78 +729,54 @@ void Client::writeBit(const std::string& address, bool value) {
 Client::ParsedAddress Client::parseAddress(const std::string& addr) {
     ParsedAddress result;
     result.is32Bit = false;
-    
+
     if (addr.empty()) {
         throw PlcException("Empty address string");
     }
-    
-    // ===== 3-character prefixes (highest priority) =====
-    if (addr.size() >= 3) {
-        std::string prefix3 = addr.substr(0, 3);
-        
-        // DWX, DWY, DWM, DWS, DWT, DWC
-        if (prefix3 == "DWX") { result.type = ExtendedDeviceType::DWX; result.is32Bit = true; }
-        else if (prefix3 == "DWY") { result.type = ExtendedDeviceType::DWY; result.is32Bit = true; }
-        else if (prefix3 == "DWM") { result.type = ExtendedDeviceType::DWM; result.is32Bit = true; }
-        else if (prefix3 == "DWS") { result.type = ExtendedDeviceType::DWS; result.is32Bit = true; }
-        else if (prefix3 == "DWT") { result.type = ExtendedDeviceType::DWT; result.is32Bit = true; }
-        else if (prefix3 == "DWC") { result.type = ExtendedDeviceType::DWC; result.is32Bit = true; }
-        else if (prefix3 == "DRT") { result.type = ExtendedDeviceType::DRT; result.is32Bit = true; }
-        else if (prefix3 == "DRC") { result.type = ExtendedDeviceType::DRC; result.is32Bit = true; }
-        else {
-            goto two_char_prefix;
-        }
-        
-        result.address = static_cast<uint16_t>(std::stoi(addr.substr(3)));
-        return result;
+
+    // Delegate to the protocol's own parser instead of re-deriving the device
+    // table here. This function used to be a third copy of the address syntax
+    // (after packet_maker's address_parser.c and the C layer's
+    // parse_plc_address_string), and it was the buggiest of the three:
+    //
+    //   * std::stoi() threw std::invalid_argument / std::out_of_range on
+    //     "D", "D10A" or "D999999999", and neither exception is a
+    //     PlcException, so a bad address escaped as an unexpected type.
+    //   * the result was cast to uint16_t with no range check, so "D70000"
+    //     silently became D4464 and read/wrote an unrelated register.
+    //   * nothing checked alignment, so "DR3" or "WX7" was sent to the PLC.
+    //   * "D 10" (a space after the prefix) parsed as address 0.
+    //
+    // The per-protocol parser also supplies is32Bit, so the caller no longer
+    // has to infer the width from the device type enum.
+#if defined(FATEK_BUILD_ASCII)
+    uint32_t deviceType = 0;
+    uint16_t address = 0;
+    int isBit = 0;
+    char parseError[256] = {0};
+    if (fatek_ascii_parse_address_ex(addr.c_str(), &deviceType, &address, &isBit,
+                                     parseError, sizeof(parseError)) != 0) {
+        throw PlcException(std::string("Invalid address: '") + addr + "' - " +
+                           (parseError[0] ? parseError : "Invalid address format"), -1);
     }
-    
-two_char_prefix:
-    // ===== 2-character prefixes =====
-    if (addr.size() >= 2) {
-        std::string prefix2 = addr.substr(0, 2);
-        
-        // 32-bit registers
-        if (prefix2 == "DD") { result.type = ExtendedDeviceType::DD; result.is32Bit = true; }
-        else if (prefix2 == "DR") { result.type = ExtendedDeviceType::DR; result.is32Bit = true; }
-        else if (prefix2 == "DF") { result.type = ExtendedDeviceType::DF; result.is32Bit = true; }
-        // 16-bit word devices - FIXED: added RT and RC
-        else if (prefix2 == "WS") { result.type = ExtendedDeviceType::WS; }
-        else if (prefix2 == "WT") { result.type = ExtendedDeviceType::WT; }
-        else if (prefix2 == "WC") { result.type = ExtendedDeviceType::WC; }
-        else if (prefix2 == "RT") { result.type = ExtendedDeviceType::RT; }  // ADDED
-        else if (prefix2 == "RC") { result.type = ExtendedDeviceType::RC; }  // ADDED
-        else if (prefix2 == "WX") { result.type = ExtendedDeviceType::WX; }
-        else if (prefix2 == "WY") { result.type = ExtendedDeviceType::WY; }
-        else if (prefix2 == "WM") { result.type = ExtendedDeviceType::WM; }
-        else {
-            goto one_char_prefix;
-        }
-        
-        result.address = static_cast<uint16_t>(std::stoi(addr.substr(2)));
-        return result;
+    // is_32bit_device_type() lives in packet_maker, which an ASCII build does
+    // not link; the enum-based helper in MPlcClient.hpp answers the same
+    // question from the device type code alone.
+    const bool is32Bit = is32BitDevice(static_cast<ExtendedDeviceType>(deviceType));
+#else
+    ::ParsedAddress parsed;          // C struct from address_parser.h
+    if (parse_plc_address(addr.c_str(), &parsed) != 0 || !parsed.isValid) {
+        throw PlcException(std::string("Invalid address: '") + addr + "' - " +
+                           parsed.errorMsg, -1);
     }
-    
-one_char_prefix:
-    // ===== 1-character prefixes =====
-    char first = addr[0];
-    switch (first) {
-        // 16-bit registers
-        case 'D': result.type = ExtendedDeviceType::D; break;
-        case 'R': result.type = ExtendedDeviceType::R; break;
-        case 'F': result.type = ExtendedDeviceType::F; break;
-        // Bit devices
-        case 'X': result.type = ExtendedDeviceType::X; break;
-        case 'Y': result.type = ExtendedDeviceType::Y; break;
-        case 'M': result.type = ExtendedDeviceType::M; break;
-        case 'S': result.type = ExtendedDeviceType::S; break;
-        case 'T': result.type = ExtendedDeviceType::T; break;
-        case 'C': result.type = ExtendedDeviceType::C; break;
-        default:
-            throw PlcException("Unknown address format: " + addr);
-    }
-    
-    result.address = static_cast<uint16_t>(std::stoi(addr.substr(1)));
+    const uint32_t deviceType = parsed.deviceType;
+    const uint16_t address    = parsed.address;
+    const bool     is32Bit    = parsed.is32Bit;
+#endif
+
+    result.type    = static_cast<ExtendedDeviceType>(deviceType);
+    result.address = address;
+    result.is32Bit = is32Bit;
     return result;
 }
 

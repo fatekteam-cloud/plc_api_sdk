@@ -197,6 +197,29 @@ static int exchange_discard(PlcClient* client, uint8_t command,
  * Alignment
  * ========================================================================== */
 
+/* Parse a textual address with the shared M-series parser (packet_maker's
+ * address_parser.c), so the string form used by the C API and the C++ wrapper
+ * is validated by exactly the same table as the one the protocol documents.
+ * The parser already enforces range and alignment, which is why the callers
+ * below still run validate_alignment(): that one covers the ASCII rules and
+ * the numeric-address entry points. */
+int plc_proto_parse_address(const char* address, uint32_t* deviceType,
+                            uint16_t* addr, int* isBit,
+                            char* error, size_t errorSize) {
+    ParsedAddress parsed;
+    if (parse_plc_address(address, &parsed) != 0) {
+        if (error && errorSize > 0) {
+            snprintf(error, errorSize, "%s",
+                     parsed.errorMsg[0] ? parsed.errorMsg : "Invalid address format");
+        }
+        return -1;
+    }
+    *deviceType = parsed.deviceType;
+    *addr       = parsed.address;
+    *isBit      = parsed.isBitDevice ? 1 : 0;
+    return 0;
+}
+
 uint8_t plc_proto_word_alignment(uint32_t deviceType) {
     switch (deviceType) {
         case 0x5758: /* WX */

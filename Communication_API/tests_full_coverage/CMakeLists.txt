@@ -73,6 +73,17 @@ set(CPP_WRAPPER_SOURCES
     ${API_ROOT}/cpp_wrapper/src/MPlcClient.cpp
 )
 
+# Protocol back ends: plc_client.c is protocol-neutral and calls plc_proto_*,
+# which lives in exactly one of these two files. The root project picks one via
+# FATEK_PROTOCOL; this standalone test project compiles one per target.
+set(CLIENT_LIB_BINARY_SOURCES
+    ${API_ROOT}/client_lib/src/plc_client_binary.c
+)
+
+set(CLIENT_LIB_ASCII_SOURCES
+    ${API_ROOT}/client_lib/src/plc_client_ascii.c
+)
+
 # ============================================================================
 # Binary Test Executable (MPLC M-series)
 # ============================================================================
@@ -80,11 +91,13 @@ add_executable(full_coverage_test
     ${CMAKE_CURRENT_SOURCE_DIR}/full_coverage_test.cpp
     ${PACKET_MAKER_SOURCES}
     ${CLIENT_LIB_SOURCES}
+    ${CLIENT_LIB_BINARY_SOURCES}
     ${CPP_WRAPPER_SOURCES}
 )
 
 target_compile_definitions(full_coverage_test PRIVATE
     FATEK_BUILD_BINARY=1
+    PLC_STATIC_BUILD
 )
 
 target_link_libraries(full_coverage_test
@@ -118,11 +131,13 @@ add_executable(ascii_full_coverage_test
     ${CMAKE_CURRENT_SOURCE_DIR}/ascii_full_coverage_test.cpp
     ${ASCII_PROTOCOL_SOURCES}
     ${CLIENT_LIB_SOURCES}
+    ${CLIENT_LIB_ASCII_SOURCES}
     ${CPP_WRAPPER_SOURCES}
 )
 
 target_compile_definitions(ascii_full_coverage_test PRIVATE
     FATEK_BUILD_ASCII=1
+    PLC_STATIC_BUILD
 )
 
 target_link_libraries(ascii_full_coverage_test PRIVATE Threads::Threads)

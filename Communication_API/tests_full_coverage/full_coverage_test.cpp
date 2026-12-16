@@ -431,11 +431,11 @@ bool test_address_parser_register_devices(TestSuite& ts) {
 
 bool test_address_parser_word_devices(TestSuite& ts) {
     ParsedAddress result;
-    ts.assertEqual("Parse WX100", 0, parse_plc_address("WX100", &result));
+    ts.assertEqual("Parse WX96", 0, parse_plc_address("WX96", &result));
     ts.assertEqual("WX device type", 0x5758U, result.deviceType);
-    ts.assertEqual("Parse WY200", 0, parse_plc_address("WY200", &result));
+    ts.assertEqual("Parse WY192", 0, parse_plc_address("WY192", &result));
     ts.assertEqual("WY device type", 0x5759U, result.deviceType);
-    ts.assertEqual("Parse WM300", 0, parse_plc_address("WM300", &result));
+    ts.assertEqual("Parse WM288", 0, parse_plc_address("WM288", &result));
     ts.assertEqual("WM device type", 0x574DU, result.deviceType);
     return true;
 }
@@ -448,7 +448,7 @@ bool test_address_parser_double_word_devices(TestSuite& ts) {
     ts.assertEqual("DR device type", 0x4452U, result.deviceType);
     ts.assertEqual("Parse DF300", 0, parse_plc_address("DF300", &result));
     ts.assertEqual("DF device type", 0x4446U, result.deviceType);
-    ts.assertEqual("Parse DWX100", 0, parse_plc_address("DWX100", &result));
+    ts.assertEqual("Parse DWX128", 0, parse_plc_address("DWX128", &result));
     ts.assertEqual("DWX device type", 0x445758U, result.deviceType);
     ts.assertEqual("Parse DRT10", 0, parse_plc_address("DRT10", &result));
     ts.assertEqual("DRT device type", 0x445254U, result.deviceType);
@@ -463,8 +463,18 @@ bool test_address_parser_invalid(TestSuite& ts) {
     ts.assertEqual("Missing number", -1, ret);
     ret = parse_plc_address("D10A", &result);
     ts.assertEqual("Invalid chars", -1, ret);
-    ret = parse_plc_address("X300", &result);
+    // X has 1024 points (X0-X1023) on the M series; 1024 is the first
+    // rejected address, 300 is legal.
+    ret = parse_plc_address("X1024", &result);
     ts.assertEqual("X out of range", -1, ret);
+    ret = parse_plc_address("D8000", &result);
+    ts.assertEqual("D out of range", -1, ret);
+    // 32-bit devices overlay two words, so odd addresses must be refused.
+    ret = parse_plc_address("DR3", &result);
+    ts.assertEqual("DR unaligned", -1, ret);
+    // WX addresses a group of 16 bits.
+    ret = parse_plc_address("WX1", &result);
+    ts.assertEqual("WX unaligned", -1, ret);
     return true;
 }
 

@@ -27,31 +27,38 @@ codebase.
 
 | Prefix | Raw value | Description | Range |
 |---|---|---|---|
-| `X` | `0x58` | Digital input | 0 – 9999 |
-| `Y` | `0x59` | Digital output | 0 – 9999 |
-| `M` | `0x4D` | Internal relay | 0 – 9999 |
-| `S` | `0x53` | Step relay | 0 – 9999 |
-| `T` | `0x54` | Timer contact | 0 – 9999 |
-| `C` | `0x43` | Counter contact | 0 – 9999 |
+| `X` | `0x58` | Digital input | 0 – 255 |
+| `Y` | `0x59` | Digital output | 0 – 255 |
+| `M` | `0x4D` | Internal relay | 0 – 1911 |
+| `S` | `0x53` | Step relay | 0 – 999 |
+| `T` | `0x54` | Timer contact | 0 – 255 |
+| `C` | `0x43` | Counter contact | 0 – 255 |
 
-!!! note "Wider address space than the Binary package"
-    FBs series allows four-digit addresses for bit devices (0 – 9999), whereas
-    M-Series Binary uses narrower ranges. The parser validates against these
-    limits and rejects out-of-range addresses before sending.
+!!! note "Ranges follow the CPU allocation"
+    The tables list the allocation of the bench FBs-40MAT2 (MA CPU) from
+    WinProladder "裝置及暫存器之配置", which is the memory that actually exists
+    on the target. The protocol's own maximum ("FATEK PLC largest boundary",
+    `ASCII_Protocol.pdf` p3: X/Y/M/S/T/C 9999, WX..WC 9984, DW* 9968, RT/RC
+    9999, DRT/DRC 9998, R/D/F 65535, DR/DD/DF 65534) is larger than this CPU
+    has, so the string-address API rejects an address outside the allocation.
+    To reach an address beyond the allocation, use the numeric API
+    (`plc_client_read_register_ex`, `plc_client_write_register_ex`,
+    `plc_client_read_registers_ex`, ...): it takes the device type and offset
+    directly and performs no range check.
 
 ### 16-bit register devices
 
 | Prefix | Raw value | Description | Range | Digits |
 |---|---|---|---|---|
-| `D` | `0x44` | Data register | 0 – 65535 | 5 |
-| `R` | `0x52` | Register | 0 – 65535 | 5 |
-| `F` | `0x46` | File register | 0 – 65535 | 5 |
-| `WX` | `0x5758` | Word input | 0 – 9984 | 4 |
-| `WY` | `0x5759` | Word output | 0 – 9984 | 4 |
-| `WM` | `0x574D` | Word internal relay | 0 – 9984 | 4 |
-| `WS` | `0x5753` | Word step | 0 – 9984 | 4 |
-| `WT` | `0x5754` | Word timer | 0 – 9984 | 4 |
-| `WC` | `0x5743` | Word counter | 0 – 9984 | 4 |
+| `D` | `0x44` | Data register | 0 – 4095 | 5 |
+| `R` | `0x52` | Register | 0 – 8071 | 5 |
+| `F` | `0x46` | File register | 0 – 8071 | 5 |
+| `WX` | `0x5758` | Word input | 0 – 248 | 4 |
+| `WY` | `0x5759` | Word output | 0 – 248 | 4 |
+| `WM` | `0x574D` | Word internal relay | 0 – 1904 | 4 |
+| `WS` | `0x5753` | Word step | 0 – 992 | 4 |
+| `WT` | `0x5754` | Word timer | 0 – 248 | 4 |
+| `WC` | `0x5743` | Word counter | 0 – 248 | 4 |
 | `RT` | `0x5254` | Retentive timer | 0 – 9999 | 4 |
 | `RC` | `0x5243` | Retentive counter | 0 – 9999 | 4 |
 
@@ -59,25 +66,30 @@ codebase.
 
 | Prefix | Raw value | Range | Digits |
 |---|---|---|---|
-| `DD` | `0x4444` | 0 – 65534 | 5 |
-| `DR` | `0x4452` | 0 – 65534 | 5 |
-| `DF` | `0x4446` | 0 – 65534 | 5 |
-| `DWX` | `0x445758` | 0 – 9968 | 4 |
-| `DWY` | `0x445759` | 0 – 9968 | 4 |
-| `DWM` | `0x44574D` | 0 – 9968 | 4 |
-| `DWS` | `0x445753` | 0 – 9968 | 4 |
-| `DWT` | `0x445754` | 0 – 9968 | 4 |
-| `DWC` | `0x445743` | 0 – 9968 | 4 |
+| `DD` | `0x4444` | 0 – 4094 | 5 |
+| `DR` | `0x4452` | 0 – 8070 | 5 |
+| `DF` | `0x4446` | 0 – 8070 | 5 |
+| `DWX` | `0x445758` | 0 – 240 | 4 |
+| `DWY` | `0x445759` | 0 – 240 | 4 |
+| `DWM` | `0x44574D` | 0 – 1888 | 4 |
+| `DWS` | `0x445753` | 0 – 976 | 4 |
+| `DWT` | `0x445754` | 0 – 240 | 4 |
+| `DWC` | `0x445743` | 0 – 240 | 4 |
 | `DRT` | `0x445254` | 0 – 9998 | 4 |
 | `DRC` | `0x445243` | 0 – 9998 | 4 |
 
 The "Digits" column is what `fatek_ascii_format_address()` pads to, matching how
 the PLC's own documentation and HMI screens display the address.
 
-!!! warning "32-bit alignment"
-    A 32-bit device occupies two consecutive 16-bit words. Addresses must be
-    even where the PLC requires it; the library validates alignment before
-    sending and fails the call rather than sending a frame the PLC will reject.
+!!! warning "Word / double-word overlay alignment"
+    A word view (`WX`, `WY`, `WM`, `WS`, `WT`, `WC`) of discrete devices packs
+    8 bits per address, so its address must be a **multiple of 8**; a
+    double-word view (`DWX` ... `DWC`) packs 16 bits per address and must be a
+    **multiple of 16** (`ASCII_Protocol.pdf` p4). The PLC itself accepts an
+    unaligned address and silently returns the containing group, so the parser
+    rejects it before anything is sent. `DD`/`DR`/`DF` are word-addressed
+    (`DDn` = `Dn` low word + `D(n+1)` high word); an odd address is a valid
+    read of the two words starting there, so they carry no alignment rule.
 
 ### Parsing and formatting addresses in C
 
@@ -94,10 +106,12 @@ if (fatek_ascii_parse_address("D00000", &deviceType, &address, &isBit) == 0)
 
 | Function | Purpose |
 |---|---|
-| `fatek_ascii_parse_address(str, &type, &addr, &isBit)` | Split `"DD00100"` into device type, address, bit/word flag |
+| `fatek_ascii_parse_address(str, &type, &addr, &isBit)` | Split `"DD00100"` into device type, address, bit/word flag; validates range and alignment |
+| `fatek_ascii_parse_address_ex(str, &type, &addr, &isBit, err, errSize)` | Same, and writes the reason for a rejection into `err` |
 | `fatek_ascii_format_address(buf, size, type, addr, isBit)` | Reverse: `(0x4444, 100, 0)` → `"DD00100"` |
 | `fatek_ascii_get_prefix(type, isBit)` | `0x4444` → `"DD"` |
 | `fatek_ascii_get_address_width(type, isBit)` | Number of digits used by `format_address` |
+| `fatek_ascii_get_device_alignment(type, isBit)` | Required address multiple: `1` (none), `8` (word view) or `16` (double-word view) |
 
 Both parsing and formatting use the same device table, so a round trip is
 always stable. Longest prefixes are matched first, which is why `DWX100` is not

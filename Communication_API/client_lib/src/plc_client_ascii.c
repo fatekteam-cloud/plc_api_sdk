@@ -241,19 +241,27 @@ static int require_address(PlcClient* client, uint32_t deviceType,
  * Alignment
  * ========================================================================== */
 
+/* Parse a textual address with the FBs-series parser (ascii_protocol's
+ * fatek_ascii_address_parser.c). Keeping this per-protocol means the ASCII
+ * build never compiles the M-series table and vice versa: the two device
+ * allocations and the two alignment rules are genuinely different. */
+int plc_proto_parse_address(const char* address, uint32_t* deviceType,
+                            uint16_t* addr, int* isBit,
+                            char* error, size_t errorSize) {
+    /* The parser owns both the range check and the alignment check, so the
+     * failure message (out of range vs. not aligned vs. bad format) comes from
+     * the same table that made the decision. */
+    return fatek_ascii_parse_address_ex(address, deviceType, addr, isBit,
+                                        error, errorSize);
+}
+
 uint8_t plc_proto_word_alignment(uint32_t deviceType) {
-    switch (deviceType) {
-        case 0x5758: /* WX */
-        case 0x5759: /* WY */
-        case 0x574D: /* WM */
-            return 8;
-        case 0x445758: /* DWX */
-        case 0x445759: /* DWY */
-        case 0x44574D: /* DWM */
-            return 16;
-        default:
-            return 0;
-    }
+    /* Single source: the alignment column of the ASCII device table. It covers
+     * all six word overlays (WX/WY/WM/WS/WT/WC, multiple of 8) and all eight
+     * double-word overlays (DWX..DWC, multiple of 16), not only the three of
+     * each that were listed here before. isBit is always 0 for these types. */
+    int align = fatek_ascii_get_device_alignment(deviceType, 0);
+    return (align > 1) ? (uint8_t)align : 0;
 }
 
 /* ============================================================================

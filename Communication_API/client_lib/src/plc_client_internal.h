@@ -126,6 +126,20 @@ int plc_read_exact(PlcClient* client, uint8_t* buf, size_t need, size_t* got);
  * per-protocol function rather than a table in the shared layer. */
 uint8_t plc_proto_word_alignment(uint32_t deviceType);
 
+/* Parse a textual address ("D100", "WX16", "DR200") into its numeric parts.
+ *
+ * Implemented once per protocol, because the two protocols have different
+ * device tables and different alignment rules: Binary uses the M-series
+ * allocation (packet_maker's address_parser.c), ASCII uses the FBs-series one
+ * (fatek_ascii_address_parser.c). The shared layer must not carry a third,
+ * divergent copy of the same syntax.
+ *
+ * Returns 0 on success, -1 on failure. On failure `error` (when non-NULL and
+ * errorSize > 0) receives a human-readable reason. */
+int plc_proto_parse_address(const char* address, uint32_t* deviceType,
+                            uint16_t* addr, int* isBit,
+                            char* error, size_t errorSize);
+
 int plc_proto_read_register(PlcClient* client, uint32_t deviceType,
                             uint16_t address, uint16_t* value);
 int plc_proto_write_register(PlcClient* client, uint32_t deviceType,

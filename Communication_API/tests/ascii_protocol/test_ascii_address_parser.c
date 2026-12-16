@@ -78,20 +78,20 @@ int main(void) {
     check_parse("X0016",   0x58, 16, 1, "parse X0016");
     check_parse("Y0000",   0x59,  0, 1, "parse Y0000");
     check_parse("M0123",   0x4D, 123, 1, "parse M0123");
-    check_parse("S9999",   0x53, 9999, 1, "parse S9999");
+    check_parse("S0999",   0x53,  999, 1, "parse S0999");
     check_parse("T0042",   0x54, 42, 1, "parse T0042");
     check_parse("C0100",   0x43, 100, 1, "parse C0100");
 
     /* --- 16-bit registers --- */
     check_parse("D00012",  0x44, 12, 0, "parse D00012");
     check_parse("R00000",  0x52,  0, 0, "parse R00000");
-    check_parse("F65535",  0x46, 65535, 0, "parse F65535");
+    check_parse("F8071",   0x46, 8071, 0, "parse F8071");
     check_parse("WX0008",  0x5758, 8, 0, "parse WX0008");
     check_parse("WY0024",  0x5759, 24, 0, "parse WY0024");
     check_parse("WM0400",  0x574D, 400, 0, "parse WM0400");
-    check_parse("WS0100",  0x5753, 100, 0, "parse WS0100");
-    check_parse("WT0050",  0x5754, 50, 0, "parse WT0050");
-    check_parse("WC0007",  0x5743, 7, 0, "parse WC0007");
+    check_parse("WS0096",  0x5753, 96, 0, "parse WS0096");
+    check_parse("WT0048",  0x5754, 48, 0, "parse WT0048");
+    check_parse("WC0008",  0x5743, 8, 0, "parse WC0008");
     check_parse("RT0001",  0x5254, 1, 0, "parse RT0001");
     check_parse("RC0002",  0x5243, 2, 0, "parse RC0002");
 
@@ -100,11 +100,11 @@ int main(void) {
     check_parse("DR00010", 0x4452, 10, 0, "parse DR00010");
     check_parse("DF00020", 0x4446, 20, 0, "parse DF00020");
     check_parse("DWX0000", 0x445758, 0, 0, "parse DWX0000");
-    check_parse("DWY0008", 0x445759, 8, 0, "parse DWY0008");
-    check_parse("DWM0100", 0x44574D, 100, 0, "parse DWM0100");
-    check_parse("DWS0100", 0x445753, 100, 0, "parse DWS0100");
-    check_parse("DWT0050", 0x445754, 50, 0, "parse DWT0050");
-    check_parse("DWC0010", 0x445743, 10, 0, "parse DWC0010");
+    check_parse("DWY0016", 0x445759, 16, 0, "parse DWY0016");
+    check_parse("DWM0096", 0x44574D, 96, 0, "parse DWM0096");
+    check_parse("DWS0096", 0x445753, 96, 0, "parse DWS0096");
+    check_parse("DWT0048", 0x445754, 48, 0, "parse DWT0048");
+    check_parse("DWC0016", 0x445743, 16, 0, "parse DWC0016");
     check_parse("DRT0100", 0x445254, 100, 0, "parse DRT0100");
     check_parse("DRC0200", 0x445243, 200, 0, "parse DRC0200");
 
@@ -115,8 +115,23 @@ int main(void) {
     check_parse_fail("D12X",    "reject trailing non-digit");
     check_parse_fail("D99999",  "reject address > 65535 (D max is 65535)");
     check_parse_fail("X10000",  "reject address > X range");
+    check_parse_fail("X256",    "reject X256 (CPU allocation 0-255)");
+    check_parse_fail("D4096",   "reject D4096 (CPU allocation 0-4095)");
+    check_parse_fail("F8072",   "reject F8072 (CPU allocation 0-8071)");
+    check_parse_fail("M1912",   "reject M1912 (CPU allocation 0-1911)");
+    check_parse_fail("WM0001",  "reject WM0001 (word overlay not multiple of 8)");
+    check_parse_fail("WM0010",  "reject WM0010 (word overlay not multiple of 8)");
+    check_parse_fail("WX0012",  "reject WX0012 (word overlay not multiple of 8)");
+    check_parse_fail("WS0004",  "reject WS0004 (word overlay not multiple of 8)");
+    check_parse_fail("DWX0008", "reject DWX0008 (double-word overlay not multiple of 16)");
+    check_parse_fail("DWM0024", "reject DWM0024 (double-word overlay not multiple of 16)");
     check_parse_fail("",        "reject empty string");
     check_parse_fail(NULL,      "reject NULL pointer");
+
+    /* --- Alignment accepted --- */
+    check_parse("WM0016",  0x574D, 16, 0, "parse WM0016 (multiple of 8)");
+    check_parse("DWX0016", 0x445758, 16, 0, "parse DWX0016 (multiple of 16)");
+    check_parse("DD00001", 0x4444, 1, 0, "parse DD00001 (word-addressed, no alignment)");
 
     /* --- Format --- */
     check_roundtrip(0x58,    16, 1, "X0016",   "format X0016");

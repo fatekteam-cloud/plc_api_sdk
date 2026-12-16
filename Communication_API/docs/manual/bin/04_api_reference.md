@@ -18,49 +18,102 @@ codebase.
 
 | Prefix | Constant | Description | Range |
 |---|---|---|---|
-| `X` | `DEVICE_TYPE_X` (`0x58`) | Digital input | 0 – 255 |
-| `Y` | `DEVICE_TYPE_Y` (`0x59`) | Digital output | 0 – 255 |
-| `M` | `DEVICE_TYPE_M` (`0x4D`) | Internal relay | 0 – 4095 |
-| `S` | `DEVICE_TYPE_S` (`0x53`) | Step relay | 0 – 1023 |
-| `T` | `DEVICE_TYPE_T` (`0x54`) | Timer contact | 0 – 255 |
-| `C` | `DEVICE_TYPE_C` (`0x43`) | Counter contact | 0 – 255 |
+| `X` | `DEVICE_TYPE_X` (`0x58`) | Digital input | 0 – 1023 |
+| `Y` | `DEVICE_TYPE_Y` (`0x59`) | Digital output | 0 – 1023 |
+| `M` | `DEVICE_TYPE_M` (`0x4D`) | Internal relay | 0 – 25599 |
+| `S` | `DEVICE_TYPE_S` (`0x53`) | Step relay | 0 – 3103 |
+| `T` | `DEVICE_TYPE_T` (`0x54`) | Timer contact | 0 – 1023 |
+| `C` | `DEVICE_TYPE_C` (`0x43`) | Counter contact | 0 – 1279 |
 
 ### 16-bit register devices
 
 | Prefix | Constant | Description | Range |
 |---|---|---|---|
-| `D` | `DEVICE_TYPE_D` (`0x44`) | Data register | 0 – 4095 |
-| `R` | `DEVICE_TYPE_R` (`0x52`) | Register | 0 – 4095 |
-| `F` | `DEVICE_TYPE_F` (`0x46`) | File register | 0 – 4095 |
-| `WX` | `DEVICE_TYPE_WX` (`0x5758`) | Word input | 0 – 255 |
-| `WY` | `DEVICE_TYPE_WY` (`0x5759`) | Word output | 0 – 255 |
-| `WM` | `DEVICE_TYPE_WM` (`0x574D`) | Word internal relay | 0 – 4095 |
-| `WS` | `DEVICE_TYPE_WS` (`0x5753`) | Word step | 0 – 1023 |
-| `WT` | `DEVICE_TYPE_WT` (`0x5754`) | Word timer | 0 – 255 |
-| `WC` | `DEVICE_TYPE_WC` (`0x5743`) | Word counter | 0 – 255 |
-| `RT` | `DEVICE_TYPE_RT` (`0x5254`) | Retentive timer | 0 – 255 |
-| `RC` | `DEVICE_TYPE_RC` (`0x5243`) | Retentive counter | 0 – 255 |
+| `D` | `DEVICE_TYPE_D` (`0x44`) | Data register | 0 – 7999 |
+| `R` | `DEVICE_TYPE_R` (`0x52`) | Register | 0 – 47319 |
+| `F` | `DEVICE_TYPE_F` (`0x46`) | File register | 0 – 32767 |
+| `WX` | `DEVICE_TYPE_WX` (`0x5758`) | Word input | 0 – 1008, ×16 |
+| `WY` | `DEVICE_TYPE_WY` (`0x5759`) | Word output | 0 – 1008, ×16 |
+| `WM` | `DEVICE_TYPE_WM` (`0x574D`) | Word internal relay | 0 – 25584, ×16 |
+| `WS` | `DEVICE_TYPE_WS` (`0x5753`) | Word step | 0 – 3088, ×16 |
+| `WT` | `DEVICE_TYPE_WT` (`0x5754`) | Word timer | 0 – 1008, ×16 |
+| `WC` | `DEVICE_TYPE_WC` (`0x5743`) | Word counter | 0 – 1264, ×16 |
+| `RT` | `DEVICE_TYPE_RT` (`0x5254`) | Retentive timer | 0 – 1024 |
+| `RC` | `DEVICE_TYPE_RC` (`0x5243`) | Retentive counter | 0 – 1024 |
 
 ### 32-bit (double word) devices
 
-| Prefix | Constant | Range |
-|---|---|---|
-| `DD` | `DEVICE_TYPE_DD` (`0x4444`) | 0 – 4095 |
-| `DR` | `DEVICE_TYPE_DR` (`0x4452`) | 0 – 4095 |
-| `DF` | `DEVICE_TYPE_DF` (`0x4446`) | 0 – 4095 |
-| `DWX` | `DEVICE_TYPE_DWX` (`0x445758`) | 0 – 255 |
-| `DWY` | `DEVICE_TYPE_DWY` (`0x445759`) | 0 – 255 |
-| `DWM` | `DEVICE_TYPE_DWM` (`0x44574D`) | 0 – 4095 |
-| `DWS` | `DEVICE_TYPE_DWS` (`0x445753`) | 0 – 1023 |
-| `DWT` | `DEVICE_TYPE_DWT` (`0x445754`) | 0 – 255 |
-| `DWC` | `DEVICE_TYPE_DWC` (`0x445743`) | 0 – 255 |
-| `DRT` | `DEVICE_TYPE_DRT` (`0x445254`) | 0 – 255 |
-| `DRC` | `DEVICE_TYPE_DRC` (`0x445243`) | 0 – 255 |
+| Prefix | Constant | Range | Alignment |
+|---|---|---|---|
+| `DD` | `DEVICE_TYPE_DD` (`0x4444`) | 0 – 7998 | ×2 |
+| `DR` | `DEVICE_TYPE_DR` (`0x4452`) | 0 – 47318 | ×2 |
+| `DF` | `DEVICE_TYPE_DF` (`0x4446`) | 0 – 32766 | ×2 |
+| `DWX` | `DEVICE_TYPE_DWX` (`0x445758`) | 0 – 992 | ×32 |
+| `DWY` | `DEVICE_TYPE_DWY` (`0x445759`) | 0 – 992 | ×32 |
+| `DWM` | `DEVICE_TYPE_DWM` (`0x44574D`) | 0 – 25568 | ×32 |
+| `DWS` | `DEVICE_TYPE_DWS` (`0x445753`) | 0 – 3072 | ×32 |
+| `DWT` | `DEVICE_TYPE_DWT` (`0x445754`) | 0 – 992 | ×32 |
+| `DWC` | `DEVICE_TYPE_DWC` (`0x445743`) | 0 – 1248 | ×32 |
+| `DRT` | `DEVICE_TYPE_DRT` (`0x445254`) | 0 – 1022 | ×2 |
+| `DRC` | `DEVICE_TYPE_DRC` (`0x445243`) | 0 – 254 | ×2 |
 
-!!! warning "32-bit alignment"
-    A 32-bit device occupies two consecutive 16-bit words. Addresses must be
-    even where the PLC requires it; the library validates alignment before
-    sending and fails the call rather than sending a frame the PLC will reject.
+!!! warning "Address alignment is enforced"
+    A 32-bit device occupies two consecutive 16-bit words, so its address must
+    start on an even word (`DR0`, `DR2`, `DR4` …). The PLC itself accepts an odd
+    address and silently returns the pair that *contains* it, so `DR1` and `DR2`
+    read overlapping data - a write through `DR1` lands in `DR2`'s low word.
+    The library therefore rejects unaligned addresses before sending.
+
+    `WX`/`WY`/`WM`/`WS`/`WT`/`WC` address a *group* of 16 bit devices and
+    `DWX`/`DWY`/`DWM`/`DWS`/`DWT`/`DWC` a group of 32, so they require a
+    multiple of 16 and 32 respectively. The PLC also accepts an unaligned
+    address here and returns the containing group, which reads or writes the
+    wrong bits.
+
+    Ranges come from the WinProladder "Discrete & Register Allocation" dialog
+    for the target CPU and were verified against an M-series PLC.
+
+!!! note "Ranges are per CPU model"
+    `get_device_type_max_address()` reports the limit this build enforces. Two
+    hardware caveats found on the bench unit (192.168.0.9):
+
+    * `DRC` is listed as 0–1278 in the allocation dialog but the CPU answers
+      `0x0A` (illegal address) from `DRC256` up; this build enforces 0–254.
+    * `R` is not contiguous. The bench CPU rejects `R17156`–`R17407`,
+      `R17920`–`R18175`, `R19712`–`R19967`, `R20992`–`R21503`,
+      `R21508`–`R21759` and `R22272`–`R23039`. The parser keeps `R` contiguous
+      because the holes are a property of the CPU's memory map, not of the
+      address syntax; the PLC reports them as `0x0A` / `0x04` and the library
+      surfaces that as `PlcException`.
+
+!!! danger "Type-code aliasing: R17152–17155 and R21504–21507"
+    The Binary protocol encodes a device type as that device's ASCII letters:
+    `R` is `0x52`, `RC` is `0x52 0x43`, `RT` is `0x52 0x54`. The address follows
+    as two big-endian bytes, so reading `R17152` sends `01 52 43 00`. The PLC
+    parses the type by consuming bytes until it has a known code, so it takes the
+    `0x43` as the second half of `RC` and shifts the address by one byte: the
+    remaining `0x00` and the frame's CRC low byte become the address.
+
+    Measured on the bench CPU:
+
+    | Request | Parsed as | PLC answer |
+    |---|---|---|
+    | `R17152` (`01 52 43 00`) | `RC63` (CRC low byte = `0x3F`) | `0x00` — **wrong data** |
+    | `R17153` (`01 52 43 01`) | `RC510` | `0x00` — **wrong data** |
+    | `R17156` (`01 52 43 04`) | `RC1086`, out of range | `0x0A` |
+    | `R21504` (`01 52 54 00`) | `RT<CRC low byte>` | `0x00` — **wrong data** |
+    | `R17920` (`01 52 46 00`) | no `RF` type exists | `0x04` |
+
+    Only high bytes that complete a **real** two-letter code are dangerous. For
+    `R` those are `0x43` (`C` → `RC`) and `0x54` (`T` → `RT`), which is why
+    exactly those two pages return `0x00` with data from another device while the
+    other eight letter pages are cleanly rejected. The same pattern shows up in
+    `F` and `DF` (2,560 and 1,280 blocked addresses respectively, both
+    `10 × 256/stride`), but there is no `F?` type so those are all `0x04`.
+
+    `parse_plc_address()` rejects these addresses client side, derived from the
+    device table rather than hard-coded, so a caller gets a clear error instead of
+    a plausible value from the wrong register.
 
 ### Parsing addresses in C
 
@@ -80,6 +133,26 @@ if (parse_plc_address("DD100", &pa) == 0 && pa.isValid) {
 | `parse_plc_address(str, &result)` | Split `"DD100"` into device type, numeric address, bit/word flag |
 | `is_valid_plc_address(str)` | Quick syntax check, no struct needed |
 | `get_device_type_name(type)` | `0x4444` → `"DD"` |
+| `is_32bit_device_type(type)` | `true` for `DD`, `DR`, `DF`, `DW*`, `DRT`, `DRC` |
+| `get_device_type_alignment(type)` | `1`, `2`, `16` or `32` |
+| `get_device_type_max_address(type)` | Highest address the build accepts |
+
+`ParsedAddress` carries `deviceType`, `address`, `isBitDevice`, `is32Bit`,
+`isValid` and `errorMsg`. Every rejection path fills `errorMsg` with a message
+that names the offending address and the rule it broke, so it can be shown to
+the user directly:
+
+```
+Address 8000 out of range for D (valid: 0-7999)
+Address DR3 is not aligned: DR requires a multiple of 2 (e.g. DR0, DR2 ...)
+'D' has no address number after 'D'
+```
+
+The C++ wrapper's `Client::parseAddress()` and the C layer's
+`plc_client_read*`/`write*` string entry points both delegate to
+`parse_plc_address()`, so the syntax has exactly one implementation per
+protocol. A malformed address raises `MPlc::PlcException` from C++ and sets the
+client error from C.
 
 ## 4.2 Client lifecycle (C)
 

@@ -168,8 +168,8 @@ static int validate_alignment(PlcClient* client, uint32_t deviceType,
         char message[192];
         snprintf(message, sizeof(message),
                  "Address not aligned for device 0x%X at address %u "
-                 "(WX/WY/WM and DWX/DWY/DWM require aligned addresses)",
-                 deviceType, address);
+                 "(must be a multiple of %u)",
+                 deviceType, address, (unsigned)align);
         plc_set_error(client, -1, message);
         return -1;
     }
@@ -842,67 +842,25 @@ int plc_client_loopback_test(PlcClient* client, const uint8_t* testData,
  * the back end's concern.
  * ========================================================================== */
 
-static int parse_plc_address_string(const char* address, uint32_t* deviceType,
-                                    uint16_t* addr, int* isBit) {
-    /* Pure parser: no client, so it reports failure only through its return
-     * value. The caller owns the error message. */
-    if (!address) return -1;
-    size_t len = strlen(address);
-    if (len < 2) return -1;
-
-    char first  = address[0];
-    char second = (len > 1) ? address[1] : 0;
-    char third  = (len > 2) ? address[2] : 0;
-
-    if (first == 'D' && second == 'W') {
-        *isBit = 0;
-        if (third == 'X') { *deviceType = 0x445758; *addr = (uint16_t)atoi(address + 3); return 0; }
-        if (third == 'Y') { *deviceType = 0x445759; *addr = (uint16_t)atoi(address + 3); return 0; }
-        if (third == 'M') { *deviceType = 0x44574D; *addr = (uint16_t)atoi(address + 3); return 0; }
-        if (third == 'S') { *deviceType = 0x445753; *addr = (uint16_t)atoi(address + 3); return 0; }
-        if (third == 'T') { *deviceType = 0x445754; *addr = (uint16_t)atoi(address + 3); return 0; }
-        if (third == 'C') { *deviceType = 0x445743; *addr = (uint16_t)atoi(address + 3); return 0; }
+/* Parse a textual address through the protocol back end.
+ *
+ * This used to be a third hand-written copy of the address syntax living in
+ * this file. It drifted from the other two (it accepted "D10A" as D10 via
+ * atoi, had no range check at all, and knew nothing about alignment), so a
+ * string address could reach the PLC with a bogus offset even though the same
+ * address was rejected by packet_maker's parser. The syntax now has exactly
+ * one implementation per protocol, and this layer only forwards to it. */
+static int parse_plc_address_string(PlcClient* client, const char* address,
+                                    uint32_t* deviceType, uint16_t* addr,
+                                    int* isBit) {
+    char error[192];
+    error[0] = 0;
+    if (plc_proto_parse_address(address, deviceType, addr, isBit,
+                                error, sizeof(error)) != 0) {
+        plc_set_error(client, -1,
+                      error[0] ? error : "Invalid address format");
         return -1;
     }
-    if (first == 'D' && second == 'R' && len >= 3) {
-        if (third == 'T') { *isBit = 0; *deviceType = 0x445254; *addr = (uint16_t)atoi(address + 3); return 0; }
-        if (third == 'C') { *isBit = 0; *deviceType = 0x445243; *addr = (uint16_t)atoi(address + 3); return 0; }
-    }
-    if (first == 'D' && (second == 'D' || second == 'R' || second == 'F')) {
-        *isBit = 0;
-        if (second == 'D') *deviceType = 0x4444;
-        else if (second == 'R') *deviceType = 0x4452;
-        else *deviceType = 0x4446;
-        *addr = (uint16_t)atoi(address + 2);
-        return 0;
-    }
-    if (first == 'W') {
-        *isBit = 0;
-        if (second == 'S') { *deviceType = 0x5753; *addr = (uint16_t)atoi(address + 2); return 0; }
-        if (second == 'T') { *deviceType = 0x5754; *addr = (uint16_t)atoi(address + 2); return 0; }
-        if (second == 'C') { *deviceType = 0x5743; *addr = (uint16_t)atoi(address + 2); return 0; }
-        if (second == 'X') { *deviceType = 0x5758; *addr = (uint16_t)atoi(address + 2); return 0; }
-        if (second == 'Y') { *deviceType = 0x5759; *addr = (uint16_t)atoi(address + 2); return 0; }
-        if (second == 'M') { *deviceType = 0x574D; *addr = (uint16_t)atoi(address + 2); return 0; }
-        return -1;
-    }
-    if (first == 'R') {
-        if (second == 'T') { *isBit = 0; *deviceType = 0x5254; *addr = (uint16_t)atoi(address + 2); return 0; }
-        if (second == 'C') { *isBit = 0; *deviceType = 0x5243; *addr = (uint16_t)atoi(address + 2); return 0; }
-        *isBit = 0; *deviceType = 0x52; *addr = (uint16_t)atoi(address + 1); return 0;
-    }
-    switch (first) {
-        case 'X': *deviceType = 0x58; *isBit = 1; break;
-        case 'Y': *deviceType = 0x59; *isBit = 1; break;
-        case 'M': *deviceType = 0x4D; *isBit = 1; break;
-        case 'S': *deviceType = 0x53; *isBit = 1; break;
-        case 'T': *deviceType = 0x54; *isBit = 1; break;
-        case 'C': *deviceType = 0x43; *isBit = 1; break;
-        case 'D': *deviceType = 0x44; *isBit = 0; break;
-        case 'F': *deviceType = 0x46; *isBit = 0; break;
-        default: return -1;
-    }
-    *addr = (uint16_t)atoi(address + 1);
     return 0;
 }
 
@@ -922,8 +880,7 @@ int plc_client_read_typed(PlcClient* client, const char* address,
     uint32_t deviceType;
     uint16_t addr;
     int isBit;
-    if (parse_plc_address_string(address, &deviceType, &addr, &isBit) != 0) {
-        plc_set_error(client, -1, "Invalid address format");
+    if (parse_plc_address_string(client, address, &deviceType, &addr, &isBit) != 0) {
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
@@ -987,8 +944,7 @@ int plc_client_write_typed(PlcClient* client, const char* address,
     uint32_t deviceType;
     uint16_t addr;
     int isBit;
-    if (parse_plc_address_string(address, &deviceType, &addr, &isBit) != 0) {
-        plc_set_error(client, -1, "Invalid address format");
+    if (parse_plc_address_string(client, address, &deviceType, &addr, &isBit) != 0) {
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
@@ -1042,8 +998,7 @@ int plc_client_read_string(PlcClient* client, const char* address, uint32_t* val
     uint32_t deviceType;
     uint16_t addr;
     int isBit;
-    if (parse_plc_address_string(address, &deviceType, &addr, &isBit) != 0) {
-        plc_set_error(client, -1, "Invalid address format");
+    if (parse_plc_address_string(client, address, &deviceType, &addr, &isBit) != 0) {
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
@@ -1087,8 +1042,7 @@ int plc_client_write_string(PlcClient* client, const char* address, uint32_t val
     uint32_t deviceType;
     uint16_t addr;
     int isBit;
-    if (parse_plc_address_string(address, &deviceType, &addr, &isBit) != 0) {
-        plc_set_error(client, -1, "Invalid address format");
+    if (parse_plc_address_string(client, address, &deviceType, &addr, &isBit) != 0) {
         LeaveCriticalSection(&client->mutex);
         return -1;
     }
