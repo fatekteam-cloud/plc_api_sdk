@@ -21,10 +21,10 @@ release\
 For the current release that is:
 
 ```text
-release\1.3.3\Binary\x64\Fatek_Binary_x64_Setup_V1.3.3.exe
-release\1.3.3\Binary\x86\Fatek_Binary_x86_Setup_V1.3.3.exe
-release\1.3.3\ASCII\x64\Fatek_ASCII_x64_Setup_V1.3.3.exe
-release\1.3.3\ASCII\x86\Fatek_ASCII_x86_Setup_V1.3.3.exe
+release\1.3.4\Binary\x64\Fatek_Binary_x64_Setup_V1.3.4.exe
+release\1.3.4\Binary\x86\Fatek_Binary_x86_Setup_V1.3.4.exe
+release\1.3.4\ASCII\x64\Fatek_ASCII_x64_Setup_V1.3.4.exe
+release\1.3.4\ASCII\x86\Fatek_ASCII_x86_Setup_V1.3.4.exe
 ```
 
 ## Producing a release
@@ -56,7 +56,7 @@ steps below in one go (build + package + publish). The manual commands are:
    or copy by hand:
 
    ```bat
-   set VER=1.3.3
+   set VER=1.3.4
    for %%P in (Binary ASCII) do for %%A in (x64 x86) do (
        mkdir release\%VER%\%%P\%%A
        copy Communication_API\installer\Fatek_%%P_%%A_Setup_V%VER%.exe release\%VER%\%%P\%%A\

@@ -15,7 +15,7 @@ Both packages expose the same API surface, so application code stays the same
 apart from the device-type constants of the protocol it talks to. A build
 produces exactly one protocol — there is no combined mode.
 
-Current release: **1.3.3** (per product, see [`sdk_version.ini`](Communication_API/sdk_version.ini)).
+Current release: **1.3.4** (per product, see [`sdk_version.ini`](Communication_API/sdk_version.ini)).
 
 **Other languages:** [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md)
 
@@ -151,20 +151,20 @@ FATEK_ASCII_SDK_x64_ROOT  / _BIN / _LIB / _INCLUDE / _BINDINGS
 Two installers exist per protocol, one per architecture:
 
 ```text
-Fatek_Binary_x64_Setup_V1.3.3.exe
-Fatek_Binary_x86_Setup_V1.3.3.exe
-Fatek_ASCII_x64_Setup_V1.3.3.exe
-Fatek_ASCII_x86_Setup_V1.3.3.exe
+Fatek_Binary_x64_Setup_V1.3.4.exe
+Fatek_Binary_x86_Setup_V1.3.4.exe
+Fatek_ASCII_x64_Setup_V1.3.4.exe
+Fatek_ASCII_x86_Setup_V1.3.4.exe
 ```
 
 Released packages are collected in [`release/`](release/), one folder per version
 and protocol:
 
 ```text
-release\1.3.3\Binary\x64\Fatek_Binary_x64_Setup_V1.3.3.exe
-release\1.3.3\Binary\x86\Fatek_Binary_x86_Setup_V1.3.3.exe
-release\1.3.3\ASCII\x64\Fatek_ASCII_x64_Setup_V1.3.3.exe
-release\1.3.3\ASCII\x86\Fatek_ASCII_x86_Setup_V1.3.3.exe
+release\1.3.4\Binary\x64\Fatek_Binary_x64_Setup_V1.3.4.exe
+release\1.3.4\Binary\x86\Fatek_Binary_x86_Setup_V1.3.4.exe
+release\1.3.4\ASCII\x64\Fatek_ASCII_x64_Setup_V1.3.4.exe
+release\1.3.4\ASCII\x86\Fatek_ASCII_x86_Setup_V1.3.4.exe
 ```
 
 Default destination: `C:\Program Files\FATEK\PLC_SDK\{Binary|ASCII}\{x64|x86}`.
@@ -360,6 +360,6 @@ status exists only on the ASCII side — the installed manual states it explicit
 - ASCII (FBs Series): all commands listed in section 1 implemented, including
   `53` detail system status; unit tests pass.
 
-Release **1.3.3**. Published packages are collected under
+Release **1.3.4**. Published packages are collected under
 [`release/`](release/) — see [`release/README.md`](release/README.md) for the
 folder layout.
